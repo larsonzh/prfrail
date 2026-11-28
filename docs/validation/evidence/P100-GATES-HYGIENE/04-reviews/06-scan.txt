@@ -1,0 +1,30 @@
+P100 ⑥ 独立扫描逐字原文归档（independent-reviewer + MAI Code 2 Flash (copilot)，2026-11-29）
+
+## Section A
+
+审查暂存变更集、方案书/停点裁定、判据本体及保护边界；未执行写操作。
+
+## Section B
+
+(no findings)
+
+## Section C
+
+- `tools/gates/gate.js` [line216]：仅删除手工 `base` 行并补注释，差异为 `4+/1-`，无判据逻辑分支改动；API 实测 `18` 键、无 `base`，`--check=base` code=2、枚举字节一致。
+- `tools/gates/selftest.js` [line8352]：仅新增 T166–T169，差异 `60+/0-`，既有断言无改动。
+- 表格：C.0al CN/EN 在 line2330 完成 `|`→`\|`，归一化逐字相等；DR-9 CN/EN 从 3 格修为 5 格，第 4 格为空，归一化逐字相等。
+- 台账：v1.85 [line132]、OB-105 [line1225]、OB-148 [line1268] 声明与事实一致；G6-6 状态词分别为 `已处置` / `已裁决`，镜像闭集一致。
+- 边界：`internal/**`、CI、CONTRACTS、schema、fixtures、workflows、`tools/gates/lib/**` 均无暂存差异。
+
+## Section D
+
+- `git diff HEAD`/`git show HEAD:`逐一复核 gate/selftest 与四份文档。
+- 直接调用 gate API 机械复核 18 键、`base` 不可选及两枚举表逐字相等。
+- 对目标行剔除 `|`/空白或规范化转义后逐字比较。
+- `git diff --cached --name-only` 及判据目录差异核验边界。
+
+## Section E
+
+未运行 `--selftest`，因此未机械复核运行时 806→810 及全部 T167；仓外脚本对 `--list` 输出的依赖无法枚举核验。若出现 protected 目录差异、目标行归一化不等、T166–T169 失败或第 19 项外部依赖证据，即可推翻当前结论。
+
+INDEPENDENT SCAN: PASS

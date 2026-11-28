@@ -214,6 +214,10 @@ function selectCriteria(check) {
 }
 
 function listCriteria() {
+  // v1.85 (P100 GATES-HYGIENE, OB-105): the hand-appended `base` row is gone. `base` is the
+  // section 6.1 four-gate combination executed only under `--all`, not a 6.3 criterion, so the
+  // enumeration (this table doubles as the unknown-id error table) now lists exactly the
+  // CRITERIA keys - the same set `--check` can select.
   const lines = ['criteria (id | label | DELIVERY_DIRECTIVE 6.3 label | status)'];
   for (const key of Object.keys(CRITERIA)) {
     const m = CRITERIA[key];
@@ -221,7 +225,6 @@ function listCriteria() {
       '  ' + key + ' | ' + m.label + ' | ' + (m.title || '') + ' | ' + (m.scripted ? 'scripted' : 'not scripted')
     );
   }
-  lines.push('  base | gofmt -l . / go build ./... / go vet ./... / go test ./... | section 6.1 | scripted');
   return lines.join('\n');
 }
 

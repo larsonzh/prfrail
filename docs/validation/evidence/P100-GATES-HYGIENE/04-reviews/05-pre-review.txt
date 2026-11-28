@@ -1,0 +1,35 @@
+P100 ⑤ 预审逐字原文归档（deep-reasoner + DeepSeek V4 Pro (deepseek)，2026-11-29）
+
+## Section A（审查范围）
+
+- `git diff --cached` 全量（15 路径：DD{,_EN}、REMAINING_SLICES{,_EN}、gate.js、selftest.js + 证据包 9 件）；
+- 证据件：`00-briefing.md`、`01-arch/01-arch-design.md`、`03-ruling-stop1.md`、`02-impl-report.md`、`04-reviews/03-test-report.txt`、`MANIFEST/SHA256SUMS`；
+- A/B 落盘件 `tmp/P100-GATES-HYGIENE/ab/`（ab-report.md、proof.md、capture.js、after/before/before-replay/gate-before）；
+- 独立复算：sha256 对照、DR-9/转义机械证明、编码/BOM、边界目录 diff、HEAD 检查。
+
+## Section B（发现）
+
+(no findings)——未发现新的 Medium+ 或需整改项。③ 的 3 项 Low 经我独立复算属实，但均属文本/设计偏差而非实现缺陷（见 D/⑧）。两处时序性观察（非缺陷）：② 报告自述「六文件/13 路径」，现索引为 15 路径（⑧ 打包步新增 MANIFEST+SHA256SUMS，SHA256SUMS 7/7 校验通过，MANIFEST 称两件元数据准确）；① 方案书 :2329 行号随 OB-148 插入漂至 :2330，方案书已声明「以 grep 实读为准」。
+
+## Section C（证据）
+
+1. 裁定五项：a. gate.js:291 错误分支 = `'unknown criterion id: …' + listCriteria()`，同源成立；diff 恰为 +4 注释/−1 base 行（2 hunks）；b. selftest 单 hunk 插入 60 行，T166–T169 四条，T165/T170 边界确认，810/810 与裁定一致；四条断言各自依赖独立 CLI 可观测（T169 为字节相等同源守护）；c. 附注行 CN/EN `\|` 转义，反转逐字节还原 HEAD（294/295、842/843），DR-9 行 pipe 4→6、去管道+空白 603/603 与 1086/1086 逐字节相等、插入点为单一 ` | | `（CN@518 / EN@803）、格4 置空、5 格==表头；d. OB-105 处置列「已处置（P100）/ Resolved」+ 三因齐备 + `GATES-G1A-COLUMN-COUNT` 指向，`OB-149` 全文 0 次；e. 头部/§0.3 新行（:132）v1.85、受影响在飞切片列、OB-148 行（:1268，四要素+不得作先例）、OB-105 翻转，CN/EN 逐句镜像。
+2. 零改动：`tools/gates/lib`、`testdata`、`internal`、`cmd`、`.github`（含 ci.yml）、`schemas`、CONTRACTS、ADR、workflows、G5-b/fixtures 的 staged/unstaged diff 均为空；selftest T1–T165 逐字未动（仅一处插入 hunk）。
+3. A/B：我的独立 sha256 复算——after vs before-replay 仅 `b5-list.txt`、`b5-check-base.stderr.txt` 不同（唯一有意变化面）；b1/b2/b3 + 18 份 b4 逐字节相同、exit 全 0；`gate-before/gate.js == HEAD`（sha 全等）；`--check=base` 双侧 exit 2、stdout 空。before-replay（原码×同一棵树）+ capture.js 直取 execFileSync buffer ⇒ 代码变量隔离成立。
+4. 机械证明：proof.md 14 条与我的独立复算一致；SHA256SUMS 7/7 校验通过。
+5. 双语/形状：numstat DD 5/3↔5/3、REM 23/1↔23/1 对称；§0.3 v1.85 行声明与实际变更 1:1 吻合（判据本体零改动/不改六域/G5-b 不动/不新增 ADR 均属实）；v1.85 行无过期字面量（用「OB-148 登记」「台账缺陷行」），ID 全部已声明。
+6. 边界/授权：HEAD=851fbe2 未变 ⇒ 片内无未授权 commit/push；`03-ruling-stop1.md` 六条裁定（用户 2026-11-29 原文）与落地五项 1:1 对应，可回溯 `00-briefing.md` §九四要素与停点 1 闸。
+7. 编码：四个 .md BOM+LF、两个 .js 无 BOM+LF、.txt 无 BOM+LF，均合规。
+
+## Section D（可证伪性审计）
+
+- T166–T169：每条断言有独立判定表达式与独立 CLI 可观测（T166 集合相等、T167 逐键 exit/stdout、T168 exit 2+枚举无 base 行、T169 双路径字节相等）；③ 的变异检验 M1/M2/M3（808/809/809）与静态分析推演一致 ⇒ 4/4 真可证伪。
+- DR-9/转义证明均为一阶可复算断言（去管道+空白相等、反转还原 HEAD、切点唯一）。
+
+## Section E（无法验证部分 + 推翻条件）
+
+- ③ 的 M1–M3 变异、SELFTEST 810/810、三作用域 TOTAL_FAIL=0 均系 ②/③ 自证（我未重跑：门禁会写 tmp/gates-cache，违反本审只读纪律）；用户裁定真伪仅能回溯归档件，无法核实对话原文。
+- 推翻条件：上述任一复跑转红、或 `git show HEAD` 与 gate-before 比对失配，即推翻 PASS。
+- ⑧ 项裁定（③ 的 3 项 Low）：均不需本片整改——Low-1/Low-2 为裁定/方案措辞偏差（真实不变量「去管道+空白相等」更强且已证明，切点 1 空操作因分隔符已存在，结果 5 格+格4 置空恰合裁定），已如实登记；Low-3 为联合断言设计说明，T166+T167+T169 联合钉死全契约，M2 已证独立可证伪。
+
+PRE-REVIEW: PASS

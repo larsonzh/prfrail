@@ -1,0 +1,21 @@
+P100 ③ 测试独立复核逐字归档（prfrail-tester + DeepSeek V4.1 Flash，2026-11-29）
+
+## 逐项实测结论（自取证，非转述）
+
+1. selftest — 通过：`PASS 810/810`；末尾编号断言序列为 `T165 → T166 → T167 → T168 → T169`，之后仅两个 `F1` 块 ⇒ 最后一条编号断言确为 T169。
+2. 断言可证伪性 — 通过（4/4 真可证伪）：T166（CLI `--list` stdout 解析集 vs `Object.keys(GATE.CRITERIA)`，独立表达式）；T167（逐键 `GATE.main(--check=<id>)` 的 code/stdout，独立 CLI 路径）；T168（`--check=base` 的 code + error 文本，独立 CLI 路径）；T169（错误分支枚举 vs `--list` stdout，两条 CLI 路径，同源守护型）。
+   变异检验（副本 `tmp/.../mut/`，未触工作区；已清理）：M1 = 把 `gate.js` 换回 `git show HEAD:` 版本 ⇒ `FAIL T166 :: list=19 keys=18 hasBase=true`、`FAIL T168 :: rows=20`，808/810；M2 = `selectCriteria` 跳过 `G7` ⇒ `FAIL T167 :: missed=["G7"]`，809/810；M3 = 错误分支表尾加换行 ⇒ `FAIL T169 :: enum=20 list=19`，809/810。
+3. A/B 独立复算 — 通过（`execFileSync` 直取 buffer，不经 PowerShell）：b1/b2/b3/`--list` 全部与 `ab/after/` 逐字节相同；`--check=base` exit 2、stdout 空（`e3b0c442`）、stderr 一致；id 集 `ids=18 keys=18 setEqual=true hasBase=false`，表头仍是 6.3 判据面。
+4. DR-9 机械证明 — 通过（前缀/后缀定位，无 LCS 歧义）：CN 518/158、EN 803/476 ⇒ 零删除、零重排，唯一一处插入：CN ` | | `（+5 字符）、EN `| | `（+4）；单元格 3→5，第 4 格为空，格1/格2 与 HEAD 逐字同；去管道+空白后 603/603、1086/1086 逐字节相等；插入点前 10 字后缀在 HEAD 行内出现 1 次。当前行单元格数 5，表头 5 列。
+5. 表格缺陷 A — 通过：CN/EN 附注行（HEAD 2328 → 现 2330），转义管道 0→1，活管道 4→3，单元格 3→2 == 表头 2 格，长度 +1；把该 `\|` 还原为 `|` 逐字节恢复 HEAD（差异仅此一处）。
+6. 三作用域 — 通过：`tree` / `index` / `ci` 均 `TOTAL_FAIL=0`、exit 0（ci 为本机观察口径）；`--all --scope=tree`（含 base）exit 0，4 条 `PASS base …` 记录俱在，说明 base 门禁未被误摘。
+7. v1.85 与 OB-105 — 通过：头部行 v1.85 与 §0.3 末行一致（CN/EN 皆 G1b=true）；OB-105 处置列 CN「已处置（P100，2026-11-29）」/ EN「Resolved (P100, 2026-11-29)」，三因齐备、`GATES-G1A-COLUMN-COUNT` 立片指向齐备；OB-148 顺延第 26 次行在位。四行单元格数均 == 表头。
+8. 边界 — 通过：`git status --porcelain` = 13 条（DD{,_EN}、REMAINING_SLICES{,_EN}、gate.js、selftest.js + 7 个证据件）；`internal cmd .github schemas testdata tools/gates/lib tools/gates/testdata CONTRACTS{,_EN}` 全空；`tools/` 下仅 `gate.js`/`selftest.js`；untracked = 0。selftest 改动集中在 8352–8408（既有 T1–T165 逐字未动）；gate.js `-1/+4`（仅 base 行摘除 + 4 行注释）。
+
+## 不一致（均为 Low，无 Medium+）
+
+- Low-1：`03-ruling-stop1.md` §3 与派单措辞「删尽 `|` 后逐字节相等」：实测仅删管道符并不相等（差 4/3 个空格，全部来自插入的 ` | | ` 分隔串）。真不变量是「去管道+空白后相等」（603/603、1086/1086），与 `proof.md` 原文一致。属措辞不精确，非实现缺陷。
+- Low-2：`01-arch-design.md` §B2 的「两处机械变换（cut1 后插 ` | `）」：实测 HEAD 该处已有单元格分隔符 ` | `，故 cut1 为空操作；② 只做了一处 ` | | ` 插入即达成裁定要求的 5 格，管道 4→6（+2）与 `proof.md` 一致、与计划文字不一致。结果符合裁定，登记为计划文本偏差。
+- Low-3：`tools/gates/selftest.js:8380` T167 迭代 `Object.keys(CRITERIA)` 而非 T166 解析出的 `listIds`；「每个被枚举 id 可选」这一命名属性依赖 T166 的集合等值联合成立（可独立证伪，已由 M2 证明）。
+
+TEST: PASS

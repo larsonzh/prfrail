@@ -8349,6 +8349,66 @@ async function runTests() {
     );
   }
 
+  // ---- T166-T169: the entry-point hygiene contract (v1.85, slice P100 GATES-HYGIENE,
+  // OB-105). `base` is the section 6.1 four-gate combination executed only under `--all`,
+  // NOT a 6.3 criterion: it may appear in neither the `--list` enumeration nor the
+  // unknown-id error table, and `--check=base` must stay a usage error.
+  {
+    const GATE = gateApi();
+    const criteriaKeys = Object.keys(GATE.CRITERIA);
+    const parseIds = (text) =>
+      text
+        .split('\n')
+        .slice(1)
+        .filter((l) => l.trim() !== '')
+        .map((l) => l.trim().split(' | ')[0].trim());
+    const listRes = await GATE.main(['node', 'gate', '--list']);
+    const listIds = listRes.code === 0 ? parseIds(String(listRes.stdout || '')) : [];
+    check(
+      'T166 `--list` enumerates exactly the CRITERIA keys and never `base`',
+      listRes.code === 0 &&
+        listIds.length === criteriaKeys.length &&
+        criteriaKeys.every((k) => listIds.indexOf(k) >= 0) &&
+        listIds.indexOf('base') < 0,
+      'code=' + listRes.code + ' list=' + listIds.length + ' keys=' + criteriaKeys.length +
+        ' hasBase=' + (listIds.indexOf('base') >= 0)
+    );
+
+    // T167: the enumeration must be a subset of the SELECTABLE set - the property OB-105 broke
+    // (`base` was enumerated yet exited 2). A verdict of 1 (FAIL) is legitimate here; only 2
+    // (usage error) means the id is not selectable.
+    const t167Missed = [];
+    for (const key of criteriaKeys) {
+      const r = await GATE.main(['node', 'gate', '--check=' + key]);
+      if (r.code === 2 || String(r.stdout || '').indexOf('check=' + key) < 0) t167Missed.push(key);
+    }
+    check(
+      'T167 every enumerated id is selectable through `--check=<id>` (no exit 2, header carries check=)',
+      t167Missed.length === 0,
+      'missed=' + JSON.stringify(t167Missed)
+    );
+
+    const baseRes = await GATE.main(['node', 'gate', '--check=base']);
+    const baseErr = String(baseRes.error || '');
+    const errEnum = baseErr.split('\n').slice(1).join('\n');
+    check(
+      'T168 `--check=base` is a usage error (exit 2, `unknown criterion id: base`) listing no base row',
+      baseRes.code === 2 &&
+        baseErr.indexOf('unknown criterion id: base') >= 0 &&
+        errEnum.split('\n').every((l) => l.trim().indexOf('base ') !== 0),
+      'code=' + baseRes.code + ' rows=' + errEnum.split('\n').length
+    );
+
+    // T169: the error table and the `--list` output must come from the same source. The two
+    // sides are produced by two INDEPENDENT CLI paths, so a future private copy of the table
+    // inside the error branch drifts them apart and this assertion goes red.
+    check(
+      'T169 the `--check=base` error enumeration equals the `--list` output byte for byte',
+      errEnum === String(listRes.stdout || ''),
+      'enum=' + errEnum.split('\n').length + ' list=' + String(listRes.stdout || '').split('\n').length
+    );
+  }
+
   // ---- F1: a stale mutation (no-op) must not silently weaken the suite.
   {
     const stale = MUTATION_LOG.filter((m) => !m.applied);

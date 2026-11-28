@@ -1,0 +1,51 @@
+P100 ⑦ 终审 r1 逐字原文归档（independent-reviewer + GPT-5.3-Codex (copilot)，2026-11-29）
+
+## Section A（审查范围）
+- 暂存差异主审六文件：
+[tools/gates/gate.js](tools/gates/gate.js), [tools/gates/selftest.js](tools/gates/selftest.js), [docs/DELIVERY_DIRECTIVE.md](docs/DELIVERY_DIRECTIVE.md), [docs/DELIVERY_DIRECTIVE_EN.md](docs/DELIVERY_DIRECTIVE_EN.md), [docs/t027/REMAINING_SLICES.md](docs/t027/REMAINING_SLICES.md), [docs/t027/REMAINING_SLICES_EN.md](docs/t027/REMAINING_SLICES_EN.md)。
+- 意图与证据主审：
+[docs/validation/evidence/P100-GATES-HYGIENE/00-briefing.md](docs/validation/evidence/P100-GATES-HYGIENE/00-briefing.md), [docs/validation/evidence/P100-GATES-HYGIENE/01-arch/01-arch-design.md](docs/validation/evidence/P100-GATES-HYGIENE/01-arch/01-arch-design.md), [docs/validation/evidence/P100-GATES-HYGIENE/02-impl-report.md](docs/validation/evidence/P100-GATES-HYGIENE/02-impl-report.md), [docs/validation/evidence/P100-GATES-HYGIENE/03-ruling-stop1.md](docs/validation/evidence/P100-GATES-HYGIENE/03-ruling-stop1.md), [docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/03-test-report.txt](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/03-test-report.txt), [docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/05-pre-review.txt](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/05-pre-review.txt), [docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/06-scan.txt](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/06-scan.txt)。
+- A/B 与机械证明主审：
+[tmp/P100-GATES-HYGIENE/ab/ab-report.md](tmp/P100-GATES-HYGIENE/ab/ab-report.md), [tmp/P100-GATES-HYGIENE/ab/proof.md](tmp/P100-GATES-HYGIENE/ab/proof.md)。
+- 现状对照位点主审：
+[docs/DELIVERY_DIRECTIVE.md#L640](docs/DELIVERY_DIRECTIVE.md#L640), [docs/DELIVERY_DIRECTIVE.md#L715](docs/DELIVERY_DIRECTIVE.md#L715), [docs/DELIVERY_DIRECTIVE.md#L1225](docs/DELIVERY_DIRECTIVE.md#L1225), [docs/DELIVERY_DIRECTIVE.md#L1268](docs/DELIVERY_DIRECTIVE.md#L1268), [tools/gates/lib](tools/gates/lib)。
+
+## Section B（发现：级别/位置/描述/依据；无则 (no findings)）
+(no findings)
+
+## Section C（证据）
+- OB-105 修复正确性成立：
+[tools/gates/gate.js#L216](tools/gates/gate.js#L216) 的枚举仅来自 CRITERIA；未知 id 错误表与 list 同源（[tools/gates/gate.js#L291](tools/gates/gate.js#L291)）；base 仍只在 all 路径执行（[tools/gates/gate.js#L284](tools/gates/gate.js#L284)）。
+- base 口径未丢失：
+§6.1 基础门禁文本未改（[docs/DELIVERY_DIRECTIVE.md#L640](docs/DELIVERY_DIRECTIVE.md#L640), [docs/DELIVERY_DIRECTIVE_EN.md#L640](docs/DELIVERY_DIRECTIVE_EN.md#L640)）；G1-a 文本锚点未改（[docs/DELIVERY_DIRECTIVE.md#L715](docs/DELIVERY_DIRECTIVE.md#L715), [docs/DELIVERY_DIRECTIVE_EN.md#L715](docs/DELIVERY_DIRECTIVE_EN.md#L715)）。
+- T168 合同钉住成立：
+[tools/gates/selftest.js#L8395](tools/gates/selftest.js#L8395) 明确要求 check=base 为 usage error（code=2）且错误枚举不含 base。
+- selftest 断言质量：
+T166-T169 四性质覆盖点完整（[tools/gates/selftest.js#L8352](tools/gates/selftest.js#L8352)）；③ 报告给出 810/810 与 M1/M2/M3 可证伪结果（[docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/03-test-report.txt#L5](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/03-test-report.txt#L5)）。
+- 表格修复保真成立：
+附注行仅单处转义差异，行级位点在 [docs/DELIVERY_DIRECTIVE.md#L2330](docs/DELIVERY_DIRECTIVE.md#L2330) 与 [docs/DELIVERY_DIRECTIVE_EN.md#L2330](docs/DELIVERY_DIRECTIVE_EN.md#L2330)；DR-9 已为五格且第 4 格为空（[docs/t027/REMAINING_SLICES.md#L2692](docs/t027/REMAINING_SLICES.md#L2692), [docs/t027/REMAINING_SLICES_EN.md#L2679](docs/t027/REMAINING_SLICES_EN.md#L2679)）。独立复算得到：pipe 4→6，去管道+空白后长度与字节一致（CN 603/603，EN 1086/1086）。
+- 版本包与台账一致：
+v1.85 行在 [docs/DELIVERY_DIRECTIVE.md#L132](docs/DELIVERY_DIRECTIVE.md#L132) 与 [docs/DELIVERY_DIRECTIVE_EN.md#L132](docs/DELIVERY_DIRECTIVE_EN.md#L132)；OB-105 处置翻转+三因+建议立片在 [docs/DELIVERY_DIRECTIVE.md#L1225](docs/DELIVERY_DIRECTIVE.md#L1225)；OB-148 四要素+不得作先例在 [docs/DELIVERY_DIRECTIVE.md#L1268](docs/DELIVERY_DIRECTIVE.md#L1268) 与 [docs/DELIVERY_DIRECTIVE_EN.md#L1268](docs/DELIVERY_DIRECTIVE_EN.md#L1268)。
+- 边界零改动成立：
+受保护边界 staged/unstaged 复查为空，且 [tools/gates/lib](tools/gates/lib) 无改动。
+- 证据链可复算成立：
+独立哈希复算 after vs before-replay 为 47/47 文件，仅差 b5-list 与 b5-check-base.stderr 两项；且 gate-before 与 HEAD 的 gate.js 完全同 hash，和当前 gate.js hash 不同，满足 before-replay 隔离代码变量主张。
+- ⑤⑥结论未被推翻，③ 的 3 Low 处置恰当：
+[docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/05-pre-review.txt](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/05-pre-review.txt) 与 [docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/06-scan.txt](docs/validation/evidence/P100-GATES-HYGIENE/04-reviews/06-scan.txt) 的核心断言均被独立复算支持；③ 的 Low-1/2 属措辞偏差、Low-3 属联合断言设计说明，不构成功能回归。
+
+## Section D（可证伪性审计）
+- T166 可证伪：若 list 出现 base 或缺任一 CRITERIA 键，立即失败。
+- T167 可证伪：任一可枚举 id 出现 exit 2 或缺 check= 头，立即失败。
+- T168 可证伪：check=base 若非 code=2、或错误表含 base 行，立即失败。
+- T169 可证伪：error 枚举与 list 只要字节不等，立即失败。
+- 表格保真可证伪：DR-9 行只要不是五格且第 4 格为空、或归一化后字节不等，即失败；附注行只要无法反转回 HEAD，即失败。
+
+## Section E（无法验证部分 + 推翻条件）
+- 无法验证部分：
+仓外脚本是否硬依赖旧 19 项 list 输出，仓内无法穷举。仓内搜索未发现代码消费方（仅文档叙述与 gate/selftest 自身）。
+- 风险评估：
+级别 Low（仓内）/ Unknown（仓外）。依据是仓内无解析消费者，且导出面未变（仍导出 listCriteria），变更仅在输出内容。
+- 推翻条件：
+任一条件成立即推翻本次 PASS：1) 重新运行 selftest 非 810/810；2) after vs before-replay 出现第 3 个差异文件；3) 受保护边界出现任何非零改动；4) 发现仓外调用方把 list 第 19 项 base 当硬契约。
+
+FINAL REVIEW: PASS
