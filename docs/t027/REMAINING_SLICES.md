@@ -2676,6 +2676,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | **DR-16** | 生产：`internal/evidence/bounddir_windows.go`（**本片 P84 主提交 `d597f1e` 引入的 CI 确定性红**） | windows 腿 `Test` 步骤确定性红：attempt 1 与 attempt 2（`gh run rerun --failed`）**26/26 逐条相同** ⇒ 确定性缺陷、非 flake；根因 = R-2（文件叶缺失 `FILE_SYNCHRONOUS_IO_NONALERT` ⇒ go1.22.12 工具链不可读）+ R-1（`%TEMP%` 8.3 短名 `RUNNER~1` vs 句柄长名 `runneradmin` Ordinal 误拒） | 首跑 run `44877224368`（head `d597f1e`）windows 腿红、ubuntu 腿绿；attempt 2 复跑同面红 | **本片修复**（提交 `32bf234`：R-2 + R-1 + 48 位记录号 + 判别用例，2 文件 +1014/−2）；修复后 run `44926215282` 双腿绿；不阻断 P84 部分闭合（修复已并入主提交后续修复） |
 | **DR-18** | 测试：`internal/evidence` 的 `TestP86UncShareRootProductionEntry`（**本片 P86 新增**） | 守卫轮首跑 run `44965434402` 的 windows 腿**确定性红**：`p86_bounddir_unc_test.go:217: a CI host must derive the trailing-separator spelling … got "\\\\localhost\\P86UNC…"`（CI 宿主 `GetFinalPathNameByHandle` 返回**无尾分隔符**的共享根拼写，夹具误假定带尾分隔符）；ubuntu 腿 success；非 flake | 单次 CI 红（run `44965434402`，head `a5ef122`）；本机该用例 SKIP（非提权），故只在 CI 显形 | **本片修复**：夹具按句柄实际拼写取另一侧拼写作为存储目标（带尾 ⇒ 目标无尾；无尾 ⇒ 目标带尾），两种宿主形态都进入 N13 等值分支；修复轮 CI 见 §11.2；不阻断本片结论 |
 | **DR-17** | 测试：`internal/console` 的 `TestP84T5h4C7HistoryDepthIsFailClosed`（**本片 P84 新增**） | go1.22.12 全量首次运行中因 lease 文件重命名 `Access is denied` 失败一次；隔离复跑 3/3 PASS、全量第二次 15/15 ok、CI 两腿 `base go test ./... :: ok=15 FAIL=0` 均绿 ⇒ 疑为本机环境（AV/IO 时序）抖动 | 本机单次观测，无 CI 红 | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P84；若再现同一断言串即重开 |
+| **DR-19** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree`（docs-only 提交触发，非本片引入） | `agent_runner_run_test.go:280: unparseable pid "": EOF`（0.88s 快速失败）；同提交 ubuntu 腿 Test 与 Gates 均绿 ⇒ 疑为时序抖动（同 DR-7 / DR-13 口径） | run `46180843607`（head `8c7663a`）attempt 1 windows 腿 `Test` 红、attempt 2（`gh run rerun --failed`）双腿绿且该测试未再现、终态 `success` | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 v83 快照闭环；**观察中**：若再现同一断言串即重开 / 升格为独立修复片 |
 
 > 本表只登记**已观测到证据**的缺陷；DR-1 见 `DEV_PLAN.md` 的 B1 段与 `docs/validation/t027-b1-candidate-live-discovery.md`（产品缺陷，属生产行为变更，需独立切片）。
 
@@ -2693,6 +2694,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | DR-9 | `TestAgentRunnerAssemblyFullChain` | `37070276731`（`68a1ef0`） | 本片修复后随同一批重跑 CI（见完成记录） | T027-ASSEMBLY-MIN（本片） |
 | DR-16 | bounddir windows CI 确定性红（R-2 / R-1） | `44877224368`（`d597f1e`） | 修复后 `44926215282` 双腿绿 | P84 BOUNDDIR-RESIDUAL |
 | DR-17 | `TestP84T5h4C7HistoryDepthIsFailClosed` | 无（本机单次观测） | 隔离复跑 3/3 绿 | P84 BOUNDDIR-RESIDUAL |
+| DR-19 | `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree` | `46180843607`（`8c7663a`）attempt 1 | attempt 2 双腿绿 | v83 快照 |
 
 > **修复后延续口径（2026-09-22）**：本表**只登记“首跑红”事件**；DR-FIX 切片后三次连续 push **首跑双腿绿**（逐条包级证据见 `docs/validation/dr-fix-enforcement-proxy.md` §5.2）⇒ **未新增行**。**边界③即时生效**：此后同包任何 flake **不再计入本表**，而是“**修复失败**”的证据，**必须单独登记**。
 
