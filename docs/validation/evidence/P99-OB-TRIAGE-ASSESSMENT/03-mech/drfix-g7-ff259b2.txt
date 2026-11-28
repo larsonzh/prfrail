@@ -1,0 +1,9 @@
+# exit=0
+GATE REPORT scope=range:ff259b2^..ff259b2 repo=D:\LZProjects\prfrail changed=2 check=G7
+INFO  G7-a artifacts block present :: no changed report in scope
+INFO  G7-b artifact path/disposition resolvable :: no changed report in scope
+INFO  G7-c finding row disposition cell :: no changed report in scope
+INFO  G7-d stopped state marked incomplete :: no changed report in scope
+INFO  G7-e verdict line closed set :: no changed report in scope
+INFO  G7-f sixstage transcript contract :: no changed report in scope
+TOTAL_FAIL=0

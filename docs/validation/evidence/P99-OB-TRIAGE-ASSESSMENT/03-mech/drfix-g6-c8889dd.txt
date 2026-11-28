@@ -1,0 +1,3 @@
+# exit=2
+
+gate.js: language tag missing in the header of docs/DELIVERY_DIRECTIVE.md: declare `lang:zh` or `lang:en` inside the header window (implementation constant LANG_HEADER_WINDOW)

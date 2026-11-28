@@ -1,0 +1,10 @@
+# exit=1
+GATE REPORT scope=range:1b01115^..1b01115 repo=D:\LZProjects\prfrail changed=3 check=G7
+FAIL  G7-a artifacts block present :: docs/validation/dr-fix-enforcement-proxy.md missing ```artifacts block | docs/validation/dr-fix-enforcement-proxy_EN.md missing ```artifacts block
+PASS  G7-b artifact path/disposition resolvable :: 0 artifact row(s) OK (repo check: git cat-file -e <endpoint>:<path>)
+PASS  G7-c finding row disposition cell :: 0 changed finding row(s) with disposition
+PASS  G7-d stopped state marked incomplete :: no stopped-state row missing the incomplete mark
+PASS  G7-e verdict line closed set :: every verdict line on added report lines is inside the 4.1 closed set (scanned 451)
+FAIL  G7-f sixstage transcript contract :: docs/validation/dr-fix-enforcement-proxy.md names `INDEPENDENT SCAN` but carries no ```sixstage fence | docs/validation/dr-fix-enforcement-proxy_EN.md names `INDEPENDENT SCAN` but carries no ```sixstage fence
+TOTAL_FAIL=2
+

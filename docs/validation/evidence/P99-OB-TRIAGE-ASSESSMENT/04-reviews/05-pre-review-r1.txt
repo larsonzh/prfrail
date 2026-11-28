@@ -1,0 +1,35 @@
+P99 ⑤ 预审 r1 逐字原文归档（deep-reasoner + DeepSeek V4 Pro (deepseek)，2026-11-29）
+
+## Section A
+
+审查范围（只读，来源＝主控落盘文件）：
+- `docs/DELIVERY_DIRECTIVE.md` 与 `_EN`：头 v1.84（CN/EN 均 :3）、§0.3 v1.84 行（:131）、§12.4 七行翻转 + OB-10 注记 + OB-147、§12.5（未动）；
+- `docs/t027/REMAINING_SLICES.md`（:2634）与 `_EN`（:2621）P99 段（⬜→🔄）；
+- `docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/`：00-briefing、01-arch/01-arch-assessment、03-mech 10 件、input-list、freedom-list、MANIFEST。
+
+## Section B
+
+- **M-1** §0.3 v1.84 ④（CN:131 / EN:131）声称「OB-14 处置列追加『复评已执行』结论（见 `dr-fix-reassessment{,_EN}.md`）」：当前变更集内 OB-14 行（CN:1125 / EN:1125）**未追加**，且 `docs/validation/dr-fix-reassessment{,_EN}.md` **不存在**（全仓检索 0 命中）。与停点 1 裁定 C「复评结论待 ⑦ 后追加」矛盾，属日志声称已改而正文无内容（OB-32/C1 类；G6-7 只查 OB ID，抓不住文件名声明）。
+- **M-2** v1.84 ③（CN:131）声称「对 `ff259b2` / `9f68a52` / `1b01115` 各跑 G6/G7」：03-mech 实为 **5 提交×2=10 件**；`9f68a52`、`c8889dd` 的 G6 为语言声明缺失 UsageError（无判定），`d6592e9`、`c8889dd` 在 ③ 与 01-arch C（「三提交、父子链完整」）中均未列出；UsageError 情形未在准则侧如实呈现（仅证据包 stdout 原文如实）。另：G6 三可跑提交 `TOTAL_FAIL=0`（A1 台账元数据类**无判红证据**）、G7 在 `d6592e9`/`1b01115` 判红 2 条（G7-a/G7-f，C1 类）⇒ 01-arch 预设「2 条均判红 ⇒ 4/5 达标」与读数不符，**仅 C1 被机械坐实**；须如实并入 ⑦ 终审输入（判定主体=⑦）。
+- **L-1** OB-87 注记（CN:1206 / EN:1206）指向「§12.5 的『⑤ 位成本口径』缺口行」：§12.5 CN/EN **均无此行**；「未落…归入候选」自承未落，但指针悬空，建议改为「未登记的候选缺口」措辞。
+- **L-2** 两件 UsageError 捕获件（drfix-g6-{9f68a52,c8889dd}.txt）仅存错误消息，**未记录退出码与 GATE REPORT 行**；裁定明言 exit 2，证据包内无退出码机械读数。
+
+## Section C
+
+- M-1：DD CN:131「④ OB-14 处置列追加…`dr-fix-reassessment{,_EN}.md`」；DD CN:1125 OB-14 处置列仍仅 2026-09-23 裁决文本；停点 1 裁定 C（本轮任务包原文）；报告对检索 0 命中。
+- M-2：DD CN:131 ③；MANIFEST 的 03-mech 10 件清单；`drfix-g6-9f68a52.txt`/`drfix-g6-c8889dd.txt` 全文 =「gate.js: language tag missing in the header of docs/DELIVERY_DIRECTIVE.md…」；`drfix-g6-{ff259b2,d6592e9,1b01115}.txt` 均 `TOTAL_FAIL=0`；`drfix-g7-{d6592e9,1b01115}.txt` 均 `TOTAL_FAIL=2`（G7-a artifacts 块缺失 + G7-f sixstage 缺失）；01-arch C「三提交已验证在库…父子链完整」。
+- L-1：CN:1206 OB-87 处置列末句「残余注记 = §12.5 的『⑤ 位成本口径』缺口行未落」；§12.5 区 grep 零命中。
+- L-2：同上两 txt 文件（无 exit/TOTAL_FAIL/GATE REPORT 行）。
+
+## Section D
+
+每条判断均可机械复核：① M-1 = 读 DD :131 与 :1125 + 文件名检索，若变更集内出现 OB-14 追加或报告对则推翻；② M-2 = 03-mech 目录 10 件文件名与各文件 `TOTAL_FAIL`/首行文本逐一对应，若 ③ 改写为 5 提交并明示 UsageError 则闭合；③ L-1 = §12.5 全文检索该行名；④ L-2 = 两文件字节是否含退出码行。边界面（无规则条文/判据实现改动、16 维持行未动）为抽样核验，完整判定依赖 `git diff --cached`（本审查纪律禁执行命令，未执行）。
+
+## Section E
+
+- 无法验证：暂存变更集全量边界与「SELFTEST 806/806 不变」——仅按审查对象文件面判定（未触 `tools/gates/**`/判据条文）；推翻条件 = 实际暂存集含上述文件改动。
+- 停点 1 裁定原文归档件当前未见于证据包（清单无裁定回执文件）；对 ⑤ 可回溯（本轮任务包含原文），但 ⑦ 输入包/报告须附原文，否则触发 §4.2.1 第 7 条。
+- DR-FIX 真实提交链（3 vs 5）在只读面无法定论，需 git 实读。
+- 正面核实：七翻转均引用落地报告/实读锚点且已逐一命中（dr-fix-enforcement-proxy §3.2；gates-g4b-cache 压降 89.46%；contracts-quota-align / agentrunner-prod-patch 报告在库；CONTRACTS :214 段与 :263 段实读相符）；OB-104 以 §12.5 两行（CN/EN :1297/:1299）为准 ✓；OB-10 注记 G7-d 有落点、② 残余如实 ✓；OB-147 观察中 ✓；CN/EN 行号同位、状态词闭集、v1.84 声明的 8 个 OB 号均在 §12.4 ✓；REMAINING_SLICES 双语翻转 ✓。
+
+`PRE-REVIEW: FINDINGS`

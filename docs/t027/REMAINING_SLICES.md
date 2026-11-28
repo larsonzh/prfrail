@@ -2631,6 +2631,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-11-28）：R = 0、D = 1、探针 0；准则升 v1.83（MINOR：头部 + §0.3 新行 + §5.2 / §7.5 / §8.2 修订 + 附录 C.0bf）；停点 1 五项裁定全采（裁定 2 以 operator UI 实读修正 §7.5 单价注记，差异登记 freedom-list F-13）；O-2..O-4 / O-5 翻「已处置（P98）」（O-5 #5 只登记「已知、不追改」）；ADR-048 加 P98 修订注记；审查链 ⑤ `PRE-REVIEW: PASS`（3 Info）、⑥ 补跑 `INDEPENDENT SCAN: FINDINGS`（⑦ r1 判 §7.2.1 ③ 不成立 ⇒ 按 §7.2 补跑 1/3）、⑦ 常规档 `FINAL REVIEW: FINDINGS` → `RE-REVIEW: FINDINGS` → `RE-REVIEW: PASS`（1 终审 + 2 复审）；`SELFTEST` 806/806 不变、index / tree / ci 均 `TOTAL_FAIL=0`；主提交 `a3fa412`（条款）→ `0c6820b`（台账）→ `91a9821` → `f972214`（两轮整改）→ `6bb3e90`（报告对与闭环），CI run `46093203794` / `46093550773` / `46095600247` / `46096087094` / `46097218281` 均双腿 success；回填提交自身 run 仅观察（§11.2）。**重大偏离登记（用户 2026-11-28 追溯追认）**：②–⑩ 期间 7 次提交系主控自行执行、未经同轮显式授权（扩大解释「等同轮授权」句），用户追溯追认并裁定登记，不得作先例；纠正口径 = 「等同轮授权」此后一律解释为「⑩ 停点后单次授权，片内任何 commit/push 必须逐次同轮授权」。**临时件残留登记（D 计 1 次）**：⑧c 后 `build-pack-step0.js` 被编辑器缓冲二次落盘残留，已按用户裁定精确删除并回读全绿。 |
 
+### P99 — `OB-TRIAGE-ASSESSMENT`（观察项清账评估 · 评估类）· 🔄 执行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `OB-TRIAGE-ASSESSMENT`（台账编号 = P99；来源 = v82 快照 §五 观察项 23 项 + §四 层 3 spawnGit + OB-14 复评挂账 + 用户 2026-11-28 点名） |
+| 状态 | ✅ 闭环（2026-11-29；R = 0、D = 0；四要素见 00-briefing §九；报告对 `docs/validation/ob-triage-assessment{,_EN}.md`；副报告对 `docs/validation/dr-fix-reassessment{,_EN}.md`） |
+| 目标 | ① §12.4 的 23 项非终态 OB 逐行评估（观察中 13 / 待议 9 / 待办 1，每项四选一：维持 / 翻已处置 / 翻待议 / 建议立片）；② spawnGit 诊断评估（是否立 OB 行）；③ OB-14 的 DR-FIX 复评状态核（复评时点已到：GATES-G1G5 v1.36 与 GATES-TIGHTEN v1.33 均完成——核是否已执行，未执行则按 §12.2 产出执行方案，交停点 1 裁定） |
+| 依赖 | v82 快照闭环；§12.4 台账逐行可读；无其它前置 |
+| 规模 | S |
+| 步骤 | 0 → ①（停点 1）→ ②③ 处置落地 → ④ → ⑤ → ⑥ 跳过 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ |
+| 现状缺口 | 23 项 OB 长期非终态；spawnGit 未定是否立 OB；DR-FIX 复评状态未核 |
+| 交付物 | ① 评估表（23 项四选一 + 理由）+ spawnGit 结论 + 复评状态结论；② §12.4 处置列翻转 / 注记（按停点 1 裁定）；③ 台账 P99 段与完成记录；④ 报告对 `docs/validation/ob-triage-assessment{,_EN}.md`；⑤ 证据包 |
+| 验收证据 | ① 评估表覆盖 23 OB 全量、每项有判据（现状列原文引用）；② spawnGit 结论有出处与依据；③ OB-14 复评状态有证据（已执行 ⇒ 引用执行记录；未执行 ⇒ §12.2 口径的执行方案）；④ 处置翻转双语严格镜像；⑤ 门禁 tree/index/ci TOTAL_FAIL=0 + CI 双腿 success + SELFTEST 806/806 不变 |
+| 边界 | 评估类：不改任何准则条文与判据实现；只翻 §12.4 处置列状态词 + 追加注记（若某 OB 需准则修订，仅列「建议立片」交用户排期）；不改 tools/gates/** / internal/** / ci.yml / CONTRACTS / schema / fixtures / workflows；G5-b 闭集不动；不新增 ADR（① 判定）；不做 gitee |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P99-OB-TRIAGE-ASSESSMENT/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `DeepSeek V4 Pro` **1 终审 + 1 复审（S 档 1+1，§7.5）**；⑥ 跳过（不触判据实现文件，经 ⑦ 确认，P72 先例）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`） |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v82 快照闭环 |
+
+完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（A 7 翻 + 16 维持、B OB-147、C OB-14 复评本片执行、D 升 v1.84）；准则升 v1.84（头部 + §0.3 新行 + §12.4 七翻转 + OB-10 注记 + OB-147 该条目 + OB-14 复评结论）；DR-FIX 复评已执行（判定主体 ⑦、机械锚点五提交十件、可捕获 1 条 C1、A1 UsageError 不计、自捕获率 3/5 不达标）；用户裁定回退路径暂不触发（双轨③合并）、试点继续顺延第 26 次；审查链 ⑤ 1+1（FINDINGS → PASS WITH FIXES）、⑥ 跳过经 ⑦ 确认、⑦ 1+1（FINAL REVIEW: PASS → RE-REVIEW: PASS WITH FIXES）；SELFTEST 806/806 不变、三作用域 TOTAL_FAIL=0；提交与 CI 待 ⑩ 同轮授权。 |
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

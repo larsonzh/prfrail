@@ -1,0 +1,11 @@
+# exit=0
+GATE REPORT scope=range:d6592e9^..d6592e9 repo=D:\LZProjects\prfrail changed=4 check=G6
+PASS  G6-1 status tense :: no pending/completion conflict on added lines (scanned 56) whitelist-source=endpoint:d6592e9
+PASS  G6-2 cost clause :: no realized cost clause on added lines (scanned 56) whitelist-source=endpoint:d6592e9
+PASS  G6-3 run-id format :: no malformed run id on added lines (scanned 56) whitelist-source=endpoint:d6592e9
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 56) whitelist-source=endpoint:d6592e9
+PASS  G6-5 section-reference resolution :: no unresolved section reference on added ledger/changelog lines (scanned 0, refs 0) whitelist-source=endpoint:d6592e9
+PASS  G6-6 ledger status closed set :: every added ledger row opens with a closed-set status word (scanned 0) whitelist-source=endpoint:d6592e9
+PASS  G6-7 declaration/ledger reconciliation :: every declared ID on an added section 0.3 line exists in the 12.4 / appendix-C ledger (scanned 0, declarations 0) whitelist-source=endpoint:d6592e9
+PASS  G6-8 DR number uniqueness and membership :: registered DR set {1,2,3,4,5,8,10}; no DR collision or dangling reference on added lines (scanned 56, refs 0) whitelist-source=endpoint:d6592e9
+TOTAL_FAIL=0
