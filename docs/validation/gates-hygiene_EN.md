@@ -25,7 +25,7 @@
 | ⑦ Final review | `independent-reviewer` + `GPT-5.3-Codex` | Done | `FINAL REVIEW: PASS` (0 findings, no re-review) |
 | ⑧a Report | Lead | Done | this report pair |
 | ⑨ Verify | Lead | Done | three scopes + SELFTEST, see §5 |
-| ⑧b / ⑧c / ⑩ | Lead | see §9 | commit and push wait for ⑩ |
+| ⑧b / ⑧c / ⑩ | Lead | Done | commit `41c4eaa` pushed to origin; CI both legs success |
 
 ## 3. Three deliverables and results
 
@@ -67,6 +67,7 @@
 | Table fidelity | footnote line reverses to HEAD byte for byte; DR-9 gives 603/603 and 1086/1086 after removing pipes and whitespace | in-slice script (removed at ⑧c, recomputable caliber) |
 | Bilingual delta symmetry | DD 5/3 and 5/3; REM 23/1 and 23/1 | `git diff --cached --numstat` |
 | A/B sole difference surface | after vs before-replay differ in `b5-list.txt` and `b5-check-base.stderr.txt` only | hash comparison under `05-ab/` (scripts archived alongside) |
+| CI both legs | `success`; both legs `SELFTEST: PASS 810/810`, `changed=25`, `TOTAL_FAIL=0` | run `46198884143` (head `41c4eaa`) |
 
 ## 6. Raw review verdicts
 
@@ -122,7 +123,7 @@ INDEPENDENT SCAN: PASS
 
 - No change to criterion bodies (`tools/gates/lib/**`), `internal/**`, `ci.yml`, CONTRACTS, schema, fixtures, workflows, the G5-b closed set or the ADR register.
 - No OB-149 opened; no other non-terminal OB advanced; the 27th pilot deferral is left to the next slice's step 0.
-- No commit and no push executed (awaiting same-turn authorization at ⑩; origin only, never gitee).
+- gitee untouched; the readings for commit `41c4eaa` and CI run `46198884143` are in §2 and §5.
 
 ## 10. artifacts
 

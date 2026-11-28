@@ -25,7 +25,7 @@
 | ⑦ 终审 | `independent-reviewer` + `GPT-5.3-Codex` | 完成 | `FINAL REVIEW: PASS`（0 发现，未触发复审） |
 | ⑧a 报告 | 主控 | 完成 | 本报告对 |
 | ⑨ 验证 | 主控 | 完成 | 三作用域 + SELFTEST，见 §5 |
-| ⑧b / ⑧c / ⑩ | 主控 | 见 §9 | 提交与推送留待 ⑩ 执行 |
+| ⑧b / ⑧c / ⑩ | 主控 | 完成 | 提交 `41c4eaa` 已推 origin；CI 双腿 success |
 
 ## 3. 三项交付与结果
 
@@ -67,6 +67,7 @@
 | 表格保真 | 附注行反转后与 HEAD 逐字节相同；DR-9 去管道与空白后 603/603、1086/1086 | 片内脚本（⑧c 清除，口径可复算） |
 | 双语增量对称 | DD 5/3 与 5/3；REM 23/1 与 23/1 | `git diff --cached --numstat` |
 | A/B 唯一差异面 | after 与 before-replay 仅 `b5-list.txt` 与 `b5-check-base.stderr.txt` | `05-ab/` 哈希对照（脚本同目录归档） |
+| CI 双腿 | `success`；两腿 `SELFTEST: PASS 810/810`、`changed=25`、`TOTAL_FAIL=0` | run `46198884143`（head `41c4eaa`） |
 
 ## 6. 审查结论原文
 
@@ -122,7 +123,7 @@ INDEPENDENT SCAN: PASS
 
 - 未改判据本体（`tools/gates/lib/**`）、`internal/**`、`ci.yml`、CONTRACTS、schema、fixtures、workflows、G5-b 闭集与 ADR 登记。
 - 未新增 OB-149；未推进其余非终态 OB 的处置；试点第 27 次顺延待下一片步骤 0 登记。
-- 提交与推送均未执行（等 ⑩ 同轮授权；仅 origin，禁 gitee）。
+- 未推 gitee；提交 `41c4eaa` 与 CI run `46198884143` 的读数见 §2 与 §5。
 
 ## 10. artifacts
 
