@@ -120,3 +120,9 @@ docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/SHA256SUMS.txt	repo
 docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/freedom-list.md	repo
 docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/input-list.md	repo
 ```
+
+## 10. Commit and CI
+
+- Commit: `f498943` (`docs: close the P99 OB triage assessment and land v1.84`, 30 files +1018/-20), pushed to `origin/main` (SSH, `d75987c..f498943`; no gitee).
+- CI: run `46174278598` (head `f498943`) succeeded on both legs; both legs `SELFTEST: PASS 806/806`, `GATE REPORT scope=ci changed=30`, `TOTAL_FAIL=0`.
+- This section was added by a docs-only commit after the CI turned green (section 11.2); that backfill commit's own CI run is observation-only.

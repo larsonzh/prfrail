@@ -120,3 +120,9 @@ docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/SHA256SUMS.txt	repo
 docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/freedom-list.md	repo
 docs/validation/evidence/P99-OB-TRIAGE-ASSESSMENT/input-list.md	repo
 ```
+
+## 10. 提交与 CI
+
+- 提交：`f498943`（`docs: close the P99 OB triage assessment and land v1.84`，三十个文件 +1018/−20），推 `origin/main`（SSH，`d75987c..f498943`；未推 gitee）。
+- CI：run `46174278598`（head `f498943`）双腿 success；两腿 `SELFTEST: PASS 806/806`、`GATE REPORT scope=ci changed=30`、`TOTAL_FAIL=0`。
+- 本节由 CI 双绿后的 docs-only 提交补入（§11.2）；该回填提交自身的 CI run 只作观察记录。

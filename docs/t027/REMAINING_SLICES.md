@@ -2653,7 +2653,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ⑦ = `DeepSeek V4 Pro` **1 终审 + 1 复审（S 档 1+1，§7.5）**；⑥ 跳过（不触判据实现文件，经 ⑦ 确认，P72 先例）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`） |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v82 快照闭环 |
 
-完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（A 7 翻 + 16 维持、B OB-147、C OB-14 复评本片执行、D 升 v1.84）；准则升 v1.84（头部 + §0.3 新行 + §12.4 七翻转 + OB-10 注记 + OB-147 该条目 + OB-14 复评结论）；DR-FIX 复评已执行（判定主体 ⑦、机械锚点五提交十件、可捕获 1 条 C1、A1 UsageError 不计、自捕获率 3/5 不达标）；用户裁定回退路径暂不触发（双轨③合并）、试点继续顺延第 26 次；审查链 ⑤ 1+1（FINDINGS → PASS WITH FIXES）、⑥ 跳过经 ⑦ 确认、⑦ 1+1（FINAL REVIEW: PASS → RE-REVIEW: PASS WITH FIXES）；SELFTEST 806/806 不变、三作用域 TOTAL_FAIL=0；提交与 CI 待 ⑩ 同轮授权。 |
+完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（A 7 翻 + 16 维持、B OB-147、C OB-14 复评本片执行、D 升 v1.84）；准则升 v1.84（头部 + §0.3 新行 + §12.4 七翻转 + OB-10 注记 + OB-147 该条目 + OB-14 复评结论）；DR-FIX 复评已执行（判定主体 ⑦、机械锚点五提交十件、可捕获 1 条 C1、A1 UsageError 不计、自捕获率 3/5 不达标）；用户裁定回退路径暂不触发（双轨③合并）、试点继续顺延第 26 次；审查链 ⑤ 1+1（FINDINGS → PASS WITH FIXES）、⑥ 跳过经 ⑦ 确认、⑦ 1+1（FINAL REVIEW: PASS → RE-REVIEW: PASS WITH FIXES）；SELFTEST 806/806 不变、三作用域 TOTAL_FAIL=0；主提交 `f498943`（三十个文件）CI run `46174278598` 双腿 success（两腿 `SELFTEST: PASS 806/806`、`changed=30`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。 |
 
 ## 已知缺陷（后续切片前处理）
 
