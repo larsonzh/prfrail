@@ -2679,12 +2679,12 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-11-29）：R = 0、D = 0、探针 0；三项交付落地（OB-105 修复：`--list` 摘除 base 行使自述与行为一致；表格两处结构缺陷修复：附注行管道转义 + DR-9 补足五格且证据格为空、内容逐字保全；G1-a 覆盖盲区评估成立，三因登记于 OB-105 处置列同格注记并给出建议立片 `GATES-G1A-COLUMN-COUNT`，不立 OB-149）；步骤 0 完成 OB-148 登记（顺延第 26 次）；准则升 v1.85（头部 + §0.3 新行 + OB-105 处置翻转与三因注记 + OB-148 条目）；审查链 ⑤ PASS（0 发现）/ ⑥ PASS（0 发现）/ ⑦ 首轮终审 PASS（0 发现，未触发复审）；SELFTEST 806 → 810、三作用域 TOTAL_FAIL=0；报告对 `docs/validation/gates-hygiene{,_EN}.md`（六形状全等）；主提交 `41c4eaa` CI run `46198884143` 双腿 success（两腿 `SELFTEST: PASS 810/810`、`changed=25`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。
 
-### P101 — `DIRECTIVE-OB53-OB135-SWEEP`（治理合并 · 治理片）· 🔄 执行中
+### P101 — `DIRECTIVE-OB53-OB135-SWEEP`（治理合并 · 治理片）· ✅ 闭环
 
 | 字段 | 内容 |
 |---|---|
 | 标识 | `DIRECTIVE-OB53-OB135-SWEEP`（台账编号 = P101；来源 = v84 快照 §五 OB-53 / OB-135 + 顾问 S2 前排片合并方案 + 用户 2026-11-29 点名） |
-| 状态 | 🔄 执行中（步骤 0 起跑） |
+| 状态 | ✅ 闭环（2026-11-29；完成记录见段末） |
 | 目标 | ① OB-53 两项：成本上限重估（§5.2 / §7.5）+ `model:"auto"` 透传禁令（§2.4；`internal/adapters/ai_probe_copilot.go` 现原样透传）；② OB-135：§5.1 同命令建删特例排除域是否放宽（两案对照）；③ 步骤 0 登记 OB-149（顺延第 27 次） |
 | 依赖 | v84 快照闭环；§12.4 的 OB-53 条目与 OB-135 条目；P98 / P91 治理片先例；无其它前置 |
 | 规模 | M |
@@ -2700,6 +2700,8 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/`（⑧c 前只增不删） |
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` 治理片档 1 终审 + 3 复审（1+3，§7.5）；⑥ = 视停点 1 裁定（涉 internal/** / schema ⇒ `MAI Code 2 Flash (copilot)` 必做 1 轮；纯文档 ⇒ 跳过经 ⑦ 确认）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`）；主控 = Flash High（用户裁定，不得作先例） |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v84 快照闭环 |
+
+完成记录（2026-11-29）：R = 0、D = 1（§5.1 仓库外临时件，用户 2026-11-29 裁定按自愈档接受并登记缺口）、探针 0；停点 1 四项裁定全采（a 数值零改动、b C 收窄版、c 不放宽、d v1.86 MINOR）；落地 §2.4 禁令段（含 host-auth 语义变更与执行边界）、executor `--model` fail-closed、CONTRACTS 对一句、OB-53 / OB-135 翻「已处置」、OB-149 第 27 次、OB-150 待议、附录 C.0bg；审查链 ③ `TEST: PASS`（Low 4，变异可证伪）、⑤ `PRE-REVIEW: PASS WITH FIXES`（Low 6，0 Medium+）、⑥ 2/3（r1 `FINDINGS` Medium 2 → 原位整改 → r2 `PASS`）、⑦ 2/4（终审 `PASS` 0 发现 + ⑧b 后定向复审 `RE-REVIEW: PASS`）；`SELFTEST` 810/810 不变、三作用域 `TOTAL_FAIL=0`；主提交 `fbd7812` CI run `46262629280` 双腿 success（两腿 `SELFTEST: PASS 810/810`、`changed=28`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。
 
 ## 已知缺陷（后续切片前处理）
 

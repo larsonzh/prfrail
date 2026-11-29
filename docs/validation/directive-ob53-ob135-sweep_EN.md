@@ -140,7 +140,13 @@ INDEPENDENT SCAN: PASS
 - No real CLI run, no `-Run` of the standalone PS probes, and no verification of an operator UI reading or remote legs.
 - No commit / push executed; gitee untouched.
 
-## 10. artifacts
+## 10. Commit and CI
+
+- Commit: `fbd7812` (`feat: ban the auto model alias across directive, contract and probe argv (v1.86)`), 28 files, `+1523/−8`; pushed to `origin` (SSH) only, no gitee push.
+- CI: run `46262629280` (head `fbd7812`), both legs `success`; both legs `SELFTEST: PASS 810/810`, `GATE REPORT scope=ci changed=28`, `TOTAL_FAIL=0` (verbatim log lines).
+- Backfill: this section was added by the docs-only commit after both CI legs went green (§11.2); that backfill commit's own CI run is an observation record only and is not backfilled again.
+
+## 11. artifacts
 
 ```artifacts
 docs/CONTRACTS.md	repo

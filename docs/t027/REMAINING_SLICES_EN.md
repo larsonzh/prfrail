@@ -2666,12 +2666,12 @@ Completion record (2026-11-29): R = 0, D = 0, zero probes; all four stop-1 rulin
 
 Completion record (2026-11-29): R = 0, D = 0, zero probes; three deliverables landed (OB-105 fix: `--list` drops the base row so self-description matches behavior; two table-structure defect fixes: footnote pipe escaping plus the DR-9 row completed to five cells with the evidence cell empty and the content preserved byte for byte; the G1-a coverage blind spot holds, its three causes registered as an in-cell note on the OB-105 disposition cell together with the suggested slice name `GATES-G1A-COLUMN-COUNT`, and no OB-149 is opened); step 0 completed the OB-148 registration (26th deferral); the directive moved to v1.85 (header + a new section 0.3 row + the OB-105 disposition flip with its three-cause note + the OB-148 entry); review chain 5 PASS (0 findings) / 6 PASS (0 findings) / 7 first final round PASS (0 findings, no re-review triggered); SELFTEST 806 -> 810 and zero TOTAL_FAIL across the three scopes; report pair `docs/validation/gates-hygiene{,_EN}.md` (all six shape measures equal); main commit `41c4eaa` and CI run `46198884143`, both legs success (both legs `SELFTEST: PASS 810/810`, `changed=25`, `TOTAL_FAIL=0`); the backfill commit's own run is observation only (section 11.2).
 
-### P101 — `DIRECTIVE-OB53-OB135-SWEEP` (governance merge · governance slice) · 🔄 In progress
+### P101 — `DIRECTIVE-OB53-OB135-SWEEP` (governance merge · governance slice) · ✅ closed
 
 | Field | Content |
 |---|---|
 | Identity | `DIRECTIVE-OB53-OB135-SWEEP` (ledger number = P101; source = v84 snapshot section 5 OB-53 / OB-135 + the adviser's pre-S2 consolidation proposal + user naming on 2026-11-29) |
-| Status | 🔄 In progress (started at step 0) |
+| Status | ✅ closed (2026-11-29; completion record at the end of this block) |
 | Goal | (1) OB-53 two items: cost-ceiling re-estimate (section 5.2 / 7.5) + the `model:"auto"` pass-through ban (section 2.4; `internal/adapters/ai_probe_copilot.go` currently passes it through unchanged); (2) OB-135: whether the section 5.1 same-command build-and-delete exception's exclusion domain should be relaxed (two-option comparison); (3) register OB-149 at step 0 (the 27th deferral) |
 | Dependencies | v84 snapshot closed; the OB-53 and OB-135 rows in section 12.4; P98 / P91 governance-slice precedents; nothing else |
 | Scale | M |
@@ -2687,6 +2687,8 @@ Completion record (2026-11-29): R = 0, D = 0, zero probes; three deliverables la
 | Temp-artifact location | `tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/` (append-only until 8c) |
 | Budget disclosure | (7) = `GPT-5.3-Codex (copilot)` governance-tier 1 final review + 3 re-reviews (1+3, section 7.5); (6) = per the stop-point-1 ruling (touching internal/** or schema means one mandatory `MAI Code 2 Flash (copilot)` round; pure docs means skip confirmed by (7)); no blind read; batch assist GLM-5.3-Flash >= 2 (modelId `glm-5.3-flash`, never `glm-5.3`); controller = Flash High (user ruling, never a precedent) |
 | Kickoff conditions | user naming (this message); four elements on record; v84 snapshot closed |
+
+Completion record (2026-11-29): R = 0, D = 1 (the artifact outside the repository under section 5.1, accepted by the user's 2026-11-29 ruling under the self-healing tier with the gap registered), zero probes; all four stop-point-1 rulings adopted (a: zero numeric change, b: the narrowed C variant, c: no relaxation, d: v1.86 MINOR); landed the section 2.4 ban paragraph (including the host-auth semantic change and the execution boundary), the executor `--model` fail-closed guard, the one-sentence CONTRACTS counterpart, the OB-53 / OB-135 flips to disposed, OB-149's 27th entry, OB-150 pending discussion, and appendix C.0bg; review chain (3) `TEST: PASS` (Low 4, mutation-falsifiable), (5) `PRE-REVIEW: PASS WITH FIXES` (Low 6, 0 Medium+), (6) 2/3 (r1 `FINDINGS` Medium 2 -> fixed in place -> r2 `PASS`), (7) 2/4 (final `PASS` with 0 findings plus a targeted re-review after (8b) `RE-REVIEW: PASS`); `SELFTEST` 810/810 unchanged and `TOTAL_FAIL=0` across the three scopes; main commit `fbd7812` CI run `46262629280` green on both legs (both legs `SELFTEST: PASS 810/810`, `changed=28`, `TOTAL_FAIL=0`); the backfill commit's own run is observation only (section 11.2).
 
 ## Known defects (to be handled before later slices)
 

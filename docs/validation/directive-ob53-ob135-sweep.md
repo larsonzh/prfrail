@@ -140,7 +140,13 @@ INDEPENDENT SCAN: PASS
 - 未运行真实 CLI、未执行独立 PS 探针的 `-Run`、未核验 operator UI 实读与远端双腿。
 - 未执行 commit / push；未做 gitee。
 
-## 10. artifacts
+## 10. 提交与 CI
+
+- 提交：`fbd7812`（`feat: ban the auto model alias across directive, contract and probe argv (v1.86)`），改动文件 28 个、`+1523/−8`；仅推 `origin`（SSH），未推 gitee。
+- CI：run `46262629280`（head `fbd7812`）双腿 `success`；两腿 `SELFTEST: PASS 810/810`、`GATE REPORT scope=ci changed=28`、`TOTAL_FAIL=0`（日志原文行）。
+- 回填：本节由 CI 双绿后的 docs-only 提交补入（§11.2）；该回填提交自身的 CI run 只作观察记录，不再回填。
+
+## 11. artifacts
 
 ```artifacts
 docs/CONTRACTS.md	repo
