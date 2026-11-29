@@ -1,0 +1,17 @@
+P101 DIRECTIVE-OB53-OB135-SWEEP - 07 final review (r2, targeted)
+Reviewer: independent-reviewer
+Date: 2026-11-29
+Scope: targeted re-review of 8b finalized increment only (A-E), not full-slice re-review.
+
+A. PASS | D-count consistency is closed: header, §7, and §8 all state R = 0 and D = 1; §8 explicitly states entries 1-4 are registration observations not counted as D, and entry 5 is counted as D.
+B. PASS | Entry 5 accurately records the ruling and gap set: accepted as self-healing tier with D = 1, while explicitly preserving gaps (original command text unavailable, create-delete connectivity unavailable, per-path readback unavailable) and the hard rule that a second same-kind event in this slice is no longer accepted as self-healing.
+C. PASS | Entry 5 readings are consistent with temp-incident-8a evidence: TEMP hit count 0, tmp top-level three items, recursive file count 20, porcelain 26; text also marks these as point-in-time readings ("当次读数") rather than constants.
+D. PASS | §5 native-verification statement is fact-aligned (SELFTEST 810/810, index/tree/ci TOTAL_FAIL=0, gofmt empty, build/vet exit 0, focused go test ok) and does not over-claim pushed/remote CI green; §9 also states no commit/push executed.
+E. PASS | CN/EN structure remains strict positional mirror for the requested shape checks (line count, heading positions, '**', '|', blank lines, backticks); artifacts fenced block lines conform to "<path><TAB>repo".
+
+Findings:
+- Count: 0
+- Highest severity: none
+- Severity / Location / Fix: none (no in-scope findings)
+
+RE-REVIEW: PASS

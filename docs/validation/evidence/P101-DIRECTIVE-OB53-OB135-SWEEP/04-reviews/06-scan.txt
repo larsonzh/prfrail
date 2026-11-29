@@ -1,0 +1,30 @@
+## Section A
+INDEPENDENT SCAN: FINDINGS
+范围说明：按 P101 用户裁定逐项核对完整 diff、准则/契约双语文本及 Go executor；结论覆盖正式探针及仓库内可实际启动的独立 probe runner 两条生产面，不宣称已跑 CI 或实机 CLI。
+
+## Section B
+1. Medium | internal/adapters/ai_provider.go:47-53 | 症状：`ValidateAIProviderProfile` 只拒空值、超长、首尾空白和认证域错误，不拒 `"auto"`；因此链配置侧仍可通过静态校验、摘要与 `config` 展示，只在 probe 构造阶段才可能被拒。仓库测试夹具 `ai_provider_test.go:13`、`ai_preflight_test.go:117`、`p85_t8a_tester_test.go:676`、`config_ai_test.go:50`、`runtime_supervised_test.go:1530` 仍把 `auto` 当合法宿主或散列输入，与新增准则/契约禁令形成静态面漂移。 | 建议：若按准则字面要求链配置不得持有 `"auto"`，在 `ValidateAIProviderProfile` 先做大小写及首尾空白归一后的等值拒绝，并同步更新仅用于合法 profile 的测试夹具；若停点 1 的收窄口径刻意只要求 argv fail-closed，则应在 CONTRACTS 与准则中明确静态接受边界，避免继续读作零静态拒绝。
+2. Medium | tools/agent-probe/Invoke-AgentProbe.ps1:79,85 和 tools/agent-probe/Invoke-CandidateProbe.ps1:44,167 | 症状：本片新增的 Go `copilotCLIProbeLaunchSpec` 守卫只覆盖形式 AI 执行通道；仓库独立探针仍可把默认值或自定义值 `"auto"` 直接拼进 `--model`，其中前者是 GitHub host-auth 默认，后者默认也是 `auto`，且两脚本均可通过 `-Run` 执行实模型调用，因此存在绕过统一 probe argv 禁令的生产面。 | 建议：在任一独立 probe runner 向真实进程派发前统一拒绝大小写及首尾空白归一后的 `auto`，或将默认值改为已 pin 的明确模型；为等值与变异增加测试，并同步保留现有脚本的非模型调用 dry-run 能力。
+
+## Section C
+- §2.4：已核对 CN/EN 均新增同义的 `ai.profiles[].model` 禁令及 host-auth/operators pin 语义；正文落点一致。
+- §12.4：已核对 OB-53 已收口为「已处置」（成本子项无新读数、不改数值），OB-135 已按裁定收口为「已处置（P101）」（不放宽且不连带 G9）；现象列与处置列未互相覆盖错误。
+- §0.3 与版本：已核对 CN/EN 头部均为 v1.86，§0.3 新增 v1.86 记录与附录 C.0bg 指针一致；受影响在飞切片只记 P101。
+- 附录 C.0bg：已核对 CN/EN 块结构、目标、范围、交付物语义等价，未发现费用或 Credits 数值。
+- CONTRACTS 两句：已核对 CN/EN 的链配置 `model` 禁令、host-auth 同覆盖及 operators pin 语义等价；契约只要求 probe argv 由代码拒绝这一点与实现一致。
+- executor 守卫：已核对 `copilotCLIProbeValidateFlagValue` 在字符类校验前用 `strings.TrimSpace` + `strings.EqualFold` 拦截 `auto/AUTO/空白包围auto`；`--model=auto` 与 `--model auto` 两种分拆形式均经同一 value 校验；生产只通过 `copilotCLIProbeLaunchSpec` 拼参数，guard 在 frozen/spec 构造前即生效；`COPILOT_MODEL` secret 环境只在 spec 通过后由 `profile.Model` 同源构造，host 环境为 nil，父进程继承白名单不含该变量，未发现环境或 frozen 模板绕过。
+- 两条新测试：已核对值级测试删守卫会让 `auto/AUTO/Auto` 和字符类合法性分支失去拒绝，launch-spec 测试会因构造器不再报错而失败；逻辑上可证伪。未直接运行变异。
+- 双语镜像：已核对 DELIVERY_DIRECTIVE 与 CONTRACTS 的 CN/EN 禁令语义等价；未发现 §5.1 正文或 §7.5 数值被 diff 修改。
+
+## Section D
+- 发现 1：可执行修法是在 `ValidateAIProviderProfile` 增加归一化后拒绝 `auto`，同步更新上述已有 test fixture，再跑聚焦 `go test ./internal/adapters/ ./internal/console/ -count=1`。
+- 发现 2：可执行修法是在独立 PS probe 的参数派发前拒绝归一化后的 `auto` 并改默认 pin，补脚本自检变异断言，再跑其现有 Test 脚本。
+
+## Section E
+- 未运行 CI，不能核验远端双腿。
+- 未自行重跑全量 `go test ./...`，全量回归未验证；也未自行重跑或变异实现，只读了实现报告及现有聚焦测试声明。
+- 未运行真实 CLI / 未执行独立 PS probe 的 `-Run`，不能核验真实路由或运营商返回的模型；未核验 operator UI 实读。
+- 未验证冻模板与环境在实际子进程中的端到端证据，只核对了构造、参数校验、环境构造和 spawn 比对的代码路径。
+- 未执行 commit/push，本次只读并仅写指定扫描文件。
+
+INDEPENDENT SCAN: FINDINGS

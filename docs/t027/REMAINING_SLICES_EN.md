@@ -2666,6 +2666,28 @@ Completion record (2026-11-29): R = 0, D = 0, zero probes; all four stop-1 rulin
 
 Completion record (2026-11-29): R = 0, D = 0, zero probes; three deliverables landed (OB-105 fix: `--list` drops the base row so self-description matches behavior; two table-structure defect fixes: footnote pipe escaping plus the DR-9 row completed to five cells with the evidence cell empty and the content preserved byte for byte; the G1-a coverage blind spot holds, its three causes registered as an in-cell note on the OB-105 disposition cell together with the suggested slice name `GATES-G1A-COLUMN-COUNT`, and no OB-149 is opened); step 0 completed the OB-148 registration (26th deferral); the directive moved to v1.85 (header + a new section 0.3 row + the OB-105 disposition flip with its three-cause note + the OB-148 entry); review chain 5 PASS (0 findings) / 6 PASS (0 findings) / 7 first final round PASS (0 findings, no re-review triggered); SELFTEST 806 -> 810 and zero TOTAL_FAIL across the three scopes; report pair `docs/validation/gates-hygiene{,_EN}.md` (all six shape measures equal); main commit `41c4eaa` and CI run `46198884143`, both legs success (both legs `SELFTEST: PASS 810/810`, `changed=25`, `TOTAL_FAIL=0`); the backfill commit's own run is observation only (section 11.2).
 
+### P101 — `DIRECTIVE-OB53-OB135-SWEEP` (governance merge · governance slice) · 🔄 In progress
+
+| Field | Content |
+|---|---|
+| Identity | `DIRECTIVE-OB53-OB135-SWEEP` (ledger number = P101; source = v84 snapshot section 5 OB-53 / OB-135 + the adviser's pre-S2 consolidation proposal + user naming on 2026-11-29) |
+| Status | 🔄 In progress (started at step 0) |
+| Goal | (1) OB-53 two items: cost-ceiling re-estimate (section 5.2 / 7.5) + the `model:"auto"` pass-through ban (section 2.4; `internal/adapters/ai_probe_copilot.go` currently passes it through unchanged); (2) OB-135: whether the section 5.1 same-command build-and-delete exception's exclusion domain should be relaxed (two-option comparison); (3) register OB-149 at step 0 (the 27th deferral) |
+| Dependencies | v84 snapshot closed; the OB-53 and OB-135 rows in section 12.4; P98 / P91 governance-slice precedents; nothing else |
+| Scale | M |
+| Steps | 0 → (1) (stop point 1) → (2) implement (per ruling) → (3) consistency check → (4) → (5) → (6) (per ruling) → (7) → (8a) → (9) → (8b) → (8c) → (10) |
+| Current gap | OB-53's two items are open (no landing record for the cost-ceiling re-estimate, no ban sentence for auto); the OB-135 exclusion-domain direction is undecided; the deferral slot awaits its 27th entry |
+| Deliverables | (1) four plan-book candidates (re-estimate proposal / three ban depths / two exclusion-domain options / OB-149 text + version-bump ruling); (2) directive v1.86 (per ruling) + conditional code / schema changes (per ruling B / C); (3) OB-53 / OB-135 disposition flips or notes; (4) report pair `docs/validation/directive-ob53-ob135-sweep{,_EN}.md`; (5) the P101 ledger block and completion record; (6) evidence pack |
+| Acceptance evidence | (1) every revised text anchors literally to the read positions of sections 2.4 / 5.1 / 5.2 / 7.5; (2) the cost-ceiling re-estimate carries an operator-UI read or an existing-clause basis (P98 precedent); (3) under ruling B / C: an auto fail-closed test (a mutation must fail it) plus any new SELFTEST assertions match the plan book; (4) three scopes TOTAL_FAIL=0 plus a double-green CI; (5) bilingual six-shape equality plus numstat symmetry |
+| Boundary | no criterion implementation change (unless stop point 1 explicitly includes the G9 reading / code / schema, then strictly within that ruling); no ci.yml / workflows change; the G5-b closed set and model whitelist stay unchanged; no new ADR (decided in (1)); no gitee |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (recorded at kickoff) |
+| Temp-artifact location | `tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/` (append-only until 8c) |
+| Budget disclosure | (7) = `GPT-5.3-Codex (copilot)` governance-tier 1 final review + 3 re-reviews (1+3, section 7.5); (6) = per the stop-point-1 ruling (touching internal/** or schema means one mandatory `MAI Code 2 Flash (copilot)` round; pure docs means skip confirmed by (7)); no blind read; batch assist GLM-5.3-Flash >= 2 (modelId `glm-5.3-flash`, never `glm-5.3`); controller = Flash High (user ruling, never a precedent) |
+| Kickoff conditions | user naming (this message); four elements on record; v84 snapshot closed |
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.

@@ -1,0 +1,50 @@
+# P101 DIRECTIVE-OB53-OB135-SWEEP — ⑤ 预审报告（05-pre-review）
+
+- 角色：⑤ 预审（DeepSeek V4 Pro；只读——除本报告外未创建/修改/删除任何文件，未 commit / push）
+- 日期：2026-11-29
+- 输入（逐件读全）：`docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/03-ruling-stop1.md`（裁定原文）、`.../01-arch/01-arch-design.md`（方案书）、`.../02-impl-report.md`（实现报告）、`.../04-reviews/03-test-report.txt`（核对报告）、`tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/review-input/diff.patch`（完整 diff）、`docs/DELIVERY_DIRECTIVE.md` §2.2/§2.4/§7.5/§12.4 与 `internal/adapters/ai_probe_copilot{,_executor}.go` 实读。
+- 数据来源口径：文本与代码结论 = 本角色对磁盘落盘文件的实读（行号为当前工作区实读值）；`go build/vet/test`、变异实验等命令读数 = 读取 ③ 落盘报告 `04-reviews/03-test-report.txt` 内的原始输出；本角色未执行任何构建/测试/变异命令。
+
+## A. 四项裁定逐字落地 —— PASS
+
+- a（OB-53 数值零改动 + 处置列收口）：PASS。diff 对 §7.5 零 hunk（③ [7] 逐字节 sha 相等）；OB-53 处置列（`DELIVERY_DIRECTIVE.md:1176`）首词 `**已处置**（P101，2026-11-29）`，载 ① 成本重估不修订任何单价/上限、② auto 禁令两项；「无新读数、待下次读数按 §1.7.2 修订」注记在位；「成本梯度提示」引用已重核——实读确认该提示位于 §7.5「分档判定规则（v1.35）」段内，处置列写作「§7.5 分档判定规则段内的『成本梯度提示』」，标签与实读一致、未误挂行号。
+- b（§2.4 禁令句 + argv fail-closed + CONTRACTS 一句 + host-auth 语义变更明示）：PASS。§2.4 禁令段在 `DELIVERY_DIRECTIVE.md:368`（`### 2.5` 前），含「该禁令同样覆盖 host 认证（host-auth）路径……此为**行为语义变更**（此前 host-auth 的 `auto` 合法）」；executor `case "--model"`（`internal/adapters/ai_probe_copilot_executor.go:439-443`）先拒 `auto`（EqualFold+TrimSpace）后做字符类校验，fail-closed 且触 `internal/**`；`CONTRACTS.md:222` 契约先行一句（含「host-auth 路径同样适用，operators 须显式 pin 模型」），未触 `chain.schema.json`（diff 零 schema hunk）；变异可证伪测试与新增用例在 ③ 报告 [8][9] 实证（删守卫两测试各变红、复原后哈希复原且变绿）。
+- c（OB-135 不放宽）：PASS。§5.1 正文零改动（③ [6] 逐字节 sha 相等、diff 零 §5.1 hunk）；OB-135 处置列（`:1258`）首词 `**已处置**（P101，2026-11-29，裁定不放宽）`，含四要素、「G9 判据不连带」、「性质如实标注……不得作为先例」。
+- d（v1.86 + §0.3 新行 + C.0bg）：PASS。头部 `版本：v1.86。日期：2026-11-29`（`:3`）；§0.3 新行（`:133`）六要素齐全（① 禁令句 ② fail-closed ③ CONTRACTS ④ OB-53 ⑤ OB-135 ⑥ C.0bg），「受影响在飞切片：P101（本片）」在位；附录 C.0bg（`:2615-2628`）八行标准要素齐全、无费用/Credits 数值，位于 C.0bf 之后、C.1 之前。
+
+## B. 契约 / 代码 / 准则三层一致性 —— 不构成实质缺陷（无需本片修）
+
+CONTRACTS 与 §2.4 的禁令句都把机械拒绝**明确限定在探针 argv 层**（`CONTRACTS.md:222`「探针 argv 层由代码 fail-closed 拒绝」），并未声明配置静态校验层拒绝 `auto`；代码恰在该声明的层实现了拒绝（`ai_probe_copilot_executor.go:440-442`，经变异可证伪）。生产唯一消费 `profile.Model` 的路径 = `console/ai.go:571-585` 构造的 `CopilotCLIProbe`（声明 AuthMode/Model/MaximumRequests）→ `AIAvailabilityChecker.Check` → `Probe`（`ai_probe_copilot.go:271` 唯一生产 `Execute` 调用点）→ `launchSpecFor`/`frozenLaunchTemplate` → 唯一构造器 `copilotCLIProbeLaunchSpec`，该构造器对两种 authMode 均走 `copilotCLIProbeValidateWhitelistedArgs`，故 `auto` 在任何生产 spawn 前即被拒（fail-closed）。`ValidateAIProviderProfile`（`ai_provider.go:51`）仍接受 `auto` 是停点 1 裁定 C 收窄版的**有意边界**（③ U-1/L-1 已如实登记），并非「契约声明无代码支撑」——三层文本对执行点的声明与实现一致。按契约字面完备性判级：无契约句落空。本片不修、也不应修（改配置层将超出停点 1 授权范围，需新裁定新片）；结论登记为 Low（见发现 L-1）。
+
+## C. 拒绝路径完备性 —— 无生产绕过面
+
+- 顺序：`auto` 守卫是 `case "--model"` 的第一条语句（executor `:439-443`），先于 `copilotCLIProbeModelToken` 字符类校验。✓
+- 大小写与首尾空白：`strings.EqualFold(strings.TrimSpace(value), "auto")` 覆盖 `auto`/`AUTO`/` Auto `；内嵌空白/Unicode 变体虽不命中守卫，但被字符类（`copilotCLIProbeModelToken`，仅 `[A-Za-z0-9-_.:]`）拒绝，仍不放行（拒绝原因不同但同为 fail-closed）。✓
+- `COPILOT_MODEL` 环境变量：secret 模式由 `copilotCLIProbeEnvironment`（`ai_probe_copilot.go:363`）从 `profile.Model` 取值，与 argv 同源，且 argv 守卫先于任何 spawn 触发；`copilotCLIEnvironmentAllowlist`（executor `:103-106`）不含 `COPILOT_MODEL`，父进程环境无法注入；host 模式该函数返回 nil。无绕过。✓
+- `--model=auto` inline 形式：`copilotCLIProbeSplitFlag`（executor `:420-430`）解析 `=`，`copilotCLIProbeValidateWhitelistedArgs` 对 inline 值调用同一 `copilotCLIProbeValidateFlagValue`。✓
+- frozen 模板复用：`copilotCLIProbeSpawnSpec` 字段未导出，生产仅由 `copilotCLIProbeLaunchSpec` 构造（构造即校验）；`launchSpecFor` 每次以纯构造器重导出并逐字段比对 frozen（`ai_probe_copilot.go:207-226`），漂移即拒。✓
+- 白名单外 flag 注入：构造器对全部 argv 跑 `copilotCLIProbeValidateWhitelistedArgs`（executor `:375`），非法 flag/单横线 `-model` 等一律拒绝。✓
+- 残余面（Low，见 L-2）：spawn 时二次校验 `copilotCLIProbeValidateWhitelistedArgs(invocation.Args, ...)` 仅在 credential-present（secret）分支执行（executor `:1064`，函数入口 `assertCopilotCLIProbeBYOKConfinementIn`）；直接调用 `Execute` 且 host-auth 的兼容路径不重跑白名单。但 `Execute` 的生产调用点唯一（`ai_probe_copilot.go:271` 的 `Probe`），该兼容路径现无生产调用者，不构成实际绕过。
+
+## D. 双语镜像语义等价 —— PASS
+
+CN `**已处置**` ↔ EN `**Resolved**`（OB-53 `:1176` 对、OB-135 `:1258` 对）；§2.4 禁令段 CN `:368` / EN `:368` 逐句等价（含「行为语义变更 / behavioural semantics change」与 host-auth 覆盖句）；CONTRACTS CN `:222`（676 字符单行）↔ EN `:216` 句意一致（"model must not be auto" + host-auth 同样适用 + argv fail-closed）；C.0bg CN/EN（各 `:2615-2628`）逐行等价且均不含费用数值；§0.3 v1.86 行 CN/EN 等价；numstat 对称（准则对 21/3=21/3、契约对 1/1=1/1、REMAINING 22/0=22/0，③ [10]）。编码门禁：8 个变更文件逐字节实读——`.md` 全部 BOM=true + CRLF=0，`.go` 全部 BOM=false + CRLF=0，符合编码硬规则。
+
+## E. 是否越界 —— 未越界
+
+diff 变更面 = 准则对（版本行 / §0.3 / §2.4 段 / §12.4 的 OB-53、OB-135、OB-149 / C.0bg）+ 契约对 + executor + 测试 + `docs/t027/REMAINING_SLICES{,_EN}.md` + 证据包，与 ③ [10] 白名单七类一致。§5.1、§7.5、§2.2、§5.2、§6.3 零 hunk；`tools/gates/**`、`ci.yml`、`schemas/**`、ADR、fixtures 零改动（git status 实测空）。OB-149 行（`:1272`）与 REMAINING_SLICES 的 P101 块属**步骤 0 登记**（早于停点 1，切片标准协议；方案书 §4 已核 OB-149 文本、停点 1 未撤销），不属 ② 落地范围，非越界。SHA256SUMS.txt 呈 AM（未暂存 +3）为 ③ 报告落盘后的校验和刷新，属证据包常规维护（Info，见 L-6）。
+
+## F. 重复 / 漂移风险 —— 低
+
+host-auth 语义变更在两处落笔：§2.4（明示「行为语义变更（此前合法）」）与 CONTRACTS:222（「host-auth 路径同样适用，operators 须显式 pin 模型」）。两处措辞不同但实质一致；停点 1 裁定 b 的括号定义即为「operators 一律显式 pin 模型」，两处均含该操作句，满足「明示」要求。§0.3、OB-53 处置列、C.0bg 中的摘要形式均为指向性陈述、与正文一致。既有 G1/G3 双语对称与 §12.4 行结构判据可机械守护，漂移风险低。不新增整改项。
+
+## 发现清单
+
+- **Low L-1（边界登记，非缺陷）**：`internal/adapters/ai_provider.go:51` `ValidateAIProviderProfile` 仍接受 `model:"auto"`——静态 `config validate` 不会拒；拒绝点仅在探针 argv 层。与停点 1 裁定 C 收窄版一致、三层文本未声明静态拒绝，故非契约缺陷；⑧a 报告应如实写明「链配置静态校验不放行语义，argv 层 fail-closed」，避免后续片误读。修法：本片不改；如需静态拒绝，另立片并取得新裁定。
+- **Low L-2（纵深不足，无生产面）**：直连 `ManagedCopilotCLIProbeExecutor.Execute` 的 host-auth 兼容路径不在 spawn 前重跑 argv 白名单（`assertCopilotCLIProbeBYOKConfinementIn` 仅 credential-present 分支执行，executor `:1064`）；现无生产调用者（`Execute` 唯一生产入口 = `ai_probe_copilot.go:271`）。修法：后续片可评估把白名单复验无条件前置到 `Execute`（需新裁定）；本片登记即可。
+- **Low L-3（命名差异）**：方案书 `01-arch-design.md:69` 写测试落点 `ai_probe_copilot_executor_test.go`，实际为 `ai_probe_copilot_test.go`（文件正确、在授权变更面内）；⑧a 登记该差异。
+- **Low L-4（临时件）**：`tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/` 内 `.bak`、verify.js / rowdiff.js / mutate.js 等（③ L-4）须由 ⑧c 整体清理。
+- **Low L-5（路径口径）**：`docs/t027/REMAINING_SLICES{,_EN}.md` P101 块「交付物」行引用的报告对路径（`docs/validation/directive-ob53-ob135-sweep{,_EN}.md`）与证据包实际路径（`docs/validation/evidence/P101-...`）不一致；该块为起跑时登记，完成记录落笔时应收口一致。
+- **Info L-6（暂存口径）**：`SHA256SUMS.txt` 呈 AM 状态（未暂存 +3 行），⑧c 前统一暂存/清理口径；OB-149 行与 REMAINING_SLICES 块属步骤 0 登记，⑧a 溯源时如实披露。
+
+PRE-REVIEW: PASS WITH FIXES

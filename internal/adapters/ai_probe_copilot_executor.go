@@ -433,7 +433,13 @@ func copilotCLIProbeSplitFlag(arg string) (name, value string, inline bool) {
 // through as "probably fine".
 func copilotCLIProbeValidateFlagValue(name, value string) error {
 	switch name {
+	// `auto` is a routing alias rather than a pinned model, so the argv layer refuses
+	// it: routing would let the CLI pick a model the whitelist cannot check
+	// (OB-53 item 5 / P101).
 	case "--model":
+		if strings.EqualFold(strings.TrimSpace(value), "auto") {
+			return fmt.Errorf("%w: the probe model value must be pinned, auto is refused", ErrAIBYOKConfinement)
+		}
 		if !copilotCLIProbeModelToken(value) {
 			return fmt.Errorf("%w: the probe model value is outside its class", ErrAIBYOKConfinement)
 		}

@@ -1,0 +1,58 @@
+P101 批量辅助第二批（batch-2 GLM 只读审计）——台账 / 版本 / 范围审计
+审计日期：2026-11-29；仓库根：d:\LZProjects\prfrail；除本输出文件外零改动、零 commit/push。
+方法：标题/台账行用行级读取核对；§4/§5 用 node 读磁盘字节 + `git show HEAD:<file>` blob 做区间逐字节 SHA256 比较（区间 = `\n### 7.5` 行首至 `\n### 7.6` 行首前；§5.1 同口径至 `\n### 5.2`）；§6 用 `git diff --cached --name-only` + `git status --porcelain`。
+
+## 1. 版本一致性
+- CN `docs/DELIVERY_DIRECTIVE.md` 第 3 行：`版本：v1.86。日期：2026-11-29。`
+- EN `docs/DELIVERY_DIRECTIVE_EN.md` 第 3 行：`Version: v1.86. Date: 2026-11-29.`
+- §0.3 表最后一行（CN line 133 / EN line 133，同位）：首两列均为 `v1.86 | 2026-11-29`。
+- 结论：三者一致，均为 v1.86 / 2026-11-29。PASS
+
+## 2. §0.3 v1.86 行要素（CN line 133 / EN line 133 逐项）
+- ① 禁令句：CN「① §2.4 增链配置 `model` 禁令句（`ai.profiles[].model` 不得取 `"auto"`，含 host-auth，明示行为语义变更）」；EN "(1) §2.4 gains the chain-config `model` ban sentence (...host-auth included...)"。有。
+- ② 代码 fail-closed：CN「② 探针 argv 层 fail-closed 拒绝 `auto`（`internal/adapters/ai_probe_copilot_executor.go`，配变异可证伪测试）」；EN "(2) the probe argv layer refuses `auto` fail-closed (...with a mutation-falsifiable test)"。有。
+- ③ CONTRACTS 同步：CN「③ `docs/CONTRACTS.md` 契约先行一句 + `_EN` 镜像」；EN "(3) one contract-first sentence in `docs/CONTRACTS.md` plus the `_EN` mirror"。有。
+- ④ OB-53 翻处置：CN「④ OB-53 处置列翻「已处置」（成本重估：无新读数、数值零改动）」；EN "(4) the OB-53 disposition flips to \"Handled\"..."。有。
+- ⑤ OB-135 翻处置：CN「⑤ OB-135 裁定不放宽并翻「已处置」（§5.1 正文零改动、G9 不连带）」；EN "(5) OB-135 ruled not to relax and flipped to \"Handled\"..."。有。
+- ⑥ C.0bg：CN「⑥ 附录 C 增 C.0bg」；EN "(6) appendix C gains C.0bg"。有。
+- ⑦ OB-150 登记：CN「⑦ 登记 OB-150（独立 PS 探针 runner 的 `auto` 默认值面，待议）」；EN "(7) registers OB-150 (...to be discussed)"。有。
+- 受影响在飞切片：CN「受影响在飞切片：P101（本片）」；EN "Affected in-flight slice: P101 (this slice)"。= P101。
+- 结论：CN/EN 七要素齐全且同位。PASS
+
+## 3. §12.4 四行
+- OB-53：CN line 1176 / EN line 1176 同位存在；末列四要素字样齐：CN「裁决人 = 用户；日期 = 2026-11-29；理由 = …；依据 = …」；EN "ruling party = the user; date = 2026-11-29; reason = ...; basis = ..."。齐。
+- OB-135：CN line 1258 / EN line 1258 同位存在；末列四要素字样齐：CN「四要素：裁决人 = 用户；日期 = 2026-11-29；理由 = …；依据 = …」；EN "Four elements: ruling party = the user; date = 2026-11-29; reason = ...; basis = ..."。齐。
+- OB-149：CN line 1272 / EN line 1272 同位存在；CN「试点继续顺延第 27 次」且「本行补登第 27 次独立登记位」；EN "the 27th time"。写明第 27 次。
+- OB-150：CN line 1273 / EN line 1273 同位存在；末列首词 CN `**待议**`、EN `**To be discussed**`。符合。
+- 结论：PASS
+
+## 4. §7.5 区间零改动（HEAD blob vs 工作区，逐字节）
+- CN：equal=True；lenHead=5928=lenWork=5928；区间 sha256=106c4cff5365cd3d2cecf207e1026487ea8fe546cdc07239258240e67518a505（两侧相同）
+- EN：equal=True；lenHead=7250=lenWork=7250；区间 sha256=89ad16ba3136ce19f65692637bb3ac7f020b50fa75d6894bdb90d93f7fc22a7d（两侧相同）
+- 结论：CN/EN 均 True（逐字节完全相同）。PASS
+
+## 5. §5.1 区间零改动（同口径）
+- CN：equal=True；lenHead=24688=lenWork=24688；区间 sha256=09835b7874fdab9e114243e5b0197685d0e7c39de4dfd62fadea54b0ec628418（两侧相同）
+- EN：equal=True；lenHead=31690=lenWork=31690；区间 sha256=d1a1b12c733d701f35e1711b4b153a91ed1129c490315c8f46ad3dc30df2ff14（两侧相同）
+- 结论：CN/EN 均 True。PASS
+
+## 6. 变更面（git diff --cached --name-only，共 22 文件；工作区暂存区外零改动、零未跟踪）
+- 准则对（2）：docs/DELIVERY_DIRECTIVE.md、docs/DELIVERY_DIRECTIVE_EN.md
+- 契约对（2）：docs/CONTRACTS.md、docs/CONTRACTS_EN.md
+- 台账对（2）：docs/t027/REMAINING_SLICES.md、docs/t027/REMAINING_SLICES_EN.md
+- 两个 Go 文件（2）：internal/adapters/ai_probe_copilot_executor.go、internal/adapters/ai_probe_copilot_test.go
+- 证据包（14，均在 docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/ 下）：00-briefing.md、01-arch/01-arch-design.md、02-impl-report.md、03-ruling-stop1.md、04-reviews/03-test-report.txt、04-reviews/05-pre-review.txt、04-reviews/06-scan.txt、04-reviews/06-scan-r2.txt、04-reviews/07-final-r1.txt、04-reviews/batch-1-glm.txt、04-reviews/pre-review-input-list.md、MANIFEST.md、SHA256SUMS.txt、freedom-list.md、input-list.md
+- 报告对（0）：`docs/validation/directive-ob53-ob135-sweep{,_EN}.md` 未在暂存清单中（磁盘 Test-Path 两者均 False，尚未落盘）
+- 不属于六类的文件：无（22/22 全部落入六类）。
+- 结论：PASS
+
+## 7. 报告路径一致性
+- `docs/t027/REMAINING_SLICES.md` P101 块「交付物」④：`docs/validation/directive-ob53-ob135-sweep{,_EN}.md`。
+- 与起跑要求逐字一致。PASS
+
+## 偏差清单
+（无硬偏差）
+- 注记 N1：报告对 `docs/validation/directive-ob53-ob135-sweep{,_EN}.md` 尚未落盘（不在暂存清单、磁盘不存在）——与 REMAINING_SLICES P101「执行中」状态一致，属阶段事实，不计偏差。
+- 注记 N2：整文件级 CN/EN 与 HEAD blob 不同（v1.86 修订本体即在本片，expected），不影响 §4/§5 的区间级零改动结论。
+
+BATCH-2: OK

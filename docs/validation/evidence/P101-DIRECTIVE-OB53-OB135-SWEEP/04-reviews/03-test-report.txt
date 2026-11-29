@@ -1,0 +1,235 @@
+P101 DIRECTIVE-OB53-OB135-SWEEP — ③ 核对报告（prfrail-tester）
+================================================================
+切片：P101 `DIRECTIVE-OB53-OB135-SWEEP`（治理片 [SLICE]，M 档）
+仓库根：d:\LZProjects\prfrail
+HEAD：c994087（main / origin/main）
+时间：2026-11-29
+角色：③ 核对（只读 + 自跑测试 + 变异实验；未 commit、未 push）
+停点 1 裁定基线：a = 数值零改动；b = C 收窄版（§2.4 禁令句 + 探针 argv 拒绝 auto + CONTRACTS 一句）；
+                  c = 不放宽（§5.1 零改动）；d = v1.86
+结论：11/11 项通过，Critical 0 / High 0 / Medium 0 / Low 4（均为登记性观察，不阻塞）
+
+----------------------------------------------------------------
+一、文本一致性（逐条命令 + 原始输出）
+----------------------------------------------------------------
+
+[1] §2.4 末段禁令段（含 "auto" 与 host-auth 语义变更句）+ 反引号数相等 —— PASS
+命令（机械断言脚本 tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/verify.js，下称 verify.js）：
+  node tmp\\P101-DIRECTIVE-OB53-OB135-SWEEP\\verify.js
+原始输出（摘录）：
+  [INFO] §2.4 CN span lines 356..369 (exclusive end)
+  [INFO] §2.4 CN last paragraph: "**链配置 `model` 禁令**：链配置 `ai.profiles[].model` 不得取 `\"auto\"`——自动路由使实际模型不可核查，违反 R2.2 的显式传 `model` 与 §2.2 白名单闭集的可核查性；探针 argv 层由代码 fail-closed 拒绝（`internal/adapters/ai_probe_copilot_executor.go`）。**该禁令同样覆盖 host 认证（host-auth）路径**：operators 一律显式 pin 模型；此为**行为语义变更**（此前 host-auth 的 `auto` 合法）。"
+  [INFO] §2.4 EN last paragraph: "**Chain-config `model` ban**: ... **The ban also covers the host-authentication (host-auth) path**: operators must pin the model explicitly; this is a **behavioural semantics change** (host-auth `auto` was legal before)."
+  [PASS] 1a CN §2.4 tail paragraph carries the "auto" ban and the host-auth semantic-change sentence
+  [PASS] 1b EN §2.4 tail paragraph carries the "auto" ban and the host-auth semantic-change sentence
+  [PASS] 1c §2.4 ban paragraph backtick count equal CN=12 EN=12
+位置锚定：禁令段在 CN/EN 均为第 368 行（`### 2.5` 在第 370 行），段末未越入 §2.5。
+
+[2] §12.4 的 OB-53 / OB-135 末列首词 + 四要素 —— PASS
+命令：verify.js（按 `| OB-53 |` / `| OB-135 |` 前缀在 §12.4 区间内取唯一行，拆分末列）
+原始输出（摘录）：
+  [INFO] §12.4 OB-53 CN line 1176 status cell head: "**已处置**（P101，2026-11-29）：① 成本上限重估——..."
+  [INFO] §12.4 OB-53 EN line 1176 status cell full: "**Resolved** (P101, 2026-11-29): ... Four elements: ruling party = the user; date = 2026-11-29; reason = closing the OB-53 chartered items; basis = the P101 kickoff message and the stop-1 ruling text."
+  [INFO] §12.4 OB-135 CN line 1258 status cell head: "**已处置**（P101，2026-11-29，裁定不放宽）：..."
+  [INFO] §12.4 OB-135 EN line 1258 status cell full: "**Resolved** (P101, 2026-11-29, ruled not to relax): ... Four elements: ruling party = the user; date = 2026-11-29; reason = ...; basis = the P101 stop-1 ruling text. **Nature stated honestly: a ledger disposition close-out, the §5.1 body is unchanged, never a precedent**."
+  [PASS] 2 CN OB-53 first word **已处置** + four elements (裁决人/日期/理由/依据)
+  [PASS] 2 EN OB-53 first word **Resolved** + four elements
+  [PASS] 2 CN OB-135 first word **已处置** + four elements (裁决人/日期/理由/依据)
+  [PASS] 2 EN OB-135 first word **Resolved** + four elements
+附加机器核验（tmp/.../rowdiff.js，逐单元格比对 HEAD）：两行 status 单元格（cell[4]）为唯一差异，
+描述单元格（cell[3]）长度与内容与 HEAD 完全相同（OB-53 CN 302→302 / EN 652→652；OB-135 CN 187→187 / EN 499→499）。
+
+[3] 头部版本 = v1.86；§0.3 末行 = `| v1.86 |`（CN/EN 一致）—— PASS
+原始输出（摘录）：
+  [INFO] CN head: ["# ProofRail 交付执行准则（DELIVERY_DIRECTIVE）","","版本：v1.86。日期：2026-11-29。..."]
+  [INFO] EN head: ["# ProofRail Delivery Execution Directive (DELIVERY_DIRECTIVE)","","Version: v1.86. Date: 2026-11-29. ..."]
+  [INFO] §0.3 CN last row line 133: "| v1.86 | 2026-11-29 | **切片 P101 ..."
+  [INFO] §0.3 EN last row line 133: "| v1.86 | 2026-11-29 | **Slice P101 ..."
+  [PASS] 3a/3b/3c/3d（CN/EN 头部与 §0.3 末行均为 v1.86）
+补充：CN/EN 行数均 2696（对称），且头部不含 v1.85 残留。
+
+[4] 附录 C 有 `### C.0bg`（CN/EN 各一处，C.0bf 之后、C.1 之前）—— PASS
+原始输出（摘录）：
+  [INFO] appendix C CN: C.0bf@2601 C.0bg@2615 C.1@2629 counts={"bf":1,"bg":1,"c1":1}
+  [INFO] appendix C EN: C.0bf@2601 C.0bg@2615 C.1@2629 counts={"bf":1,"bg":1,"c1":1}
+  [PASS] 4 CN / 4 EN
+
+[5] CONTRACTS.md:222 段与 CONTRACTS_EN.md:216 段各含 auto 禁令句、段落未断行 —— PASS
+原始输出（摘录）：
+  [INFO] CONTRACTS CN line 222 length=676 :: "链配置可选顶层 `ai` ... `model` 不得取 `\"auto\"`（自动路由使实际模型不可核查；host-auth 路径同样适用，operators 须显式 pin 模型），探针 argv ..."
+  [INFO] CONTRACTS EN line 216 length=1280 :: "The optional top-level `ai` section ... A profile `model` must not be `\"auto\"` ... and the probe argv layer refuses it fail-closed. ..."
+  [PASS] 5 CN line 222 carries the auto ban (no line-break split)
+  [PASS] 5 EN line 216 carries the auto ban (no line-break split)
+断行判定：两行各自的上下相邻行均为空行或标题行，禁令句未跨行拆分（整段单行）。
+
+[6] §5.1 零改动（含「同命令建删特例」相关增删为零）—— PASS
+命令：
+  git diff --cached -U0 -- docs/DELIVERY_DIRECTIVE.md   （-U0 逐 hunk 行号机械判定，见 verify.js）
+  另用 `git show HEAD:docs/DELIVERY_DIRECTIVE.md` 与工作区逐字节比对 §5.1 区间文本
+原始输出（摘录）：
+  [INFO] HEAD §5.1 lines 520..566, worktree §5.1 lines 523..569
+  [INFO] §5.1 section sha HEAD=c108f8c0a1fca5d032119b52b82f9ef88a3259ad07a6e98d52b7dbf21cffd126 WT=c108f8c0a1fca5d032119b52b82f9ef88a3259ad07a6e98d52b7dbf21cffd126 equal=true
+  [PASS] 6a §5.1 byte-identical to HEAD and no +/- line inside the §5.1 range
+  [INFO] same-command hits=4 (all are OB-135 ledger rows with unchanged body: true)
+  [PASS] 6b no normative same-command-exception text added/removed; only the OB-135 ledger status cell changed (row body identical to HEAD)
+说明：`-U0` hunk 行号落入 §5.1 新/旧区间者 0 条；全 diff 中提及「同命令建删特例」的 4 行均为
+§12.4 的 OB-135 台账行（CN/EN 各一对 -/+），其「行体」（status 列之前全部内容）与 HEAD 逐字节相同，
+仅 status 列改写。EN 侧 §5.1 亦逐字节相等（verify.js 尾部 info：EN §5.1 equal=true）。
+
+[7] §7.5 数值零改动 —— PASS
+原始输出（摘录）：
+  [INFO] HEAD §7.5 lines 829..869, worktree §7.5 lines 832..872
+  [INFO] §7.5 section sha HEAD=fed889ac2a1d36a1b3d50b4ba35844fc12179e518d0c4e202bfd6d33e860fd0a WT=fed889ac2a1d36a1b3d50b4ba35844fc12179e518d0c4e202bfd6d33e860fd0a equal=true
+  [PASS] 7a §7.5 section byte-identical to HEAD (sha fed889ac2a1d36a1…)
+  [PASS] 7b §7.5 numeric tokens identical (136 tokens)
+补充：EN §7.5 equal=true；§7.5 区间无任何 +/- 行（由 7a 的逐字节相等直接蕴含）。
+
+----------------------------------------------------------------
+二、代码行为（含变异可证伪）
+----------------------------------------------------------------
+
+[8] 整包测试 —— PASS
+命令与原始输出：
+  go test ./internal/adapters/ -count=1
+    ok      github.com/larsonzh/prfrail/internal/adapters   43.711s      EXIT=0
+  go test ./internal/console/ -count=1
+    ok      github.com/larsonzh/prfrail/internal/console    21.026s      EXIT=0
+console 内 `Model:"auto"` fixture 未被误伤（第 8 项专项要求）：
+  internal\\console\\config_ai_test.go:50       Model: "auto"   → 包绿
+  internal\\console\\runtime_supervised_test.go:1530 Model: "auto" → 包绿
+adapters 内既有 auto fixture 亦未误伤：
+  internal\\adapters\\ai_preflight_test.go:117  Model:"auto"（host）           → 包绿（fake probe，不构造 argv）
+  internal\\adapters\\ai_provider_test.go:13    Model:"auto"（profile 字面量） → 包绿
+  internal\\adapters\\p85_t8a_tester_test.go:676 Model:"auto"（host，fake probe）→ 包绿
+旁证：gofmt -l 两文件输出为空；go vet ./internal/adapters/ 退出码 0。
+
+[9] 变异测试（删除 auto 守卫 3 行，必须红；复原后必须绿）—— PASS
+(a) 变异前 SHA256（Get-FileHash 与 node 双向核对）：
+  HASH_BEFORE=080d18edbb3d7bd80c22fb9cc292abe061c032b58166ed0ba2b1276201914642
+(b) 变异脚本（tmp/.../mutate.js，唯一锚点断言 `hits !== 1 ⇒ exit 2`，并先备份原文件）：
+  HASH_MUTATED=283a18693610f7f908ad9ae992e2d90da323af777ed502530ebd93169b370aab
+  BACKUP=tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/ai_probe_copilot_executor.go.bak anchors_removed=1
+(c) 变异后聚焦测试（期望 FAIL）：
+  go test ./internal/adapters/ -run TestCopilotCLIProbeRejectsAutoModel -count=1
+  --- FAIL: TestCopilotCLIProbeRejectsAutoModel (0.00s)
+      ai_probe_copilot_test.go:445: --model "auto" must be refused fail-closed, got <nil>
+  FAIL
+  FAIL    github.com/larsonzh/prfrail/internal/adapters  1.237s
+  RED_EXIT=1
+(d) 复原（Copy-Item 备份写回）后复算 SHA256：
+  HASH_AFTER_RESTORE=080d18edbb3d7bd80c22fb9cc292abe061c032b58166ed0ba2b1276201914642   （与 a 完全相同）
+  再跑同一测试 + launch-spec 测试（期望 PASS）：
+  === RUN   TestCopilotCLIProbeRejectsAutoModel
+  --- PASS: TestCopilotCLIProbeRejectsAutoModel (0.00s)
+  === RUN   TestCopilotCLIProbeLaunchSpecRejectsAutoModel
+  --- PASS: TestCopilotCLIProbeLaunchSpecRejectsAutoModel (0.00s)
+  PASS
+  ok      github.com/larsonzh/prfrail/internal/adapters   1.244s
+  GREEN_EXIT=0
+(e) 第二条测试（launch-spec 构造器）独立可证伪性（附加第二轮，同一守卫）：
+  --- FAIL: TestCopilotCLIProbeLaunchSpecRejectsAutoModel (0.00s)
+      ai_probe_copilot_test.go:459: the launch-spec constructor must refuse the auto model fail-closed, got <nil>
+  RED2_EXIT=1
+  HASH_AFTER_RESTORE2=080d18edbb3d7bd80c22fb9cc292abe061c032b58166ed0ba2b1276201914642
+三组读数汇总：
+  ① 变异前 hash = 080d18ed…4642
+  ② 变异后：TestCopilotCLIProbeRejectsAutoModel FAIL（exit 1）；第二轮 launch-spec FAIL（exit 1）
+  ③ 复原后 hash 与 ① 完全相同，且两测试 PASS（exit 0）
+
+守卫覆盖面旁证（生产路径无旁路）：
+  internal\\adapters\\ai_probe_copilot.go:189 / :207 → 唯一构造器 copilotCLIProbeLaunchSpec
+  internal\\adapters\\ai_probe_copilot_executor.go:374 → copilotCLIProbeArgs 生成 `--model <value>`
+  → copilotCLIProbeValidateWhitelistedArgs → copilotCLIProbeValidateFlagValue（:439 case "--model"）
+  守卫位于 argv 值类层且不区分 authMode，故 host-auth 与 secret 两路同被拒绝（与 §2.4 表述一致）。
+
+----------------------------------------------------------------
+三、变更面核查
+----------------------------------------------------------------
+
+[10] `git diff --cached --numstat` 变更集 —— PASS（与白名单完全一致）
+原始输出：
+  1       1       docs/CONTRACTS.md
+  1       1       docs/CONTRACTS_EN.md
+  21      3       docs/DELIVERY_DIRECTIVE.md
+  21      3       docs/DELIVERY_DIRECTIVE_EN.md
+  22      0       docs/t027/REMAINING_SLICES.md
+  22      0       docs/t027/REMAINING_SLICES_EN.md
+  194     0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/00-briefing.md
+  77      0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/01-arch/01-arch-design.md
+  120     0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/02-impl-report.md
+  15      0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/MANIFEST.md
+  5       0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/SHA256SUMS.txt
+  17      0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/freedom-list.md
+  16      0       docs/validation/evidence/P101-DIRECTIVE-OB53-OB135-SWEEP/input-list.md
+  6       0       internal/adapters/ai_probe_copilot_executor.go
+  25      0       internal/adapters/ai_probe_copilot_test.go
+判定：变更集 = 白名单七类（准则对 / 契约对 / REMAINING_SLICES 对 / executor / executor 测试 / 证据包），
+无白名单外文件。CN/EN 对称：CONTRACTS 1/1 对 1/1，准则 21/3 对 21/3，REMAINING 22/0 对 22/0。
+（本报告 04-reviews/03-test-report.txt 为本角色新增、未暂存，不计入上述 numstat。）
+
+[11] tools/gates/**、ci.yml、schemas/**、fixtures、ADR_REGISTER、CHECKLIST_v84* 零改动 —— PASS
+命令与原始输出：
+  git status --porcelain -- tools/gates schemas .github/workflows docs/ADR_REGISTER.md docs/ADR_REGISTER_EN.md "docs/t027/CHECKLIST_v84*" fixtures
+    （无输出）
+  GUARD_STATUS_EMPTY=True
+  git status --porcelain -- .github/workflows/ci.yml docs/t027/CHECKLIST_v84.md docs/t027/CHECKLIST_v84_EN.md schemas/chain.schema.json tools/gates
+    （无输出）
+  EXPLICIT_EMPTY=True
+路径实况：ci.yml 位于 .github/workflows/ci.yml（已核对存在于该路径）；`fixtures` 实际为
+tools/gates/testdata/fixtures（已在 tools/gates 覆盖范围内）；docs/t027/CHECKLIST_v84{,_EN}.md 均存在且无改动。
+
+附加（非 11 项要求，供 ④ 参考）：
+  - 编码/EOL 门禁（tmp/.../enc.js）：准则对 / 契约对 / REMAINING 对 / 证据包 .md 全部 BOM=true + LF；
+    executor 与测试 .go 全部 BOM=false + LF ⇒ 11/11 OK。
+  - 新增行 CJK 空格异常（tmp/.../spacecheck.js）：added lines=44，cjk-space-cjk anomalies=0。
+  - 未跑 SELFTEST 与三作用域门禁（属 ④ 职责，本角色未越界）。
+  - 未执行任何 commit / push。
+
+----------------------------------------------------------------
+四、覆盖矩阵
+----------------------------------------------------------------
+| 编号 | 测试名 / 断言 | 类型 | 对应测试点 |
+|---|---|---|---|
+| T-01 | TestCopilotCLIProbeRejectsAutoModel（"auto" / "AUTO" / " Auto " 均拒绝 + 钉定 id 仍接受） | 反例 + 大小写/空白边界 + 正例 | OB-53 第 5 项 / §2.4 argv 层 fail-closed |
+| T-02 | TestCopilotCLIProbeLaunchSpecRejectsAutoModel（host 认证路径经唯一构造器） | 反例（路径覆盖） | §2.4「同覆盖 host-auth」 |
+| M-01 | 变异：删除 3 行守卫 ⇒ T-01 红 | 变异可证伪 | 守卫有效性 |
+| M-02 | 变异：删除 3 行守卫 ⇒ T-02 红 | 变异可证伪 | 构造器层守卫有效性 |
+| R-01 | go test ./internal/adapters/ -count=1 | 整包回归 | 无回归（含 p85/t8a 系列） |
+| R-02 | go test ./internal/console/ -count=1 | 整包回归 | console 内 Model:"auto" fixture 未误伤 |
+| V-01…V-19 | verify.js 的 19 条机械断言（[1a-1c][2×4][3a-3d][4×2][5×2][6a-6b][7a-7b]） | 文本不变量 | 11 项中的 1–7 |
+| V-20 | rowdiff.js 逐单元格 diff | 变更面不变量 | §12.4 台账行「只改 status 列」 |
+
+不可测项（显式标注）：
+  U-1 chain-config 层（`ValidateAIProviderProfile`）拒绝 `"auto"` —— 不可测（by ruling）：
+      停点 1 裁定 b=C 收窄版未授权改 config 层 / schema，代码中该函数仍只校验空串/长度/首尾空白；
+      拒绝点被有意收窄到探针 argv 层，与 §2.4 / CONTRACTS 文本一致，故无对应断言可写。
+  U-2 SELFTEST 810 不变 —— 本角色未测（④ 门禁职责；本片未触 tools/gates，从变更面可推定）。
+
+----------------------------------------------------------------
+五、发现清单
+----------------------------------------------------------------
+Critical: 0
+High: 0
+Medium: 0
+Low: 4（均为登记性观察，不阻塞，不改判 PASS）
+  L-1（边界登记，非缺陷）`internal/adapters/ai_provider.go:46` `ValidateAIProviderProfile` 仍接受
+      `model:"auto"`（仅拒绝空串 / >128 字符 / 首尾空白）。拒绝点只在探针 argv 层。与裁定 C 收窄版
+      一致，文档表述（"探针 argv 层由代码 fail-closed 拒绝"）与实际行为一致 ⇒ 建议 ⑧a 报告如实写明
+      「链配置静态校验不放行语义，argv 层 fail-closed」，避免后续片误读为 config 层已禁。
+  L-2（方案书 vs 落点命名）01-arch-design.md:69 写的测试落点是
+      `internal/adapters/ai_probe_copilot_executor_test.go`，实际落在
+      `internal/adapters/ai_probe_copilot_test.go`（属用户给定变更面白名单，文件内容正确）。
+      建议 ⑧a 报告登记该命名差异，不需改代码（本角色不改生产代码与测试基础设施）。
+  L-3（预言未发生，实测为准）01-arch-design.md:69 预判 `p85_t8a_tester_test.go:676`（host 认证
+      `Model:"auto"`）需调整；实测该 fixture 走 `p85T8AProbeWithoutProof` fake probe，不构造 argv，
+      未受影响且未改动（adapters 整包绿）。建议 ⑧a 记录「预判不成立、无需调整」。
+  L-4（临时件）tmp/P101-DIRECTIVE-OB53-OB135-SWEEP/ 现存 ② 的 `norm.js` 与本角色的
+      verify.js / rowdiff.js / spacecheck.js / mutate.js / enc.js / locate.js / *.bak / *.out.txt /
+      test-*.txt / mutation-*.txt。按准则 tmp 不得长期遗留，⑧c 需整体清理（含 .bak 备份）。
+
+----------------------------------------------------------------
+六、结论
+----------------------------------------------------------------
+11 项逐项结论：1 PASS / 2 PASS / 3 PASS / 4 PASS / 5 PASS / 6 PASS / 7 PASS / 8 PASS / 9 PASS /
+10 PASS / 11 PASS。Critical 0、High 0、Medium 0、Low 4。
+TEST: PASS

@@ -1,0 +1,19 @@
+P101 DIRECTIVE-OB53-OB135-SWEEP - 07 final review (r1)
+Reviewer: independent-reviewer
+Date: 2026-11-29
+Grading baseline: contract-literal completeness
+
+1. PASS | Directive-level ban text is complete and mirrored: chain-config model must not be auto, host-auth is included, behavioral semantics change is explicit, and the boundary is explicit (static profile validator does not reject; probe argv rejects fail-closed). Anchors: docs/DELIVERY_DIRECTIVE.md:368, docs/DELIVERY_DIRECTIVE_EN.md:368.
+2. PASS | Contract sentence is complete and mirrored with the same boundary statement: model must not be auto, host-auth is under the same rule, and probe argv is the fail-closed rejection point while static validator still allows that value. Anchors: docs/CONTRACTS.md:222, docs/CONTRACTS_EN.md:216.
+3. PASS | Code enforcement exists at argv value gate: --model value auto is rejected with TrimSpace + EqualFold before token-class validation, meeting fail-closed semantics. Anchor: internal/adapters/ai_probe_copilot_executor.go:439.
+4. PASS | No constructor-path bypass found in authorized scope: launch-spec construction routes through the same validator, so auto cannot produce a spawnable spec. Anchors: internal/adapters/ai_probe_copilot_executor.go:439, internal/adapters/ai_probe_copilot.go:207.
+5. PASS | Tests are present for both value-level and launch-spec-level rejection, and both include mutation-falsifiable intent for auto guards. Anchors: internal/adapters/ai_probe_copilot_test.go:442, internal/adapters/ai_probe_copilot_test.go:456.
+6. PASS | Governance closure records are complete for this slice: version row v1.86 is present; OB-53 and OB-135 are closed as ruled; appendix C.0bg is in place. Anchors: docs/DELIVERY_DIRECTIVE.md:133, docs/DELIVERY_DIRECTIVE.md:1176, docs/DELIVERY_DIRECTIVE.md:1258, docs/DELIVERY_DIRECTIVE.md:2615.
+7. PASS | Final grading under stop-point-1 ruling C scope: no unresolved in-scope contract-to-code literal gap remains. Residual out-of-scope item is independently registered as pending and does not block this slice closeout. Anchor: docs/DELIVERY_DIRECTIVE.md:1273.
+
+Findings list:
+- In-scope findings: 0
+- Highest severity: none
+- Residual observation (out of scope): OB-150 is pending by design and requires separate evaluation/implementation slice.
+
+FINAL REVIEW: PASS (findings=0, highest=none)

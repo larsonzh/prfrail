@@ -1,0 +1,69 @@
+P101 DIRECTIVE-OB53-OB135-SWEEP - batch-1 GLM read-only audit (bilingual structure & text equivalence)
+Auditor: GLM-5.3-Flash (batch assist #1, read-only; modelId glm-5.3-flash)
+Baseline: 2026-11-29; repo root = d:\LZProjects\prfrail; comparison = staged index (git diff --cached) vs HEAD
+Method: deterministic script readings only (node / git / PowerShell); no subjective re-review; no repo file modified except this report
+
+[1] numstat symmetry (git diff --cached --numstat)
+- docs/DELIVERY_DIRECTIVE.md = +22/-3;  docs/DELIVERY_DIRECTIVE_EN.md = +22/-3  -> symmetric
+- docs/CONTRACTS.md = +1/-1;            docs/CONTRACTS_EN.md = +1/-1            -> symmetric
+- docs/t027/REMAINING_SLICES.md = +22/-0; docs/t027/REMAINING_SLICES_EN.md = +22/-0 -> symmetric
+Reading: PASS (all three pairs symmetric)
+
+[2] Six shapes (caliber: strip BOM, split on LF, one trailing newline not counted as a line; heading = ^#{1,3} )
+Six measures = lines / heading line-number sequence / "**" count / "|" count / empty lines / backtick count
+
+- DD pair (working tree WT): all six equal:
+  lines 2696==2696 | stars 6439==6439 | pipes 4639==4639 | empty 616==616 | ticks 7422==7422 | headings sequence identical element-by-element (n=161)
+- DD pair (HEAD): also all six equal:
+  lines 2677 | stars 6412 | pipes 4594 | empty 613 | ticks 7340 | headings n=160
+- DD increment symmetric: lines +19/+19 | stars +27/+27 | pipes +45/+45 | empty +3/+3 | ticks +82/+82 | headings +1/+1 (all SYM; net +19 matches numstat +22-3)
+  Reading: PASS (DD six-shape equality holds on both WT and HEAD calibers)
+
+- CONTRACTS pair: pre-existing deviations (WT values equal HD values -> NOT introduced by this slice):
+  lines CN 410 / EN 402; stars 133/135; ticks 1100/1098; heading sequences differ in values (n=15 both); pipes 248==248 and empty 119==119 are equal
+  This-slice increment symmetric: lines +0/+0 | stars +0/+0 | pipes +0/+0 | empty +0/+0 | ticks +4/+4 | headings +0/+0 (all SYM)
+  Reading: PASS (pre-existing deviation unrelated to this slice; increment symmetric)
+
+- REMAINING pair: pre-existing deviations (WT values equal HD values -> NOT introduced by this slice):
+  lines 2915/2902; stars 1770/1656; pipes 6413/6411; empty 402/400; ticks 7502/7400; heading sequences differ in values (n=132 both)
+  This-slice increment symmetric: lines +22/+22 | stars +1/+1 | pipes +57/+57 | empty +2/+2 | ticks +24/+24 | headings +1/+1 (all SYM)
+  Reading: PASS (pre-existing deviation unrelated to this slice; increment symmetric)
+
+[3] Semantic equivalence of added/modified lines of this slice (paragraph-by-paragraph; meaning differences only, wording differences not counted)
+Paragraphs checked (CN <-> EN):
+- DD header version line: v1.85 -> v1.86 on both sides; date 2026-11-29; rest of the status line unchanged
+- DD section 0.3 new v1.86 row: CN (1)-(7) circled numerals match EN (1)-(7) item by item (2.4 ban sentence / probe argv fail-closed with mutation-falsifiable test / CONTRACTS contract-first sentence + _EN mirror / OB-53 flips to handled (cost re-estimate: no new reading, zero numeric change) / OB-135 ruled not to relax, flips to handled (zero change to 5.1 body, G9 not implicated) / appendix C gains C.0bg / registers OB-150); trailing note (no-change list + SELFTEST stays 810 + affected in-flight slice = P101) matches
+- DD section 2.4 new ban paragraph: sentence-by-sentence match - ban object (ai.profiles[].model must not be "auto"), rationale (auto routing unverifiable, R2.2 explicit model, 2.2 closed-set checkability), fail-closed point (ai_probe_copilot_executor.go), host-auth covered with operators pinning explicitly, behavioural-semantics-change declaration (host-auth auto was legal before), enforcement boundary (ValidateAIProviderProfile does not refuse; refusal point is the probe argv layer; P101 ruling C narrowed boundary)
+- DD section 12.4 OB-53 row (modified): phenomenon cell unchanged; disposition cell "to be discussed" -> "resolved": (1) cost-cap re-estimate (no unit-price/ceiling revision; 7.5 context-window pricing note already corrected by P98 from the operator UI read of 2026-11-28; no new reading in this slice, no estimate per the 7.5 fallback sentence; the cost-gradient hint keeps existing measured values with a note to revise per 1.7.2 at the next reading) (2) chain-config auto (2.4 ban sentence + probe argv fail-closed + CONTRACTS sync v1.86) + four elements - EN matches sentence by sentence
+- DD section 12.4 OB-135 row (modified): phenomenon cell unchanged; disposition cell "observing" -> "resolved": ruled not to relax; excluded set keeps original text ("legal location, order violation only" still not qualified for the exception; handled under the self-healing / non-self-healing tier); with a legal location the self-healing tier order is physically reachable; G9 not implicated (no coupling); zero change to the 5.1 body; four elements; honest nature labelling (ledger disposition close-out, never a precedent) - EN matches
+- DD section 12.4 new OB-149 row: 27th deferral independent registration (governance slice changes rule semantics, does not meet the 12.1 pilot-selection standard; queue empty, pre-S2 re-evaluation blocked until S2 enforcement; mechanical check = largest slot is the 26th (OB-148) so this row registers the 27th) + ruled four elements + never a precedent - EN matches
+- DD section 12.4 new OB-150 row: found by the (6) r1 (Invoke-AgentProbe.ps1 github branch defaults model = 'auto'; Invoke-CandidateProbe.ps1 -Model defaults to auto; both can start real model calls via -Run => the unified probe argv ban is not covered on this surface); this slice refuses the change per the boundary (ruling C authorizes only the copilotCLIProbeValidateFlagValue layer) and only registers it; to-be-discussed four elements - EN matches
+- DD appendix C new C.0bg block: title (P101 ... v1.86), quote line (record only, no normative force <-> "Record only; no normative force."), 8 field rows (slice/tier, trigger, goal, deliverables, scope, review, version, note) all match row by row
+- CONTRACTS (same-position paragraph modified in CN/EN): inserted sentence matches - profile model must not be "auto" (auto routing unverifiable; host-auth path subject to the same rule, operators pin explicitly) + probe argv layer refuses fail-closed (static profile validator does not refuse); all other text preserved verbatim
+- REMAINING new P101 ledger block: 17 field rows match row by row (identity / status "in progress" <-> "In progress" / goal / dependencies / scale / steps / current gap / deliverables / acceptance evidence / boundary / tier / probe budget / freedom-list path / R-D baseline / temp-artifact location (append-only until 8c) / budget disclosure (modelId glm-5.3-flash, never glm-5.3; controller Flash High, never a precedent) / kickoff conditions)
+Findings: no semantic inconsistency. Note (non-semantic, pre-existing pattern): disposition wording in 0.3 CN "handled" <-> EN "Handled"; OB-ledger wording CN resolved/ruled/to-be-discussed <-> EN Resolved/Ruling/To be discussed - consistent with existing HEAD rows (e.g. OB-136/OB-137), not introduced by this slice.
+Reading: PASS (0 semantic differences)
+
+[4] Added table rows: pipe count vs table header
+- Section 0.3 header (CN L45 / EN L45) = 4 columns (CN "version|date|change|affected in-flight slices", EN "Version|Date|Change|Slices in flight (affected)")
+  - new v1.86 row: raw 5 pipes, 0 escaped = 4 columns OK (reference: same-table existing v1.85 row raw 6 pipes with 1 escaped pipe = effective 4 columns; that row is not modified by this slice)
+- OB ledger table (reference row OB-148 raw 5 = 4 columns):
+  - OB-53 row (modified): raw 5, 0 escaped OK; OB-135 row (modified): raw 5, 0 escaped OK; OB-149 (new): raw 5, 0 escaped OK; OB-150 (new): raw 5, 0 escaped OK (same values on CN and EN)
+- REMAINING P101 ledger block: CN and EN each 18 table rows (header + 17 field rows) all 3 pipes (P100 reference header also 3) OK
+- C.0bg table: CN and EN each 10 table rows (header + separator + 8 data rows, L2620-2629) all 3 pipes; the following L2632-2635 rows (4 pipes) belong to the next C.1 table, not to C.0bg OK
+- CONTRACTS modified line is a plain paragraph (not a table row), not applicable
+Reading: PASS
+
+[5] Encoding (only files changed by this slice)
+- Modified .md x6 (DD / DD_EN / CONTRACTS / CONTRACTS_EN / REMAINING / REMAINING_EN): BOM=true + CRLF=0 (BOM+LF) OK
+- New evidence .md x8 (00-briefing / 01-arch-design / 02-impl-report / 03-ruling-stop1 / pre-review-input-list / MANIFEST / freedom-list / input-list): BOM=true + CRLF=0 OK
+- .go x2 (ai_probe_copilot_executor.go / ai_probe_copilot_test.go): BOM=false + CRLF=0 (no BOM+LF) OK
+- Incidental check of new .txt x5 (beyond the literal scope of item 5, registered as mechanical readings):
+  - 03-test-report.txt / 05-pre-review.txt / 06-scan.txt / SHA256SUMS.txt: no BOM + LF OK
+  - 04-reviews/06-scan-r2.txt: BOM=true (first three bytes EF BB BF, re-confirmed via PowerShell byte read) + CRLF=0 -> violates the repo convention (.txt = no BOM + LF) [sole discrepancy]
+Reading: .md and .go PASS within the item-5 caliber; one incidental .txt encoding violation found in the evidence pack
+
+Summary:
+- Items 1/2/3/4: all PASS (three pairs numstat-symmetric; DD six shapes equal on both calibers; CONTRACTS/REMAINING pre-existing deviations unrelated to this slice with symmetric increments; 0 semantic differences; table structures consistent)
+- Item 5: PASS for .md and .go calibers; incidental finding: evidence-pack file 04-reviews/06-scan-r2.txt carries a BOM (violates ".txt = no BOM + LF"); recommend the coordinator / 8c fix it and re-verify
+BATCH-1: DISCREPANCY

@@ -2,6 +2,7 @@ package adapters
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -432,5 +433,29 @@ func TestCopilotCLIProbeCreditFloorKeepsCliRejectionFailClosed(t *testing.T) {
 	}
 	if got := copilotCLIProbeCreditArgument(t, executor.invocation.Args); got != strconv.Itoa(copilotCLICreditFloor) {
 		t.Fatalf("the floor must still be applied when the CLI rejects: got %q", got)
+	}
+}
+
+// TestCopilotCLIProbeRejectsAutoModel pins OB-53's fifth item: `auto` is a routing
+// alias, not a pinned model, so the argv layer refuses it before the CLI can pick a
+// model the whitelist cannot check. Deleting the guard makes this test red.
+func TestCopilotCLIProbeRejectsAutoModel(t *testing.T) {
+	for _, value := range []string{"auto", "AUTO", " Auto "} {
+		if err := copilotCLIProbeValidateFlagValue("--model", value); !errors.Is(err, ErrAIBYOKConfinement) {
+			t.Fatalf("--model %q must be refused fail-closed, got %v", value, err)
+		}
+	}
+	if err := copilotCLIProbeValidateFlagValue("--model", "deepseek-flash"); err != nil {
+		t.Fatalf("a pinned model id must stay accepted, got %v", err)
+	}
+}
+
+// TestCopilotCLIProbeLaunchSpecRejectsAutoModel covers the same guard through the one
+// launch-spec constructor, so an `auto` model cannot reach a spawnable specification
+// on either auth path (the host-auth path is covered by §2.4's ban).
+func TestCopilotCLIProbeLaunchSpecRejectsAutoModel(t *testing.T) {
+	_, err := copilotCLIProbeLaunchSpec(`C:\bin\copilot.exe`, `C:\probe`, "host", "auto", 1, defaultCopilotCLIOutputBytes)
+	if !errors.Is(err, ErrAIBYOKConfinement) {
+		t.Fatalf("the launch-spec constructor must refuse the auto model fail-closed, got %v", err)
 	}
 }
