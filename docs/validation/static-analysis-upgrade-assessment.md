@@ -95,6 +95,12 @@
 - 未动：`tools/gates/**`、`internal/**`、`ci.yml`、契约、模式、夹具、工作流。
 - 未做：不新增 ADR；不做 gitee；探针 0 次。
 
+## 9. 提交与 CI
+
+- 主提交：`cf4cdf4`（信息 `docs: close the P102 static-analysis upgrade assessment (v1.87)`）。
+- CI run `46282697567`（head `cf4cdf4`）首跑双腿 success；两腿 `Gates` 实测：`SELFTEST: PASS 810/810`、`GATE REPORT scope=ci changed=18`、`TOTAL_FAIL=0`；包级 `ok` ubuntu 21 / windows 15、`FAIL` 0；dispatch 专用三作业 skipped（常态）。
+- 本节由 CI 双绿后的 docs-only 提交补入（§11.2）；该回填提交自身的 run 只作观察记录、不为其新增提交。
+
 ```artifacts
 docs/validation/static-analysis-upgrade-assessment.md	repo
 docs/validation/static-analysis-upgrade-assessment_EN.md	repo

@@ -95,6 +95,12 @@ Date: 2026-11-29. Slice ID: `STATIC-ANALYSIS-UPGRADE-ASSESSMENT`. Grade `[SLICE]
 - Not touched: `tools/gates/**`, `internal/**`, `ci.yml`, contracts, schemas, fixtures, workflows.
 - Not done: no new ADR; no gitee; 0 probes.
 
+## 9. Commit and CI
+
+- Main commit: `cf4cdf4` (message `docs: close the P102 static-analysis upgrade assessment (v1.87)`).
+- CI run `46282697567` (head `cf4cdf4`) is green on both legs on the first attempt; both `Gates` steps measured: `SELFTEST: PASS 810/810`, `GATE REPORT scope=ci changed=18`, `TOTAL_FAIL=0`; package-level `ok` ubuntu 21 / windows 15, `FAIL` 0; the three dispatch-only jobs are skipped as normal.
+- This section was added by the docs-only backfill commit after CI went double green (section 11.2); that backfill commit's own run is observation only, and no commit is added for it.
+
 ```artifacts
 docs/validation/static-analysis-upgrade-assessment.md	repo
 docs/validation/static-analysis-upgrade-assessment_EN.md	repo

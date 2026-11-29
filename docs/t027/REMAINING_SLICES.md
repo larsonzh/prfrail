@@ -2725,7 +2725,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ⑦ = `DeepSeek V4 Pro (deepseek)` **S 档 1 终审 + 1 复审（1+1，§7.5）**；⑥ 跳过（经 ⑦ 确认，P72 先例）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`）；主控 = Flash High（用户裁定，不得作先例） |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v85 快照闭环 |
 
-完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（a 不实施 AST 升级；b 接受 ⑧c 记录态收口；c 不立 G9-d；d v1.87 MINOR）；三项处置列翻「已处置（P102 评估）」并加注记与复活触发（双语严格镜像）；准则 v1.87（头部 + §0.3 行 + OB-151 + 三项翻转）；审查链 ⑤ 1+1（r1 FINDINGS → r2 FINDINGS，pack 缺口机械闭合交 ⑦ 确认）、⑥ 跳过经 ⑦ 确认、⑦ 第 1 轮 PASS WITH FIXES（2 Low，无 Medium+）；`SELFTEST` 810/810 不变、tree 与 index 两作用域 `TOTAL_FAIL=0`；报告对 `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`；提交与 CI 事实见 §11.2 回填提交。
+完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（a 不实施 AST 升级；b 接受 ⑧c 记录态收口；c 不立 G9-d；d v1.87 MINOR）；三项处置列翻「已处置（P102 评估）」并加注记与复活触发（双语严格镜像）；准则 v1.87（头部 + §0.3 行 + OB-151 + 三项翻转）；审查链 ⑤ 1+1（r1 FINDINGS → r2 FINDINGS，pack 缺口机械闭合交 ⑦ 确认）、⑥ 跳过经 ⑦ 确认、⑦ 第 1 轮 PASS WITH FIXES（2 Low，无 Medium+）；`SELFTEST` 810/810 不变、tree 与 index 两作用域 `TOTAL_FAIL=0`；报告对 `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`；主提交 `cf4cdf4` CI run `46282697567` 双腿 success（两腿 `SELFTEST: PASS 810/810`、`changed=18`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。
 
 ## 已知缺陷（后续切片前处理）
 
