@@ -1,0 +1,31 @@
+P102 ⑤ 预审第 2 轮（整改后复审，逐字转录，2026-11-29）
+
+逐条核验
+1. High（EN 状态词不在 G6-6 闭集）→ CLOSED
+EN 侧 OB-61 / OB-99 / OB-100 三行首状态词现均为 **Resolved**（∈ 闭集 Observing / To do / To be discussed / Resolved / Ruling / Registered）；EN v1.87 行 ② 措辞同步为 flip to "Resolved" per the stop-1 ruling；CN 侧为「翻『已处置（P102 评估）』」。机械复核 G6-6 实跑 PASS（scanned 8 行，含 OB-151 **Ruling**）。
+2. High（artifacts 声明不存在的 03-ruling）→ CLOSED（字面）；但引发新发现 N-1
+03-ruling-stop1.md 已创建（裁定 5 项逐字转录，注明编排工件例外）；artifacts 围栏现列全 13 行（含 03-ruling-stop1.md、MANIFEST.md、SHA256SUMS.txt），与包内实际文件一一对应。但 §13.1.12 的「同轮补 MANIFEST 条目 + 重算 SHA256SUMS」未完成 → 见 N-1（G8-b 实跑 FAIL）。
+3. Medium（OB-99 尾部与结论矛盾）→ CLOSED
+CN 尾部「两案已以方案 B 收口，不得据 v1.39 宣称时序形态已覆盖」；EN「are now closed on option B … must not be claimed as covered on the strength of v1.39」。限定句保留，双语一致。
+4. Medium（台账状态行/缺口行过期）→ CLOSED
+CN 状态「🔄 执行中（2026-11-29；处置已落地）」/ EN「…dispositions landed」；缺口行 CN「三项 OB 升级论证已完成并收口（…）；顺延第 28 次已登记」/ EN「…complete and closed…；the 28th deferral is registered」。双语镜像 ✓。
+5. Medium（报告 §7 把 CI 作用域写成既成）→ CLOSED
+CN：「树与索引两处本地实测 TOTAL_FAIL=0；CI 作用域读数在推送后的运行中观察并记入回执（§11.2）」；EN 同位同义 ✓。
+6. Low（§6「见下节读数」悬空）→ OPEN（仍存，确认属实）
+CN 报告 §6 第 80/82 行「⑤ 预审：见下节读数。」「⑦ 独立终审：见下节读数。」仍在；§7 并无 ⑤/⑦ 读数（仅三作用域/自测/双语/编码）→ 悬空引用未消除。EN 侧第 80/82 行同形。本轮未整改（用户仅要求确认）。
+7. Low（OB-100「D-1 形态」）→ CLOSED
+CN 处置列现为「届时优先未跟踪项枚举形态」，EN「prefer the untracked-entry enumeration shape」。裁定转录件中的「D-1 窄形态」属原文引用（§11.1 不回改口径），不构成残留。
+8. Low（v1.87 标题「步骤 0」）→ CLOSED
+CN v1.87 标题「…STATIC-ANALYSIS-UPGRADE-ASSESSMENT 落地（评估类…）」；EN「…landed (assessment…)」✓。
+
+新发现
+- N-1（High，机械门禁必红）：03-ruling-stop1.md 未列入 MANIFEST.md 归档条目清单、未进 SHA256SUMS.txt → 违反 §13.1.12；G8-b 包自洽 实跑 FAIL（"payload not listed" ×2，TOTAL_FAIL=1），⑨/CI 将被阻断。原位修复：补 MANIFEST 行 + 重算哈希。
+- N-2（Medium，编码硬规则）：03-ruling-stop1.md 为 CRLF（21 处），违反证据树「一律 LF」（§1.5.1 / OB-80）；且 .gitattributes eol=lf 归一后会导致 CI 端 G8-b「哈希不符」二次判红（与本包既有「先 LF 后算 SHA256SUMS」教训同源）。原位修复：转 LF（证据树口径 = 无 BOM）后再入哈希。
+- N-3（Low，过程提示）：03-ruling-stop1.md 与报告对目前为未跟踪（??），而已暂存的 MANIFEST.md / SHA256SUMS.txt 尚未含该件 → ⑧a 暂存须与 N-1/N-2 修复同步重做，否则 CI 上 G8-b 必红。
+
+边界与双语确认（通过）
+- 变更集仅 4 个受控文档 + 证据包 8 件 + 报告对 2 件；tools/gates/**、internal/**、ci.yml、CONTRACTS/schema/fixtures/workflows 零改动 ✓。
+- §2.2 / §2.4 / §5.2 矩阵 / §7.5 数值 / §6.3 判据本体 / §5.1 正文 / G5-b 闭集未被触及（diff 全量核对）✓。
+- 双语六形状：准则对 EQ true；报告对 EQ true（114/114 行）；台账对改动行对称（22/22 + 4/4）✓。G6-1 / G6-4 / G6-5 / G6-6 / G3(a.2) 实跑全 PASS（G8 除外）。
+
+PRE-REVIEW: FINDINGS

@@ -1,0 +1,25 @@
+P102 批量辅助第 1 批（双语结构审计，逐字转录要点，2026-11-29；GLM-5.3-Flash）
+
+六项计数（工作区态；BOM 剥离后按 \n 切分）
+| 文件 | 行数 | #标题 | ** | | | 空行 | 反引号 | BOM+LF |
+| DELIVERY_DIRECTIVE.md (CN) | 2699 | 161 | 6461 | 4649 | 616 | 7434 | PASS |
+| DELIVERY_DIRECTIVE_EN.md | 2699 | 161 | 6461 | 4649 | 616 | 7434 | PASS |
+| t027/REMAINING_SLICES.md (CN) | 2940 | 133 | 1774 | 6470 | 405 | 7548 | PASS |
+| t027/REMAINING_SLICES_EN.md | 2927 | 133 | 1660 | 6468 | 403 | 7446 | PASS |
+| validation/static-analysis-upgrade-assessment.md (CN) | 112 | 18 | 2 | 0 | 34 | 44 | PASS |
+| validation/static-analysis-upgrade-assessment_EN.md | 112 | 18 | 2 | 0 | 34 | 44 | PASS |
+
+检查
+1. 准则对六项相等：PASS（暂存层与工作区层双侧逐项一致；新增行对称：staged 3/1 双侧、worktree 4/4 双侧）。
+2. 报告对六项相等 + artifacts 块：PASS（六项双侧相等；artifacts 围栏块 L98–L111，12 行逐行逐字相同，处置均为 repo）。
+3. 台账新增行数：PASS（git diff --cached --numstat = CN 22/0、EN 22/0）。
+4. EN 含中文：报告 EN = 0（PASS）；准则 EN 整文件 769 汉字、台账 EN 整文件 83 汉字——均为既存引用词，本片触及行 EN 侧 CJK = 0（零引入）。
+5. BOM+LF：6/6 文件 BOM 起始、零 CR、末尾 LF。
+
+发现
+- F1（判据面·口径）：整文件 EN 含既存中文，本片新增行为 0；G4b 按变更行判定且已 PASS ⇒ 非本片缺陷。
+- F2（INFO）：台账对整文件计数固有差异（Δ13 行 / Δ114 bold / Δ2 bars / Δ2 blank / Δ102 反引号），HEAD 层同差 ⇒ 既存翻译结构差异；本片新增行完全对称。
+- F3（INFO）：准则对 MM（暂存 3/1 + 未暂存 4/4，两层均对称）；台账对 M；报告对未跟踪。
+- F4（OBS）：artifacts 块 12 条路径与处置双语逐字一致（当时 03-ruling 未落盘，属后续步骤产物）。
+
+BATCH-1 AUDIT: FINDINGS

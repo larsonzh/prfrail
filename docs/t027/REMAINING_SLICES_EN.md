@@ -2690,6 +2690,30 @@ Completion record (2026-11-29): R = 0, D = 0, zero probes; three deliverables la
 
 Completion record (2026-11-29): R = 0, D = 1 (the artifact outside the repository under section 5.1, accepted by the user's 2026-11-29 ruling under the self-healing tier with the gap registered), zero probes; all four stop-point-1 rulings adopted (a: zero numeric change, b: the narrowed C variant, c: no relaxation, d: v1.86 MINOR); landed the section 2.4 ban paragraph (including the host-auth semantic change and the execution boundary), the executor `--model` fail-closed guard, the one-sentence CONTRACTS counterpart, the OB-53 / OB-135 flips to disposed, OB-149's 27th entry, OB-150 pending discussion, and appendix C.0bg; review chain (3) `TEST: PASS` (Low 4, mutation-falsifiable), (5) `PRE-REVIEW: PASS WITH FIXES` (Low 6, 0 Medium+), (6) 2/3 (r1 `FINDINGS` Medium 2 -> fixed in place -> r2 `PASS`), (7) 2/4 (final `PASS` with 0 findings plus a targeted re-review after (8b) `RE-REVIEW: PASS`); `SELFTEST` 810/810 unchanged and `TOTAL_FAIL=0` across the three scopes; main commit `fbd7812` CI run `46262629280` green on both legs (both legs `SELFTEST: PASS 810/810`, `changed=28`, `TOTAL_FAIL=0`); the backfill commit's own run is observation only (section 11.2).
 
+### P102 — `STATIC-ANALYSIS-UPGRADE-ASSESSMENT` (static-analysis upgrade assessment · assessment) · ✅ Closed
+
+| Field | Content |
+|---|---|
+| Identifier | `STATIC-ANALYSIS-UPGRADE-ASSESSMENT` (ledger id = P102; source = v85 snapshot section 5 OB-61 / OB-99 / OB-100 + the adviser pre-S2 front-row merge plan + user roll call on 2026-11-29) |
+| Status | ✅ Closed (2026-11-29; completion record at the end of this block) |
+| Goal | (1) OB-61: benefit/cost argument for upgrading source-level invariant tests to AST-level structural assertions; (2) OB-99: two-plan comparison of the long-term temporal temp-file plan (AST data-flow tracking feasibility vs the 8c record-state closure); (3) OB-100: argument on whether uncommitted location violations should be elevated to the G9-d mechanical criterion; (4) register OB-151 at step 0 (the 28th deferral) |
+| Dependencies | v85 snapshot closed; section 12.4 OB-61 / OB-99 / OB-100 rows; P95 / P99 assessment precedents; no other prerequisite |
+| Size | S |
+| Steps | 0 -> 1 (stop 1) -> 2/3 disposition work -> 4 -> 5 -> 6 skipped (confirmed by 7) -> 7 -> 8a -> 9 -> 8b -> 8c -> 10 |
+| Current gap | The three upgrade arguments are complete and closed (no AST upgrade / accept the ⑧c record-only close-out / keep the three-tier framework); the 28th deferral is registered |
+| Deliverables | (1) assessment plan (per-OB argument + disposition advice); (2) disposition flips / notes per the stop-1 ruling; (3) report pair `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`; (4) ledger P102 block and completion record; (5) evidence pack |
+| Acceptance evidence | (1) each of the three arguments carries benefit/cost with premises and residual surface; (2) each conclusion is one of four choices with a criterion; (3) disposition flips are strictly mirrored bilingually; (4) three scopes TOTAL_FAIL=0 + CI both legs success + SELFTEST stays 810/810 |
+| Boundary | Assessment slice: no rule text or criterion implementation is changed; only disposition status words are flipped plus notes; anything needing implementation is listed as a recommended slice only; no change to tools/gates/** / internal/** / ci.yml / CONTRACTS / schema / fixtures / workflows; the G5-b closed set is untouched; no new ADR; no gitee |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P102-STATIC-ANALYSIS-UPGRADE-ASSESSMENT/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at startup) |
+| Temp-artifact location | `tmp/P102-STATIC-ANALYSIS-UPGRADE-ASSESSMENT/` (append-only before 8c) |
+| Budget disclosure | 7 = `DeepSeek V4 Pro (deepseek)` **tier S 1 final + 1 re-review (1+1, section 7.5)**; 6 skipped (confirmed by 7, P72 precedent); no blind review; batch assist GLM-5.3-Flash >= 2 (modelId `glm-5.3-flash`, `glm-5.3` forbidden); lead = Flash High (user ruling, never a precedent) |
+| Startup condition | user roll call (this message); four elements recorded; v85 snapshot closed |
+
+Completion record (2026-11-29): R = 0, D = 0, zero probes; all four stop-1 rulings adopted (a: no AST upgrade; b: accept the ⑧c record-only close-out; c: no G9-d; d: v1.87 MINOR); the three disposition cells flip to Resolved (P102 assessment) with annotations and reactivation triggers (strictly mirrored bilingually); directive v1.87 (header + section 0.3 row + OB-151 + the three flips); review chain ⑤ 1+1 (r1 FINDINGS -> r2 FINDINGS, pack gaps mechanically closed and handed to ⑦), ⑥ skipped and confirmed by ⑦, ⑦ round 1 PASS WITH FIXES (2 Low, no Medium+); SELFTEST 810/810 unchanged and TOTAL_FAIL=0 in the tree and index scopes; report pair docs/validation/static-analysis-upgrade-assessment{,_EN}.md; commit and CI facts live in the section 11.2 backfill commit.
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.

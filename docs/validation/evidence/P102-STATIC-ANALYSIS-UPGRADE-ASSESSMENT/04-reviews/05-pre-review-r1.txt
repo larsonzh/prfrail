@@ -1,0 +1,15 @@
+P102 ⑤ 预审第 1 轮（逐字转录，2026-11-29）
+
+- [High] docs/DELIVERY_DIRECTIVE_EN.md §12.4 OB-61 / OB-99 / OB-100 处置列 — 三行 EN 首状态词均用 **Handled**，不在 G6-6 的 EN 闭集（tools/gates/lib/criteria/g6.js:701-702：Observing / To do / To be discussed / Resolved / Ruling / Registered）⇒ ⑨ 三作用域 G6-6 必红，直接否定报告 §7「三作用域 TOTAL_FAIL=0」与台账验收证据④。建议：三行改用 Resolved（P99 同型先例即 Resolved (P99 assessment)），并同步 EN v1.87 行中 "flip to \"Handled\"" 的措辞。
+- [High] 报告对 artifacts 围栏末行（CN/EN 同） — 声明 docs/validation/evidence/P102-STATIC-ANALYSIS-UPGRADE-ASSESSMENT/03-ruling-stop1.md 处置为 repo，但证据包实测仅 7 文件、无该文件，MANIFEST 与 SHA256SUMS 亦未列（P100/P101 先例均归档停点 1 裁定原文）⇒ G7-b 判「声明工件不存在」必红。建议：补建该裁定原文件并同步 MANIFEST + SHA256SUMS，或删除该围栏行。
+- [Medium] DELIVERY_DIRECTIVE{,_EN}.md OB-99 处置列尾部 — 行首已写「接受 ⑧c 记录态收口为长期方案」，尾部仍保留裁定前旧句「仓库外时序写入的长期方案（AST 数据流追踪或 ⑧c 记录态收口）仍待后续片评估」，与本次裁定结论自相矛盾（EN 同病）。建议：把尾部改写成「两案评估已以方案 B 收口」类记录态措辞，保留「不得据 v1.39 宣称已覆盖」限定。
+- [Medium] docs/t027/REMAINING_SLICES{,_EN}.md P102 段 — 状态行仍「🔄 执行中（2026-11-29；停点 1 待裁）」、现状缺口行仍「三项 OB 长期非终态（1 待议 + 2 观察中），升级论证未执行」，与已落地的裁定与三项翻转事实矛盾。建议：②③ 落地后同轮刷新该两行（完成记录留 ⑩ 后）。
+- [Medium] 报告 §7（CN/EN）— 「三作用域 TOTAL_FAIL=0」把 CI 作用域写成既成读数：本片尚未推送、本地 --scope=ci 只读上一提交变更集，且按发现 1 当前 tree/index 也非 0。建议：CI 读数标注「待推送后产生」，tree/index 读数在修复后重跑并以命令+退出码回填。
+- [Low] 报告 §6（CN/EN）— 「⑤ 预审：见下节读数」「⑦ 独立终审：见下节读数」所指读数在报告中不存在（§7 只有门禁读数）；「经 ⑦ 确认」在 ⑤ 时点尚未发生却以既成语气陈述。建议：⑧b 前回填真实审查读数，或改为「待 ⑦ 确认」。
+- [Low] OB-100 处置列「届时优先 D-1 形态」— D-1 在准则正文内悬空（同文件另有三处含义无关的 D-1）。建议：扩写为窄形态（?? 枚举）或加评估报告指针。
+- [Low] §0.3 v1.87 行标题「步骤 0」— 行内容已含 ②③ 处置翻转（停点 1 裁定后落地），标题滞后于内容；P99 同型行以「落地」为题。建议：标题改「落地」类措辞。
+- [Info] ⑥ 跳过理由成立性 — 本片确实不触碰任何判据实现文件（变更面全部为 .md），P72/P97/P98/P99 先例成立；但 §7.2 ③ 的确认义务在 ⑦，当前措辞把待发生确认写成既成（同 Low-2）。
+- [Info] 自述事实核对 — 证据包暂无门禁输出归档（无 06-gates/*），SELFTEST 810/810 与作用域读数暂不可从包内复算；SHA256SUMS 与 MANIFEST 五载荷一一对应 ✓；R=0/D=0 与 freedom-list §四、00-briefing 基线一致 ✓；代码锚点实读（T-1 常量 8 + 裸失败返回恰一次、T-2 token 扫描 + HONEST LIMITATION 注释、语义孪生 TestSupervisedPathNeverRoutesThroughAgentRunner、g9.js 三谓词均以 ctx.changedPaths 为输入）与论证「前提不成立」「三候选形态均不成立」相符 ✓。
+- [Info] 边界与双语 — 本片在准则内仅触 §0.3 v1.87 行与 §12.4 三条处置列 + OB-151 行，未改 §2.2 / §2.4 / §5.2 / §7.5 / §6.3 判据本体 / §5.1 正文 / G5-b 闭集，未动 tools/gates/** / internal/**（§6.3 G9 行与 §5.1 三段架原文抽查无 P102 痕迹）；除发现 3（双侧同病）外，v1.87 行、OB-61/99/100/151、台账 P102 段与报告对 CN/EN 语义一致。
+
+PRE-REVIEW: FINDINGS

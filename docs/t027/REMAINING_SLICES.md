@@ -2703,6 +2703,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-11-29）：R = 0、D = 1（§5.1 仓库外临时件，用户 2026-11-29 裁定按自愈档接受并登记缺口）、探针 0；停点 1 四项裁定全采（a 数值零改动、b C 收窄版、c 不放宽、d v1.86 MINOR）；落地 §2.4 禁令段（含 host-auth 语义变更与执行边界）、executor `--model` fail-closed、CONTRACTS 对一句、OB-53 / OB-135 翻「已处置」、OB-149 第 27 次、OB-150 待议、附录 C.0bg；审查链 ③ `TEST: PASS`（Low 4，变异可证伪）、⑤ `PRE-REVIEW: PASS WITH FIXES`（Low 6，0 Medium+）、⑥ 2/3（r1 `FINDINGS` Medium 2 → 原位整改 → r2 `PASS`）、⑦ 2/4（终审 `PASS` 0 发现 + ⑧b 后定向复审 `RE-REVIEW: PASS`）；`SELFTEST` 810/810 不变、三作用域 `TOTAL_FAIL=0`；主提交 `fbd7812` CI run `46262629280` 双腿 success（两腿 `SELFTEST: PASS 810/810`、`changed=28`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。
 
+### P102 — `STATIC-ANALYSIS-UPGRADE-ASSESSMENT`（静态分析升级评估 · 评估类）· ✅ 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `STATIC-ANALYSIS-UPGRADE-ASSESSMENT`（台账编号 = P102；来源 = v85 快照 §五 OB-61 / OB-99 / OB-100 + 顾问 S2 前排片合并方案 + 用户 2026-11-29 点名） |
+| 状态 | ✅ 闭环（2026-11-29；完成记录见段末） |
+| 目标 | ① OB-61：源码级不变量测试升级 AST 级结构断言的收益/成本论证；② OB-99：时序临时件长期方案两案对照（AST 数据流追踪可行性 vs ⑧c 记录态收口）；③ OB-100：未提交位置违规是否提升为 G9-d 机械判据的论证；④ 步骤 0 登记 OB-151（顺延第 28 次） |
+| 依赖 | v85 快照闭环；§12.4 的 OB-61 / OB-99 / OB-100 三条；P95 / P99 评估类先例；无其它前置 |
+| 规模 | S |
+| 步骤 | 0 → ①（停点 1）→ ②③ 处置落地 → ④ → ⑤ → ⑥ 跳过（经 ⑦ 确认）→ ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ |
+| 现状缺口 | 三项 OB 升级论证已完成并收口（不实施 AST / 接受 ⑧c 记录态收口 / 维持三段处置架）；顺延第 28 次已登记 |
+| 交付物 | ① 评估方案（三 OB 逐项论证 + 处置建议）；② 处置列翻转 / 注记（按停点 1 裁定）；③ 报告对 `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`；④ 台账 P102 段与完成记录；⑤ 证据包 |
+| 验收证据 | ① 三项论证各有收益/成本与前提、残留面；② 每项结论四选一且有判据；③ 处置翻转双语严格镜像；④ 三作用域 TOTAL_FAIL=0 + CI 双腿 success + SELFTEST 810/810 不变 |
+| 边界 | 评估类：不改规则条文与判据实现；只翻处置列状态词 + 注记；需实现者仅列「建议立片」；不改 tools/gates/** / internal/** / ci.yml / CONTRACTS / schema / fixtures / workflows；G5-b 闭集不动；不新增 ADR；不做 gitee |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P102-STATIC-ANALYSIS-UPGRADE-ASSESSMENT/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P102-STATIC-ANALYSIS-UPGRADE-ASSESSMENT/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `DeepSeek V4 Pro (deepseek)` **S 档 1 终审 + 1 复审（1+1，§7.5）**；⑥ 跳过（经 ⑦ 确认，P72 先例）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`）；主控 = Flash High（用户裁定，不得作先例） |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v85 快照闭环 |
+
+完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（a 不实施 AST 升级；b 接受 ⑧c 记录态收口；c 不立 G9-d；d v1.87 MINOR）；三项处置列翻「已处置（P102 评估）」并加注记与复活触发（双语严格镜像）；准则 v1.87（头部 + §0.3 行 + OB-151 + 三项翻转）；审查链 ⑤ 1+1（r1 FINDINGS → r2 FINDINGS，pack 缺口机械闭合交 ⑦ 确认）、⑥ 跳过经 ⑦ 确认、⑦ 第 1 轮 PASS WITH FIXES（2 Low，无 Medium+）；`SELFTEST` 810/810 不变、tree 与 index 两作用域 `TOTAL_FAIL=0`；报告对 `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`；提交与 CI 事实见 §11.2 回填提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
