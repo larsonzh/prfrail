@@ -26,7 +26,7 @@
 | ⑦ 终审 | `independent-reviewer` + `GPT-6.2 Sol (copilot)`（1 终审 + 3 复审）+ `independent-reviewer` + `Gemini 4 Neon (copilot)`（交叉 1） | 完成 | 4/4 + 1/1；r1–r4 与 Neon 交叉均 `FINDINGS`，全项整改清零 |
 | ⑧a 报告 | `prfrail-documenter` + `DeepSeek V4.1 Flash` | 完成 | 本报告对（CN 权威） |
 | ⑨ 验证 | 主控 | 完成 | 三作用域 + SELFTEST + 探针测试 + A/B + G8，见 §5 |
-| ⑧b / ⑧c / ⑩ | `prfrail-documenter` + `DeepSeek V4.1 Flash` / 主控 | 待发起 / 完成 / 暂存未提交 | ⑩ 提交授权随回执报出 |
+| ⑧b / ⑧c / ⑩ | `prfrail-documenter` + `DeepSeek V4.1 Flash` / 主控 | 完成 / 完成 / 已提交已推送 | 主提交 `3be3b75`；CI run `46399673543` 双腿 success（本行回填） |
 
 ## 3. 三项交付与结果
 
@@ -78,6 +78,7 @@
 | A/B | 归一化后逐字节相等；唯一差异为 A 运行期 `g1a.js` 等同 HEAD 导致的变更文件计数 15 vs 16 | 证据包 `05-ab/A-run.txt`（旧 `g1a.js` × 当前树）vs `05-ab/B-run.txt`（新 `g1a.js` × 当前树），归一化口径见 `05-ab/ab-compare.txt` |
 | 判据语义等价 | 第 1 条（竖线拼接）循环与 PASS detail 与 HEAD 逐字节相同 | `git show HEAD:tools/gates/lib/criteria/g1a.js` 对照工作树 |
 | 双语增量对称 | DD 5/3 与 5/3；REM 22/0 与 22/0 | `git diff --cached --numstat` |
+| CI 双腿 | `success`；两腿 `SELFTEST: PASS 820/820`、`changed=35`、`TOTAL_FAIL=0` | run `46399673543`（head `3be3b75`）；`gh run view --log` 逐行提取 |
 | 证据包 G8 | MANIFEST = 载荷 = SHA256SUMS；十条载荷、四条哈希逐条复算全等 | `SHA256SUMS.txt` 逐条复算 |
 
 ## 6. 审查结论原文
@@ -117,13 +118,14 @@ INDEPENDENT SCAN: PASS
 - ③ ⑦ r2 指控的两项经核实不成立（`ctx.js parseHunkAdditions` 跳过 `+++` 正文、BATCH-2「A/B 归一化不等」），见 §4 末条。
 - ④ 证据包 `.md` 采用无 BOM 惯例（同 P102 先例，证据树受作用域排除）。
 - ⑤ ⑩ 前终验时主控把门禁输出重定向文件误写仓库根（`tmp-check1..7.txt`，应落 `tmp/`），引发 tree/index 瞬红；随即清除并改为系统 TEMP 输出，三作用域复跑全绿。如实登记 **D = 1**（§5.1 临时件纪律，不计 R）。
+| DR-20 | `Test-CandidateProbe` reparse 断言（junction 环境性 flake）首跑红一次、立即复跑全绿 | 按 DR 边界①登记（新测试名 ⇒ 单独登记）；不阻断 P103；**观察中**：再现同一断言串即重开 / 升格修复片 |
 - 以上五条均为如实登记项，前四条不计入 D（同 P100 口径），第⑤条计 D = 1。
 
 ## 9. 明确未执行事项
 
 - 未触 `docs/DELIVERY_DIRECTIVE.md` §2.4 正文、`CONTRACTS`、schema、`internal/**`、`ci.yml`、`workflows`、fixtures、`CopilotCli.ps1`、`appcontainer-b2`、G5-b 闭集与模型白名单。
 - 未新增 ADR；未推进其余非终态 OB 的处置；试点第 30 次顺延待下一片步骤 0 登记。
-- 未做 gitee 操作；**未 commit、未 push**——⑩ 为暂存未提交状态，提交授权请求随 ⑩ 回执报出；故本报告不含提交哈希与 CI run 号（历史缺失，不补记）。
+- 主提交 `3be3b75` 已按用户授权提交并推 origin（未做 gitee）；CI run `46399673543` 双腿 success；本回填提交自身 run 仅观察（§11.2）。
 
 ## 10. artifacts
 

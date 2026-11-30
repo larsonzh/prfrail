@@ -26,7 +26,7 @@
 | ⑦ Final review | `independent-reviewer` + `GPT-6.2 Sol (copilot)` (1 final + 3 re-reviews) + `independent-reviewer` + `Gemini 4 Neon (copilot)` (cross 1) | Done | 4/4 + 1/1; r1–r4 and the Neon cross all `FINDINGS`, every item remediated to zero |
 | ⑧a Report | `prfrail-documenter` + `DeepSeek V4.1 Flash` | Done | this report pair (CN authoritative) |
 | ⑨ Verify | Lead | Done | three scopes + SELFTEST + probe tests + A/B + G8, see §5 |
-| ⑧b / ⑧c / ⑩ | `prfrail-documenter` + `DeepSeek V4.1 Flash` / Lead | Pending / Done / staged, not committed | the ⑩ commit authorization is reported with the receipt |
+| ⑧b / ⑧c / ⑩ | `prfrail-documenter` + `DeepSeek V4.1 Flash` / Lead | Done / Done / committed and pushed | main commit `3be3b75`; CI run `46399673543` green on both legs (this row backfilled) |
 
 ## 3. Three deliverables and results
 
@@ -78,6 +78,7 @@
 | A/B | byte-equal after normalization; the only difference is the changed-file count 15 vs 16, caused by A's runtime `g1a.js` being identical to HEAD | pack `05-ab/A-run.txt` (old `g1a.js` x current tree) vs `05-ab/B-run.txt` (new `g1a.js` x current tree), normalization per `05-ab/ab-compare.txt` |
 | Criterion semantic equivalence | item 1's double-pipe loop and PASS detail are byte-identical to HEAD | `git show HEAD:tools/gates/lib/criteria/g1a.js` compared against the working tree |
 | Bilingual delta symmetry | DD 5/3 and 5/3; REM 22/0 and 22/0 | `git diff --cached --numstat` |
+| CI both legs | `success`; both legs `SELFTEST: PASS 820/820`, `changed=35`, `TOTAL_FAIL=0` | run `46399673543` (head `3be3b75`); extracted line by line via `gh run view --log` |
 | Evidence package G8 | MANIFEST = payload = SHA256SUMS; 10 payload files and 4 hashes each recomputed and all equal | `SHA256SUMS.txt` recomputed entry by entry |
 
 ## 6. Raw review verdicts
@@ -117,13 +118,14 @@ INDEPENDENT SCAN: PASS
 - ③ Two allegations from ⑦ r2 were verified as unfounded (`ctx.js parseHunkAdditions` skipping `+++` bodies; BATCH-2's "A/B normalized inequality"), see the last item of §4.
 - ④ The evidence-package `.md` files follow the no-BOM convention (same precedent as P102; the evidence tree is scope-excluded).
 - ⑤ During the pre-step-10 final verification the lead redirected gate output files onto the repository root (`tmp-check1..7.txt`, which belong under `tmp/`), causing a transient tree/index red; they were removed immediately and the outputs moved to the system TEMP, after which all three scopes re-ran green. Truthfully registered as **D = 1** (section 5.1 temp-artifact discipline, not counted toward R).
+| DR-20 | the `Test-CandidateProbe` reparse assertion (environmental junction flake) first ran red once and immediately re-ran green | registered per DR boundary 1 (a new test name => a separate registration); does not block P103; **observing**: if the same assertion string reappears, reopen / promote to a fix slice |
 - Items above are truthful registrations; the first four are not counted as D (same caliber as P100), item ⑤ counts as D = 1.
 
 ## 9. Explicitly not performed
 
 - Untouched: `docs/DELIVERY_DIRECTIVE.md` §2.4 body text, `CONTRACTS`, schemas, `internal/**`, `ci.yml`, `workflows`, fixtures, `CopilotCli.ps1`, `appcontainer-b2`, the G5-b closed set and the model whitelist.
 - No ADR was added; no other non-terminal OB was advanced; the 30th pilot deferral awaits the step 0 registration of the next slice.
-- No gitee operation was performed; **no commit, no push** — ⑩ is staged and uncommitted, and the commit-authorization request is reported with the ⑩ receipt; hence this report carries no commit hash and no CI run number (historically missing, not backfilled).
+- The main commit `3be3b75` was committed and pushed to origin under the user's authorization (no gitee); CI run `46399673543` is green on both legs; this backfill commit's own run is observation only (section 11.2).
 
 ## 10. artifacts
 

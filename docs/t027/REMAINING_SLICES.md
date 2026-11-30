@@ -2749,7 +2749,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1 终审 + 2 复审（1+2，§7.5）；⑥ = `MAI Code 2 Flash (copilot)` 必做（触 `g1a.js`，≤3 轮）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`）；主控 = Flash High |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v86 快照闭环 |
 
-完成记录（2026-11-30）：R = 0、§5.1 临时件 D = 1（⑩ 前终验时主控把门禁输出重定向文件误落仓库根，随即清除并复跑全绿；未提交、未污染暂存集）、探针 0；停点 1 五项裁定全采（a 方案 A；b 按设计；c v1.88 MINOR；d OB-152 确认；5 模型档位：主控 V4 Pro High、⑦ Sol Max 1+3 + Neon 交叉 1、⑥ MAI ≤3、⑤ V4 Pro 1+1、GLM ≥2）；落地 OB-150（两探针 `-Model` 显式必填、`auto`/空白/控制字符 fail-closed、argv/env 单点同源、进程启动前环境隔离）与 G1-a 第 2 条列数比对（单条记录合并、PASS detail 逐字不变、fence 状态机、分隔行 3+ 连字符、T170–T179）；准则 v1.88；SELFTEST 810 → 820；审查链 ⑤ 2/2（PASS，0/0/0）、⑥ 3/3（终 PASS，0/0/0）、⑦ Sol 4/4 + Neon 交叉 1（整改清零，⑥ r3 机械收口）、GLM 2/2；三作用域 `TOTAL_FAIL=0`、go build/vet/test 全绿、两 Test-*.ps1 全绿；A/B 归一化逐字一致；报告对 `docs/validation/gates-agentprobe-hygiene{,_EN}.md`；**⑩ 暂存未提交（本片不 commit/push，提交授权随 ⑩ 回执报出）**。
+完成记录（2026-11-30）：R = 0、§5.1 临时件 D = 1（⑩ 前终验时主控把门禁输出重定向文件误落仓库根，随即清除并复跑全绿；未提交、未污染暂存集）、探针 0；停点 1 五项裁定全采（a 方案 A；b 按设计；c v1.88 MINOR；d OB-152 确认；5 模型档位：主控 V4 Pro High、⑦ Sol Max 1+3 + Neon 交叉 1、⑥ MAI ≤3、⑤ V4 Pro 1+1、GLM ≥2）；落地 OB-150（两探针 `-Model` 显式必填、`auto`/空白/控制字符 fail-closed、argv/env 单点同源、进程启动前环境隔离）与 G1-a 第 2 条列数比对（单条记录合并、PASS detail 逐字不变、fence 状态机、分隔行 3+ 连字符、T170–T179）；准则 v1.88；SELFTEST 810 → 820；审查链 ⑤ 2/2（PASS，0/0/0）、⑥ 3/3（终 PASS，0/0/0）、⑦ Sol 4/4 + Neon 交叉 1（整改清零，⑥ r3 机械收口）、GLM 2/2；三作用域 `TOTAL_FAIL=0`、go build/vet/test 全绿、两 Test-*.ps1 全绿；A/B 归一化逐字一致；报告对 `docs/validation/gates-agentprobe-hygiene{,_EN}.md`；主提交 `3be3b75` CI run `46399673543` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=35`、`TOTAL_FAIL=0`）；DR-20 登记（本片本地 reparse flake）；回填提交自身 run 仅观察（§11.2）。**回填说明**：① §13.2.2 派单表未附机械读取 stdout 原文 ⇒ 标注「未机械校验」并作为已知事实登记；② 04-reviews 实测十二件（主提交回执报十件），以 MANIFEST/SHA256SUMS 自洽为准、不返工；③ ⑥ r1 首投中止按 OB-64 同族仅留痕、不计轮次；④ DR-20 按 §6.4 边界①与 DR-15/17/19 口径登记，处置 = 不阻断 P103、观察中、再现同一断言串即重开/升格修复片。
 
 ## 已知缺陷（后续切片前处理）
 
@@ -2773,6 +2773,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | **DR-18** | 测试：`internal/evidence` 的 `TestP86UncShareRootProductionEntry`（**本片 P86 新增**） | 守卫轮首跑 run `44965434402` 的 windows 腿**确定性红**：`p86_bounddir_unc_test.go:217: a CI host must derive the trailing-separator spelling … got "\\\\localhost\\P86UNC…"`（CI 宿主 `GetFinalPathNameByHandle` 返回**无尾分隔符**的共享根拼写，夹具误假定带尾分隔符）；ubuntu 腿 success；非 flake | 单次 CI 红（run `44965434402`，head `a5ef122`）；本机该用例 SKIP（非提权），故只在 CI 显形 | **本片修复**：夹具按句柄实际拼写取另一侧拼写作为存储目标（带尾 ⇒ 目标无尾；无尾 ⇒ 目标带尾），两种宿主形态都进入 N13 等值分支；修复轮 CI 见 §11.2；不阻断本片结论 |
 | **DR-17** | 测试：`internal/console` 的 `TestP84T5h4C7HistoryDepthIsFailClosed`（**本片 P84 新增**） | go1.22.12 全量首次运行中因 lease 文件重命名 `Access is denied` 失败一次；隔离复跑 3/3 PASS、全量第二次 15/15 ok、CI 两腿 `base go test ./... :: ok=15 FAIL=0` 均绿 ⇒ 疑为本机环境（AV/IO 时序）抖动 | 本机单次观测，无 CI 红 | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P84；若再现同一断言串即重开 |
 | **DR-19** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree`（docs-only 提交触发，非本片引入） | `agent_runner_run_test.go:280: unparseable pid "": EOF`（0.88s 快速失败）；同提交 ubuntu 腿 Test 与 Gates 均绿 ⇒ 疑为时序抖动（同 DR-7 / DR-13 口径） | run `46180843607`（head `8c7663a`）attempt 1 windows 腿 `Test` 红、attempt 2（`gh run rerun --failed`）双腿绿且该测试未再现、终态 `success` | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 v83 快照闭环；**观察中**：若再现同一断言串即重开 / 升格为独立修复片 |
+| **DR-20** | 测试：`tools/agent-probe/Test-CandidateProbe.ps1` 的 reparse 断言（本片 P103 本地首跑） | `the refusal names the reparse rule` 断言**失败一次**（junction 创建/属性探测的环境性 flake）；同一进程内立即复跑 `checks=52 failures=0` 全绿 | 无 CI run（本机单次观测，两次运行间隔数秒） | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P103；**观察中**：再现同一断言串即重开 / 升格修复片 |
 
 > 本表只登记**已观测到证据**的缺陷；DR-1 见 `DEV_PLAN.md` 的 B1 段与 `docs/validation/t027-b1-candidate-live-discovery.md`（产品缺陷，属生产行为变更，需独立切片）。
 
@@ -2791,6 +2792,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | DR-16 | bounddir windows CI 确定性红（R-2 / R-1） | `44877224368`（`d597f1e`） | 修复后 `44926215282` 双腿绿 | P84 BOUNDDIR-RESIDUAL |
 | DR-17 | `TestP84T5h4C7HistoryDepthIsFailClosed` | 无（本机单次观测） | 隔离复跑 3/3 绿 | P84 BOUNDDIR-RESIDUAL |
 | DR-19 | `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree` | `46180843607`（`8c7663a`）attempt 1 | attempt 2 双腿绿 | v83 快照 |
+| DR-20 | `Test-CandidateProbe.ps1` reparse 断言（junction 环境性 flake） | 无（本机单次观测） | 立即复跑全绿（`checks=52 failures=0`） | P103 GATES-AGENTPROBE-HYGIENE |
 
 > **修复后延续口径（2026-09-22）**：本表**只登记“首跑红”事件**；DR-FIX 切片后三次连续 push **首跑双腿绿**（逐条包级证据见 `docs/validation/dr-fix-enforcement-proxy.md` §5.2）⇒ **未新增行**。**边界③即时生效**：此后同包任何 flake **不再计入本表**，而是“**修复失败**”的证据，**必须单独登记**。
 
