@@ -1,0 +1,10 @@
+CROSS-REVIEW: FINDINGS
+[MEDIUM] selftest.js:8516-8517 T179 末 `,` 与 `&&` 写反，rNbsp 落入 detail 未入 ok；变异 closeRe→\s*$ 时仍绿。
+[MEDIUM] selftest.js:8432-8502 T170–T178 含分隔行夹具均 block[0] 同列数；删 g1a.js:55-60 sepRe 循环全绿，分隔行优先不可证伪。
+[LOW] DELIVERY_DIRECTIVE_EN.md:1277 OB-152 reason= 漏译「不满足试点选择标准」；L135 漏「四项」；selftest.js:8412 注释标 T170-T177。
+A. 通过：两探针 -Model 必填无默认，Assert-ProbeModel 先于 -AnalyzeOnly/dry-run/-Run/版本帮助采样；大小写/空白/NUL/控制符/env/argv 的 auto 注入面为零；进程启动前用 [NullString]::Value 隔离恢复模型 env。
+B. 通过：g1a.js:26-30 || 与 HEAD 逐字节一致；bad.concat(badCols) 仅追加 finding，不翻转既有 FAIL，PASS detail 为字面常量。
+C. 失守：删转义剥离(T172 红)、删 openFence 跳过(T175/T179 红)、放宽 sepRe(T178 红)有效；但 T179 rNbsp 失效且删 sepRe 循环全绿。
+D. 1 Low：CN/EN v1.88、OB-150/152、P103 行数与六形状全等(+5/-3,+22/-0)，仅 EN OB-152/v1.88 轻漏译。
+E. 通过：暂存 16 文件未触及 §2.4/CONTRACTS/schema/internal/**/CI/fixtures。
+VERDICT-SUMMARY: High=0 Medium=2 Low=1

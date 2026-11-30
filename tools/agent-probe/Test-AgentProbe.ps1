@@ -208,7 +208,7 @@ foreach ($case in @('valid', 'first-exit', 'first-timeout', 'first-no-result', '
     Write-Output "PASS resume/$case => $expected"
 }
 
-foreach ($functionName in @('Write-Utf8NoBom', 'Get-FileSha256', 'Get-ProviderConfigSha256', 'ConvertTo-RedactedText', 'Invoke-CliOnce', 'Get-ScenarioPlan')) {
+foreach ($functionName in @('Write-Utf8NoBom', 'Get-FileSha256', 'Get-ProviderConfigSha256', 'ConvertTo-RedactedText', 'Invoke-CliOnce', 'Get-ScenarioPlan', 'Assert-ProbeModel', 'Invoke-WithoutModelEnv')) {
     $definition = $probeAst.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -247,6 +247,96 @@ Write-Output 'PASS exact URL denial is pinned in the network plan.'
 $redacted = ConvertTo-RedactedText 'key=sk-test-secret-value-12345678 token=ghp_1234567890abcdef'
 if ($redacted.Contains('sk-test-secret') -or $redacted.Contains('ghp_')) { throw 'Provider or GitHub token redaction failed.' }
 Write-Output 'PASS provider and GitHub token redaction.'
+$modelParam = $probeAst.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'Model' }
+if (-not $modelParam) { throw 'Missing -Model parameter.' }
+$mandatoryAttr = @($modelParam.Attributes | Where-Object {
+    $_.TypeName.Name -eq 'Parameter' -and
+    @($_.NamedArguments | Where-Object { $_.ArgumentName -eq 'Mandatory' -and $_.Argument.Extent.Text -eq '$true' }).Count -eq 1
+})
+if ($mandatoryAttr.Count -ne 1) { throw '-Model is not mandatory.' }
+if ($null -ne $modelParam.DefaultValue) { throw '-Model must have no default value.' }
+Write-Output 'PASS -Model is mandatory with no default.'
+$assertFn = $probeAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-ProbeModel'
+}, $true)
+if (-not $assertFn) { throw 'Assert-ProbeModel is missing.' }
+$stringLiterals = @($probeAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst] }, $true))
+$autoLiterals = @($stringLiterals | Where-Object {
+    $_.Value -ieq 'auto' -and
+    -not ($_.Extent.StartOffset -ge $assertFn.Extent.StartOffset -and $_.Extent.EndOffset -le $assertFn.Extent.EndOffset)
+})
+if ($autoLiterals.Count -ne 0) { throw 'Standalone auto string literal found outside the validator.' }
+Write-Output 'PASS zero standalone auto string literals outside the validator.'
+$validated = Assert-ProbeModel -Value 'deepseek-flash'
+if ($validated -cne 'deepseek-flash') { throw 'Validated model value is not preserved.' }
+if ((Assert-ProbeModel -Value ' deepseek-flash ') -cne 'deepseek-flash') { throw 'Model value is not trimmed.' }
+foreach ($badValue in @('auto', 'AUTO', 'Auto', '', '   ', ("auto`0x"))) {
+    $message = $null
+    try { $null = Assert-ProbeModel -Value $badValue } catch { $message = $_.Exception.Message }
+    if (-not $message) { throw "Probe model validation accepted '$badValue'." }
+}
+Write-Output 'PASS model validation refuses auto/blank (case-insensitive) and preserves valid pins.'
+$modelMemberAst = $probeAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$ProviderConfig.model'
+}, $true)
+if (-not $modelMemberAst -or $modelMemberAst.Right.Extent.Text -notmatch 'Assert-ProbeModel') {
+    throw 'ProviderConfig.model is not fed by the single validated source.'
+}
+Write-Output 'PASS provider model has a single validated injection point.'
+$commonFlagsAst = $probeAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$CommonFlags'
+}, $true)
+$commonText = $commonFlagsAst.Extent.Text
+$pairCount = ([regex]::Matches($commonText, [regex]::Escape("'--model'"))).Count
+if ($pairCount -ne 1 -or $commonText -notmatch ([regex]::Escape("'--model',") + '\s*' + [regex]::Escape('$ProviderConfig.model'))) {
+    throw 'CommonFlags must carry exactly one pair --model / ProviderConfig.model.'
+}
+$copilotModelOk = $false
+foreach ($c in $probeAst.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandExpressionAst] }, $true)) {
+    if ($c.Expression -is [System.Management.Automation.Language.InvokeMemberExpressionAst] -and $c.Expression.Member.Extent.Text -eq 'SetEnvironmentVariable') {
+        $envArgs = @($c.Expression.Arguments)
+        if ($envArgs.Count -ge 2 -and $envArgs[0].Extent.Text -eq "'COPILOT_MODEL'" -and $envArgs[1].Extent.Text -eq '$ProviderConfig.model') { $copilotModelOk = $true }
+    }
+}
+if (-not $copilotModelOk) { throw 'COPILOT_MODEL must be set from ProviderConfig.model only.' }
+Write-Output 'PASS --model argv and COPILOT_MODEL env share the single validated source.'
+$pinFn = $probeAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-ExePin'
+}, $true)
+$isolatedSamples = ([regex]::Matches($pinFn.Extent.Text, [regex]::Escape('Invoke-WithoutModelEnv'))).Count
+if ($isolatedSamples -lt 2) { throw 'Test-ExePin must isolate the model environment for the version and help sampling.' }
+$isoFn = $probeAst.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Invoke-WithoutModelEnv'
+}, $true)
+if ($isoFn.Extent.Text -notmatch 'SetEnvironmentVariable' -or $isoFn.Extent.Text -notmatch 'NullString') {
+    throw 'Invoke-WithoutModelEnv must actually clear the environment (NullString) and restore it.'
+}
+$ModelEnvNames = @('COPILOT_MODEL', 'COPILOT_PROVIDER_MODEL_ID', 'COPILOT_PROVIDER_WIRE_MODEL')
+$savedIsolationVar = [Environment]::GetEnvironmentVariable('COPILOT_MODEL', 'Process')
+try {
+    [Environment]::SetEnvironmentVariable('COPILOT_MODEL', 'auto', 'Process')
+    $insideIsolation = Invoke-WithoutModelEnv { [Environment]::GetEnvironmentVariable('COPILOT_MODEL', 'Process') }
+    if ($null -ne $insideIsolation) { throw 'Model env was not cleared inside the isolation wrapper.' }
+    $outsideIsolation = [Environment]::GetEnvironmentVariable('COPILOT_MODEL', 'Process')
+    if ($outsideIsolation -cne 'auto') { throw 'Model env was not restored after the isolation wrapper.' }
+    [Environment]::SetEnvironmentVariable('COPILOT_MODEL', [NullString]::Value, 'Process')
+    $null = Invoke-WithoutModelEnv { $true }
+    $afterMissing = [Environment]::GetEnvironmentVariable('COPILOT_MODEL', 'Process')
+    if ($null -ne $afterMissing) { throw 'A previously missing model env must restore to null, not an empty string.' }
+} finally {
+    if ($null -eq $savedIsolationVar) {
+        [Environment]::SetEnvironmentVariable('COPILOT_MODEL', [NullString]::Value, 'Process')
+    } else {
+        [Environment]::SetEnvironmentVariable('COPILOT_MODEL', $savedIsolationVar, 'Process')
+    }
+}
+Write-Output 'PASS isolation clears and restores the model environment with null fidelity.'
+Write-Output 'PASS pin pre-checks isolate the model environment.'
 function ConvertTo-ArgList {
     param($Invocation, $Workspace, $SessionName, $UsagePath, $LogDir)
     if (-not $Workspace -or -not $SessionName -or -not $UsagePath -or -not $LogDir) {
@@ -257,7 +347,7 @@ function ConvertTo-ArgList {
 $ExePath = Join-Path $env:SystemRoot 'System32\cmd.exe'
 $CommonFlags = @()
 $Provider = 'github'
-$ProviderConfig = [ordered]@{profile='github';type='';baseUrl='';model='auto';wireApi=''}
+$ProviderConfig = [ordered]@{profile='github';type='';baseUrl='';model='gpt-5.3-codex';wireApi=''}
 $null = $Provider, $ProviderConfig
 if (-not (Test-Path -LiteralPath $ExePath) -or $CommonFlags.Count -ne 0) {
     throw 'Local process tests require cmd.exe and no CLI flags.'
@@ -297,7 +387,7 @@ try {
         [Environment]::SetEnvironmentVariable('DEEPSEEK_API_KEY', $savedDeepSeek, 'Process')
         [Environment]::SetEnvironmentVariable('COPILOT_PROVIDER_API_KEY', $savedProviderKey, 'Process')
         $Provider = 'github'
-        $ProviderConfig = [ordered]@{profile='github';type='';baseUrl='';model='auto';wireApi=''}
+        $ProviderConfig = [ordered]@{profile='github';type='';baseUrl='';model='gpt-5.3-codex';wireApi=''}
     }
 } finally {
     if (Test-Path -LiteralPath $testRoot) { Remove-Item -LiteralPath $testRoot -Recurse -Force }

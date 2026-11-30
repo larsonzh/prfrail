@@ -8409,6 +8409,118 @@ async function runTests() {
     );
   }
 
+  // ---- T170-T179: G1-a per-table-block column count (v1.88, slice P103
+  // GATES-AGENTPROBE-HYGIENE). The baseline row (first separator row, else the block's
+  // first row) may be a HISTORICAL line; only added rows are judged. The PASS detail
+  // stays the byte-identical legacy literal, and `||` findings merge into one record.
+  {
+    const g1aMod = require(path.join(__dirname, 'lib', 'criteria', 'g1a.js'));
+    const PASS_DETAIL = 'no `||` on added rows';
+    const runG1a = (allLines, addedNums) => {
+      const recs = [];
+      const out = { rec: (id, verdict, label, detail) => recs.push({ id, verdict, label, detail }) };
+      const added = new Set(addedNums);
+      const ctx = {
+        changedMarkdown: () => ['docs/test.md'],
+        addedLines: (p) => allLines.filter((_, i) => added.has(i + 1)),
+        addedLineNumbers: (p) => added,
+        readLineArray: (p) => allLines,
+      };
+      g1aMod.run(ctx, out);
+      return recs;
+    };
+    let r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a | b |', '| c | d | e |'], [3]);
+    check(
+      'T170 a 2-cell added row inside a 3-cell block is a column failure',
+      r.length === 1 && r[0].id === 'G1-a' && r[0].verdict === 'FAIL' &&
+        r[0].detail.indexOf('expected 3 cells, got 2') >= 0 && r[0].detail.indexOf('line 3') >= 0,
+      JSON.stringify(r)
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a | b | c | d |'], [3]);
+    check(
+      'T171 a 4-cell added row inside a 3-cell block is a column failure',
+      r.length === 1 && r[0].verdict === 'FAIL' && r[0].detail.indexOf('expected 3 cells, got 4') >= 0,
+      JSON.stringify(r)
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a \\| b | c | d |'], [3]);
+    check(
+      'T172 an escaped \\| is stripped before counting (3 cells, no false positive)',
+      r.length === 1 && r[0].verdict === 'PASS' && r[0].detail === PASS_DETAIL,
+      JSON.stringify(r)
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a | b | c |'], [3]);
+    const rBad = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a | b |'], [3]);
+    check(
+      'T173 a historical header and separator still anchor the baseline (match passes, mismatch fails)',
+      r[0].verdict === 'PASS' && rBad[0].verdict === 'FAIL',
+      'ok=' + r[0].verdict + ' bad=' + rBad[0].verdict
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '| a | b |'], [2]);
+    check(
+      'T174 without a separator the block first row is the baseline (a 2-cell added row fails)',
+      r.length === 1 && r[0].verdict === 'FAIL' && r[0].detail.indexOf('expected 3 cells, got 2') >= 0,
+      JSON.stringify(r)
+    );
+    r = runG1a(
+      ['| h1 | h2 | h3 |', '|---|---|---|', '```', '| a | b |', '| c | d | e |', '```', '| q1 | q2 | q3 |', '| x | y |'],
+      [4, 5, 8]
+    );
+    check(
+      'T175 fenced `|` lines (even added ones) are not judged while a real mismatch outside the fence fails',
+      r.length === 1 && r[0].verdict === 'FAIL' &&
+        r[0].detail.indexOf('expected 3 cells, got 2') >= 0 &&
+        r[0].detail.indexOf('line 8') >= 0 &&
+        r[0].detail.indexOf('line 4') < 0 && r[0].detail.indexOf('line 5') < 0,
+      JSON.stringify(r)
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a | b | c |'], [3]);
+    check(
+      'T176 a clean added row passes with the byte-identical legacy PASS detail',
+      r.length === 1 && r[0].verdict === 'PASS' && r[0].detail === PASS_DETAIL,
+      JSON.stringify(r)
+    );
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| a || b |', '| x | y |'], [3, 4]);
+    check(
+      'T177 a `||` splice and a column mismatch merge into one FAIL record naming both',
+      r.length === 1 && r[0].verdict === 'FAIL' &&
+        r[0].detail.indexOf('| a || b |') >= 0 && r[0].detail.indexOf('expected 3 cells, got 2') >= 0,
+      JSON.stringify(r)
+    );
+    // T178: a separator row needs 3+ hyphens per cell; single-dash data rows never hijack
+    // the baseline, while alignment-colon separators (with optional trailing pipe) do.
+    r = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '| - | - |', '| a | b |'], [3]);
+    const rNoSep = runG1a(['| - | - | - |', '| - | - |'], [2]);
+    const rColon = runG1a(['| h1 | h2 |', '| :---: | ---: |', '| a | b |'], [3]);
+    const rRelax = runG1a(['| h1 | h2 | h3 |', '| - |', '| a | b | c |'], [2]);
+    const rSepDiff = runG1a(['| h1 | h2 |', '|---|---|---|', '| a | b |'], [3]);
+    check(
+      'T178 single-dash rows are data, not separators; colon-aligned separators still anchor the baseline',
+      r.length === 1 && r[0].verdict === 'FAIL' && r[0].detail.indexOf('expected 3 cells, got 2') >= 0 &&
+        rNoSep.length === 1 && rNoSep[0].verdict === 'FAIL' && rNoSep[0].detail.indexOf('expected 3 cells, got 2') >= 0 &&
+        rColon.length === 1 && rColon[0].verdict === 'PASS' && rColon[0].detail === PASS_DETAIL &&
+        rRelax.length === 1 && rRelax[0].verdict === 'FAIL' && rRelax[0].detail.indexOf('expected 3 cells, got 1') >= 0,
+        rSepDiff.length === 1 && rSepDiff[0].verdict === 'FAIL' && rSepDiff[0].detail.indexOf('expected 3 cells, got 2') >= 0 &&
+      JSON.stringify([r, rNoSep, rColon, rRelax, rSepDiff])
+    );
+    // T179: a mismatched fence marker does not close the fence, an indented opener
+    // still starts one, a closer carrying trailing text is not a closer, and a
+    // backtick-delimited inline-code line never opens one.
+    r = runG1a(['```', '| a | b |', '~~~', '| c | d | e |', '| f | g | h | i |', '```'], [4, 5]);
+    const rIndent = runG1a([' ```', '| a | b |', '| c | d | e |', ' ```', '| q |'], [3]);
+    const rTextClose = runG1a(['```', '| a | b |', '| c | d | e |', '```x', '| f | g | h | i |', '| j | k |', '```'], [5, 6]);
+    const rInline = runG1a(['| h1 | h2 | h3 |', '|---|---|---|', '``` `x` ```', '| a | b |', '| c | d | e |'], [4, 5]);
+    const rNbsp = runG1a(['~~~', '| a | b |', '| c | d | e |', '~~~\u00A0', '| f | g | h | i |', '~~~', '| q1 | q2 | q3 |', '| x | y |'], [8]);
+    check(
+      'T179 mismatched markers and trailing-text closers keep the fence open; indented openers count and inline-code lines never open one',
+      r.length === 1 && r[0].verdict === 'PASS' && r[0].detail === PASS_DETAIL &&
+        rIndent.length === 1 && rIndent[0].verdict === 'PASS' && rIndent[0].detail === PASS_DETAIL &&
+        rTextClose.length === 1 && rTextClose[0].verdict === 'PASS' && rTextClose[0].detail === PASS_DETAIL &&
+        rInline.length === 1 && rInline[0].verdict === 'FAIL' && rInline[0].detail.indexOf('expected 2 cells, got 3') >= 0 &&
+        rNbsp.length === 1 && rNbsp[0].verdict === 'FAIL' && rNbsp[0].detail.indexOf('line 8') >= 0 && rNbsp[0].detail.indexOf('line 5') < 0,
+      JSON.stringify([r, rIndent, rTextClose, rInline, rNbsp])
+    );
+  }
+
   // ---- F1: a stale mutation (no-op) must not silently weaken the suite.
   {
     const stale = MUTATION_LOG.filter((m) => !m.applied);

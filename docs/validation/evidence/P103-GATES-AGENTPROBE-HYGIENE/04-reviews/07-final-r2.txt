@@ -1,0 +1,14 @@
+FINAL-REVIEW: FINDINGS
+
+[HIGH] Invoke-AgentProbe.ps1:70 两支探针均未拒绝模型值中的 NUL。实测 Start-Process 会在 NUL 处截断，原生进程可收到被禁止的 auto，并丢失后续限制参数。
+[MEDIUM] Invoke-CandidateProbe.ps1:101 两个隔离函数在当前 pwsh 7.7 下把 $null 写成空字符串；子进程仍见空键，原本不存在的键也未恢复为不存在。
+[MEDIUM] g1a.js:46 行首三反引号包裹的内联代码被误判为开栏。内存反例确认后续真实表格缺列仍判 PASS。
+[MEDIUM] selftest.js:8507 删除闭栏文字限制后 T179 仍绿：误闭后只有一行，自身就是基准。
+[MEDIUM] Test-CandidateProbe.ps1:152 主启动覆盖版本采样的环境记录；外层 finally 也不能证明 runner 恢复了环境。另两个模型变量未测。
+[MEDIUM] Test-AgentProbe.ps1:310 只统计包装器名称；包装器不清环境，版本与帮助采样仍可通过测试。
+[MEDIUM] input-list.md:16 P100 中英输入均缺行数或字节数，部分中英件共用不符的尺寸；起跑原文实为 190 行，不是 191。
+[LOW] freedom-list.md:25 F-5 同时指内部命名和元数据生成时点，无法一一追溯。
+
+已核实隔离接入位置、纯标记闭栏、T175/T178 变异转红、auto -Run 零启动零工件断言、尾随空白处理及双语状态和 OB-150 措辞。F-5 至 F-8 已列，四份摘要匹配。现有日志为 820/820、三作用域 TOTAL_FAIL=0。
+
+VERDICT-SUMMARY: High=1 Medium=6 Low=1

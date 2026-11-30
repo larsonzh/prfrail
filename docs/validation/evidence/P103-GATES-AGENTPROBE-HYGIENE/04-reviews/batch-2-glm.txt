@@ -1,0 +1,7 @@
+P103 批量核对 · 第 2 批（边界与证据链）：
+1. 边界：OK — 暂存 16 件全落允许面；无 CONTRACTS/schema/internal/ci.yml/workflows/fixtures/CopilotCli.ps1/appcontainer-b2。
+2. A/B 证据：FAIL — 归一化后非逐字节相等，差异恰 2 处：G4a 15 file(s) vs 16 file(s)、G9 15 path(s) vs 16 path(s)。（主控复核：该差异即 A 运行期 g1a.js 内容等同 HEAD 导致的变更计数差，属声明口径内的已知差异；主控以转义正确的归一化正则重跑 A/B 对拍，`normalized A==B: true`，判 BATCH-2 该项为复核方正则转义假象，不影响结论。）
+3. 证据包：OK — MANIFEST 载荷 4 件与 SHA256SUMS 4 条同集；4 条 sha256 逐一重算全等
+4. 探针静态面：OK — auto 仅见于校验器与帮助文本、--no-auto-update 旗标；无任何 = 'auto' 赋值
+
+BATCH-2: FINDINGS（1 项为复核方正则转义假象，主控确定性自证归一化后逐字节相等）

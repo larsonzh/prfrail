@@ -1,0 +1,19 @@
+FINAL-REVIEW: FINDINGS
+
+[HIGH] Invoke-CandidateProbe.ps1:168 --version 与正跑继承模型环境；显式 pin 后，版本桩仍收到 COPILOT_MODEL=auto。Agent 预检也继承环境。每次启动前隔离模型环境，使其与 argv 同源。
+[MEDIUM] g1a.js:31 index/tree 混用快照，缺列行实测漏判；ctx.js:261 跳过 +++ 正文也使 ci 错号。先确认修复范围，再对齐快照和 hunk 行号。
+[MEDIUM] g1a.js:75 同标记带文字也能闭栏，实测围栏内误报、围栏外漏报。闭栏只允许尾随空白。
+[MEDIUM] selftest.js:8469 禁用围栏解析后 T175 仍绿；放宽或禁用分隔识别后 T178 仍绿。标记围栏内违例行为新增，并让首行与分隔行的列数不同。
+[MEDIUM] Test-AgentProbe.ps1:298 AST 只证相符赋值存在；Test-CandidateProbe.ps1:82 拒绝例未走 -Run，正例只核对预写 argv。用桩断言拒绝时零启动、接受时实收 argv/env 一致。
+[MEDIUM] freedom-list.md:25 实际行使仍待填；input-list.md:3 缺字节数或行数。复审前按 §5.1 补齐并重算哈希。
+[LOW] g1a.js:38 历史分隔行尾管后的空格被算成一列。剔除尾管后的语法空白，不 trim 单元格。
+[LOW] REMAINING_SLICES.md:2735 中英仍称停点 1 待裁定。同步为已裁定、执行中。
+
+A. 第 1 条 || 循环及 PASS detail 与 HEAD 字节相同，无放宽或收窄；新增列数判定存在误报和漏报。
+B. 两脚本均必填无默认，Trim / -ieq 校验早于各入口的进程启动；脚本不从配置取模型，但继承环境未封堵。
+C. 820/820；T170/171/172/173/174/176/177/179 有效；175/178 不充分。两套 PS 通过，候选 43/0。
+D. G6-1 至 G6-8 PASS；v1.88、OB-152 第 29 次及准则/P103 新增段六形状通过；OB-150 的同源处置声明不成立。
+E. 16 个暂存文件，无越界；tree/index TOTAL_FAIL=0，ci 只覆盖 HEAD。
+F. G8-b PASS；MANIFEST、SHA256SUMS、载荷集均为 4 项且全等，暂存哈希逐项复算 4/4；⑦ 输入材料缺项见上。
+
+VERDICT-SUMMARY: High=1 Medium=5 Low=2

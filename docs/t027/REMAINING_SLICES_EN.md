@@ -2714,6 +2714,30 @@ Completion record (2026-11-29): R = 0, D = 1 (the artifact outside the repositor
 
 Completion record (2026-11-29): R = 0, D = 0, zero probes; all four stop-1 rulings adopted (a: no AST upgrade; b: accept the ⑧c record-only close-out; c: no G9-d; d: v1.87 MINOR); the three disposition cells flip to Resolved (P102 assessment) with annotations and reactivation triggers (strictly mirrored bilingually); directive v1.87 (header + section 0.3 row + OB-151 + the three flips); review chain ⑤ 1+1 (r1 FINDINGS -> r2 FINDINGS, pack gaps mechanically closed and handed to ⑦), ⑥ skipped and confirmed by ⑦, ⑦ round 1 PASS WITH FIXES (2 Low, no Medium+); SELFTEST 810/810 unchanged and TOTAL_FAIL=0 in the tree and index scopes; report pair docs/validation/static-analysis-upgrade-assessment{,_EN}.md; main commit `cf4cdf4` CI run `46282697567` green on both legs (both legs `SELFTEST: PASS 810/810`, `changed=18`, `TOTAL_FAIL=0`); the backfill commit's own run is observation only (section 11.2).
 
+### P103 — `GATES-AGENTPROBE-HYGIENE` (gate and probe hygiene · tooling) · ✅ Closed
+
+| Field | Content |
+|---|---|
+| Identifier | `GATES-AGENTPROBE-HYGIENE` (ledger id = P103; source = v86 snapshot section 5 OB-150 + section 4 layer-3 candidate `GATES-G1A-COLUMN-COUNT` + user roll call on 2026-11-30, merged) |
+| Status | ✅ Closed (2026-11-30; completion record at the end of this block) |
+| Goal | (1) OB-150: remove the `auto` default and require an explicit pin in both PS probes (`Invoke-AgentProbe.ps1` / `Invoke-CandidateProbe.ps1`), with the `-Run` path under the same constraint; (2) `GATES-G1A-COLUMN-COUNT`: script the section 6.3 G1-a second clause in `g1a.js` (T-series fixtures + verbatim A/B comparison); (3) register OB-152 at step 0 (the 29th deferral) |
+| Dependencies | v86 snapshot closed; section 12.4 OB-150 row (about :1274 now); section 6.3 G1-a row and `tools/gates/lib/criteria/g1a.js`; P88 / P90 / P92 / P94 / P96 / P100 tooling precedents; no other prerequisite |
+| Size | M |
+| Steps | 0 -> 1 -> **stop 1 (user ruling)** -> 2 implementation (per the ruling) -> 3 tests and A/B -> 4 -> 5 -> 6 mandatory -> 7 -> 8a -> 9 -> 8b -> 8c -> 10 (staged, not committed) |
+| Current gap | Both probes default to `auto` and `-Run` can bypass the unified argv ban; `g1a.js` never scripted the column-count comparison; the deferral registration slot still needs its 29th entry |
+| Deliverables | (1) two design documents (two probe fix options + column-count design); (2) PS script changes plus tests; (3) `g1a.js` + `selftest.js` changes (T170+); (4) directive v1.88 (OB-152 + the OB-150 disposition cell + the section 6.3 note); (5) report pair `docs/validation/gates-agentprobe-hygiene{,_EN}.md`; (6) ledger P103 block and completion record; (7) evidence pack |
+| Acceptance evidence | (1) no entry path of either probe (default / `-Model` / `-Run`) still yields `auto`; (2) a column-count mismatch row fails (fixture positive and negative cases) and the post-fix A/B verdict output is byte-identical; (3) SELFTEST 810 -> the new count (matching the design document); (4) three scopes `TOTAL_FAIL=0` + CI green on both legs; (5) bilingual six-shape equality + numstat symmetry |
+| Boundary | Only `tools/agent-probe/` `Invoke-AgentProbe.ps1` / `Invoke-CandidateProbe.ps1` and their `Test-*` scripts; `CopilotCli.ps1` and `appcontainer-b2/` untouched; plus `tools/gates/lib/criteria/g1a.js` + `selftest.js` + the directive version package + the ledger and reports; no change to section 2.4 / CONTRACTS / schema; G1-a gains implementation only, neither relaxed nor narrowed; no change to `internal/**` / `ci.yml` / workflows / fixtures; the G5-b closed set is untouched; no new ADR; no gitee; no commit/push |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P103-GATES-AGENTPROBE-HYGIENE/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at startup) |
+| Temp-artifact location | `tmp/P103-GATES-AGENTPROBE-HYGIENE/` (append-only before 8c) |
+| Budget disclosure | 7 = `GPT-5.3-Codex (copilot)` tier M 1 final + 2 re-reviews (1+2, section 7.5); 6 = `MAI Code 2 Flash (copilot)` mandatory (touches `g1a.js`, up to 3 rounds); no blind review; batch assist GLM-5.3-Flash >= 2 (modelId `glm-5.3-flash`, `glm-5.3` forbidden); lead = Flash High |
+| Startup condition | user roll call (this message); four elements recorded; v86 snapshot closed |
+
+Completion record (2026-11-30): R = 0, section-5.1 temp-artifact D = 1 (during the pre-step-10 final verification the lead redirected gate output files onto the repository root; removed immediately and re-verified green; never committed, the staged set untouched), zero probes; all five stop-point-1 rulings adopted (a: plan A; b: per the design; c: v1.88 MINOR; d: OB-152 confirmed; 5: model tiers — controller V4 Pro High, (7) Sol Max 1+3 plus Neon cross-review 1, (6) MAI up to 3, (5) V4 Pro 1+1, GLM >= 2); landed OB-150 (both probes' `-Model` mandatory, `auto` / blank / control characters fail closed, argv/env from a single source, environment isolation before any process start) and the G1-a second clause column count (single merged record, byte-identical PASS detail, fence state machine, 3+-hyphen separators, T170–T179); directive v1.88; SELFTEST 810 -> 820; review chain (5) 2/2 (PASS, 0/0/0), (6) 3/3 (final PASS, 0/0/0), (7) Sol 4/4 plus Neon cross-review 1 (all findings remediated, mechanical close-out by (6) r3), GLM 2/2; `TOTAL_FAIL=0` across the three scopes, go build/vet/test all green, both Test-*.ps1 green; the A/B outputs are byte-identical after normalization; report pair `docs/validation/gates-agentprobe-hygiene{,_EN}.md`; **step 10 staged but not committed (this slice never commits or pushes; the commit authorization is requested with the step-10 receipt)**.
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.

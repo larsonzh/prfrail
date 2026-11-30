@@ -1,0 +1,9 @@
+PRE-REVIEW: PASS
+
+复核证据（第 2 轮 · 定向复审）：
+A. Low-1（§12.4 OB-150 处置列）✓：CN/EN 镜像一致；与实际断言分布一致；G6/G7 无新合规问题。
+B. Low-2（g1a.js readLineArray 守卫）✓：与相邻 addedLineNumbers 守卫逐字同构；真实 ctx 恒提供该函数 ⇒ typeof 恒真，行为与修复前逐字节一致；SELFTEST 818/818 实测全绿。
+C. 全量暂存集重扫 ✓：三作用域 TOTAL_FAIL=0；G1-a detail 保持字面常量；两探针单点同源属实；T170–T177 断言逻辑复核无误；编码形态合规。
+D. 证据包 .md 无 BOM 属既有惯例（P102 先例），请 ⑧a 报告如实登记。
+
+VERDICT-SUMMARY: High=0 Medium=0 Low=0

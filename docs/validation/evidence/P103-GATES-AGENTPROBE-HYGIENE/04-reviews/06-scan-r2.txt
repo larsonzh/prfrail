@@ -1,0 +1,2 @@
+SCAN: PASS
+VERDICT-SUMMARY: High=0 Medium=0 Low=0

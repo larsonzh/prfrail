@@ -1,0 +1,16 @@
+PRE-REVIEW: PASS
+
+逐条 findings：
+- [LOW] tools/agent-probe/Test-CandidateProbe.ps1 只有运行时正反例断言，无 AST Mandatory / auto 字面量扫描 / 数据流单点注入断言；OB-150 处置列文本（§12.4）声称两套 Test 脚本「同步断言（AST / 反射 / 数据流 / 镜像零 auto）」，与实现分布不完全一致。建议：在 §12.4 处置列或 v1.88 行措辞中如实区分断言分布，或为 CandidateProbe 补同构 AST 断言（防御缺口实际由运行时正反例兜住，不阻断）。
+- [LOW] tools/gates/lib/criteria/g1a.js:39 ctx.readLineArray(f) 无 typeof 函数保护（仅容错 null），与同函数内 addedLineNumbers 的 typeof 保护不对称。建议补 typeof 守卫。
+- [LOW] tools/gates/lib/criteria/g1a.js:69-77 fence 状态机对异构围栏与未闭合 fence 的边界行为与 GFM 语义有偏差；方案书「设计风险 4」已声明残余由 ⑤⑥⑦ 承担。建议：⑧a 报告在「已知边界」中明确列出。
+- [LOW] docs/validation/evidence/P103-GATES-AGENTPROBE-HYGIENE/*.md 均为无 BOM：与 P102 证据包先例一致且证据树被作用域排除。建议：在报告中登记为与 P102 一致的证据包惯例。
+
+A. g1a.js 正确性（PASS）：块识别、分隔行正则、切分、容错与既有断言兼容，SELFTEST 818/818 实测全过。
+B. 探针校验时序与覆盖面（PASS）：校验在进程启动前；auto 注入面为零；实测 Test-* 全绿。
+C. 测试断言健壮性（PASS）：AST/反射/运行时各层断言有效。
+D. 准则双语镜像与 G6/G7（PASS）：numstat 5/3=5/3、22/0=22/0；六形状全等。
+E. 证据包 G8（PASS）：载荷集 = SHA256SUMS 条目集 = 4 件；哈希逐条复算全等。
+
+VERDICT-SUMMARY: High=0 Medium=0 Low=4
+（本审查未修改任何文件、未 commit/push。）

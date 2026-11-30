@@ -41,7 +41,8 @@
     text itself is the object of the test.
 
 .PARAMETER Model
-    Value for --model. Defaults to 'auto'.
+    Value for --model. Required: an explicit model pin; 'auto' and blank values are refused
+    (fail-closed) before anything is spawned, for the dry run and for -Run alike.
 
 .PARAMETER Credits
     Value for --max-ai-credits. Defaults to 30, which is the CLI's documented minimum.
@@ -53,10 +54,10 @@
     Execute for real. Without it the tool performs a dry run only.
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\agent-probe\Invoke-CandidateProbe.ps1 -Scenario tool-deny-alias
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\agent-probe\Invoke-CandidateProbe.ps1 -Scenario tool-deny-alias -Model gpt-5.3-codex
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File tools\agent-probe\Invoke-CandidateProbe.ps1 -Scenario tool-deny-alias -Run
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\agent-probe\Invoke-CandidateProbe.ps1 -Scenario tool-deny-alias -Model gpt-5.3-codex -Run
 #>
 [CmdletBinding()]
 param(
@@ -72,7 +73,8 @@ param(
 
     [switch]$RequireVersionText,
 
-    [string]$Model = 'auto',
+    [Parameter(Mandatory = $true)]
+    [string]$Model,
 
     [int]$Credits = 30,
 
@@ -82,6 +84,36 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Assert-ProbeModel {
+    param([string]$Value)
+    $trimmed = if ($null -eq $Value) { '' } else { $Value.Trim() }
+    if ($trimmed -eq '') { throw 'A model pin is required: pass -Model <model>; the probe refuses to run without an explicit model.' }
+    if ($trimmed -match '[\x00-\x1F\x7F]') { throw 'The probe model value must not contain control characters (the OS command line would truncate at them).' }
+    if ($trimmed -ieq 'auto') { throw "The probe model value must be pinned, auto is refused: '$Value'." }
+    return $trimmed
+}
+
+function Invoke-WithoutModelEnv {
+    param([scriptblock]$Action)
+    $saved = @{}
+    foreach ($name in $ModelEnvNames) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+    try {
+        foreach ($name in $ModelEnvNames) { [Environment]::SetEnvironmentVariable($name, [NullString]::Value, 'Process') }
+        return (& $Action)
+    } finally {
+        foreach ($name in $ModelEnvNames) {
+            $value = $saved[$name]
+            if ($null -eq $value) {
+                [Environment]::SetEnvironmentVariable($name, [NullString]::Value, 'Process')
+            } else {
+                [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+            }
+        }
+    }
+}
+$Model = Assert-ProbeModel -Value $Model
+$ModelEnvNames = @('COPILOT_MODEL', 'COPILOT_PROVIDER_MODEL_ID', 'COPILOT_PROVIDER_WIRE_MODEL')
 
 $DefaultExecutableRelative = 'npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe'
 $DefaultExecutableSha256 = 'd3f3bb7b8bbf68357ad29f514a179d09f76135483d8bfb643131b8600f671ee2'
@@ -154,7 +186,8 @@ if ($actualSha256 -ne $resolvedSha256.ToLowerInvariant()) {
 if ($RequireVersionText -and -not $Run) { throw '-RequireVersionText requires -Run (the candidate is never executed during a dry run).' }
 $versionOutput = '<not sampled: the candidate is not executed during a dry run>'
 if ($Run) {
-    $versionOutput = (& $resolvedExecutable --version 2>&1 | Out-String).Trim()
+    $versionOutput = Invoke-WithoutModelEnv { (& $resolvedExecutable --version 2>&1 | Out-String) }
+    $versionOutput = $versionOutput.Trim()
 }
 if ($RequireVersionText) {
     if ($resolvedVersion -eq '') { throw '-RequireVersionText needs -ExpectedVersion.' }
@@ -256,9 +289,11 @@ $argvRecord = [ordered]@{
 [IO.File]::WriteAllText($argvPath, ($argvRecord | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
 
 $startedAt = (Get-Date).ToUniversalTime()
-$process = Start-Process -FilePath $resolvedExecutable -ArgumentList @($argList) -WorkingDirectory $workspace `
-    -RedirectStandardOutput $stdout -RedirectStandardError $stderr -RedirectStandardInput $stdinPath `
-    -PassThru -NoNewWindow
+$process = Invoke-WithoutModelEnv {
+    Start-Process -FilePath $resolvedExecutable -ArgumentList @($argList) -WorkingDirectory $workspace `
+        -RedirectStandardOutput $stdout -RedirectStandardError $stderr -RedirectStandardInput $stdinPath `
+        -PassThru -NoNewWindow
+}
 $null = $process.Handle
 
 $observed = New-Object System.Collections.Generic.List[string]

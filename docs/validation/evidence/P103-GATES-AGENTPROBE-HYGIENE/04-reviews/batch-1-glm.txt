@@ -1,0 +1,9 @@
+P103 BATCH-1 机械核对结果（基于 git diff --cached 暂存内容）：
+1. OK：CN/EN 头部与 §0.3 末行均 = v1.88
+2. OK：§12.4 maxOB=152（CN/EN）；OB-152=「试点继续顺延第 29 次」，四要素齐备 + 不得作为先例；OB-150 处置列 = 已处置/Resolved
+3. OK：numstat 对称 — DELIVERY_DIRECTIVE 5/3=5/3；REMAINING_SLICES 22/0=22/0
+4. OK：标题数/表行数全等；P103 段状态行对称（🔄 执行中 / 🔄 In progress）
+5. OK：§0.3 v1.88 行 =「810 → 820」（CN/EN）；§6.3 G1-a 注记与 810→820 不矛盾
+6. OK：台账 P103 状态行 = 🔄 执行中（停点 1 已裁定：a/b/c/d）
+
+BATCH-1: PASS

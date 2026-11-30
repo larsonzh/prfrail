@@ -2727,6 +2727,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-11-29）：R = 0、D = 0、探针 0；停点 1 四项裁定全采（a 不实施 AST 升级；b 接受 ⑧c 记录态收口；c 不立 G9-d；d v1.87 MINOR）；三项处置列翻「已处置（P102 评估）」并加注记与复活触发（双语严格镜像）；准则 v1.87（头部 + §0.3 行 + OB-151 + 三项翻转）；审查链 ⑤ 1+1（r1 FINDINGS → r2 FINDINGS，pack 缺口机械闭合交 ⑦ 确认）、⑥ 跳过经 ⑦ 确认、⑦ 第 1 轮 PASS WITH FIXES（2 Low，无 Medium+）；`SELFTEST` 810/810 不变、tree 与 index 两作用域 `TOTAL_FAIL=0`；报告对 `docs/validation/static-analysis-upgrade-assessment{,_EN}.md`；主提交 `cf4cdf4` CI run `46282697567` 双腿 success（两腿 `SELFTEST: PASS 810/810`、`changed=18`、`TOTAL_FAIL=0`）；回填提交自身 run 仅观察（§11.2）。
 
+### P103 — `GATES-AGENTPROBE-HYGIENE`（门禁与探针卫生 · 工具片）· ✅ 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `GATES-AGENTPROBE-HYGIENE`（台账编号 = P103；来源 = v86 快照 §五 OB-150 + §四 层 3 候选 `GATES-G1A-COLUMN-COUNT` + 用户 2026-11-30 点名合并） |
+| 状态 | ✅ 闭环（2026-11-30；完成记录见段末） |
+| 目标 | ① OB-150：两个 PS 探针（`Invoke-AgentProbe.ps1` / `Invoke-CandidateProbe.ps1`）去除 `auto` 默认 + 显式 pin，`-Run` 路径同受约束；② `GATES-G1A-COLUMN-COUNT`：`g1a.js` 按 §6.3 G1-a 第 2 条脚本化（T 系列夹具 + A/B 逐字对照）；③ 步骤 0 登记 OB-152（顺延第 29 次） |
+| 依赖 | v86 快照闭环；OB-150 的 §12.4 记录（现约 :1274）；§6.3 G1-a 与 `tools/gates/lib/criteria/g1a.js`；P88 / P90 / P92 / P94 / P96 / P100 工具片先例；无其它前置 |
+| 规模 | M |
+| 步骤 | 0 → ① → **停点 1（用户裁定）** → ② 实现（按裁定）→ ③ 测试与 A/B → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 两探针默认 `auto` 且 `-Run` 可绕过统一 argv 禁令；`g1a.js` 列数比对从未脚本化；顺延独立登记位待补第 29 次 |
+| 交付物 | ① 方案书两份（探针修法二选一 + 列数比对设计）；② PS 脚本改动 + 测试；③ `g1a.js` + `selftest.js` 改动（T170+）；④ 准则 v1.88（OB-152 + OB-150 处置列 + §6.3 注记）；⑤ 报告对 `docs/validation/gates-agentprobe-hygiene{,_EN}.md`；⑥ 台账 P103 段与完成记录；⑦ 证据包 |
+| 验收证据 | ① 两探针任何入口路径（默认 / `-Model` / `-Run`）不再出现 `auto`；② G1-a 列数不符行判红（夹具正反例）+ 修复后 A/B 判定输出逐字一致；③ SELFTEST 810 → 新数（与方案书一致）；④ 三作用域 `TOTAL_FAIL=0` + CI 双腿 success；⑤ 双语六形状全等 + numstat 对称 |
+| 边界 | 只动 `tools/agent-probe/` 的 `Invoke-AgentProbe.ps1` / `Invoke-CandidateProbe.ps1` 及其 `Test-*` 脚本；`CopilotCli.ps1` 与 `appcontainer-b2/` 不动；另动 `tools/gates/lib/criteria/g1a.js` + `selftest.js` + 准则版本包 + 台账与报告；不改 §2.4 / CONTRACTS / schema；G1-a 只补实现不放宽收窄；不改 `internal/**` / `ci.yml` / workflows / fixtures；G5-b 闭集不动；不新增 ADR；不做 gitee；不 commit/push |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P103-GATES-AGENTPROBE-HYGIENE/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P103-GATES-AGENTPROBE-HYGIENE/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1 终审 + 2 复审（1+2，§7.5）；⑥ = `MAI Code 2 Flash (copilot)` 必做（触 `g1a.js`，≤3 轮）；盲审不抽；批量辅助 GLM-5.3-Flash ≥2（modelId `glm-5.3-flash`，禁 `glm-5.3`）；主控 = Flash High |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v86 快照闭环 |
+
+完成记录（2026-11-30）：R = 0、§5.1 临时件 D = 1（⑩ 前终验时主控把门禁输出重定向文件误落仓库根，随即清除并复跑全绿；未提交、未污染暂存集）、探针 0；停点 1 五项裁定全采（a 方案 A；b 按设计；c v1.88 MINOR；d OB-152 确认；5 模型档位：主控 V4 Pro High、⑦ Sol Max 1+3 + Neon 交叉 1、⑥ MAI ≤3、⑤ V4 Pro 1+1、GLM ≥2）；落地 OB-150（两探针 `-Model` 显式必填、`auto`/空白/控制字符 fail-closed、argv/env 单点同源、进程启动前环境隔离）与 G1-a 第 2 条列数比对（单条记录合并、PASS detail 逐字不变、fence 状态机、分隔行 3+ 连字符、T170–T179）；准则 v1.88；SELFTEST 810 → 820；审查链 ⑤ 2/2（PASS，0/0/0）、⑥ 3/3（终 PASS，0/0/0）、⑦ Sol 4/4 + Neon 交叉 1（整改清零，⑥ r3 机械收口）、GLM 2/2；三作用域 `TOTAL_FAIL=0`、go build/vet/test 全绿、两 Test-*.ps1 全绿；A/B 归一化逐字一致；报告对 `docs/validation/gates-agentprobe-hygiene{,_EN}.md`；**⑩ 暂存未提交（本片不 commit/push，提交授权随 ⑩ 回执报出）**。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

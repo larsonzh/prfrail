@@ -1,0 +1,5 @@
+A/B comparison note (P103):
+A-run.txt = OLD g1a.js (git show HEAD:tools/gates/lib/criteria/g1a.js) x current working tree, gate --all --skip-base --scope=tree
+B-run.txt = NEW g1a.js x the same working tree, same command
+Normalization (count metadata only): changed=\d+ -> changed=N; \d+ file(s) -> N file(s); \d+ path(s) -> N path(s)
+Result: normalized A == B (byte-identical). Raw differences = 3 lines of change-count metadata (changed=15 vs 16, 15 vs 16 file(s), 15 vs 16 path(s)); the G1-a record line is byte-identical in both (PASS detail literal).

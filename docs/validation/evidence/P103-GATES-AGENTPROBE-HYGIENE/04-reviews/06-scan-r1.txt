@@ -1,0 +1,6 @@
+SCAN: FINDINGS
+[MEDIUM] tools/gates/lib/criteria/g1a.js:41 分隔行正则未识别带空格的合法分隔行、误接纳单短横；会选错基线并假FAIL，建议至少3连字符并容纳冒号/空格。
+[MEDIUM] tools/gates/lib/criteria/g1a.js:64 fence状态机不区分 ``` / ~~~、缩进及关闭长度；缩进反例会误判，建议跟踪打开标记和长度。
+[MEDIUM] tools/agent-probe/Test-CandidateProbe.ps1:137-149 与 Test-AgentProbe.ps1:284-286 未断言最终 --model 及 COPILOT_MODEL 取值一致；建议核验 argv 与进程环境。
+证据：auto 出现点=8 处（校验器2 / 帮助2 / 注入0 / 其余 no-auto-update3、session.event1）；--model / COPILOT_MODEL 命中 5 处（3/2）。T170-T177 及整体 818/818 PASS；双语 v1.88 锚点一致。
+VERDICT-SUMMARY: High=0 Medium=3 Low=0

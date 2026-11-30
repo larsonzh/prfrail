@@ -21,6 +21,11 @@
     DeepSeek's Anthropic-compatible endpoint and requires COPILOT_PROVIDER_API_KEY or
     DEEPSEEK_API_KEY only when -Run is supplied. Provider secrets are never written to artifacts.
 
+.PARAMETER Model
+    Model pin (required). The validated value is carried to --model and to COPILOT_MODEL for the
+    deepseek-anthropic provider. 'auto' and blank values are refused (fail-closed) before any
+    process is started; the dry run and -Run share this requirement.
+
 .PARAMETER Run
   Execute for real (potentially billable). Without it the runner is dry-run only and makes zero model calls.
 
@@ -45,6 +50,9 @@ param(
     [ValidateSet('github', 'deepseek-anthropic')]
     [string]$Provider = 'github',
 
+    [Parameter(Mandatory = $true)]
+    [string]$Model,
+
     [switch]$Run,
     [switch]$AnalyzeOnly,
 
@@ -54,6 +62,34 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Assert-ProbeModel {
+    param([string]$Value)
+    $trimmed = if ($null -eq $Value) { '' } else { $Value.Trim() }
+    if ($trimmed -eq '') { throw 'A model pin is required: pass -Model <model>; the probe refuses to run without an explicit model.' }
+    if ($trimmed -match '[\x00-\x1F\x7F]') { throw 'The probe model value must not contain control characters (the OS command line would truncate at them).' }
+    if ($trimmed -ieq 'auto') { throw "The probe model value must be pinned, auto is refused: '$Value'." }
+    return $trimmed
+}
+
+function Invoke-WithoutModelEnv {
+    param([scriptblock]$Action)
+    $saved = @{}
+    foreach ($name in $ModelEnvNames) { $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+    try {
+        foreach ($name in $ModelEnvNames) { [Environment]::SetEnvironmentVariable($name, [NullString]::Value, 'Process') }
+        return (& $Action)
+    } finally {
+        foreach ($name in $ModelEnvNames) {
+            $value = $saved[$name]
+            if ($null -eq $value) {
+                [Environment]::SetEnvironmentVariable($name, [NullString]::Value, 'Process')
+            } else {
+                [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+            }
+        }
+    }
+}
 
 $PinnedExeRelative = 'npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe'
 $PinnedExeSha256 = 'd3f3bb7b8bbf68357ad29f514a179d09f76135483d8bfb643131b8600f671ee2'
@@ -68,7 +104,6 @@ $ProviderConfig = if ($Provider -eq 'deepseek-anthropic') {
         profile  = 'deepseek-anthropic'
         type     = 'anthropic'
         baseUrl  = 'https://api.deepseek.com/anthropic'
-        model    = 'deepseek-flash'
         wireApi  = ''
     }
 } else {
@@ -76,10 +111,11 @@ $ProviderConfig = if ($Provider -eq 'deepseek-anthropic') {
         profile  = 'github'
         type     = ''
         baseUrl  = ''
-        model    = 'auto'
         wireApi  = ''
     }
 }
+$ProviderConfig.model = Assert-ProbeModel -Value $Model
+$ModelEnvNames = @('COPILOT_MODEL', 'COPILOT_PROVIDER_MODEL_ID', 'COPILOT_PROVIDER_WIRE_MODEL')
 
 $CommonFlags = @(
     '--model', $ProviderConfig.model,
@@ -437,10 +473,10 @@ function Test-ExePin {
     $checks.exeExists = $true
     $checks.actualHash = Get-FileSha256 $ExePath
     $checks.hashMatches = ($checks.actualHash -eq $PinnedExeSha256)
-    $versionOutput = (& $ExePath --version 2>&1 | Out-String)
+    $versionOutput = Invoke-WithoutModelEnv { (& $ExePath --version 2>&1 | Out-String) }
     $checks.versionText = $versionOutput.Trim()
     $checks.versionOk = $versionOutput.Contains($ExpectedVersion)
-    $checks.helpText = (& $ExePath --help 2>&1 | Out-String)
+    $checks.helpText = Invoke-WithoutModelEnv { (& $ExePath --help 2>&1 | Out-String) }
     return $checks
 }
 
@@ -503,7 +539,7 @@ function Invoke-CliOnce {
         if (-not $providerApiKey) { throw 'DeepSeek execution requires COPILOT_PROVIDER_API_KEY or DEEPSEEK_API_KEY in the process environment.' }
     }
     foreach ($environmentName in $environmentNames) {
-        [Environment]::SetEnvironmentVariable($environmentName, $null, 'Process')
+        [Environment]::SetEnvironmentVariable($environmentName, [NullString]::Value, 'Process')
     }
     if ($Provider -eq 'deepseek-anthropic') {
         [Environment]::SetEnvironmentVariable('COPILOT_PROVIDER_TYPE', $ProviderConfig.type, 'Process')
@@ -544,7 +580,12 @@ function Invoke-CliOnce {
         $null = $proc.Handle
     } finally {
         foreach ($environmentName in $savedEnvironment.Keys) {
-            [Environment]::SetEnvironmentVariable($environmentName, $savedEnvironment[$environmentName], 'Process')
+            $value = $savedEnvironment[$environmentName]
+            if ($null -eq $value) {
+                [Environment]::SetEnvironmentVariable($environmentName, [NullString]::Value, 'Process')
+            } else {
+                [Environment]::SetEnvironmentVariable($environmentName, $value, 'Process')
+            }
         }
     }
 

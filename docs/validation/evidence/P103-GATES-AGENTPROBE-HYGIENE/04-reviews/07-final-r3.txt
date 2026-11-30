@@ -1,0 +1,11 @@
+FINAL-REVIEW: FINDINGS
+
+[MEDIUM] g1a.js:48 合法 tilde 围栏的信息串可含 ~。内存复验中，~~~text ~ annotation 未开栏，栏内代码行误报；实际闭栏反被当作开栏，随后缺列的表格行漏报。
+[MEDIUM] Test-CandidateProbe.ps1:112 NUL 反例经 Windows 原生命令行传参，校验器收不到原串。删掉控制字符检查后，截断得到的 auto 仍会被拒。应在同进程断言具体拒绝原因。
+[MEDIUM] Test-CandidateProbe.ps1:164 断言读的是测试父进程，子进程即使不恢复环境也会通过。测试自身还用 $null 恢复缺失变量，在新 pwsh 中可能留下空串。
+[MEDIUM] Test-CandidateProbe.ps1:104 --version 不再写执行标记，但拒绝与 dry-run 用例未检查版本捕获件不存在，先采样再拒绝仍可通过。
+[LOW] input-list.md:12 暂存测试脚本实测 373 个 LF、23,165 字节，不是 374 / 23,152。
+
+两探针的生产 NUL 拒绝、NullString、包装器静态断言及 F-5 已核对；T179 闭栏变异实测转红。现有日志为 820/820、三作用域零失败。
+
+VERDICT-SUMMARY: High=0 Medium=4 Low=1

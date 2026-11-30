@@ -1,0 +1,8 @@
+FINAL-REVIEW: FINDINGS
+
+[MEDIUM] Test-AgentProbe.ps1:316 整改 3 未落地：暂存版仍只匹配 AST 文本，未实际调用包装器验证清空变量、恢复 auto 和保持缺失态。独立内存验证中，包装器本身通过。
+[MEDIUM] g1a.js:50 \s* 误把尾随不换行空格的 ~~~ 当作闭围栏，随后又把真正的闭围栏当作开围栏，导致后续错列行实测漏报为 PASS。闭围栏尾部应只允许空格和制表符。
+
+整改 1、2、4 已核验；第 5 项按约不判。现有日志为自测 820/820、三作用域 TOTAL_FAIL=0。
+
+VERDICT-SUMMARY: High=0 Medium=2 Low=0
