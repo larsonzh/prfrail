@@ -125,7 +125,7 @@ INDEPENDENT SCAN: PASS
 ## 7. Mechanical Readings
 
 - Rescan: the P104 scanner is replayed over `docs`; 15 residues remain, all of them frozen artefacts, and live-document residue is 0.
-- Gate: `node tools/gates/gate.js --all --skip-base --scope=tree` prints `TOTAL_FAIL=1`; the only FAIL is G7-b, because the new report and the evidence package are not in the index yet and ⑧b staging turns it green; G5(d) is cleared by the §9 artefact list.
+- Gate: `node tools/gates/gate.js --all --skip-base` re-run after the authorised staging prints `TOTAL_FAIL=0` on both the tree and index scopes (G7-b turns green with staging; G5(d) is cleared by the §9 artefact list).
 - Selftest: `SELFTEST: PASS 820/820`.
 - Bilingual: the six CN/EN shapes (lines, heading positions, bold, pipes, blank lines, backticks) are all equal.
 - numstat: the two sides of `REMAINING_SLICES{,_EN}` are symmetric in additions and deletions.
@@ -180,3 +180,9 @@ docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/02-stop1-candidates.md	rep
 docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/MANIFEST.md	repo
 docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/SHA256SUMS.txt	repo
 ```
+
+## 10. Commit and CI
+
+- Main commit: `a9bea93` (36 paths, +940/−45; message = `docs: reshape the live-document table column drift (P105 ledger-column-drift-fix, v1.90)`), pushed to `origin/main` (`733d3c5..a9bea93`, SSH, no gitee).
+- CI: run `46608115892` (head `a9bea93`, first attempt) green on both legs (Go ubuntu-latest / Go windows-latest); the Gates step logs of both legs show `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=36` and `TOTAL_FAIL=0`.
+- This section is added by the docs-only backfill commit after the double-green CI (§11.2); that backfill commit's own run is observational only and gets no further commit.

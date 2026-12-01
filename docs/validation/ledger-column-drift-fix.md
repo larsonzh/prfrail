@@ -125,7 +125,7 @@ INDEPENDENT SCAN: PASS
 ## 7. 机械读数
 
 - 重扫：沿用 P104 扫描件对 `docs` 重跑，残留 15 条且全部为冻结件，活文档残留 0 条。
-- 门禁：`node tools/gates/gate.js --all --skip-base --scope=tree` 输出 `TOTAL_FAIL=1`；唯一 FAIL 为 G7-b，原因是新建报告与证据包尚未进入索引，⑧b 暂存后转绿；G5(d) 已由 §9 工件清单清零。
+- 门禁：`node tools/gates/gate.js --all --skip-base` 在授权暂存后复跑，tree 与 index 两作用域均 `TOTAL_FAIL=0`（G7-b 随暂存转绿；G5(d) 由 §9 工件清单清零）。
 - 自检：`SELFTEST: PASS 820/820`。
 - 双语：CN/EN 六形状（行数、标题位、加粗、竖线、空行、反引号）全等。
 - numstat：`REMAINING_SLICES{,_EN}` 两侧增删对称。
@@ -180,3 +180,9 @@ docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/02-stop1-candidates.md	rep
 docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/MANIFEST.md	repo
 docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/SHA256SUMS.txt	repo
 ```
+
+## 10. 提交与 CI
+
+- 主提交：`a9bea93`（36 条路径，+940/−45；信息 = `docs: reshape the live-document table column drift (P105 ledger-column-drift-fix, v1.90)`），推送 `origin/main`（`733d3c5..a9bea93`，SSH，未推 gitee）。
+- CI：run `46608115892`（head `a9bea93`，首跑）双腿 success（Go ubuntu-latest / Go windows-latest）；两腿 Gates 步日志实测 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=36`、`TOTAL_FAIL=0`。
+- 本节由 CI 双绿后的 docs-only 回填提交补入（§11.2）；该回填提交自身的 run 只作观察记录，不为其新增提交。

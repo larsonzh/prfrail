@@ -2796,7 +2796,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P105-LEDGER-COLUMN-DRIFT-FIX/`（⑧c 前只增不删） |
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` 必做 ≤3；⑤ = DeepSeek V4 Pro 1+1（UI 档 Max）；批量辅助 GLM-5.3-Flash ≥2；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v88 快照闭环 |
-完成记录（2026-12-01）：R = 1（② 首版 `B3A_RIG_DESIGN.md:128` 双竖线只转义一根，③ 捕获后整改为两根）、D = 1（执行角色在 `tmp/` 根留捕获件，⑧c 删除并回读）、探针 0；停点 1 五项（a–e）整批采纳，b 项 RFC 按活文档修；F-8（「（引文）」标记）为用户离线期间主控自主决策、事后获追认，不得作先例。修形 85 条 / 27 份（RC-1 活文档分隔行 8 条、连带 48 条零改动；RC-2 8、RC-3 26、RC-4 2、RC-5 1）；重扫残留恰 15 条且全部为冻结件，活文档 0 条。报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`；证据包 `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`。门禁 tree 作用域 `TOTAL_FAIL=1`，唯一 FAIL 为 `G7-b`（新建报告与证据包未入索引，授权暂存后转绿）；`SELFTEST: PASS 820/820`。未 commit/push（等同轮授权）。
+完成记录（2026-12-01）：R = 1（② 首版 `B3A_RIG_DESIGN.md:128` 双竖线只转义一根，③ 捕获后整改为两根）、D = 1（执行角色在 `tmp/` 根留捕获件，⑧c 删除并回读）、探针 0；停点 1 五项（a–e）整批采纳，b 项 RFC 按活文档修；F-8（「（引文）」标记）为用户离线期间主控自主决策、事后获追认，不得作先例。修形 85 条 / 27 份（RC-1 活文档分隔行 8 条、连带 48 条零改动；RC-2 8、RC-3 26、RC-4 2、RC-5 1）；重扫残留恰 15 条且全部为冻结件，活文档 0 条。报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`；证据包 `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`。门禁 tree 作用域 `TOTAL_FAIL=1`，唯一 FAIL 为 `G7-b`（新建报告与证据包未入索引，授权暂存后转绿）；`SELFTEST: PASS 820/820`。主提交 `a9bea93`（36 条路径，+940/−45）已推 `origin/main`（SSH，未推 gitee）；CI run `46608115892` 首跑双腿 success，两腿 Gates 步实测 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=36`、`TOTAL_FAIL=0`。
 
 ## 已知缺陷（后续切片前处理）
 
