@@ -3,7 +3,7 @@
 ## 1 Slice overview
 
 | Field | Content |
-|---|---|---|
+|---|---|
 | Identifier | `DIRECTIVE-CARRIER-ADJUST` (P25) |
 | Date | 2026-10-24 |
 | Size and tier | M (governance slice; ⑦ = 1 final review + 3 re-reviews, no downgrade) |
@@ -70,7 +70,7 @@ docs/validation/evidence/DIRECTIVE-CARRIER-ADJUST-freedom-list.md	repo
 ### 3.2 ① the six rulings (verdict `DESIGN: DONE`)
 
 | Item | Ruling |
-|---|---|---|
+|---|---|
 | (a) §2.2 two rows swapped | Only the qualified-name and `modelId` cells move; `agentName` and the tool-capability cell are unchanged. The cost basis cites the v1.28 historical measurement row of §0.3 (historical rows are not rewritten). |
 | (b) §2.2 `:282` sentence aligned | Kept as one line; the `**` and backtick pairing stays mirror-comparable. |
 | (c) both OB-116 carrier corrections written down | **§7.3 was ruled out of this slice boundary**, so nothing lands in §7.3; everything lands in the §2.2 note instead (including the ⑤⑦ same-carrier note duty). |

@@ -215,7 +215,7 @@ docs/validation/evidence/DIRECTIVE-BOUNDARY-CLARIFY-freedom-list.md	repo
 | 行数 | 1876 | 1876 |
 | 标题 | 123 | 123 |
 | `**` | 4554 | 4554 |
-| `|` | 3007 | 3007 |
+| `\|` | 3007 | 3007 |
 | 空行 | 453 | 453 |
 | 反引号 | 4636 | 4636 |
 

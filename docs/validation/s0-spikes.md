@@ -27,7 +27,7 @@
 | 7 | Windows 路径 | NTFS 大小写不敏感；NFC/NFD 名称可区分；硬链接可创建且 `os.SameFile` 可识别；普通用户 symlink 因缺少权限失败。Go 可创建超过 260 字符路径和名为 `CON` 的路径，所以保留名/别名必须由 canonical checker 显式拒绝。 |
 | 8 | Linux 文件与路径 | ext4 上替换、文件 `Sync`、目录 `Sync`、symlink、hardlink 均成功；大小写敏感，NFC/NFD 名称可区分。开放 reader 继续读旧 inode，而路径读取新内容。 |
 | 9 | Linux 进程组 | 杀 session leader 会留下 grandchild；对独立 session 的负 PGID 发信号可停止整组。未知归属同样 fail closed。 |
-| 10 | 文件队列 | 32 worker 竞争时，Windows 的“把同一 ready 文件 rename 到不同 claim 名”两次出现 5/3 个成功返回，不能作为选主；ext4 为 1。固定 claim 文件的 `O_CREATE|O_EXCL` 在两平台均恰好 1 个赢家；generation 7 对当前 8 被拒，重复 requestId 只应用一次，无临时残留。 |
+| 10 | 文件队列 | 32 worker 竞争时，Windows 的“把同一 ready 文件 rename 到不同 claim 名”两次出现 5/3 个成功返回，不能作为选主；ext4 为 1。固定 claim 文件的 `O_CREATE\|O_EXCL` 在两平台均恰好 1 个赢家；generation 7 对当前 8 被拒，重复 requestId 只应用一次，无临时残留。 |
 | 11 | SessionBridge silent | `python tests/test_contract.py`：28/28；`node tests/test_history_engine.js`：12/12；扩展语法和编码门禁通过。覆盖 busy、timeout、错误 requestId/陈旧结果防护、同 ID 重试、历史 reset/截断与去重。 |
 | 12 | 双通道故障矩阵 | ProofRail 文件队列必须自管持久 requestId、generation、claim/result 与 dispatch/takeover receipt；SessionBridge 只作 silent transport。宿主重启、cache 丢失或 history 截断后不得由内存缓存宣称 exactly-once。真实 VS Code LM API 未调用，能力记为 `unavailable/not exercised`，不得回退 visible/GUI。 |
 
@@ -72,3 +72,7 @@ python ..\sessbridge\tools\enforce_encoding.py
 - ADR-004：队列选主使用固定 claim 的排他创建，不使用 rename-only；所有 result 必须同时匹配 requestId 与 generation，持久去重先于副作用。SessionBridge cache/history 只提供 transport 上下文，不是核心 exactly-once 证据。
 - TUI：S1 若采用 Bubble Tea，应从 v1.3.4 候选重新执行依赖摘要、许可证和漏洞审计。此次为解决网络限制曾在隔离目录以 `GOSUMDB=off` 和镜像取包；该设置不得进入生产构建。
 - unavailable：未验证真实 VS Code LM API、Windows 断电/卷 flush、网络文件系统、管理员 symlink、Job Object 生产封装或完整交互式 TUI。相应能力必须标为 unknown/unavailable 并 fail closed，不能降级为成功。
+
+```artifacts
+docs/validation/s0-spikes.md	repo
+```

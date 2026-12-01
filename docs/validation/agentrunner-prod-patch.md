@@ -23,7 +23,7 @@
 | `docs/validation/agentrunner-prod-patch.md` | 368 | 0 | 本文件 |
 | `docs/validation/agentrunner-prod-patch_EN.md` | 368 | 0 | 逐行镜像 |
 | `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-freedom-list.md` | 45 | 0 | 执行自由度清单 |
-| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/`（5 文件） | — | — | 变异证据包（`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine），终局 numstat 见 §9 | 执行自由度清单 |
+| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/`（5 文件） | — | — | 变异证据包（`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine），终局 numstat 见 §9 |
 
 artifacts 围栏（16 项路径，全部 `repo`）列在文末。
 

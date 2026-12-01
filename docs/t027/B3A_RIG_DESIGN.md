@@ -125,7 +125,7 @@
 | `op` | `plan`（强制，每轮恰一条） / `cut` / `reconcile`（强推扩展） | 是 |
 | `hostTs` | 宿主本地时间 ISO-8601（带时区偏移）——**断电权威时间** | 是 |
 | `prevHash` | 上一条记录的 `recordHash`（链式防篡改；首条为 `null`） | 是 |
-| `recordHash` | `sha256(prevHash || 本记录去掉 recordHash 字段后的规范 UTF-8 字节)` | 是 |
+| `recordHash` | `sha256(prevHash \|\| 本记录去掉 recordHash 字段后的规范 UTF-8 字节)` | 是 |
 
 - `plan` = 本片要求的"每轮一条记录"（字段覆盖切片清单最小集并扩展）；`cut` 追加 `cutExitCode`、`cutHostTs`；
   `reconcile` 追加 `outcome`、`inventoryDigests`、`auditDigest`、`verdict`、`voidReason`。
@@ -222,7 +222,7 @@ VBoxManage guestcontrol "Win11B3" run `
 | `tools/b3a-rig/New-B3aEvidence.ps1` | 宿主 | 证据包组装（MANIFEST + SHA256SUMS，B2 格式）|
 | `tools/b3a-rig/Test-B3aRig.ps1` | 宿主 | 自检：journal 链篡改必红、ACK 失败必红、时间戳往返必不误判（尾零回归）、盘点确定性（夹具树）、outcome 分类器（夹具）|
 | `tools/b3a-rig/guest/12-round-inventory.ps1` | 客机 | §2.3 |
-| `tools/b3a-rig/guest/13-round-write.ps1` | 客机 | §4 两种对照的写入/提交链（`-Mode negative|positive`）|
+| `tools/b3a-rig/guest/13-round-write.ps1` | 客机 | §4 两种对照的写入/提交链（`-Mode negative\|positive`）|
 | 复用 `11-shutdown-audit.ps1` | 客机 | 断电审计（拷贝自 guest-prep 主机副本，部署前逐字节核对编码）|
 
 编码：`.ps1` = UTF-8 **BOM + LF**；`.json/.txt` = 无 BOM + LF；脚本注释与输出为英文。
@@ -281,7 +281,7 @@ VBoxManage guestcontrol "Win11B3" run `
 | S4 注入前门禁 | 客机（宿主发起） | `guestcontrol run powershell -File C:\prfrail-prep\11-shutdown-audit.ps1` | ① uptime < 50 分钟；② `VERDICT` ≠ `LICENCE-SHUTDOWN`。违者：作废 + poweroff + restore + 新轮号重跑 |
 | S4.5 轮目录布置 | 客机（宿主发起） | `cmd /c mkdir R:\calib\rNN`（**装置侧布置，不计入被测写入**：每轮 `restore pristine` 会清空 `R:`，不建目录则被测写入以 `DirectoryNotFoundException` 失败，VBoxManage 表现为退出码 33——2026-09-20 实测定位） | exit 0 |
 | S5 计划记录 | 宿主 | 按种子/字面量在**宿主**重算 `contentDigest`/`contentSize`，写 `plan`（§2.1）→ flush → 读回 ACK（**先记后写**：无 ACK 则不写、不注入）；记录是“预承诺”，不得抄探针回传值 | ACK=真 |
-| S6 控制写入 | 客机（宿主发起） | `guestcontrol run powershell -File C:\prfrail-prep\13-round-write.ps1 -Mode negative|positive -Path R:\calib\rNN\<file> -Size 262144 -Seed b3a-<mode>-<round>`（探针 JSON 只进 stdout，**客机本轮落盘 = 恰一次控制写入**）；探针回传的摘要/大小与 S5 计划**双向核对** | exit 0 且 摘要、大小均与计划一致（否则作废，不注入） |
+| S6 控制写入 | 客机（宿主发起） | `guestcontrol run powershell -File C:\prfrail-prep\13-round-write.ps1 -Mode negative\|positive -Path R:\calib\rNN\<file> -Size 262144 -Seed b3a-<mode>-<round>`（探针 JSON 只进 stdout，**客机本轮落盘 = 恰一次控制写入**）；探针回传的摘要/大小与 S5 计划**双向核对** | exit 0 且 摘要、大小均与计划一致（否则作废，不注入） |
 | S7 注入 | 宿主 | operator 确认 → sleep 2.0 → `controlvm "Win11B3" poweroff` → 立即落 `cut` 记录（ACK） | 确认 + poweroff exit 0 + `cut` ACK |
 | S8 重启审计盘点 | 宿主→客机→宿主 | startvm → 就绪 → `11-shutdown-audit.ps1` → `12-round-inventory.ps1` ×2 → stdout 存宿主轮目录 | 审计 `VERDICT` == `HARD-POWER-LOSS`；两次盘点逐字节一致（否则作废） |
 | S9 对账 | 宿主 | `Get-B3aReconcile.ps1` → `reconcile` 记录（ACK） | 记录完成 |

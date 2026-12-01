@@ -184,7 +184,7 @@
 |---|---|---|
 | lines | 1805 | 1805 |
 | `**` | 4208 | 4208 |
-| `|` | 2856 | 2856 |
+| `\|` | 2856 | 2856 |
 | blank lines | 439 | 439 |
 | backticks | 4176 | 4176 |
 | headings | 121 (identical positions) | 121 (identical positions) |

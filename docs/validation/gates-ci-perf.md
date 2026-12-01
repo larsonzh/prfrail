@@ -7,7 +7,7 @@
 ## 1. 改动面
 
 | 文件 | 改动 | 依据 |
-|---|---|---|---|
+|---|---|---|
 | `.github/workflows/ci.yml` | `Gates` 步改为 `--all --skip-base --scope=ci`（`--selftest` 保留）；新增 `Format` 步（`shell: bash`）；`Setup Go` 的 `cache: true` 上方加两行注记 | 起跑消息裁定 f；① §C |
 | `internal/release/workflow_test.go` | `test` 步骤名表为 9 项（含 `Format`）；`test/Gates` 摘要改为 `53f7fed0…`；新增 `test/Format` 摘要与 `shell: "bash"` | 冻结契约强制同步（① §C） |
 | `internal/release/workflow_mutation_test.go` | `different-shell` 变异值由 `bash` 改为 `sh` | 新 `Format` 步的期望 shell 即 `bash`，旧值成为空操作（① 更正 C2） |
@@ -17,7 +17,7 @@
 ## 2. base 覆盖等价（硬前提）
 
 | base 件（`gate.js` 的 `runBaseGates`） | CI 对等步 | 等价性 |
-|---|---|---|---|
+|---|---|---|
 | `gofmt -l .`（退出 0 且输出为空） | 新增 `Format` 步 | 四分支等价（含「非零退出且无输出」由 `set -e` 兜底） |
 | `go build ./...` | `Build` 步 | 命令逐字相同 |
 | `go vet ./...` | `Vet` 步 | 命令逐字相同 |

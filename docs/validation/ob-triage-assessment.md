@@ -66,8 +66,8 @@
 | 项 | 读数 | 命令 |
 |---|---|---|
 | SELFTEST | PASS 806/806（不变） | `node tools/gates/gate.js --selftest` |
-| 三作用域 | index / tree / ci 均 `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index|tree|ci>` |
-| CN/EN 六形状 | 行数 2676 / `**` 6395 / `|` 4580 / 空行 613 / 反引号 7318 / 标题 159 全等 | 片内临时脚本（⑧c 已清除；同口径可复算） |
+| 三作用域 | index / tree / ci 均 `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index\|tree\|ci>` |
+| CN/EN 六形状 | 行数 2676 / `**` 6395 / `\|` 4580 / 空行 613 / 反引号 7318 / 标题 159 全等 | 片内临时脚本（⑧c 已清除；同口径可复算） |
 | 报告对形状 | 副报告 CN/EN 行数与围栏逐行一致 | 同脚本 |
 
 ## 6. 成本与计量

@@ -160,7 +160,7 @@ Metering anomaly register: batch helper 1 produced 10,190 characters (archived a
 | G6-4 expiring literal | No expiring literal on added lines |
 | G7 report contract | G7-a/b/c/d/e/f all pass (G7-b turned green once `04-compensation/review.md` was archived) |
 | G8 evidence tree | The pack is self-consistent |
-| Report CN and `_EN` six shapes | lines 207 / 207; headings 14 / 14; `**` 11 / 11; `|` 289 / 289; blank lines 53 / 53; backticks 164 / 164 — all six shapes equal |
+| Report CN and `_EN` six shapes | lines 207 / 207; headings 14 / 14; `**` 11 / 11; `\|` 289 / 289; blank lines 53 / 53; backticks 164 / 164 — all six shapes equal |
 | Note (not a six-shape item) | fences 2 / 2; 13 / 13 lines inside the artifacts fence |
 
 Stage 8a first measured 182 = 182 lines and 49 = 49 blank lines (the content state before the §6/§7 backfill); that reading is superseded by the set in the table above and is kept only as a trace of the pre-edit state.

@@ -66,8 +66,8 @@
 | Item | Reading | Command |
 |---|---|---|
 | SELFTEST | PASS 806/806 (unchanged) | `node tools/gates/gate.js --selftest` |
-| Three scopes | index / tree / ci all `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index|tree|ci>` |
-| CN/EN six shapes | line count 2676 / `**` 6395 / `|` 4580 / blank 613 / backticks 7318 / headings 159, all equal | an in-slice temp script (cleared at (8c); recomputable by the same caliber) |
+| Three scopes | index / tree / ci all `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index\|tree\|ci>` |
+| CN/EN six shapes | line count 2676 / `**` 6395 / `\|` 4580 / blank 613 / backticks 7318 / headings 159, all equal | an in-slice temp script (cleared at (8c); recomputable by the same caliber) |
 | Report-pair shapes | the companion pair row counts and fences match line by line | the same script |
 
 ## 6. Cost and metering

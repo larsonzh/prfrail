@@ -7,7 +7,7 @@
 ## 1. Change surface
 
 | File | Change | Basis |
-|---|---|---|---|
+|---|---|---|
 | `.github/workflows/ci.yml` | the `Gates` step now runs `--all --skip-base --scope=ci` (keeping `--selftest`); a new `Format` step (`shell: bash`); two comment lines above `cache: true` in `Setup Go` | start-message ruling f; (1) §C |
 | `internal/release/workflow_test.go` | the `test` step-name table has nine entries (including `Format`); the `test/Gates` digest becomes `53f7fed0…`; a new `test/Format` digest with `shell: "bash"` | mandatory frozen-contract sync ((1) §C) |
 | `internal/release/workflow_mutation_test.go` | the `different-shell` mutation value moves from `bash` to `sh` | the new `Format` step expects `bash`, so the old value became a no-op ((1) correction C2) |
@@ -17,7 +17,7 @@ Zero change outside that surface: `tools/gates/**`, `CONTRACTS`, `schema`, `test
 ## 2. Base coverage equivalence (hard precondition)
 
 | base item (`runBaseGates` in `gate.js`) | CI counterpart | Equivalence |
-|---|---|---|---|
+|---|---|---|
 | `gofmt -l .` (exit 0 and empty output) | the new `Format` step | equivalent across all four branches (`set -e` covers "non-zero exit with empty output") |
 | `go build ./...` | the `Build` step | byte-identical command |
 | `go vet ./...` | the `Vet` step | byte-identical command |

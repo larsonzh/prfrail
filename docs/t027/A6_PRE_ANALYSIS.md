@@ -25,7 +25,7 @@ A6 是 A0/A2/A3/A5 冻结语义之上的**纯实现切片**：无新 task/step �
 | S3 STOP_REQUESTED | 停机电信号已发、grace 计时中 | 无（过渡态，重启后由 `StopProcessIdentity` 重收敛） |
 | S4 STOPPED | 树已死且身份校验通过（或 `already-stopped` 幂等命中） | `TerminationEvidence`（`proofrail:termination-evidence:1`） |
 | S5 COLLECTING | 停后采集 manifest/diff/logs/usage | `runs/<requestId>/` 工件（可重导出，W6） |
-| S6 FINALIZED | completion 已构建并交 A3 publisher / A4 翻译 | C（replay store）+ `terminals/terminal-intent|closure` |
+| S6 FINALIZED | completion 已构建并交 A3 publisher / A4 翻译 | C（replay store）+ `terminals/terminal-intent\|closure` |
 
 | # | 转移 | 触发 | 结果 / 非法性 |
 |---|---|---|---|

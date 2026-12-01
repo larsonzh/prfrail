@@ -2648,7 +2648,7 @@ Completion record (2026-11-29): R = 0, D = 0, zero probes; all four stop-1 rulin
 |---|---|
 | Id | `GATES-HYGIENE` (ledger number = P100; source = v83 snapshot section 5 OB-105 + the consultant-held "two table defects + the G1-a blind spot" + the user's 2026-11-29 nomination) |
 | Status | ✅ closed (2026-11-29; see the completion record at the end of this block) |
-| Goal | (1) OB-105: align the `--list` / `--check` criterion id sets and pin the base caliber, with zero change to the decision logic; (2) table fixes: escape the unescaped `|` at DD 2328 and give the DR-9 ledger row its five cells (content preserved verbatim); (3) the G1-a blind-spot assessment: why the two defects escaped the criteria, conclusion registered (criterion body untouched); (4) step 0 registers OB-148 (the 26th-deferral independent registration slot) |
+| Goal | (1) OB-105: align the `--list` / `--check` criterion id sets and pin the base caliber, with zero change to the decision logic; (2) table fixes: escape the unescaped `\|` at DD 2328 and give the DR-9 ledger row its five cells (content preserved verbatim); (3) the G1-a blind-spot assessment: why the two defects escaped the criteria, conclusion registered (criterion body untouched); (4) step 0 registers OB-148 (the 26th-deferral independent registration slot) |
 | Dependencies | v83 snapshot closed; the OB-105 row (section 12.4 :1224); the P88/P90/P92/P94/P96 tooling precedents; no other precondition |
 | Size | M |
 | Steps | 0 -> 1 (stop 1) -> 2 implementation -> 3 tests and A/B -> 4 -> 5 -> 6 mandatory -> 7 -> 8a -> 9 -> 8b -> 8c -> 10 |
@@ -2761,6 +2761,29 @@ Completion record (2026-11-30): R = 0, section-5.1 temp-artifact D = 1 (during t
 | Startup condition | user roll call (this message); four elements recorded; v87 snapshot closed |
 
 Completion record (2026-12-01): R = 0, section-5.1 temp-artifact D = 3 (final upper bound; D-1 a `%TEMP%` scan capture, D-2 an 8b role temp script at the `tmp/` root, D-3 a `%TEMP%` CI log capture; all self-healed, deleted with readbacks, user ruling registers them only), zero probes; all five stop-1 rulings adopted (e2 = 1); the fourth (6) round is a mechanical re-check authorized by the user in the same turn (exceeds the literal "(6) <= 3" of section 7.5, registered under the OB-37 meta-rule, never a precedent) and returned `INDEPENDENT SCAN: PASS` with no SEVERITY row; three work-package conclusions: WP1 100 drift entries grouped as RC-1..RC-5 with proposals only, WP2 OB-59 as the preferred pending candidate with N-1..N-4, WP3 hard constraints H-1..H-3 plus recommended ordering S-1..S-3; report pair `docs/validation/strategic-readiness{,_EN}.md`; main commit `111afaf` CI run `46553644017` green on both legs (both legs `SELFTEST: PASS 820/820`, `changed=26`, `TOTAL_FAIL=0`); SELFTEST stays 820/820 and the three scopes show `TOTAL_FAIL=0`; the section 11.2 backfill is this commit.
+
+### P105 — `LEDGER-COLUMN-DRIFT-FIX` (ledger column-count drift reshaping · docs-only) · ✅ Closed
+
+| Field | Content |
+|---|---|
+| Identifier | `LEDGER-COLUMN-DRIFT-FIX` (ledger id = P105; source = the P104 WP1 drift list + v88 snapshot section 4 layer-3 registration slot + user roll call on 2026-12-01) |
+| Status | ✅ Closed (2026-12-01; completion record at the end of this block) |
+| Goal | reshape every live-document entry of the 100-entry drift ledger (36 documents) to zero (15 frozen-snapshot hits excluded; RC-1 fixes the 8 live separator rows only while the 48 live carried rows stay untouched (the 9th separator row sits in the frozen `CHECKLIST_v63_EN:137`); the actual edited-row count follows the stop-1 design document); register OB-154 at step 0 (the 31st deferral) |
+| Dependencies | P104 closed; the RC-1..RC-5 table in `docs/validation/strategic-readiness{,_EN}.md` section 2 and the evidence pack `P104-STRATEGIC-READINESS/05-scan/table-cols.csv`; the v87 ruling B and P100 DR-9 reshaping precedents; no other prerequisite |
+| Size | M |
+| Steps | 0 -> 1 -> stop 1 (user ruling) -> 2 reshaping -> 3 rescan and checks -> 4 -> 5 -> 6 required -> 7 -> 8a -> 9 -> 8b -> 8c -> 10 (staged, not committed) |
+| Current gap | about 85 live-document table column-count drift entries (invisible until touched, red as soon as touched: a latent hazard; the 15 frozen-snapshot entries are not fixed); the 31st deferral registration slot is pending |
+| Deliverables | (1) design document (RC disposition mapping + per-file fix choice + rescan acceptance caliber); (2) reshaping list (per-row file:line + method + before/after + zero-change carried-row verification); (3) directive v1.90; (4) report pair `docs/validation/ledger-column-drift-fix{,_EN}.md`; (5) ledger P105 block and completion record; (6) evidence pack `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/` |
+| Acceptance evidence | (1) the rescan over the reshaping scope (reusing the P104 scan caliber) reports zero drift (frozen and excluded sets not counted); (2) three scopes TOTAL_FAIL=0 + CI green on both legs; (3) bilingual six-shape equality + numstat symmetry; (4) SELFTEST stays 820/820; (5) verbatim-preservation spot check (every reshaping diff carries pipe-related differences only) |
+| Boundary | docs-only: no rule text or criterion body changed; `tools/gates/**` / `internal/**` / `ci.yml` / workflows / schema / fixtures untouched; frozen snapshots (CHECKLIST_v87 and earlier) and evidence/** not fixed; any CONTRACTS hit takes an A-class escape only (per the stop-1 b ruling); the G5-b closed set is untouched; no new ADR; no gitee; no commit/push |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at startup) |
+| Temp-artifact location | `tmp/P105-LEDGER-COLUMN-DRIFT-FIX/` (append-only before 8c) |
+| Budget disclosure | 7 = `GPT-5.3-Codex (copilot)` tier M 1+2 (regular tier: no criterion body touched); 6 = `MAI Code 2 Flash (copilot)` required up to 3; 5 = DeepSeek V4 Pro 1+1 (UI tier Max); batch assist GLM-5.3-Flash >= 2; no blind review; lead = Flash High; budget control = tier x round hard cap, no extra rounds; credits are metered by the operator |
+| Startup condition | user roll call (this message); four elements recorded; v88 snapshot closed |
+Completion record (2026-12-01): R = 1 (the ② first pass escaped only one of the two pipes in `B3A_RIG_DESIGN.md:128`; ③ caught it and it was corrected to two), D = 1 (an executing role left a capture at the `tmp/` root; ⑧c deleted it with a readback), zero probes; all five stop-1 items (a-e) adopted as a batch, with the RFC treated as a live document; F-8 (the quotation marker) was a controller decision taken while the user was offline and is ratified after the fact - never a precedent. Reshaped 85 entries across 27 documents (RC-1: 8 live separator rows with 48 carried rows untouched; RC-2: 8; RC-3: 26; RC-4: 2; RC-5: 1); the rescan leaves exactly 15 residual entries, all frozen, with zero live drift. Report pair `docs/validation/ledger-column-drift-fix{,_EN}.md`; evidence pack `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`. Tree-scope gate `TOTAL_FAIL=1`, the sole FAIL being `G7-b` (the new report and evidence pack are not in the index; it turns green once staging is authorized); `SELFTEST: PASS 820/820`. Not committed/pushed (pending same-turn authorization).
 
 ## Known defects (to be handled before later slices)
 

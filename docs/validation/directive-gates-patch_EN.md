@@ -215,7 +215,7 @@ The controller dispatched the steps serially; the readings of each step are belo
 | lines | 1845 | 1845 |
 | headings | 122 | 122 |
 | `**` | 4438 | 4438 |
-| `|` | 2947 | 2947 |
+| `\|` | 2947 | 2947 |
 | blank lines | 447 | 447 |
 | backticks | 4528 | 4528 |
 

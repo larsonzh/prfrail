@@ -2661,7 +2661,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 |---|---|
 | 标识 | `GATES-HYGIENE`（台账编号 = P100；来源 = v83 快照 §五 OB-105 + 顾问挂账「表格 2 处缺陷 + G1-a 盲区」+ 用户 2026-11-29 点名） |
 | 状态 | ✅ 闭环（2026-11-29；完成记录见段末） |
-| 目标 | ① OB-105：`--list`/`--check` 判据 id 集对齐 + base 口径固化，判定逻辑本体零改动；② 表格修复：DD :2328 未转义 `|` 转义、台账 DR-9 行补足 5 格（内容逐字保全）；③ G1-a 盲区评估：为何两处缺陷未被判据捕获，结论登记（不修判据本体）；④ 步骤 0 登记 OB-148（顺延第 26 次独立登记位） |
+| 目标 | ① OB-105：`--list`/`--check` 判据 id 集对齐 + base 口径固化，判定逻辑本体零改动；② 表格修复：DD :2328 未转义 `\|` 转义、台账 DR-9 行补足 5 格（内容逐字保全）；③ G1-a 盲区评估：为何两处缺陷未被判据捕获，结论登记（不修判据本体）；④ 步骤 0 登记 OB-148（顺延第 26 次独立登记位） |
 | 依赖 | v83 快照闭环；OB-105 条目（§12.4 :1224）；P88/P90/P92/P94/P96 工具片先例；无其它前置 |
 | 规模 | M |
 | 步骤 | 0 → ①（停点 1）→ ② 实现 → ③ 测试与 A/B → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ |
@@ -2774,6 +2774,29 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v87 快照闭环 |
 
 完成记录（2026-12-01）：R = 0、§5.1 临时件 D = 3（终局上界；D-1 `%TEMP%` 扫描捕获件、D-2 ⑧b 角色 `tmp/` 根脚本、D-3 `%TEMP%` CI 日志捕获件，三者均自愈档、已删并回读，用户裁定仅登记）、探针 0；停点 1 五项裁定全采（e2 = 1）；⑥ 第 4 轮为用户同轮授权的机械复核轮（超出 §7.5「⑥ ≤3」字面、OB-37 元规则登记、不得作先例），结论 `INDEPENDENT SCAN: PASS` 且无 SEVERITY 行；三工作包结论：WP1 漂移 100 条按 RC-1…RC-5 归因且只列方案、WP2 OB-59 首选候选（待核）N-1…N-4、WP3 硬约束 H-1…H-3 + 建议排序 S-1…S-3；报告对 `docs/validation/strategic-readiness{,_EN}.md`；主提交 `111afaf` CI run `46553644017` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=26`、`TOTAL_FAIL=0`）；SELFTEST 820/820 不变、三作用域 `TOTAL_FAIL=0`；§11.2 回填即本提交。
+
+### P105 — `LEDGER-COLUMN-DRIFT-FIX`（台账列数漂移修形 · docs-only）· ✅ 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `LEDGER-COLUMN-DRIFT-FIX`（台账编号 = P105；来源 = P104 WP1 漂移清单 + v88 快照 §四 层 3 登记位 + 用户 2026-12-01 点名） |
+| 状态 | ✅ 闭环（2026-12-01；完成记录见段末） |
+| 目标 | 底稿 100 条漂移（36 份文档）中活文档部分逐条修形清零（排除冻结快照命中 15 条；RC-1 活文档实修 8 条分隔行 + 48 条连带仅重扫验证（第 9 条分隔行在冻结件 `CHECKLIST_v63_EN:137`）；实际改动行数以停点 1 方案书实算为准）；步骤 0 登记 OB-154（顺延第 31 次） |
+| 依赖 | P104 闭环；`docs/validation/strategic-readiness{,_EN}.md` §2 的 RC-1…RC-5 表与证据包 `P104-STRATEGIC-READINESS/05-scan/table-cols.csv`；v87 裁定 B 与 P100 DR-9 修形先例；无其它前置 |
+| 规模 | M |
+| 步骤 | 0 → ① → 停点 1（用户裁定）→ ② 修形 → ③ 重扫与核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 活文档 85 条范围内表格列数漂移（不碰不红、一改就红，潜伏雷；冻结快照 15 条不修）；顺延独立登记位待补第 31 次 |
+| 交付物 | ① 方案书（RC 处置映射 + 逐文件修法选择 + 重扫验收口径）；② 修形清单（逐行 file:line + 修法 + 前后对照 + 零改动连带行验证记录）；③ 准则 v1.90；④ 报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`；⑤ 台账 P105 段与完成记录；⑥ 证据包 `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/` |
+| 验收证据 | ① 修形范围内重扫（复用 P104 扫描口径）漂移 = 0（冻结件与排除集不计）；② 三作用域 TOTAL_FAIL=0 + CI 双腿 success；③ 双语六形状全等 + numstat 对称；④ SELFTEST 820/820 不变；⑤ 内容逐字保全抽查（每条修形 diff 只含管道相关差异） |
+| 边界 | docs-only：不改任何规则条文、不改判据本体、不动 `tools/gates/**` / `internal/**` / `ci.yml` / workflows / schema / fixtures；不修冻结快照（CHECKLIST_v87 及更早）与 evidence/**；CONTRACTS 若有命中仅 A 类转义（按停点 1 b 裁定）；G5-b 闭集不动；不新增 ADR；不做 gitee；不 commit/push |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P105-LEDGER-COLUMN-DRIFT-FIX/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` 必做 ≤3；⑤ = DeepSeek V4 Pro 1+1（UI 档 Max）；批量辅助 GLM-5.3-Flash ≥2；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v88 快照闭环 |
+完成记录（2026-12-01）：R = 1（② 首版 `B3A_RIG_DESIGN.md:128` 双竖线只转义一根，③ 捕获后整改为两根）、D = 1（执行角色在 `tmp/` 根留捕获件，⑧c 删除并回读）、探针 0；停点 1 五项（a–e）整批采纳，b 项 RFC 按活文档修；F-8（「（引文）」标记）为用户离线期间主控自主决策、事后获追认，不得作先例。修形 85 条 / 27 份（RC-1 活文档分隔行 8 条、连带 48 条零改动；RC-2 8、RC-3 26、RC-4 2、RC-5 1）；重扫残留恰 15 条且全部为冻结件，活文档 0 条。报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`；证据包 `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`。门禁 tree 作用域 `TOTAL_FAIL=1`，唯一 FAIL 为 `G7-b`（新建报告与证据包未入索引，授权暂存后转绿）；`SELFTEST: PASS 820/820`。未 commit/push（等同轮授权）。
 
 ## 已知缺陷（后续切片前处理）
 

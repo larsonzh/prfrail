@@ -215,7 +215,7 @@ Per-criterion self-check readings (definitive, `--scope=tree`):
 | lines | 1876 | 1876 |
 | headings | 123 | 123 |
 | `**` | 4554 | 4554 |
-| `|` | 3007 | 3007 |
+| `\|` | 3007 | 3007 |
 | blank lines | 453 | 453 |
 | backticks | 4636 | 4636 |
 

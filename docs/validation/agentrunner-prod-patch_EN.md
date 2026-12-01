@@ -23,7 +23,7 @@ Before ⑧a the change set held 8 paths (all modified, none untracked): the thre
 | `docs/validation/agentrunner-prod-patch.md` | 368 | 0 | this file |
 | `docs/validation/agentrunner-prod-patch_EN.md` | 368 | 0 | the line-by-line mirror |
 | `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-freedom-list.md` | 45 | 0 | execution freedom list |
-| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/` (5 files) | — | — | mutation evidence package (`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine); final numstat in §9 | execution freedom list |
+| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/` (5 files) | — | — | mutation evidence package (`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine); final numstat in §9 |
 
 The artifacts fence (16 paths, all `repo`) is listed at the end of this file.
 
