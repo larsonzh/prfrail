@@ -20,7 +20,7 @@ Generated: 2026-12-01. HEAD = `751484f`; directive = v1.89 (P104 step-0 bump); P
 
 ## §1 Current anchors (check these 7 numbers first)
 
-**Rolling-window caliber = the latest 3 versions (v85 / v86 / v87)**; v84 has been squeezed out (same rule as v52).
+**Rolling-window caliber = the latest 3 versions (v86 / v87 / v88)**; v85 has been squeezed out (same rule as v52).
 
 | Item | Value | Check command |
 |---|---|---|
