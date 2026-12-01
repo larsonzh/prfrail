@@ -128,7 +128,8 @@ INDEPENDENT SCAN: PASS
 - Bilingual six shapes: after ⑧a produces the report pair they are cross-checked item by item (line count, heading line-number sequence, bold count, pipe count, blank-line count, backtick count); the directive pair and the ledger pair were verified symmetric at ③ (directive pair `+4/-2` vs `+4/-2`, ledger pair `+22/-0` vs `+22/-0`).
 - numstat symmetry: the added/deleted lines are equal pair by pair for every CN / EN file pair (re-checked at ⑨).
 - Boundary zero-contact: the change path set is limited to the four directive / ledger files, this report pair and the P106 evidence pack; `s1-exit{,_EN}.md`, `CONTRACTS{,_EN}.md`, `schemas/`, contract fixtures, `tools/gates/**`, `internal/**`, `ci.yml`, workflows, `DEV_PLAN{,_EN}.md`, `ADR_REGISTER{,_EN}.md` and whitelist files have zero occurrences.
-- Known unstaged state: per the user's same-day execution supplement 3 "no commit / push / git add throughout", the staging step is left to the authorized commit ⇒ `G7-b` (declaration artefacts not in the index) and `G5(f)` (index-scope workspace not clean) remain FAIL before the authorized commit, which is an expected intermediate state rather than a content defect.
+- Staging and gate convergence: per the user's execution supplement 3, staging was left to the authorized commit; after authorization exactly 17 items were staged and both `--scope=index` and `--scope=tree` report `TOTAL_FAIL=0` (`G7-b` / `G5(f)` turned green).
+- Commit and CI: main commit `c2dda35` (17 paths, +914/−4); CI run `46688760759` green on both legs, hard evidence = `SELFTEST: PASS 820/820` + `GATE REPORT scope=ci changed=17` + `TOTAL_FAIL=0` on both legs.
 
 ## 8. Deviations and metering
 

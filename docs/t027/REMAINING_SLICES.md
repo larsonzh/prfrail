@@ -2819,7 +2819,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P106-S2-ENFORCEMENT-PREVALIDATION/`（⑧c 前只增不删） |
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` ≤2（§7.2 三条件成立可经 ⑦ 确认跳过并声明）；⑤ = V4 Pro 1+1（UI 档 Max）；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v89 快照闭环 |
-完成记录（2026-12-01）：六项前置逐项结论 = ① `blocked`·H-1 / ② `pass` / ③ `pass` / ④ `pass` / ⑤ `blocked`·H-3 / ⑥ `blocked + note`；OB-59 三方向对比后推荐 C 落点 + A 交接、B 排除（只设计不实施，A 实施另立实现片并重过 §1.6 分级）；准则 v1.91（头部 + §0.3 + OB-155 + OB-59 注记句）；审查链 ⑤ 1/2（`PRE-REVIEW: PASS`）、⑥ 2/3（r1 `FINDINGS` → r2 `PASS`）、⑦ 1/3（`FINAL REVIEW: PASS`；Codex 连续网络失败后经用户裁定重试，首次重试即成功，未切换备选载体）、GLM 0、探针 0；R = 0、D = 0；报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md`；证据包 9 载荷 + `MANIFEST.md` + `SHA256SUMS.txt`；`SELFTEST` 820/820 不变；三作用域 `ci` = 0，`tree` / `index` 各余一项「未暂存」预期中态（`G7-b` / `G5(f)`）；提交与 CI 待用户授权后按 §11.2 补登。
+完成记录（2026-12-01）：六项前置逐项结论 = ① `blocked`·H-1 / ② `pass` / ③ `pass` / ④ `pass` / ⑤ `blocked`·H-3 / ⑥ `blocked + note`；OB-59 三方向对比后推荐 C 落点 + A 交接、B 排除（只设计不实施，A 实施另立实现片并重过 §1.6 分级）；准则 v1.91（头部 + §0.3 + OB-155 + OB-59 注记句）；审查链 ⑤ 1/2（`PRE-REVIEW: PASS`）、⑥ 2/3（r1 `FINDINGS` → r2 `PASS`）、⑦ 1/3（`FINAL REVIEW: PASS`；Codex 连续网络失败后经用户裁定重试，首次重试即成功，未切换备选载体）、GLM 0、探针 0；R = 0、D = 0；报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md`；证据包 9 载荷 + `MANIFEST.md` + `SHA256SUMS.txt`；`SELFTEST` 820/820 不变；三作用域 `ci` = 0；主提交 `c2dda35`（17 条路径，+914/−4）已推 `origin/main`（SSH，未推 gitee），CI run `46688760759` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=17`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
 ## 已知缺陷（后续切片前处理）
 

@@ -128,7 +128,8 @@ INDEPENDENT SCAN: PASS
 - 双语六形状：报告对由 ⑧a 产出后逐项核对（行数、标题行号序列、粗体数、管道数、空行数、反引号数）；准则对与台账对在 ③ 已核对对称（准则对 `+4/-2` 对 `+4/-2`、台账对 `+22/-0` 对 `+22/-0`）。
 - numstat 对称：每对 CN / EN 文件增删行逐对相等（⑨ 复核）。
 - 边界零触：改动路径集限定为四份准则 / 台账文件、本报告对与 P106 证据包；`s1-exit{,_EN}.md`、`CONTRACTS{,_EN}.md`、`schemas/`、契约 fixtures、`tools/gates/**`、`internal/**`、`ci.yml`、workflows、`DEV_PLAN{,_EN}.md`、`ADR_REGISTER{,_EN}.md`、白名单文件零出现。
-- 未暂存的已知状态：按用户同日执行补充 3「全程不 commit / push / git add」，暂存步骤留给授权提交 ⇒ `G7-b`（声明工件未入索引）与 `G5(f)`（index 作用域工作区未净）在授权提交前保持 FAIL，属预期中态而非内容缺陷。
+- 暂存与门禁收敛：按用户执行补充 3，暂存留在授权提交；授权后精确暂存 17 项，`--scope=index` 与 `--scope=tree` 均 `TOTAL_FAIL=0`（`G7-b` / `G5(f)` 转绿）。
+- 提交与 CI：主提交 `c2dda35`（17 条路径，+914/−4）；CI run `46688760759` 双腿 success，硬证据 = 两腿 `SELFTEST: PASS 820/820` + `GATE REPORT scope=ci changed=17` + `TOTAL_FAIL=0`。
 
 ## 8. 偏离与计量
 
