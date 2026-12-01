@@ -1,0 +1,101 @@
+file,line,blockStart,baselineCols,rowCols,delta,pipesRaw,pipesAfterUnescape,excerpt,fixOption
+docs/DELIVERY_DIRECTIVE.md,1008,1007,2,3,+1,4,4,| **② 提前清理 `tmp/<切片ID>/`** | 执行角色在 ⑧c 之前删掉整个切片临时目录，连带删掉其他环节的审查输入包与取证脚本（`G9-c` 1 次、`GATES-PATCH` 1 次、`DIRECTIVE-TMP-CACHE-EXCEPTION` 1 次） | 临时目录只由 ⑧c 按「登记 → 逐件精确清理 → 机械回读」次序清理；执行角色在 `tmp/<切片ID>/` 内**只增...,C
+docs/DELIVERY_DIRECTIVE.md,1009,1007,2,3,+1,4,4,| **`read_file` 渲染文本作 `oldString`** | 编辑器渲染层会在中文词之间插入或吞掉空格，渲染文本与磁盘字节不符 ⇒ 编辑工具报不匹配 | `oldString` 一律取自磁盘字节（`git show :<path>` 或 `fs.readFileSync`）；替换后逐锚点断言「命中次数 == 1」 |,C
+docs/DELIVERY_DIRECTIVE.md,1010,1007,2,3,+1,4,4,| **⑧b 稿派单表低估派单数** | 产品层角色自撰的成本节派单表凭空写数，与本片 transcript 机械审计不符（② 3→5、⑧ 1→3、⑦ 1→3） | 成本事实只以机械审计（transcript 解析 `runSubagent` 记录）为准，⑧b 稿的派单表仅作参考；回执与报告的成本节须以审计读数落盘 |,C
+docs/DELIVERY_DIRECTIVE.md,1011,1007,2,3,+1,4,4,| **门禁红仍提交** | 提交发生在本地门禁判红之后；实况案例 = 门禁 `TOTAL_FAIL=2` 时提交、CI 双腿红、`gh run rerun --failed` 复跑仍红（确定性红） | 提交前必须门禁全绿（§6.1 + §6.3）；红状态提交 ⇒ 停止后续环节、取原始日志复跑取证判根因、属纪律偏离须在下一提交前补齐门禁并如实登记；push 后 CI 红按 §6.4 观察，**不得...,C
+docs/DELIVERY_DIRECTIVE.md,1264,1153,4,7,+3,8,8,| OB-138 | 2026-11-06 | **P 系「完成记录」的块内字段行不受 G1(e) / G5(e) 覆盖（P58 回填实测）**：P40 起的切片把完成记录写成块内字段行（`| 完成记录 | … |`），而 `G1(e)` 与 `G5(e)` 只解析 `## 完成记录（追加）` 表内的日期键行 ⇒ 这两条判据对 P40 至 P58 的完成记录均为空判（本次两处均输出 `no add...,A
+docs/DELIVERY_DIRECTIVE_EN.md,1008,1007,2,3,+1,4,4,"| **② cleans `tmp/<sliceID>/` early** | an executing role deletes the whole slice temp directory before ⑧c, taking with it other stages' review input packages and evidence scripts (`G9-c` once, `GATES...",C
+docs/DELIVERY_DIRECTIVE_EN.md,1009,1007,2,3,+1,4,4,"| **`read_file` rendered text used as `oldString`** | the editor render layer inserts or swallows spaces between Chinese words, so the rendered text does not match the bytes on disk ⇒ the edit tool re...",C
+docs/DELIVERY_DIRECTIVE_EN.md,1010,1007,2,3,+1,4,4,"| **The ⑧b draft dispatch table underestimates dispatch counts** | a product-layer role writes the cost-section dispatch table from thin air, so it disagrees with this slice's transcript audit (② 3→5,...",C
+docs/DELIVERY_DIRECTIVE_EN.md,1011,1007,2,3,+1,4,4,"| **Committed while the gate was red** | the commit happened after the local gate had failed; measured case = committing with the gate at `TOTAL_FAIL=2`, both CI legs red, and `gh run rerun --failed` ...",C
+docs/DELIVERY_DIRECTIVE_EN.md,1264,1153,4,7,+3,8,8,"| OB-138 | 2026-11-06 | **The in-block ""completion record"" field row of the P-series is not covered by G1(e) / G5(e) (measured in the P58 back-fill)**: slices from P40 on write the completion record a...",A
+docs/RFC-proofrail-unattended-ai-engineering-product.md,1518,1516,2,11,+9,12,12,| chain | `NONE→CREATED`；`CREATED→BASELINED|FAILED|CANCELLED`；`BASELINED→RUNNING|FAILED|CANCELLED`；`RUNNING→PAUSED|COMPLETED|FAILED|CANCELLED`；`PAUSED→RUNNING|FAILED|CANCELLED` |,A
+docs/RFC-proofrail-unattended-ai-engineering-product.md,1519,1516,2,16,+14,17,17,| task | `NONE→PENDING`；`PENDING→PRECHECK|FAILED|CANCELLED`；`PRECHECK→STEPS_RUNNING|FAILED|CANCELLED`；`STEPS_RUNNING→WAITING_FOR_OPERATOR|REVIEW_PENDING|FAILED|CANCELLED`；`WAITING_FOR_OPERATOR→STEPS_R...,A
+docs/RFC-proofrail-unattended-ai-engineering-product.md,1520,1516,2,10,+8,11,11,| step | `NONE→PENDING`；`PENDING→RUNNING|NOOP_RECORDED|FAILED|CANCELLED`；`RUNNING→WAITING_FOR_OPERATOR|PASSED|FAILED|CANCELLED`；`WAITING_FOR_OPERATOR→RUNNING|FAILED|CANCELLED` |,A
+docs/t027/A6_PILOT_LAUNCH.md,269,262,3,7,+4,8,8,"| M6 | 报告要求""token 估算"" | 主控**读不到 token 计数**；改为调用次数 + 墙钟耗时 + 截断/重试观察，token 由用户 UI 回填，表内加""数据来源""列 || M7 | §12 写""按 §3.8 默认连续执行至 ⑤""，未标明目标文件（用户提出核实） | **核实结论：该条确实存在，不是笔误**——`FLASH_OPERATING_DIRECTIVE.md` 第 1...",B
+docs/t027/A6_PRE_ANALYSIS.md,28,20,3,4,+1,5,5,| S6 FINALIZED | completion 已构建并交 A3 publisher / A4 翻译 | C（replay store）+ `terminals/terminal-intent|closure` |,A
+docs/t027/B3A_RIG_DESIGN.md,128,114,3,5,+2,6,6,| `recordHash` | `sha256(prevHash || 本记录去掉 recordHash 字段后的规范 UTF-8 字节)` | 是 |,A
+docs/t027/B3A_RIG_DESIGN.md,225,213,3,4,+1,5,5,| `tools/b3a-rig/guest/13-round-write.ps1` | 客机 | §4 两种对照的写入/提交链（`-Mode negative|positive`）|,A
+docs/t027/B3A_RIG_DESIGN.md,284,275,4,5,+1,6,6,| S6 控制写入 | 客机（宿主发起） | `guestcontrol run powershell -File C:\prfrail-prep\13-round-write.ps1 -Mode negative|positive -Path R:\calib\rNN\<file> -Size 262144 -Seed b3a-<mode>-<round>`（探针 JSON 只进 stdout，...,A
+docs/t027/B3B_DESIGN.md,224,202,4,5,+1,6,6,| R35 | 变异臂（D1）文件命名 `agent_runner_b3b_variant_arm_test.go` 的**尾段 `arm` 被 Go 当作隐式 `GOARCH=arm`** ⇒ 该文件在 windows/amd64 上**永不参与构建**（显式 `//go:build windows && b3bnative && b3bvariant` 也无效），症状是 gopls 报 `No...,A
+docs/t027/CHECKLIST_v51.md,161,152,2,3,+1,4,4,"| 长命令重定向 | 不用 PowerShell `>`；用 `| Tee-Object -FilePath <path>` 或 `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v51_EN.md,161,152,2,3,+1,4,4,"| Long-command redirection | no PowerShell `>`; use `| Tee-Object -FilePath <path>` or `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v52.md,168,159,2,3,+1,4,4,"| 长命令重定向 | 不用 PowerShell `>`；用 `| Tee-Object -FilePath <path>` 或 `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v52_EN.md,168,159,2,3,+1,4,4,"| Long-command redirection | no PowerShell `>`; use `| Tee-Object -FilePath <path>` or `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v53.md,182,173,2,3,+1,4,4,"| 长命令重定向 | 不用 PowerShell `>`；用 `| Tee-Object -FilePath <path>` 或 `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v53_EN.md,182,173,2,3,+1,4,4,"| Long-command redirection | no PowerShell `>`; use `| Tee-Object -FilePath <path>` or `cmd /c ""...""` |",A
+docs/t027/CHECKLIST_v56.md,41,27,2,6,+4,7,7,| 边界 | 未改准则正文 / 判据本体 / `CONTRACTS` 语义（仅时态措辞）/ schema / fixtures / CI / v50–v55 / `internal/chain|adapters|gates|tickets|guard` 判定本体 |,A
+docs/t027/CHECKLIST_v56_EN.md,41,27,2,6,+4,7,7,| Boundary | no change to the directive body / criteria / `CONTRACTS` semantics (tense wording only) / schema / fixtures / CI / v50-v55 / the `internal/chain|adapters|gates|tickets|guard` verdict bodi...,A
+docs/t027/CHECKLIST_v63_EN.md,136,136,3,2,-1,3,3,| Field | Content |,B
+docs/t027/CHECKLIST_v63_EN.md,138,136,3,2,-1,3,3,| Identifier | `DIRECTIVE-MODEL-UPGRADE` (ledger segment number to be registered at kick-off; the user ruled the direct replacement on 2026-11-18) |,B
+docs/t027/CHECKLIST_v63_EN.md,139,136,3,2,-1,3,3,| Contents | replace the (6) carrier model with `MAI Code 2 Flash` and the (7) with `GPT-6.2 Sol`; both are **direct replacements** and **Astra is not added to the list**; sync the §2.2 / §2.4 allow-l...,B
+docs/t027/CHECKLIST_v63_EN.md,140,136,3,2,-1,3,3,| Size tier | **M** (directive governance; touches §2.2 / §2.4 / §5.2 / §7.5 and the §0.3 changelog) |,B
+docs/t027/CHECKLIST_v63_EN.md,141,136,3,2,-1,3,3,| (7) budget | M: 1 final review + 2 re-reviews (§7.5) |,B
+docs/t027/CHECKLIST_v63_EN.md,142,136,3,2,-1,3,3,"| Dependency | the user ruling of 2026-11-18: **direct replacement, no Astra**; order = the model-upgrade slice runs **first**, P79 follows |",B
+docs/t027/CHECKLIST_v63_EN.md,143,136,3,2,-1,3,3,| Boundary | no change to criterion bodies or gate tables; no change to CONTRACTS / schema / fixtures / product code / CI; any model-list change must sync the `_EN` mirror and the appendix C changelog...,B
+docs/t027/REMAINING_SLICES.md,2664,2660,2,3,+1,4,4,| 目标 | ① OB-105：`--list`/`--check` 判据 id 集对齐 + base 口径固化，判定逻辑本体零改动；② 表格修复：DD :2328 未转义 `|` 转义、台账 DR-9 行补足 5 格（内容逐字保全）；③ G1-a 盲区评估：为何两处缺陷未被判据捕获，结论登记（不修判据本体）；④ 步骤 0 登记 OB-148（顺延第 26 次独立登记位） |,A
+docs/t027/REMAINING_SLICES_EN.md,2651,2647,2,3,+1,4,4,"| Goal | (1) OB-105: align the `--list` / `--check` criterion id sets and pin the base caliber, with zero change to the decision logic; (2) table fixes: escape the unescaped `|` at DD 2328 and give th...",A
+docs/validation/agentrunner-prod-patch.md,26,13,4,5,+1,6,6,| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/`（5 文件） | — | — | 变异证据包（`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine），终局 numstat 见 §9 | 执行自由度清单 |,B
+docs/validation/agentrunner-prod-patch_EN.md,26,13,4,5,+1,6,6,| `docs/validation/evidence/AGENTRUNNER-PROD-PATCH-mutation/` (5 files) | — | — | mutation evidence package (`MANIFEST.md` / `SHA256SUMS.txt` / `evidence.txt` / harness / pristine); final numstat in §...,B
+docs/validation/directive-boundary-clarify.md,218,213,3,4,+1,5,5,| `|` | 3007 | 3007 |,A
+docs/validation/directive-boundary-clarify_EN.md,218,213,3,4,+1,5,5,| `|` | 3007 | 3007 |,A
+docs/validation/directive-carrier-adjust.md,5,5,3,2,-1,3,3,| 字段 | 内容 |,B
+docs/validation/directive-carrier-adjust.md,7,5,3,2,-1,3,3,| 标识 | `DIRECTIVE-CARRIER-ADJUST`（P25） |,B
+docs/validation/directive-carrier-adjust.md,8,5,3,2,-1,3,3,| 日期 | 2026-10-24 |,B
+docs/validation/directive-carrier-adjust.md,9,5,3,2,-1,3,3,| 规模与分级 | M（治理片；⑦ = 1 终审 + 3 复审，不降级） |,B
+docs/validation/directive-carrier-adjust.md,10,5,3,2,-1,3,3,| 基线 | `HEAD` = `392dc2c`（P24 已闭环） |,B
+docs/validation/directive-carrier-adjust.md,11,5,3,2,-1,3,3,| 变更集 | 六个既有文档、本报告对、自由度清单：九条路径，全部为 `repo` |,B
+docs/validation/directive-carrier-adjust.md,12,5,3,2,-1,3,3,| 交付物 | 准则 v1.47 双语、ADR-027 处置列追加句、P25 台账状态行与详情块、本报告对、自由度清单 |,B
+docs/validation/directive-carrier-adjust.md,13,5,3,2,-1,3,3,| 边界 | 零改动：§6.3 判据本体、§2.4 黑名单本体、§2.1 角色表、§5.2 矩阵、§7.2.2、§7.5 额度数值表、附录 `B.6`，以及 `tools/`、`internal/`、`schemas/`、`examples/`、`testdata/`、`.github/`、`docs/DEV_PLAN` |,B
+docs/validation/directive-carrier-adjust.md,72,72,3,2,-1,3,3,| 判定项 | 结论要点 |,B
+docs/validation/directive-carrier-adjust.md,74,72,3,2,-1,3,3,| (a) §2.2 两行对调 | 只换「限定名」与 `modelId` 两格，`agentName` 与工具能力列不变；成本依据引用 §0.3 的 v1.28 历史实测行（不回改历史行）。 |,B
+docs/validation/directive-carrier-adjust.md,75,72,3,2,-1,3,3,| (b) §2.2 `:282` 说明句同步 | 保持单行，`**` 与反引号配对维持镜像可比。 |,B
+docs/validation/directive-carrier-adjust.md,76,72,3,2,-1,3,3,| (c) OB-116 载体校正两处成文 | **判定 §7.3 不在本片边界内**，故不落 §7.3，改为全部落在 §2.2 注记段（含 ⑤⑦ 同载体备注义务）。 |,B
+docs/validation/directive-carrier-adjust.md,77,72,3,2,-1,3,3,| (d) SELFTEST 时间预算 | 落 §5.1 独立小段与 §7.5 表后注记；与「禁止物理时钟断言」不冲突——预算是规划预期，不构成判失败依据。 |,B
+docs/validation/directive-carrier-adjust.md,78,72,3,2,-1,3,3,| (e) 附录 B.5 | 模型行与载体调用串同步为首选模型。 |,B
+docs/validation/directive-carrier-adjust.md,79,72,3,2,-1,3,3,| (f) 引用点三分 | 本片同步（in-bounds 落点）/ 历史冻结（§0.3 与 §12.4 历史行、附录 C 既有历史块，按 §11.1）/ 报告域不改；并在 §2.2 增「历史行不追溯」段。 |,B
+docs/validation/directive-carrier-adjust_EN.md,5,5,3,2,-1,3,3,| Field | Content |,B
+docs/validation/directive-carrier-adjust_EN.md,7,5,3,2,-1,3,3,| Identifier | `DIRECTIVE-CARRIER-ADJUST` (P25) |,B
+docs/validation/directive-carrier-adjust_EN.md,8,5,3,2,-1,3,3,| Date | 2026-10-24 |,B
+docs/validation/directive-carrier-adjust_EN.md,9,5,3,2,-1,3,3,"| Size and tier | M (governance slice; ⑦ = 1 final review + 3 re-reviews, no downgrade) |",B
+docs/validation/directive-carrier-adjust_EN.md,10,5,3,2,-1,3,3,| Baseline | `HEAD` = `392dc2c` (P24 closed) |,B
+docs/validation/directive-carrier-adjust_EN.md,11,5,3,2,-1,3,3,"| Change set | six existing documents, this report pair and the freedom list: nine paths, all `repo` |",B
+docs/validation/directive-carrier-adjust_EN.md,12,5,3,2,-1,3,3,"| Deliverables | the bilingual directive v1.47, the appended ADR-027 disposition sentence, the P25 ledger status row and detail block, this report pair and the freedom list |",B
+docs/validation/directive-carrier-adjust_EN.md,13,5,3,2,-1,3,3,"| Boundaries | zero change to: the §6.3 criteria, the §2.4 blacklist, the §2.1 role table, the §5.2 matrix, §7.2.2, the §7.5 quota table, appendix `B.6`, and `tools/`, `internal/`, `schemas/`, `exampl...",B
+docs/validation/directive-carrier-adjust_EN.md,72,72,3,2,-1,3,3,| Item | Ruling |,B
+docs/validation/directive-carrier-adjust_EN.md,74,72,3,2,-1,3,3,| (a) §2.2 two rows swapped | Only the qualified-name and `modelId` cells move; `agentName` and the tool-capability cell are unchanged. The cost basis cites the v1.28 historical measurement row of §0....,B
+docs/validation/directive-carrier-adjust_EN.md,75,72,3,2,-1,3,3,| (b) §2.2 `:282` sentence aligned | Kept as one line; the `**` and backtick pairing stays mirror-comparable. |,B
+docs/validation/directive-carrier-adjust_EN.md,76,72,3,2,-1,3,3,"| (c) both OB-116 carrier corrections written down | **§7.3 was ruled out of this slice boundary**, so nothing lands in §7.3; everything lands in the §2.2 note instead (including the ⑤⑦ same-carrier n...",B
+docs/validation/directive-carrier-adjust_EN.md,77,72,3,2,-1,3,3,"| (d) SELFTEST time budget | Lands as a standalone §5.1 paragraph plus a §7.5 post-table note; it does not conflict with the ban on physical-clock assertions - a budget is a planning expectation, neve...",B
+docs/validation/directive-carrier-adjust_EN.md,78,72,3,2,-1,3,3,| (e) appendix B.5 | The model line and the carrier call string are aligned to the preferred model. |,B
+docs/validation/directive-carrier-adjust_EN.md,79,72,3,2,-1,3,3,"| (f) references split three ways | Synchronized in this slice (in-bounds landing points) / frozen as history (§0.3 and §12.4 historical rows and the existing appendix C blocks, per §11.1) / untouched...",B
+docs/validation/directive-g9c.md,187,183,3,4,+1,5,5,| `|` | 2856 | 2856 |,A
+docs/validation/directive-g9c_EN.md,187,183,3,4,+1,5,5,| `|` | 2856 | 2856 |,A
+docs/validation/directive-gates-patch.md,218,213,3,4,+1,5,5,| `|` | 2947 | 2947 |,A
+docs/validation/directive-gates-patch_EN.md,218,213,3,4,+1,5,5,| `|` | 2947 | 2947 |,A
+docs/validation/gates-ci-perf.md,9,9,4,3,-1,4,4,| 文件 | 改动 | 依据 |,B
+docs/validation/gates-ci-perf.md,11,9,4,3,-1,4,4,| `.github/workflows/ci.yml` | `Gates` 步改为 `--all --skip-base --scope=ci`（`--selftest` 保留）；新增 `Format` 步（`shell: bash`）；`Setup Go` 的 `cache: true` 上方加两行注记 | 起跑消息裁定 f；① §C |,B
+docs/validation/gates-ci-perf.md,12,9,4,3,-1,4,4,"| `internal/release/workflow_test.go` | `test` 步骤名表为 9 项（含 `Format`）；`test/Gates` 摘要改为 `53f7fed0…`；新增 `test/Format` 摘要与 `shell: ""bash""` | 冻结契约强制同步（① §C） |",B
+docs/validation/gates-ci-perf.md,13,9,4,3,-1,4,4,| `internal/release/workflow_mutation_test.go` | `different-shell` 变异值由 `bash` 改为 `sh` | 新 `Format` 步的期望 shell 即 `bash`，旧值成为空操作（① 更正 C2） |,B
+docs/validation/gates-ci-perf.md,19,19,4,3,-1,4,4,| base 件（`gate.js` 的 `runBaseGates`） | CI 对等步 | 等价性 |,B
+docs/validation/gates-ci-perf.md,21,19,4,3,-1,4,4,| `gofmt -l .`（退出 0 且输出为空） | 新增 `Format` 步 | 四分支等价（含「非零退出且无输出」由 `set -e` 兜底） |,B
+docs/validation/gates-ci-perf.md,22,19,4,3,-1,4,4,| `go build ./...` | `Build` 步 | 命令逐字相同 |,B
+docs/validation/gates-ci-perf.md,23,19,4,3,-1,4,4,| `go vet ./...` | `Vet` 步 | 命令逐字相同 |,B
+docs/validation/gates-ci-perf.md,24,19,4,3,-1,4,4,| `go test ./...` | `Test` 步 | **更强**：`go test -count=1 ./...` 绕过结果缓存 |,B
+docs/validation/gates-ci-perf_EN.md,9,9,4,3,-1,4,4,| File | Change | Basis |,B
+docs/validation/gates-ci-perf_EN.md,11,9,4,3,-1,4,4,| `.github/workflows/ci.yml` | the `Gates` step now runs `--all --skip-base --scope=ci` (keeping `--selftest`); a new `Format` step (`shell: bash`); two comment lines above `cache: true` in `Setup Go`...,B
+docs/validation/gates-ci-perf_EN.md,12,9,4,3,-1,4,4,"| `internal/release/workflow_test.go` | the `test` step-name table has nine entries (including `Format`); the `test/Gates` digest becomes `53f7fed0…`; a new `test/Format` digest with `shell: ""bash""` |...",B
+docs/validation/gates-ci-perf_EN.md,13,9,4,3,-1,4,4,"| `internal/release/workflow_mutation_test.go` | the `different-shell` mutation value moves from `bash` to `sh` | the new `Format` step expects `bash`, so the old value became a no-op ((1) correction ...",B
+docs/validation/gates-ci-perf_EN.md,19,19,4,3,-1,4,4,| base item (`runBaseGates` in `gate.js`) | CI counterpart | Equivalence |,B
+docs/validation/gates-ci-perf_EN.md,21,19,4,3,-1,4,4,"| `gofmt -l .` (exit 0 and empty output) | the new `Format` step | equivalent across all four branches (`set -e` covers ""non-zero exit with empty output"") |",B
+docs/validation/gates-ci-perf_EN.md,22,19,4,3,-1,4,4,| `go build ./...` | the `Build` step | byte-identical command |,B
+docs/validation/gates-ci-perf_EN.md,23,19,4,3,-1,4,4,| `go vet ./...` | the `Vet` step | byte-identical command |,B
+docs/validation/gates-ci-perf_EN.md,24,19,4,3,-1,4,4,| `go test ./...` | the `Test` step | **stronger**: `go test -count=1 ./...` bypasses the result cache |,B
+docs/validation/ob-triage-assessment.md,69,66,3,5,+2,6,6,| 三作用域 | index / tree / ci 均 `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index|tree|ci>` |,A
+docs/validation/ob-triage-assessment.md,70,66,3,4,+1,5,5,| CN/EN 六形状 | 行数 2676 / `**` 6395 / `|` 4580 / 空行 613 / 反引号 7318 / 标题 159 全等 | 片内临时脚本（⑧c 已清除；同口径可复算） |,A
+docs/validation/ob-triage-assessment_EN.md,69,66,3,5,+2,6,6,| Three scopes | index / tree / ci all `TOTAL_FAIL=0` | `gate.js --all --skip-base --scope=<index|tree|ci>` |,A
+docs/validation/ob-triage-assessment_EN.md,70,66,3,4,+1,5,5,"| CN/EN six shapes | line count 2676 / `**` 6395 / `|` 4580 / blank 613 / backticks 7318 / headings 159, all equal | an in-slice temp script (cleared at (8c); recomputable by the same caliber) |",A
+docs/validation/s0-spikes.md,30,19,3,4,+1,5,5,| 10 | 文件队列 | 32 worker 竞争时，Windows 的“把同一 ready 文件 rename 到不同 claim 名”两次出现 5/3 个成功返回，不能作为选主；ext4 为 1。固定 claim 文件的 `O_CREATE|O_EXCL` 在两平台均恰好 1 个赢家；generation 7 对当前 8 被拒，重复 requestId 只应用一次，无临时残留。 |,A
+docs/validation/s0-spikes_EN.md,30,19,3,4,+1,5,5,"| 10 | File queue | With 32 workers, Windows returned success to 5 and 3 contenders in two attempts to rename one ready file to different claim names, so rename-only election is invalid; ext4 produced...",A
+docs/validation/strategic-review-2026-11-02.md,163,155,2,3,+1,4,4,| 报告 CN 与 `_EN` 六形状 | 行数 207 / 207；标题 14 / 14；`**` 11 / 11；`|` 289 / 289；空行 53 / 53；反引号 164 / 164 —— 六项全等 |,A
+docs/validation/strategic-review-2026-11-02_EN.md,163,155,2,3,+1,4,4,| Report CN and `_EN` six shapes | lines 207 / 207; headings 14 / 14; `**` 11 / 11; `|` 289 / 289; blank lines 53 / 53; backticks 164 / 164 — all six shapes equal |,A

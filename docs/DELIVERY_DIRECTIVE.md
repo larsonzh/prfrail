@@ -1,6 +1,6 @@
 ﻿# ProofRail 交付执行准则（DELIVERY_DIRECTIVE）
 
-版本：v1.88。日期：2026-11-30。状态：**CN 正文冻结**（ `_EN` 镜像见 `docs/DELIVERY_DIRECTIVE_EN.md`）。
+版本：v1.89。日期：2026-11-30。状态：**CN 正文冻结**（ `_EN` 镜像见 `docs/DELIVERY_DIRECTIVE_EN.md`）。
 
 > **多语言说明**：本文件为中文权威版；`docs/DELIVERY_DIRECTIVE_EN.md` 为严格同位镜像（与 CN 同步维护；CN 冻结后同步更新，避免评审期双语返工）。**语言标识**：`lang:zh`（G6-6 词表选取依据，见 §6.3）。
 > **编码**：本文及 `_EN` 必须保持 UTF-8 **with BOM** + **LF**。
@@ -133,6 +133,7 @@
 | v1.86 | 2026-11-29 | **切片 P101 `DIRECTIVE-OB53-OB135-SWEEP` 落地（治理片 `[SLICE]`，M 档；停点 1 四项裁定 2026-11-29）**：① §2.4 增链配置 `model` 禁令句（`ai.profiles[].model` 不得取 `"auto"`，含 host-auth，明示行为语义变更）；② 探针 argv 层 fail-closed 拒绝 `auto`（`internal/adapters/ai_probe_copilot_executor.go`，配变异可证伪测试）；③ `docs/CONTRACTS.md` 契约先行一句 + `_EN` 镜像；④ OB-53 处置列翻「已处置」（成本重估：无新读数、数值零改动）；⑤ OB-135 裁定不放宽并翻「已处置」（§5.1 正文零改动、G9 不连带）；⑥ 附录 C 增 C.0bg。⑦ 登记 OB-150（独立 PS 探针 runner 的 `auto` 默认值面，待议）。**不改 §2.2 / §5.2 矩阵 / §7.5 数值 / §6.3 判据本体 / G5-b 闭集 / chain.schema.json；SELFTEST 810 不变。受影响在飞切片：P101（本片）。** | `P101 DIRECTIVE-OB53-OB135-SWEEP`（本片） |
 | v1.87 | 2026-11-29 | **切片 P102 `STATIC-ANALYSIS-UPGRADE-ASSESSMENT` 落地（评估类 `[SLICE]`，S 档；用户 2026-11-29 点名起跑）**：① §12.4 登记 **OB-151**（试点继续顺延第 28 次，步骤 0 独立登记）；② OB-61 / OB-99 / OB-100 的处置列按停点 1 裁定翻「已处置（P102 评估）」（不实施 AST / 接受 ⑧c 记录态收口 / 维持三段处置架）。**评估类：不改规则条文与判据实现；不改 §2.2 / §2.4 / §5.2 矩阵 / §7.5 数值 / §6.3 判据本体 / G5-b 闭集；不动 `tools/gates/**` / `internal/**` / `ci.yml` / CONTRACTS / schema / fixtures / workflows；不新增 ADR；不做 gitee。受影响在飞切片：P102（本片）。** | `P102 STATIC-ANALYSIS-UPGRADE-ASSESSMENT`（本片） |
 | v1.88 | 2026-11-30 | **切片 P103 `GATES-AGENTPROBE-HYGIENE` 落地（工具片 `[SLICE]`，M 档；停点 1 四项裁定 2026-11-30）**：① OB-150 处置（两个 PS 探针 `Invoke-AgentProbe.ps1` / `Invoke-CandidateProbe.ps1` 的 `-Model` 显式必填、无默认；`auto` / 空白 fail-closed 拒绝；`-Run` 路径同受约束；`--model` 与 `COPILOT_MODEL` 同源取校验值）；② §6.3 G1-a 第 2 条逐表格块列数比对脚本化（`g1a.js` 单条记录合并判定、PASS detail 字面常量逐字不变、fenced code block 不参与列数块识别；selftest T170–T179，810 → 820）；③ §12.4 登记 OB-152（试点继续顺延第 29 次）并翻 OB-150 处置列「已处置」。**只补实现、判据文本语义零改动；不改 §2.4 / CONTRACTS / schema / internal/** / ci.yml / workflows / fixtures；G5-b 闭集与模型白名单不动；不新增 ADR。受影响在飞切片：P103（本片）。** | `P103 GATES-AGENTPROBE-HYGIENE`（本片） |
+| v1.89 | 2026-11-30 | **切片 P104 `STRATEGIC-READINESS` 步骤 0 登记（评估类 `[SLICE]`，M 档；用户 2026-11-30 点名，停点 1 待裁定）**：§12.4 登记 **OB-153**（试点继续顺延第 30 次，步骤 0 独立登记）；本版本仅台账行与版本行，**零规则语义变更**（§2.2 / §2.4 / §5.2 矩阵 / §6.3 判据本体 / G5-b 闭集均未动）；不新增 ADR；`tools/gates/**` 零改动。**受影响在飞切片**：P104（本片）。 | `P104 STRATEGIC-READINESS`（本片） |
 ---
 
 ## 1. 适用范围与切片模型
@@ -1275,6 +1276,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
 | OB-150 | 2026-11-29 | **独立 PS 探针 runner 的 `auto` 默认值与 `-Run` 绕过面（P101 的 ⑥ r1 发现，超出停点 1 裁定 C 的授权范围）**：`tools/agent-probe/Invoke-AgentProbe.ps1` 的 github 分支默认 `model = 'auto'`，`tools/agent-probe/Invoke-CandidateProbe.ps1` 的 `-Model` 参数默认值同为 `auto`；两脚本均可经 `-Run` 发起真实模型调用 ⇒ 统一探针 argv 禁令在该面未被覆盖。本片按边界拒绝改动（裁定 C 只授权 `copilotCLIProbeValidateFlagValue` 一层），仅登记。 | **已处置**（四要素：裁决人 = 用户；日期 = 2026-11-30；理由 = 清 S2 前剩余可执行挂账（OB-150 + 层 3 候选）合并；依据 = P103 起跑消息与停点 1 裁定 a）**由 P103 处置（v1.88）**：两个 PS 探针 `-Model` 显式必填（无默认）、`auto` / 空白 fail-closed 拒绝、`-Run` 路径同受约束、`--model`（两脚本）与 `COPILOT_MODEL`（AgentProbe deepseek 分支）同源取校验值、任何进程启动前模型环境变量均隔离（父环境预先存在的 `COPILOT_MODEL` 不会流入子进程）；Test-AgentProbe.ps1 / Test-CandidateProbe.ps1 同步断言（AgentProbe 侧 AST / 反射 / 数据流与镜像零 `auto`，CandidateProbe 侧运行时正反例）；§2.4 正文零改动（既有探针 argv 禁令对开发工具探针的落地延伸）。 |
 | OB-151 | 2026-11-29 | **试点继续顺延第 28 次（P102 步骤 0 独立登记）**：本片 `STATIC-ANALYSIS-UPGRADE-ASSESSMENT` 为评估类片（只产出论证与处置建议，不改规则条文与判据实现），不满足 §12.1 的试点选择标准 ⇒ 试点评估继续顺延；队列清空、S2 前重评 blocked 至 S2 enforcement，无满足试点选择标准的可起跑对象。**机械核对实况**：§12.4 独立登记位最大为第 27 次（OB-149）⇒ 本行补登第 28 次独立登记位。 | **已裁决**（四要素：裁决人 = 用户；日期 = 2026-11-29；理由 = 评估类片不改规则语义，不满足试点选择标准，且无满足标准的可起跑对象；依据 = P102 起跑消息原文）。**不得作为先例**。 |
 | OB-152 | 2026-11-30 | **试点继续顺延第 29 次（P103 步骤 0 独立登记）**：本片 `GATES-AGENTPROBE-HYGIENE` 为工具片（改两个 PS 探针脚本与门禁判据实现 `g1a.js`），不满足 §12.1 的试点选择标准 ⇒ 试点评估继续顺延；队列清空、S2 前重评 blocked 至 S2 enforcement，无满足试点选择标准的可跑对象。**机械核对实况**：§12.4 独立登记位最大为第 28 次（OB-151）⇒ 本行补登第 29 次独立登记位。 | **已裁决**（四要素：裁决人 = 用户；日期 = 2026-11-30；理由 = 工具片改探针脚本与判据实现，不满足试点选择标准，且无满足标准的可跑对象；依据 = P103 起跑消息原文）。**不得作为先例**。 |
+| OB-153 | 2026-11-30 | **试点继续顺延第 30 次（P104 步骤 0 独立登记）**：本片 `STRATEGIC-READINESS` 为评估类片（只产出论证与处置建议，不改规则条文、判据实现与任何漂移行），不满足 §12.1 的试点选择标准 ⇒ 试点评估继续顺延；队列清空、S2 前重评 blocked 至 S2 enforcement，无满足试点选择标准的可起跑对象。**机械核对实况**：§12.4 独立登记位最大为第 29 次（OB-152）⇒ 本行补登第 30 次独立登记位。 | **已裁决**（四要素：裁决人 = 用户；日期 = 2026-11-30；理由 = 评估类片不改规则语义与判据实现，不满足试点选择标准，且无满足标准的可起跑对象；依据 = P104 起跑消息原文）。**不得作为先例**。 |
 
 > **编号溯源说明（切片 `DIRECTIVE-DESIGN-LOOPBACK`；不占 OB 号）**：本片切片定义引述的『OB-71』『OB-76』两项在本台账与本仓受版本控制文档中**均无登记**（本片逐字检索为空）；上表本行按台账顺序占用 **OB-71**，两处外部引述号的映射待用户裁定。
 

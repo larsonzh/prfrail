@@ -2751,6 +2751,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-11-30）：R = 0、§5.1 临时件 D = 1（⑩ 前终验时主控把门禁输出重定向文件误落仓库根，随即清除并复跑全绿；未提交、未污染暂存集）、探针 0；停点 1 五项裁定全采（a 方案 A；b 按设计；c v1.88 MINOR；d OB-152 确认；5 模型档位：主控 V4 Pro High、⑦ Sol Max 1+3 + Neon 交叉 1、⑥ MAI ≤3、⑤ V4 Pro 1+1、GLM ≥2）；落地 OB-150（两探针 `-Model` 显式必填、`auto`/空白/控制字符 fail-closed、argv/env 单点同源、进程启动前环境隔离）与 G1-a 第 2 条列数比对（单条记录合并、PASS detail 逐字不变、fence 状态机、分隔行 3+ 连字符、T170–T179）；准则 v1.88；SELFTEST 810 → 820；审查链 ⑤ 2/2（PASS，0/0/0）、⑥ 3/3（终 PASS，0/0/0）、⑦ Sol 4/4 + Neon 交叉 1（整改清零，⑥ r3 机械收口）、GLM 2/2；三作用域 `TOTAL_FAIL=0`、go build/vet/test 全绿、两 Test-*.ps1 全绿；A/B 归一化逐字一致；报告对 `docs/validation/gates-agentprobe-hygiene{,_EN}.md`；主提交 `3be3b75` CI run `46399673543` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=35`、`TOTAL_FAIL=0`）；DR-20 登记（本片本地 reparse flake）；回填提交自身 run 仅观察（§11.2）。**回填说明**：① §13.2.2 派单表未附机械读取 stdout 原文 ⇒ 标注「未机械校验」并作为已知事实登记；② 04-reviews 实测十二件（主提交回执报十件），以 MANIFEST/SHA256SUMS 自洽为准、不返工；③ ⑥ r1 首投中止按 OB-64 同族仅留痕、不计轮次；④ DR-20 按 §6.4 边界①与 DR-15/17/19 口径登记，处置 = 不阻断 P103、观察中、再现同一断言串即重开/升格修复片。
 
+### P104 — `STRATEGIC-READINESS`（战略就绪评估 · 评估类）· ✅ 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `STRATEGIC-READINESS`（台账编号 = P104；来源 = v87 快照 §六「下一裁定项（预判）」+ 用户 2026-11-30 点名） |
+| 状态 | ✅ 闭环（2026-12-01；完成记录见段末） |
+| 目标 | ① WP1 台账列数漂移全仓体检（只列修形方案、不动任何行）；② WP2 首个 [PILOT] 试点选择标准评估（候选清单 + 打分 + 推荐）；③ WP3 S2 衔接路线图（论证稿）；④ 步骤 0 登记 OB-153（顺延第 30 次） |
+| 依赖 | v87 快照闭环；§12.1 试点选择标准；§12.4 的 OB-14 / OB-151 条目；快照 §四 / §五 / §六；P99 / P102 评估类先例；无其它前置 |
+| 规模 | M |
+| 步骤 | 0 → ① → 停点 1（用户裁定）→ ② 评估执行（按裁定）→ ③ 机械核对与体检扫描 → ④ → ⑤ → ⑥ → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | OB-138 为已知 8 管道漂移行（改即红，属隐性风险）；全仓其余表格块未扫；首个 [PILOT] 试点选择标准评估缺论证；S2 衔接缺路线图 |
+| 交付物 | ① 方案书（三工作包设计 + 体检口径 + 扫描脚本设计）；② 报告对 `docs/validation/strategic-readiness{,_EN}.md`（三工作包结论 + 修形方案清单附录）；③ 准则 v1.89（OB-153 条目 + §0.3 新行）；④ 台账 P104 段与完成记录；⑤ 证据包 `docs/validation/evidence/P104-STRATEGIC-READINESS/` |
+| 验收证据 | ① 体检扫描脚本可复跑、漂移行清单与磁盘逐条可核；② WP2 候选清单覆盖 §12.4 全部立项建议与层 3 遗留；③ 三作用域 TOTAL_FAIL=0 + CI 双腿 success；④ 双语六形状全等 + numstat 对称；⑤ SELFTEST 820/820 不变 |
+| 边界 | 评估类：不改任何规则条文、不改判据本体、不动 `tools/gates/**`（含 g1a.js / selftest.js）/ `internal/**` / `ci.yml` / workflows / CONTRACTS / schema / fixtures；不修任何漂移行（WP1 只列方案）；S2 路线图只论证不实施；G5-b 闭集不动；不新增 ADR；不做 gitee；不 commit/push |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P104-STRATEGIC-READINESS/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P104-STRATEGIC-READINESS/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-6.2 Sol (copilot)` Max 1 终审 + 3 复审（1+3；选用依据 = 用户点名指定强模型，停点 1 e1 确认）+ `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 + `Gemini 4 Carbon (copilot)` High 长文档档（轮次取值由停点 1 e2 裁定）；⑥ = `MAI Code 2 Flash (copilot)` ≤3；⑤ = 1+1；批量辅助 GLM-5.3-Flash ≥2（禁 `glm-5.3`）；盲审不抽；主控 = V4 Pro High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v87 快照闭环 |
+
+完成记录（2026-12-01）：R = 0、§5.1 临时件 D = 2（`%TEMP%` 捕获件已删并回读；⑧b 角色临时脚本落 `tmp/` 根后自删）、探针 0；停点 1 五项裁定全采（e2 = 1）；⑥ 第 4 轮为用户 2026-12-01 同轮授权的机械复核轮（超出 §7.5「⑥ ≤3」字面、按 OB-37 元规则登记、不得作先例），结论 `INDEPENDENT SCAN: PASS` 且无 SEVERITY 行；三工作包结论：WP1 漂移 100 条按 RC-1…RC-5 归因且只列方案、WP2 OB-59 首选候选（待核）N-1…N-4、WP3 硬约束 H-1…H-3 + 建议排序 S-1…S-3；报告对 `docs/validation/strategic-readiness{,_EN}.md`；SELFTEST 820/820 不变、三作用域 `TOTAL_FAIL=0`；本片收尾时未执行提交（停于 ⑩，提交授权待用户）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
