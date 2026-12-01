@@ -47,6 +47,7 @@
 - VM Linux 腿：go1.22.12；build / vet / test 退出码均为 0；15 条 `ok`；三条断言全 PASS（`03-red-green/vm-linux-leg.txt`）。
 - 门禁：`--all --skip-base --scope=tree` 得 `TOTAL_FAIL=0`；`SELFTEST: PASS 820/820`（不变）。
 - 变更集：代码 3 件、台账 2 件、准则 2 件、报告 2 件、证据包 16 件。
+- CI：主提交 `aa41791` 的 run `46753997658` 双腿 success；两腿日志实测 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=25`、`TOTAL_FAIL=0`（包级 `ok` 行数 15 / 21）。
 
 ## 6. 审查发现与处置
 

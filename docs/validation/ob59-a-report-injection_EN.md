@@ -47,6 +47,7 @@ Conclusion: `CONTRACTS` does not need to change; stop condition ① is not hit.
 - VM Linux leg: go1.22.12; build / vet / test all exit 0; 15 `ok` entries; all three assertions PASS (`03-red-green/vm-linux-leg.txt`).
 - Gates: `--all --skip-base --scope=tree` yields `TOTAL_FAIL=0`; `SELFTEST: PASS 820/820` (unchanged).
 - Change set: 3 code files, 2 ledger files, 2 directive files, 2 report files, 16 evidence-pack files.
+- CI: run `46753997658` for the main commit `aa41791` is green on both legs; the leg logs show `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=25` and `TOTAL_FAIL=0` (package-level `ok` lines: 15 / 21).
 
 ## 6. Review findings and handling
 

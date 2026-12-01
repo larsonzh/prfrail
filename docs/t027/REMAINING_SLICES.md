@@ -2842,7 +2842,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P107-OB59-A-REPORT-INJECTION/`（⑧c 前只增不删） |
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` 必做 ≤3；⑤ = V4 Pro 1+1（UI 档 Max）；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
 | 起跑条件 | 用户点名（2026-12-02）；四要素留痕；v90 快照闭环 |
-完成记录（2026-12-02）：实现 PASS（写入点落地；A-pos 红转绿；A-neg1 / A-neg2 通过；消费侧与 harness 零改动）；契约覆盖核查判定不须动 `CONTRACTS`；⑤ `PRE-REVIEW: PASS WITH FIXES`（1 Low，r2 `RE-REVIEW: PASS`）→ ⑥ `INDEPENDENT SCAN: PASS` → ⑦ `FINAL REVIEW: PASS`；本地与 VM Linux 腿 build / vet / test 全绿；门禁三作用域 tree / index / ci 均 `TOTAL_FAIL=0`；`SELFTEST: PASS 820/820`；试点指标读数如实归档（自捕获率 1/2）；R = 3（①/②/③ 主控承接）、D = 0；⑩ 裁定（2026-12-02）：试点测量无效、不计入试点评估（OB-37 登记、不得作先例）；A 实现成果保留并按实现片提交；试点顺延第 33 次留待下一片步骤 0 登记（OB-156）。
+完成记录（2026-12-02）：实现 PASS（写入点落地；A-pos 红转绿；A-neg1 / A-neg2 通过；消费侧与 harness 零改动）；契约覆盖核查判定不须动 `CONTRACTS`；⑤ `PRE-REVIEW: PASS WITH FIXES`（1 Low，r2 `RE-REVIEW: PASS`）→ ⑥ `INDEPENDENT SCAN: PASS` → ⑦ `FINAL REVIEW: PASS`；本地与 VM Linux 腿 build / vet / test 全绿；门禁三作用域 tree / index / ci 均 `TOTAL_FAIL=0`；`SELFTEST: PASS 820/820`；试点指标读数如实归档（自捕获率 1/2）；R = 3（①/②/③ 主控承接）、D = 0；⑩ 裁定（2026-12-02）：试点测量无效、不计入试点评估（OB-37 登记、不得作先例）；A 实现成果保留并按实现片提交；试点顺延第 33 次留待下一片步骤 0 登记（OB-156）。CI：主提交 `aa41791` 的 run `46753997658` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=25`、`TOTAL_FAIL=0`）；回填提交按 §11.2 仅观察。
 
 ## 已知缺陷（后续切片前处理）
 
