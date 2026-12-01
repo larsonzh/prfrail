@@ -2785,6 +2785,29 @@ Completion record (2026-12-01): R = 0, section-5.1 temp-artifact D = 3 (final up
 | Startup condition | user roll call (this message); four elements recorded; v88 snapshot closed |
 Completion record (2026-12-01): R = 1 (the ② first pass escaped only one of the two pipes in `B3A_RIG_DESIGN.md:128`; ③ caught it and it was corrected to two), D = 1 (an executing role left a capture at the `tmp/` root; ⑧c deleted it with a readback), zero probes; all five stop-1 items (a-e) adopted as a batch, with the RFC treated as a live document; F-8 (the quotation marker) was a controller decision taken while the user was offline and is ratified after the fact - never a precedent. Reshaped 85 entries across 27 documents (RC-1: 8 live separator rows with 48 carried rows untouched; RC-2: 8; RC-3: 26; RC-4: 2; RC-5: 1); the rescan leaves exactly 15 residual entries, all frozen, with zero live drift. Report pair `docs/validation/ledger-column-drift-fix{,_EN}.md`; evidence pack `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`. Tree-scope gate `TOTAL_FAIL=1`, the sole FAIL being `G7-b` (the new report and evidence pack are not in the index; it turns green once staging is authorized); `SELFTEST: PASS 820/820`. Main commit `a9bea93` (36 paths, +940/−45) pushed to `origin/main` (SSH, no gitee); CI run `46608115892` green on both legs at the first attempt, with `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=36` and `TOTAL_FAIL=0` in the Gates step logs of both legs.
 
+### P106 — `S2-ENFORCEMENT-PREVALIDATION` (S2 enforcement pre-validation · assessment) · ✅ Closed
+
+| Field | Content |
+|---|---|
+| Identifier | `S2-ENFORCEMENT-PREVALIDATION` (ledger id = P106; source = v89 snapshot section 6 "next ruling item D-3" + user roll call on 2026-12-01) |
+| Status | ✅ Closed (2026-12-01; completion record at the end of this block) |
+| Goal | (1) review the six P104 section 4 prerequisites item by item (close the S1-side executable parts, mark S2-domain items blocked plus evidence anchors); (2) produce the contract-side OB-59 design (three directions compared plus a recommendation; design only, no implementation); register OB-155 at step 0 (the 32nd deferral) |
+| Dependencies | the D-1 ruling is on disk (`19403cf`); `strategic-readiness{,_EN}` sections 3/4; `agentrunner-pid-reader{,_EN}`; `contracts-quota-align{,_EN}`; ADR-044/045/047; no other prerequisite |
+| Size | M |
+| Steps | 0 -> 1 -> stop 1 (user ruling) -> 2 drafting -> 3 checks -> 4 -> 5 -> 6 (skippable) -> 7 -> 8a -> 9 -> 8b -> 8c -> 10 (staged, not committed) |
+| Current gap | the six prerequisites and the three-direction OB-59 design are answered in the report first draft (pending the review rounds and the ⑩ closeout); the 32nd deferral registration slot is filled (OB-155) |
+| Deliverables | (1) design document (review caliber for the six prerequisites plus the three OB-59 directions); (2) report pair `docs/validation/s2-enforcement-prevalidation{,_EN}.md`; (3) directive v1.91 (ledger rows only); (4) ledger P106 block and completion record; (5) evidence pack `docs/validation/evidence/P106-S2-ENFORCEMENT-PREVALIDATION/` |
+| Acceptance evidence | (1) per-item verdict plus evidence anchor for each of the six prerequisites; (2) the three-direction OB-59 comparison and the recommendation are on record; (3) three scopes TOTAL_FAIL=0 + CI green on both legs; (4) bilingual six-shape equality + numstat symmetry; (5) SELFTEST stays 820/820; (6) the diff contains only the declared docs files |
+| Boundary | docs-only: no rule text or criterion body changed; CONTRACTS / schemas / fixtures unchanged; the gate table (`s1-exit` S-G1..S-G8) unchanged; `tools/gates/**` / `internal/**` / `ci.yml` / workflows / DEV_PLAN / ADR_REGISTER / the G4b whitelist untouched; no real CLI assembly (ADR-045 domain); no new ADR; no gitee; no commit/push |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P106-S2-ENFORCEMENT-PREVALIDATION/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at startup) |
+| Temp-artifact location | `tmp/P106-S2-ENFORCEMENT-PREVALIDATION/` (append-only before 8c) |
+| Budget disclosure | 7 = `GPT-5.3-Codex (copilot)` tier M 1+2 (regular tier: no criterion body touched); 6 = `MAI Code 2 Flash (copilot)` up to 2 (skippable with 7 confirmation and disclosure when the three section 7.2 conditions hold); 5 = V4 Pro 1+1 (UI tier Max); GLM optional with no floor; no blind review; lead = Flash High; budget control = tier x round hard cap, no extra rounds; credits are metered by the operator |
+| Startup condition | user roll call (this message); four elements recorded; v89 snapshot closed |
+Completion record (2026-12-01): six prerequisites = ① `blocked`·H-1 / ② `pass` / ③ `pass` / ④ `pass` / ⑤ `blocked`·H-3 / ⑥ `blocked + note`; after the three-direction comparison OB-59 recommends C as the landing point plus A as the hand-over and excludes B (design only; implementing A needs a separate implementation slice re-passing the section 1.6 tiering); directive v1.91 (header + section 0.3 + OB-155 + the OB-59 note); review chain ⑤ 1/2 (`PRE-REVIEW: PASS`), ⑥ 2/3 (r1 `FINDINGS` -> r2 `PASS`), ⑦ 1/3 (`FINAL REVIEW: PASS`; after consecutive Codex network failures the user ruled a retry, the first retry succeeded and no fallback carrier was switched), GLM 0, probes 0; R = 0, D = 0; report pair `docs/validation/s2-enforcement-prevalidation{,_EN}.md`; evidence pack with 9 payloads + `MANIFEST.md` + `SHA256SUMS.txt`; `SELFTEST` stays 820/820; three scopes `ci` = 0 with `tree` / `index` each keeping one expected unstaged intermediate FAIL (`G7-b` / `G5(f)`); the commit and CI are recorded after the user's authorization per section 11.2. |
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.

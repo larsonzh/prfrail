@@ -2798,6 +2798,29 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v88 快照闭环 |
 完成记录（2026-12-01）：R = 1（② 首版 `B3A_RIG_DESIGN.md:128` 双竖线只转义一根，③ 捕获后整改为两根）、D = 1（执行角色在 `tmp/` 根留捕获件，⑧c 删除并回读）、探针 0；停点 1 五项（a–e）整批采纳，b 项 RFC 按活文档修；F-8（「（引文）」标记）为用户离线期间主控自主决策、事后获追认，不得作先例。修形 85 条 / 27 份（RC-1 活文档分隔行 8 条、连带 48 条零改动；RC-2 8、RC-3 26、RC-4 2、RC-5 1）；重扫残留恰 15 条且全部为冻结件，活文档 0 条。报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`；证据包 `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`。门禁 tree 作用域 `TOTAL_FAIL=1`，唯一 FAIL 为 `G7-b`（新建报告与证据包未入索引，授权暂存后转绿）；`SELFTEST: PASS 820/820`。主提交 `a9bea93`（36 条路径，+940/−45）已推 `origin/main`（SSH，未推 gitee）；CI run `46608115892` 首跑双腿 success，两腿 Gates 步实测 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=36`、`TOTAL_FAIL=0`。
 
+### P106 — `S2-ENFORCEMENT-PREVALIDATION`（S2 enforcement 前置验证 · 评估类）· ✅ 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-ENFORCEMENT-PREVALIDATION`（台账编号 = P106；来源 = v89 快照 §六「下一裁定项 D-3」+ 用户 2026-12-01 点名） |
+| 状态 | ✅ 闭环（2026-12-01；完成记录见段末） |
+| 目标 | ① P104 §4 六项前置清单逐项复核（S1 侧可执行部分补齐、S2 域标 blocked + 证据锚点）；② OB-59 契约侧方案（三方向对比 + 推荐；只设计不实施）；步骤 0 登记 OB-155（顺延第 32 次） |
+| 依赖 | D-1 裁定已落盘（`19403cf`）；`strategic-readiness{,_EN}` §3/§4；`agentrunner-pid-reader{,_EN}`；`contracts-quota-align{,_EN}`；ADR-044/045/047；无其它前置 |
+| 规模 | M |
+| 步骤 | 0 → ① → 停点 1（用户裁定）→ ② 落稿 → ③ 核对 → ④ → ⑤ → ⑥（可跳过）→ ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 六项前置与 OB-59 三方向方案的结论已落报告初稿（待审查环与 ⑩ 收口）；顺延独立登记位已补第 32 次（OB-155） |
+| 交付物 | ① 方案书（六项前置复核口径 + OB-59 方案三方向）；② 报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md`；③ 准则 v1.91（仅台账行）；④ 台账 P106 段与完成记录；⑤ 证据包 `docs/validation/evidence/P106-S2-ENFORCEMENT-PREVALIDATION/` |
+| 验收证据 | ① 六项前置逐项结论 + 证据锚点；② OB-59 三方向对比 + 推荐留痕；③ 三作用域 TOTAL_FAIL=0 + CI 双腿 success；④ 双语六形状全等 + numstat 对称；⑤ SELFTEST 820/820 不变；⑥ diff 只含声明的 docs 文件 |
+| 边界 | docs-only：不改规则条文、不改判据本体、不改 CONTRACTS / schemas / fixtures、不动门表（s1-exit S-G1…S-G8 零改动）、不动 `tools/gates/**` / `internal/**` / `ci.yml` / workflows / DEV_PLAN / ADR_REGISTER / G4b 白名单；真实 CLI 装配不做（ADR-045 域）；不新增 ADR；不做 gitee；不 commit/push |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P106-S2-ENFORCEMENT-PREVALIDATION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P106-S2-ENFORCEMENT-PREVALIDATION/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` ≤2（§7.2 三条件成立可经 ⑦ 确认跳过并声明）；⑤ = V4 Pro 1+1（UI 档 Max）；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
+| 起跑条件 | 用户点名（本消息）；四要素留痕；v89 快照闭环 |
+完成记录（2026-12-01）：六项前置逐项结论 = ① `blocked`·H-1 / ② `pass` / ③ `pass` / ④ `pass` / ⑤ `blocked`·H-3 / ⑥ `blocked + note`；OB-59 三方向对比后推荐 C 落点 + A 交接、B 排除（只设计不实施，A 实施另立实现片并重过 §1.6 分级）；准则 v1.91（头部 + §0.3 + OB-155 + OB-59 注记句）；审查链 ⑤ 1/2（`PRE-REVIEW: PASS`）、⑥ 2/3（r1 `FINDINGS` → r2 `PASS`）、⑦ 1/3（`FINAL REVIEW: PASS`；Codex 连续网络失败后经用户裁定重试，首次重试即成功，未切换备选载体）、GLM 0、探针 0；R = 0、D = 0；报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md`；证据包 9 载荷 + `MANIFEST.md` + `SHA256SUMS.txt`；`SELFTEST` 820/820 不变；三作用域 `ci` = 0，`tree` / `index` 各余一项「未暂存」预期中态（`G7-b` / `G5(f)`）；提交与 CI 待用户授权后按 §11.2 补登。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
