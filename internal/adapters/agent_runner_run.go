@@ -48,6 +48,10 @@ type AgentRunnerPinnedCLIRun struct {
 	Launcher *AgentRunnerPinnedCLILauncher
 	Store    *AgentRunnerReplayStore
 	Clock    func() time.Time
+	// writeChildReport is the constant child pid report writer. It is a nil-safe
+	// seam so the fail-closed write path is testable; production leaves it nil and
+	// the run uses writeEmptyAgentRunnerChildPIDReport.
+	writeChildReport func(evidenceDir string) error
 }
 
 // Run executes one offline run. Every error it returns means the caller must not
@@ -90,6 +94,23 @@ func (run *AgentRunnerPinnedCLIRun) Run(ctx context.Context, request AgentRunner
 	launchResult, err := run.Launcher.StartAgentRunnerProcess(ctx, request.Launch)
 	if err != nil {
 		return AgentRunnerTerminalOutcome{}, err
+	}
+	// The child pid report is written at a constant write point: the launcher has
+	// spawned exactly one process and its identity is known, so this run spawns no
+	// further child. A report that already exists belongs to the CLI and is never
+	// truncated, so a candidate that spawned children keeps its pid list. A failed
+	// write is deliberately not returned: the missing report is the evidence gap
+	// that the collector and the tree verification already fail closed on, while
+	// aborting here would replace that provable gap with a different terminal state.
+	// A directory that cannot be opened is not reported here either: the reviewed
+	// path below still surfaces that error after the launch has been settled, so
+	// this write point never adds an early return while a launch is live.
+	if writeDir, dirErr := run.Store.RunEvidenceDir(request.Launch.RequestID); dirErr == nil {
+		writeChildReport := run.writeChildReport
+		if writeChildReport == nil {
+			writeChildReport = writeEmptyAgentRunnerChildPIDReport
+		}
+		_ = writeChildReport(writeDir)
 	}
 	watch, processResult, err := run.Launcher.WaitAgentRunnerProcess(ctx, launchResult.LaunchID, request.Launch.RequestID, request.Timeout)
 	if err != nil {
@@ -238,6 +259,22 @@ func agentRunnerTerminalStatus(requestID string, watch AgentRunnerWatchResult, r
 	// collection found no artifact gap: the reason itself is the evidence.
 	errorEvidence = append(errorEvidence, agentRunnerOutcomeEvidenceFor(requestID, status))
 	return status, treeStatus, sortedUniqueAgentRunnerHashes(errorEvidence)
+}
+
+// writeEmptyAgentRunnerChildPIDReport writes the constant child pid report: an
+// existing report is left untouched because it belongs to the CLI that spawned
+// the children it lists. The create is exclusive, so this run can never truncate
+// a non-empty list into a false "no child" fact.
+func writeEmptyAgentRunnerChildPIDReport(evidenceDir string) error {
+	path := filepath.Join(evidenceDir, agentRunnerChildPIDReportFileName)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		if errors.Is(err, os.ErrExist) {
+			return nil
+		}
+		return fmt.Errorf("%w: write %s: %v", ErrInvalidAgentRunnerRun, path, err)
+	}
+	return file.Close()
 }
 
 // agentRunnerVerifyWait bounds the tree verification. It is a tolerance rather

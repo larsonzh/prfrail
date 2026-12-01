@@ -2821,6 +2821,29 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v89 快照闭环 |
 完成记录（2026-12-01）：六项前置逐项结论 = ① `blocked`·H-1 / ② `pass` / ③ `pass` / ④ `pass` / ⑤ `blocked`·H-3 / ⑥ `blocked + note`；OB-59 三方向对比后推荐 C 落点 + A 交接、B 排除（只设计不实施，A 实施另立实现片并重过 §1.6 分级）；准则 v1.91（头部 + §0.3 + OB-155 + OB-59 注记句）；审查链 ⑤ 1/2（`PRE-REVIEW: PASS`）、⑥ 2/3（r1 `FINDINGS` → r2 `PASS`）、⑦ 1/3（`FINAL REVIEW: PASS`；Codex 连续网络失败后经用户裁定重试，首次重试即成功，未切换备选载体）、GLM 0、探针 0；R = 0、D = 0；报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md`；证据包 9 载荷 + `MANIFEST.md` + `SHA256SUMS.txt`；`SELFTEST` 820/820 不变；三作用域 `ci` = 0；主提交 `c2dda35`（17 条路径，+914/−4）已推 `origin/main`（SSH，未推 gitee），CI run `46688760759` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=17`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
+### P107 — `OB59-A-REPORT-INJECTION`（OB-59 A 方向实施 · 探针侧报告注入 · [PILOT]） · ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `OB59-A-REPORT-INJECTION`（台账编号 = P107；来源 = v90 快照附段 A「OB-59 A 方向实施义务」+ 用户 2026-12-02 点名） |
+| 状态 | ✅ 完成（2026-12-02；分级 `[PILOT]`；R = 3 流程偏离；试点测量无效、顺延第 33 次；按实现片提交） |
+| 目标 | 在 `AgentRunnerPinnedCLIRun.Run` 编排内注入恒定写子报告；不派生子进程时写 0 字节空报告；写失败或中断留缺失并 fail-closed 判 `uncertain`；A-pos 先红后绿，A-neg1 / A-neg2 负例回归；消费侧与 harness 零改动 |
+| 依赖 | P106 报告对 `docs/validation/s2-enforcement-prevalidation{,_EN}.md` 与证据包 01-arch；`agentrunner-pid-reader` 三态契约现状；P46 `contracts-quota-align` 写侧先例；无其它前置 |
+| 规模 | M |
+| 步骤 | 0（试点指标声明）→ ①（含契约覆盖核查）→ 停点 1（预裁定，不等待）→ ② 实现 → ③ 测试核对（含 VM Linux 腿）→ ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 生产路径无写报告入口（P99 实测），真实候选不写子报告 ⇒ 判 `uncertain`；A-pos 断言现码必红 |
+| 交付物 | ① 方案书（写入点 + 契约覆盖核查 + 断言矩阵）；② 实现与测试（`internal/adapters/**`）；③ 报告对 `docs/validation/ob59-a-report-injection{,_EN}.md`；④ 台账 P107 段与完成记录；⑤ 证据包 `docs/validation/evidence/P107-OB59-A-REPORT-INJECTION/`；⑥ 准则 v1.92 与 OB-59 处置注记 |
+| 验收证据 | ① A-pos 实施前红、实施后绿（双份证据）；② A-neg1 / A-neg2 负例通过；③ 既有测试全绿（`go test ./...`，含 VM Linux 腿）+ 三作用域 TOTAL_FAIL=0 + CI 双腿 success；④ 消费侧与 harness 零改动（`git diff` 路径集证明）；⑤ SELFTEST 820/820 不变；⑥ 双语报告对六形状全等；⑦ 试点指标六项验收 |
+| 边界 | 只改声明写入点与配套测试；CONTRACTS / schemas / fixtures / tools/gates / ci.yml / workflows / harness 镜像零改动（契约覆盖核查判须动契约 ⇒ 停下升级）；不动 v90 快照 / s1-exit 门表 / DEV_PLAN / ADR / G4b 白名单；不新增 ADR；不做 gitee；不 commit/push |
+| 分级 | `[PILOT]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P107-OB59-A-REPORT-INJECTION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P107-OB59-A-REPORT-INJECTION/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` 必做 ≤3；⑤ = V4 Pro 1+1（UI 档 Max）；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
+| 起跑条件 | 用户点名（2026-12-02）；四要素留痕；v90 快照闭环 |
+完成记录（2026-12-02）：实现 PASS（写入点落地；A-pos 红转绿；A-neg1 / A-neg2 通过；消费侧与 harness 零改动）；契约覆盖核查判定不须动 `CONTRACTS`；⑤ `PRE-REVIEW: PASS WITH FIXES`（1 Low，r2 `RE-REVIEW: PASS`）→ ⑥ `INDEPENDENT SCAN: PASS` → ⑦ `FINAL REVIEW: PASS`；本地与 VM Linux 腿 build / vet / test 全绿；门禁三作用域 tree / index / ci 均 `TOTAL_FAIL=0`；`SELFTEST: PASS 820/820`；试点指标读数如实归档（自捕获率 1/2）；R = 3（①/②/③ 主控承接）、D = 0；⑩ 裁定（2026-12-02）：试点测量无效、不计入试点评估（OB-37 登记、不得作先例）；A 实现成果保留并按实现片提交；试点顺延第 33 次留待下一片步骤 0 登记（OB-156）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

@@ -1,0 +1,9 @@
+GO_VER=go version go1.22.12 linux/amd64
+BUILD_EXIT=0
+VET_EXIT=0
+TEST_EXIT=0
+OK_PKGS=15
+TARGET_EXIT=0
+--- PASS: TestAgentRunnerPinnedCLIRunWritesTheEmptyChildReport (0.03s)
+--- PASS: TestAgentRunnerPinnedCLIRunChildReportWriteFailureIsUncertain (0.02s)
+--- PASS: TestAgentRunnerChildReportEmptyAndMissingStayDistinct (0.00s)

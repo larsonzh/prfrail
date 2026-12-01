@@ -84,6 +84,95 @@ func TestAgentRunnerPinnedCLIRunCompletedOutcomeCarriesFacts(t *testing.T) {
 	requireValidCompletion(t, outcome)
 }
 
+// TestAgentRunnerPinnedCLIRunWritesTheEmptyChildReport is the A-pos assertion: a
+// candidate that never writes the child pid report must still leave the fact "no
+// child process" behind, because the run side writes it at its constant write
+// point once the launcher has spawned its single process.
+func TestAgentRunnerPinnedCLIRunWritesTheEmptyChildReport(t *testing.T) {
+	run, store, workspace := newAgentRunnerRunFixture(t, "exit-no-child-report")
+	outcome, err := run.Run(context.Background(), agentRunnerRunRequest(workspace))
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidenceDir := agentRunnerPinnedCLIEvidenceDir(t, store)
+	report := filepath.Join(evidenceDir, agentRunnerChildPIDReportFileName)
+	info, statErr := os.Stat(report)
+	if statErr != nil {
+		t.Fatalf("the run side must write the constant child pid report: %v", statErr)
+	}
+	if info.Size() != 0 {
+		t.Fatalf("a run that spawned no child must write an empty report, got %d bytes", info.Size())
+	}
+	if outcome.Completion.Status != "completed" || outcome.Completion.ProcessTreeStatus != "stopped" {
+		t.Fatalf("an empty child report must prove the tree gone: %+v", outcome.Completion)
+	}
+	if outcome.Facts == nil {
+		t.Fatal("a completed run must carry the frozen facts")
+	}
+	requireValidCompletion(t, outcome)
+}
+
+// TestAgentRunnerPinnedCLIRunChildReportWriteFailureIsUncertain is A-neg1: a
+// failed constant write leaves the report missing, so the tree cannot be proven
+// gone and the outcome must stay uncertain without frozen facts.
+func TestAgentRunnerPinnedCLIRunChildReportWriteFailureIsUncertain(t *testing.T) {
+	run, store, workspace := newAgentRunnerRunFixture(t, "exit-no-child-report")
+	run.writeChildReport = func(string) error { return errors.New("injected write failure") }
+	evidenceDir := agentRunnerPinnedCLIEvidenceDir(t, store)
+	outcome, err := run.Run(context.Background(), agentRunnerRunRequest(workspace))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, statErr := os.Stat(filepath.Join(evidenceDir, agentRunnerChildPIDReportFileName)); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("a failed write must leave the report missing, got %v", statErr)
+	}
+	if outcome.Completion.Status != "uncertain" || outcome.Completion.ProcessTreeStatus == "stopped" {
+		t.Fatalf("a missing report must keep the tree unproven: %+v", outcome.Completion)
+	}
+	if outcome.Facts != nil {
+		t.Fatal("a missing child report must withhold the frozen facts")
+	}
+	if len(outcome.Completion.ErrorEvidence) == 0 {
+		t.Fatal("a missing child report must carry error evidence")
+	}
+	requireValidCompletion(t, outcome)
+}
+
+// TestAgentRunnerChildReportEmptyAndMissingStayDistinct is A-neg2: the injected
+// empty report is the fact "no child", and deleting it returns to the evidence
+// gap; the two states must never be inferred from each other. It also pins the
+// exclusive create: an existing pid list is never truncated into "no child".
+func TestAgentRunnerChildReportEmptyAndMissingStayDistinct(t *testing.T) {
+	dir := t.TempDir()
+	if err := writeEmptyAgentRunnerChildPIDReport(dir); err != nil {
+		t.Fatal(err)
+	}
+	report := filepath.Join(dir, agentRunnerChildPIDReportFileName)
+	pids, present, err := readAgentRunnerChildPIDs(report)
+	if err != nil || !present || len(pids) != 0 {
+		t.Fatalf("an injected empty report must read as present with no pid: pids=%v present=%v err=%v", pids, present, err)
+	}
+	if gone, err := agentRunnerVerifyTreeGone(context.Background(), dir, time.Second); err != nil || !gone {
+		t.Fatalf("an empty report is the fact no child, so the tree is gone: gone=%v err=%v", gone, err)
+	}
+	if err := os.Remove(report); err != nil {
+		t.Fatal(err)
+	}
+	if gone, err := agentRunnerVerifyTreeGone(context.Background(), dir, time.Second); err != nil || gone {
+		t.Fatalf("a missing report must stay an evidence gap: gone=%v err=%v", gone, err)
+	}
+	if err := os.WriteFile(report, []byte("4242\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeEmptyAgentRunnerChildPIDReport(dir); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(report)
+	if err != nil || string(raw) != "4242\n" {
+		t.Fatalf("the constant write must not truncate an existing pid list: %q err=%v", raw, err)
+	}
+}
+
 func TestAgentRunnerPinnedCLIRunTimeoutIsUncertainWithAProvenStop(t *testing.T) {
 	run, _, workspace := newAgentRunnerRunFixture(t, "run")
 	request := agentRunnerRunRequest(workspace)

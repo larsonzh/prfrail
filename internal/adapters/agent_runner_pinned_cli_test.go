@@ -71,6 +71,11 @@ func TestAgentRunnerPinnedCLIHelper(t *testing.T) {
 	case "exit-no-usage":
 		helperEmit(false)
 		os.Exit(0)
+	case "exit-no-child-report":
+		// A candidate that writes every artifact except the child pid report: the
+		// production gap the run side must close with its constant write point.
+		helperEmitArtifacts(true, false)
+		os.Exit(0)
 	case "ask":
 		// An operator request outranks success and must survive a timeout too.
 		helperEmit(true)
@@ -125,6 +130,12 @@ func helperEvidenceDir() string {
 // helperEmit writes the artifacts of a clean run and prints the log streams, which
 // the launcher redirects into its own log artifacts.
 func helperEmit(withUsage bool) {
+	helperEmitArtifacts(withUsage, true)
+}
+
+// helperEmitArtifacts is helperEmit with the child pid report made optional, so a
+// mode can reproduce a candidate that never writes it.
+func helperEmitArtifacts(withUsage, withChildReport bool) {
 	dir := helperEvidenceDir()
 	if err := os.WriteFile(filepath.Join(dir, "stub.pid"), fmt.Appendf(nil, "%d\n", os.Getpid()), 0o600); err != nil {
 		os.Exit(12)
@@ -132,8 +143,10 @@ func helperEmit(withUsage bool) {
 	// Both pid reports are written at a constant write point: a run without a child
 	// writes an empty child report (the fact "no child process"), and a mode that
 	// later spawns a child overwrites it with the pid list.
-	if err := os.WriteFile(filepath.Join(dir, agentRunnerChildPIDReportFileName), nil, 0o600); err != nil {
-		os.Exit(23)
+	if withChildReport {
+		if err := os.WriteFile(filepath.Join(dir, agentRunnerChildPIDReportFileName), nil, 0o600); err != nil {
+			os.Exit(23)
+		}
 	}
 	fmt.Fprintln(os.Stdout, "hello")
 	fmt.Fprintln(os.Stdout, agentRunnerLogCompletenessMarker)

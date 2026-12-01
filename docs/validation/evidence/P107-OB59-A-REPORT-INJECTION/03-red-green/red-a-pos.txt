@@ -1,0 +1,5 @@
+--- FAIL: TestAgentRunnerPinnedCLIRunWritesTheEmptyChildReport (0.25s)
+    agent_runner_run_test.go:101: the run side must write the constant child pid report: GetFileAttributesEx C:\Users\妙妙呜\AppData\Local\Temp\TestAgentRunnerPinnedCLIRunWritesTheEmptyChildReport3610343446\001\agent-runner-replay\runs\request-one\stub-child.pid: The system cannot find the file specified.
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/adapters	2.420s
+FAIL
