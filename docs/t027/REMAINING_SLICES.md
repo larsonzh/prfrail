@@ -2773,7 +2773,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ⑦ = `GPT-6.2 Sol (copilot)` Max 1 终审 + 3 复审（1+3；选用依据 = 用户点名指定强模型，停点 1 e1 确认）+ `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 + `Gemini 4 Carbon (copilot)` High 长文档档（轮次取值由停点 1 e2 裁定）；⑥ = `MAI Code 2 Flash (copilot)` ≤3；⑤ = 1+1；批量辅助 GLM-5.3-Flash ≥2（禁 `glm-5.3`）；盲审不抽；主控 = V4 Pro High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
 | 起跑条件 | 用户点名（本消息）；四要素留痕；v87 快照闭环 |
 
-完成记录（2026-12-01）：R = 0、§5.1 临时件 D = 2（`%TEMP%` 捕获件已删并回读；⑧b 角色临时脚本落 `tmp/` 根后自删）、探针 0；停点 1 五项裁定全采（e2 = 1）；⑥ 第 4 轮为用户 2026-12-01 同轮授权的机械复核轮（超出 §7.5「⑥ ≤3」字面、按 OB-37 元规则登记、不得作先例），结论 `INDEPENDENT SCAN: PASS` 且无 SEVERITY 行；三工作包结论：WP1 漂移 100 条按 RC-1…RC-5 归因且只列方案、WP2 OB-59 首选候选（待核）N-1…N-4、WP3 硬约束 H-1…H-3 + 建议排序 S-1…S-3；报告对 `docs/validation/strategic-readiness{,_EN}.md`；SELFTEST 820/820 不变、三作用域 `TOTAL_FAIL=0`；本片收尾时未执行提交（停于 ⑩，提交授权待用户）。
+完成记录（2026-12-01）：R = 0、§5.1 临时件 D = 3（终局上界；D-1 `%TEMP%` 扫描捕获件、D-2 ⑧b 角色 `tmp/` 根脚本、D-3 `%TEMP%` CI 日志捕获件，三者均自愈档、已删并回读，用户裁定仅登记）、探针 0；停点 1 五项裁定全采（e2 = 1）；⑥ 第 4 轮为用户同轮授权的机械复核轮（超出 §7.5「⑥ ≤3」字面、OB-37 元规则登记、不得作先例），结论 `INDEPENDENT SCAN: PASS` 且无 SEVERITY 行；三工作包结论：WP1 漂移 100 条按 RC-1…RC-5 归因且只列方案、WP2 OB-59 首选候选（待核）N-1…N-4、WP3 硬约束 H-1…H-3 + 建议排序 S-1…S-3；报告对 `docs/validation/strategic-readiness{,_EN}.md`；主提交 `111afaf` CI run `46553644017` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=26`、`TOTAL_FAIL=0`）；SELFTEST 820/820 不变、三作用域 `TOTAL_FAIL=0`；§11.2 回填即本提交。
 
 ## 已知缺陷（后续切片前处理）
 

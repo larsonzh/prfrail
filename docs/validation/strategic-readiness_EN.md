@@ -19,6 +19,8 @@
 
 **Measured readings**: the scan covers 505 Markdown documents (③'s first run was 503; the difference of 2 is this report inspecting itself), reports 100 drift entries and 36 hit documents with distribution A=34 / B=58 / C=8, exit code 1 (drift present). OB-138 has one entry each on CN / `_EN`: `baselineCols=4`, `rowCols=7`, `delta=+3`, `pipesRaw=8`, `pipesAfterUnescape=8`, `fixOption=A`. The exclusion set yields 0 hits.
 
+**OB-138 wording ruling**: the G1-a `cellCount` measured `4/7/+3` is authoritative; `4/9/+5` is a withdrawn initial expectation (the "pipes + 1" mix-up) and is no longer a criterion reference.
+
 **RC-1 to RC-5 root-cause table** (Carbon table one, links removed):
 
 | Group | Entries | Documents | Representative lines | Repair |
@@ -73,7 +75,7 @@
 - Assessment-type boundary: plans and arguments only; no rule text, criterion, code or drift line changes.
 - `tools/gates/**`, `internal/**`, `ci.yml`, workflows, `docs/CONTRACTS.md`, `schemas/` and fixtures are untouched.
 - No drift line is repaired (OB-138 included).
-- No commit and no push were executed; no gitee action.
+- No commit or push was executed during the assessment phase itself; this slice's commit and CI facts are registered in §7 and §9.
 - Temporary files stay under `tmp/P104-STRATEGIC-READINESS/` and never enter the change set.
 - S2 is argued, not implemented; the `s1-exit{,_EN}.md` gate table is untouched.
 
@@ -92,20 +94,26 @@
 - SELFTEST: `820/820` (this slice does not touch `selftest.js`).
 - Three scopes: `--all --scope=index` / `tree` / `ci` all report `TOTAL_FAIL=0`.
 - The directive pair is equal in all six shapes; numstat symmetry: the directive pair at 3/1 versus 3/1 and the ledger pair at 22/0 versus 22/0.
-- The evidence package carries 16 payloads whose hashes match `SHA256SUMS.txt`.
+- Commit and CI: main commit `111afaf`; CI run `46553644017` green on both legs, hard evidence = `SELFTEST: PASS 820/820`, `changed=26`, `TOTAL_FAIL=0` on each leg.
+- The evidence package carries 18 payloads whose hashes match `SHA256SUMS.txt`.
 - OB-153 and v1.89 sit at the same position in CN / `_EN`, both four-column, and the first status word belongs to the G6-6 closed set.
 
 ## 8. Deviation and Cost Accounting
 
 - R = 0: every ⑤ / ⑥ / ⑦ round stayed inside its quota and counts as a review-loop round, not R.
-- §5.1 temporary-file D = 1: to obtain a trustworthy exit code from the formal scan, a redirect capture file was written to `%TEMP%\p104-scan.txt` (outside the repository), read, then deleted exactly in the same round and re-read as absent through `Test-Path`; it never entered the repository or the staging set.
+- §5.1 temporary-file D = 3 (final upper bound; user ruling 2026-12-01: all three are self-healed, registered only, no extra penalty):
+  - D-1: `%TEMP%\p104-scan.txt` (scan exit-code capture, deleted in the same round after reading, with a readback);
+  - D-2: an 8b role temp script landed at the `tmp/` root (self-reported, deleted in the same round, readback absent);
+  - D-3: `%TEMP%\p104-ci.log` (CI log capture, deleted after reading, readback absent).
+  None entered the repository or the staging set; from that ruling on, a fourth violation in this slice no longer qualifies for the self-heal tier.
 - Probes: 0.
 - OB-37 meta-rule registration (⑥ round 4): ruling person = the user; date = 2026-12-01; reason = the ⑥ r3 output violated the §7.2.2 consistency contract (a SEVERITY row ⇔ conclusion FINDINGS), so one mechanical re-review round was needed to close it; basis = the user's 2026-12-01 stop-slice ruling as written (option A). Nature: beyond the literal §7.5 "⑥ ≤3" standard and equally beyond the literal e3 "no round may be added"; a direct user ruling that must not serve as a precedent, registered under the OB-37 meta-rule.
 - Per-loop rounds: ① 1, ② 1, ③ 1, ⑤ 1/1, ⑥ 4/4 (authorized round), ⑦ Sol 1+3, Neon 1, Carbon 1, GLM 2, ⑧a 1.
 
 ## 9. Next Step
 
-- Commit and push: executed after the user authorizes it in the same turn; once committed, the commit id and the CI two-leg readings are registered under §11.2 - commit and CI facts are post-commit backfills, so this section pre-fills no identifier.
+- Commit and CI: main commit `111afaf` pushed to origin (`fca728a..111afaf`, SSH only); CI run `46553644017` green on both legs (hard evidence in §7).
+- Backfill: this commit is the §11.2 docs-only backfill (commit id, run id and D=3).
 - Pilot handover: if the user rules to open OB-59, the starting slice must run as `[PILOT]` and declare the metrics up front (self-capture ≥ 3/4, ③ ≤ 2, ④ ≤ 2, ⑦ invalid rounds 0, controller fallback ≤ 3, user-found omissions 0).
 
 **Evidence package payloads (`artifacts`)**:
