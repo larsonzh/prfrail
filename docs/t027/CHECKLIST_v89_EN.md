@@ -11,7 +11,7 @@ Generated: 2026-12-01. HEAD = `2184583`; directive = v1.90 (bumped at P105 step 
 - (1) Section 1 anchors refreshed: HEAD `2184583`; directive **v1.90** (P105 bump); SELFTEST **820/820**; the rolling window drops v86 and now holds v87 / v88 / v89, with v87 (216) recorded as-is, v88 (217) re-checked here, and v89 own line count left to v90.
 - (2) Section 2 becomes the P105 fact pack (`CLOSED`, docs-only reshaping; 85 live entries across 27 documents cleared, all 15 rescan residues frozen; F-6 / F-8 registered; R = 1, D = 1; main commit `a9bea93` + backfill `2184583`).
 - (3) Section 3 appends the P105 row (v88 forty-one rows retained = forty-two rows).
-- (4) Section 4 queue update: P105 discharged; **next item = none** (queue empty, paused); tier 3 has `LEDGER-COLUMN-DRIFT-FIX` consumed by P105, leaving only `OB-59 [PILOT]` (pending the D-1 ruling).
+- (4) Section 4 queue update: P105 discharged; **next item = none** (queue empty, paused); tier 3 has `LEDGER-COLUMN-DRIFT-FIX` consumed by P105, leaving only `OB-59 [PILOT]` (D-1 ruled: not a pilot, moved to D-3 input).
 - (5) Section 5 watch items: 6 watching / 4 pending debate / 1 to-do unchanged (P105 touched no disposition cell), non-terminal **11**; DR max = 20; OB max = 154, deferral slot 31.
 - (6) Section 6 pending rulings: **none** (waiting on D-1 / the S2 enforcement pre-validation slice / the pre-S2 re-evaluation schedule).
 - (7) Annex A: **no new obligation hand-over** (the DR-FIX re-evaluation merge ruling is carried verbatim); Annex B verbatim; sections 10 / 11 refreshed, and the `DOCUMENTATION_PLAN{,_EN}` pointer now points at v89.
@@ -146,10 +146,10 @@ Generated: 2026-12-01. HEAD = `2184583`; directive = v1.90 (bumped at P105 step 
 
 **Next item = none (queue empty, queued work paused)**
 
-- Tiers 1 and 2 are both cleared; P105 consumed `LEDGER-COLUMN-DRIFT-FIX` out of the tier-3 slot, leaving only `OB-59 [PILOT]` (pilot candidate, pending ruling D-1; N-1..N-4 must be settled first); this version advances nothing.
+- Tiers 1 and 2 are both cleared; P105 consumed `LEDGER-COLUMN-DRIFT-FIX` out of the tier-3 slot, leaving only `OB-59 [PILOT]` (D-1 ruled 2026-12-01 not to open it as a pilot: N-4 blocked (the real-CLI side falls in the ADR-045 blocked domain, ⑧=✗), moved to the D-3 input; the 32nd pilot deferral stays for the next slice's step 0); this version advances nothing.
 - Ways back into the queue: the only entry is real S2 enforcement landing, which unlocks the S2 pre-re-evaluation (S-G1 / S-G8); or the user names a new slice.
 
-- After that = D-1 (whether OB-59 becomes a `[PILOT]`), then the S2 enforcement pre-validation, then the pre-S2 re-evaluation (S-G1 / S-G8) (the next T027 main-line stop, pending user scheduling):
+- After that = the S2 enforcement pre-validation, then the pre-S2 re-evaluation (S-G1 / S-G8) (the next T027 main-line stop, pending user scheduling):
   - Prerequisite = the S2 enforcement hookup; the independent security review prerequisite was discharged by P79 and P83 / P84 / P86 / P85 delivered the F1-F8 fixes, so the ADR-047 rollback clause no longer blocks;
   - `S-G8` stays blocked until the S2 enforcement hookup (P73 A2 / P75 A2 / ADR-044 / ADR-045); the `s1-exit{,_EN}.md` gate table is untouched.
 - **Post-S2 re-evaluation items**: **S-G5 step two (overall S1 Exit approval) plus S-G7**, in the order of P80 report section 7.
@@ -164,8 +164,8 @@ Generated: 2026-12-01. HEAD = `2184583`; directive = v1.90 (bumped at P105 step 
 | Field | Content |
 |---|---|
 | Identifier | `OB-50` / `OB-147` (spawnGit, observing) / `ci frozen cost` / `22 historical %TEMP% items` / **`OB-59 [PILOT]`** |
-| Current state (each verified) | OB-50 = **disposed** (§12.4, v1.41); spawnGit = **now OB-147** (observing, P99; source = the P27 report section 5 item 5 and section 7.3), out of the registration slot; the ci frozen cost = disposed by P90; %TEMP% leftovers = OB-98 disposed, OB-99 / OB-100 adjudicated by P102; `OB-145` disposed by P91 (v1.74); `GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` all closed and left the tier; `GATES-G1A-COLUMN-COUNT` = **consumed by P103** (v1.88) and leaves the slot; **consumed by P105**: `LEDGER-COLUMN-DRIFT-FIX` left the slot after P105 reshaped it to zero (v1.90); `OB-59 [PILOT]` = pilot candidate, pending ruling D-1 (N-1..N-4 first) |
-| Contents | See the matching section 12.4 rows; `GATES-PERF-ASSESS` (P88, v1.73) and `GATES-CI-PERF` (P90) both closed and left the tier; the performance candidates are in the table below; `GATES-G1A-COLUMN-COUNT` = landed as the `g1a.js` second clause by P103 (v1.88); **after the P105 consumption**: the input of `LEDGER-COLUMN-DRIFT-FIX` was the RC-1..RC-5 list in section 2 of the P104 report pair, and P105 has cleared it (report pair `docs/validation/ledger-column-drift-fix{,_EN}.md`); `OB-59 [PILOT]` = the eight-dimension scoring and the N-1..N-4 pending items in section 3 of the P104 report. |
+| Current state (each verified) | OB-50 = **disposed** (§12.4, v1.41); spawnGit = **now OB-147** (observing, P99; source = the P27 report section 5 item 5 and section 7.3), out of the registration slot; the ci frozen cost = disposed by P90; %TEMP% leftovers = OB-98 disposed, OB-99 / OB-100 adjudicated by P102; `OB-145` disposed by P91 (v1.74); `GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` all closed and left the tier; `GATES-G1A-COLUMN-COUNT` = **consumed by P103** (v1.88) and leaves the slot; **consumed by P105**: `LEDGER-COLUMN-DRIFT-FIX` left the slot after P105 reshaped it to zero (v1.90); `OB-59 [PILOT]` = D-1 ruled (2026-12-01) not a pilot (N-4 blocked, ⑧=✗), moved to the D-3 input |
+| Contents | See the matching section 12.4 rows; `GATES-PERF-ASSESS` (P88, v1.73) and `GATES-CI-PERF` (P90) both closed and left the tier; the performance candidates are in the table below; `GATES-G1A-COLUMN-COUNT` = landed as the `g1a.js` second clause by P103 (v1.88); **after the P105 consumption**: the input of `LEDGER-COLUMN-DRIFT-FIX` was the RC-1..RC-5 list in section 2 of the P104 report pair, and P105 has cleared it (report pair `docs/validation/ledger-column-drift-fix{,_EN}.md`); `OB-59 [PILOT]` = the eight-dimension scoring in section 3 of the P104 report; D-1 ruled not a pilot (N-4 blocked domain), moved to the D-3 input. |
 | Dependency | the long suspension covers only the undisposed items, none with a defined trigger; spawnGit has become OB-147 and is observing; `GATES-G1A-COLUMN-COUNT` has left the slot (consumed by P103); `LEDGER-COLUMN-DRIFT-FIX` has left the slot (consumed by P105) |
 | Size | Varies (S through M-L) |
 | (7) quota | none |
@@ -196,7 +196,7 @@ Generated: 2026-12-01. HEAD = `2184583`; directive = v1.90 (bumped at P105 step 
 ## §6 Pending user rulings
 
 - **This table is empty** (the five P105 stop-1 rulings were completed on 2026-12-01).
-- **Expected next ruling**: D-1 (whether to open OB-59 as `[PILOT]` with declared metrics), the S2 enforcement pre-verification slice, and the pre-S2 re-evaluation (S-G1 / S-G8) schedule.
+- **Expected next ruling**: D-3 (the S2 enforcement pre-verification slice opening and scope), and the pre-S2 re-evaluation (S-G1 / S-G8) schedule; D-1 was already ruled on 2026-12-01 (OB-59 not a pilot, moved to the D-3 input).
 
 ## 7 / 8 / 9 Pointer sections
 
@@ -212,8 +212,8 @@ Same structure as v60: section 7 start-up and step 0 general rules -> directive 
 
 > [supporting documents] `REMAINING_SLICES{,_EN}.md` (P105 closed with a completion record; the queue is empty), `DELIVERY_DIRECTIVE.md` (**v1.90**), `ledger-column-drift-fix{,_EN}.md` (the P105 report pair), `docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/` (the P105 evidence pack), `ADR_REGISTER{,_EN}.md` (ADR-048 retained), `DOCUMENTATION_PLAN{,_EN}.md` (the hand-over pointer now names v89), `CHECKLIST_v88{,_EN}.md` (frozen, superseded by v89).
 
-> Now: P105 closed (docs-only reshaping: 85 live entries across 27 documents cleared, all 15 rescan residues frozen; F-6 / F-8 registered; R = 1, D = 1; directive v1.89 -> v1.90; OB-154 the 31st deferral; both legs SELFTEST 820/820, `TOTAL_FAIL=0`); next step = none (queue empty); next ruling = D-1 / the S2 enforcement pre-validation slice / the pre-S2 re-evaluation schedule; tier 3 holds only `OB-59 [PILOT]`; the pre-S2 re-evaluation (S-G1 / S-G8) unlocks once S2 enforcement lands.
+> Now: P105 closed (docs-only reshaping: 85 live entries across 27 documents cleared, all 15 rescan residues frozen; F-6 / F-8 registered; R = 1, D = 1; directive v1.89 -> v1.90; OB-154 the 31st deferral; both legs SELFTEST 820/820, `TOTAL_FAIL=0`); next step = none (queue empty); next ruling = D-3 / the pre-S2 re-evaluation schedule; tier 3 holds only `OB-59 [PILOT]`; the pre-S2 re-evaluation (S-G1 / S-G8) unlocks once S2 enforcement lands.
 
 ## §11 One-line current status
 
-P105 **closed** (main commit `a9bea93` -> backfill `2184583` pushed to origin; the main run `46608115892` green on both legs and the backfill run `46609069312` observational only; both legs `SELFTEST 820/820`, `TOTAL_FAIL=0`; R = 1, section 5.1 temp-artifact D = 1; **directive v1.90**; OB max 154; DR max 20; the `tmp` top level back to two entries); next step = **none (queue empty)**; next ruling = D-1 / the S2 enforcement pre-validation slice / the pre-S2 re-evaluation schedule; tier 3 holds only `OB-59 [PILOT]`; the pre-S2 re-evaluation (S-G1 / S-G8) unlocks once S2 enforcement lands.
+P105 **closed** (main commit `a9bea93` -> backfill `2184583` pushed to origin; the main run `46608115892` green on both legs and the backfill run `46609069312` observational only; both legs `SELFTEST 820/820`, `TOTAL_FAIL=0`; R = 1, section 5.1 temp-artifact D = 1; **directive v1.90**; OB max 154; DR max 20; the `tmp` top level back to two entries); next step = **none (queue empty)**; next ruling = D-3 / the pre-S2 re-evaluation schedule; tier 3 holds only `OB-59 [PILOT]`; the pre-S2 re-evaluation (S-G1 / S-G8) unlocks once S2 enforcement lands.

@@ -11,7 +11,7 @@
 - ① §一 锚点换代：HEAD `2184583`；准则 **v1.90**（P105 升版）；SELFTEST **820/820**；滚动窗口挤出 v86、纳入 v87 / v88 / v89，v87（216）照录、v88（217）由本版复核，v89 自身行数留 v90 复核。
 - ② §二 换成 P105 事实包（`CLOSED`，docs-only 修形片；活文档 85 条 / 27 份清零，重扫残留 15 条全为冻结件；F-6 / F-8 登记；R = 1、D = 1；主提交 `a9bea93` + 回填 `2184583`）。
 - ③ §三 追加 P105 一行（沿用 v88 的四十一行 = 共四十二行）。
-- ④ §四 队列更新：P105 出队；**下一项 = 无**（队列清空暂停）；层 3 由 P105 消费 `LEDGER-COLUMN-DRIFT-FIX`，仅剩 `OB-59 [PILOT]`（待 D-1 裁定）。
+- ④ §四 队列更新：P105 出队；**下一项 = 无**（队列清空暂停）；层 3 由 P105 消费 `LEDGER-COLUMN-DRIFT-FIX`，仅剩 `OB-59 [PILOT]`（D-1 已裁定不立试点，转 D-3 输入）。
 - ⑤ §五 观察项：观察中 6 / 待议 4 / 待办 1 不变（P105 未动处置列），非终态 **11**；DR max = 20；OB max = 154、顺延位 31。
 - ⑥ §六 待裁定：**无**（等 D-1 / S2 enforcement 前置验证片 / S2 前重评排期）。
 - ⑦ 附段 A：**无新义务传递**（DR-FIX 复评合并判定义务照录不变）；附段 B 照录不变；§十 / §十一 同步换代，`DOCUMENTATION_PLAN{,_EN}` 指针改指 v89。
@@ -146,10 +146,10 @@
 
 **下一项 = 无（队列清空，暂停排队）**
 
-- 层 1 / 层 2 均已出队；P105 已消费 `LEDGER-COLUMN-DRIFT-FIX` 出层 3 登记位，仅剩 `OB-59 [PILOT]`（试点立项候选，待 D-1 裁定；须先核 N-1…N-4）；本版不推进任何项。
+- 层 1 / 层 2 均已出队；P105 已消费 `LEDGER-COLUMN-DRIFT-FIX` 出层 3 登记位，仅剩 `OB-59 [PILOT]`（D-1 已裁定 2026-12-01 不立为试点：N-4 阻断（真实 CLI 侧落入 ADR-045 阻断域，⑧=✗），转 D-3 输入项；试点顺延第 32 次留待下一片步骤 0 登记）；本版不推进任何项。
 - 重新排队的入口：唯一入口 = S2 enforcement 真实接入 ⇒ S2 前重评（S-G1 / S-G8）解锁；或由用户点名新的切片。
 
-- 再后 = D-1（OB-59 是否立 `[PILOT]`）→ S2 enforcement 前置验证 → S2 前重评（S-G1 / S-G8）（T027 主线下一站，待用户排期）：
+- 再后 = S2 enforcement 前置验证 → S2 前重评（S-G1 / S-G8 ）（T027 主线下一站，待用户排期）：
   - 前置 = S2 enforcement 接入；独立安全评审前置已由 P79 履行、P83 / P84 / P86 / P85 完成 F1–F8 修复 ⇒ ADR-047 回退条款不再阻断；
   - `S-G8` 保持 blocked 至 S2 enforcement 接入（P73 A2 / P75 A2 / ADR-044 / ADR-045）；`s1-exit{,_EN}.md` 门表零改动。
 - **S2 后重评项**：**S-G5 第二步（S1 Exit 整体批准）+ S-G7**，按 P80 报告 §7 的顺序推进。
@@ -164,8 +164,8 @@
 | 字段 | 内容 |
 |---|---|
 | 标识 | `OB-50` / `OB-147`（spawnGit，观察中） / `ci 冻结成本` / `%TEMP% 历史遗留 22 件` / **`OB-59 [PILOT]`** |
-| 当前状态（逐项核实） | OB-50 = **已处置**（§12.4，v1.41）；spawnGit = **已立 OB-147**（观察中，P99；出处 = P27 报告 §5 第 5 条与 §7.3），出登记位；ci 冻结成本 = 已由 P90 处置；%TEMP% 历史遗留 = OB-98 已处置、OB-99 / OB-100 已由 P102 裁决（接受 ⑧c 记录态收口 / 维持三段处置架）；`OB-145` 已由 P91 处置（v1.74）；`GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` 均已闭环出层；`GATES-G1A-COLUMN-COUNT` = **已由 P103 消费**（v1.88）出登记位；**P105 消费**：`LEDGER-COLUMN-DRIFT-FIX` 已由 P105 修形清零（v1.90）出登记位；`OB-59 [PILOT]` = 试点立项候选，待 D-1 裁定（须先核 N-1…N-4） |
-| 内含 | 逐项见 §12.4 对应行；`GATES-PERF-ASSESS`（P88，v1.73）与 `GATES-CI-PERF`（P90）均已闭环出层；性能候选见下表；`GATES-G1A-COLUMN-COUNT` = 已由 P103 落地为 `g1a.js` 第 2 条（v1.88）；**P105 消费后**：`LEDGER-COLUMN-DRIFT-FIX` 的输入 = P104 报告对 §2 的 RC-1…RC-5 清单，已由 P105 清零（报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`）；`OB-59 [PILOT]` = P104 报告 §3 的 8 维打分与 N-1…N-4 待核项。 |
+| 当前状态（逐项核实） | OB-50 = **已处置**（§12.4，v1.41）；spawnGit = **已立 OB-147**（观察中，P99；出处 = P27 报告 §5 第 5 条与 §7.3），出登记位；ci 冻结成本 = 已由 P90 处置；%TEMP% 历史遗留 = OB-98 已处置、OB-99 / OB-100 已由 P102 裁决（接受 ⑧c 记录态收口 / 维持三段处置架）；`OB-145` 已由 P91 处置（v1.74）；`GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` 均已闭环出层；`GATES-G1A-COLUMN-COUNT` = **已由 P103 消费**（v1.88）出登记位；**P105 消费**：`LEDGER-COLUMN-DRIFT-FIX` 已由 P105 修形清零（v1.90）出登记位；`OB-59 [PILOT]` = D-1 已裁定（2026-12-01）不立为试点（N-4 阻断、⑧=✗），转 D-3 输入项 |
+| 内含 | 逐项见 §12.4 对应行；`GATES-PERF-ASSESS`（P88，v1.73）与 `GATES-CI-PERF`（P90）均已闭环出层；性能候选见下表；`GATES-G1A-COLUMN-COUNT` = 已由 P103 落地为 `g1a.js` 第 2 条（v1.88）；**P105 消费后**：`LEDGER-COLUMN-DRIFT-FIX` 的输入 = P104 报告对 §2 的 RC-1…RC-5 清单，已由 P105 清零（报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`）；`OB-59 [PILOT]` = P104 报告 §3 的 8 维打分；D-1 已裁定不立试点（N-4 阻断域）、转 D-3 输入。 |
 | 依赖 | 长期挂起仅针对未处置项，均无明确触发；spawnGit 已转 OB-147 观察中；`GATES-G1A-COLUMN-COUNT` 已出登记位（P103 消费）；`LEDGER-COLUMN-DRIFT-FIX` 已出登记位（P105 消费） |
 | 规模 | 不等（含 S 到 M-L） |
 | ⑦ 额度 | 无 |
@@ -196,7 +196,7 @@
 ## §六 待用户裁定
 
 - **本表当前为空**（P105 的停点 1 五项裁定已于 2026-12-01 完成）。
-- **下一裁定项（预判）**：D-1（OB-59 是否立 `[PILOT]` 并声明指标）、S2 enforcement 前置验证片立项、S2 前重评（S-G1 / S-G8）排期。
+- **下一裁定项（预判）**：D-3（S2 enforcement 前置验证片立项与范围）、S2 前重评（S-G1 / S-G8）排期；D-1 已于 2026-12-01 裁定（OB-59 不立试点、转 D-3 输入）。
 
 ## §七 / §八 / §九 指针节
 
@@ -212,8 +212,8 @@
 
 > 【补充文档】`REMAINING_SLICES{,_EN}.md`（P105 已闭环并有完成记录；队列已清空）、`DELIVERY_DIRECTIVE.md`（**v1.90**）、`ledger-column-drift-fix{,_EN}.md`（P105 报告对）、`docs/validation/evidence/P105-LEDGER-COLUMN-DRIFT-FIX/`（P105 证据包）、`ADR_REGISTER{,_EN}.md`（ADR-048 保持）、`DOCUMENTATION_PLAN{,_EN}.md`（交接入口指针已指 v89）、`CHECKLIST_v88{,_EN}.md`（已冻结，被 v89 替代）。
 
-> 当前：P105 闭环（docs-only 修形片：活文档 85 条 / 27 份清零，重扫残留 15 条全为冻结件；F-6 / F-8 登记；R = 1、D = 1；准则 v1.89 → v1.90；OB-154 顺延第 31 次；两腿 SELFTEST 820/820、`TOTAL_FAIL=0`）；下一步 = 无（队列清空）；下一裁定项 = D-1 / S2 enforcement 前置验证片 / S2 前重评排期；层 3 仅剩 `OB-59 [PILOT]`；S2 前重评（S-G1 / S-G8）待 S2 enforcement 接入后解锁。
+> 当前：P105 闭环（docs-only 修形片：活文档 85 条 / 27 份清零，重扫残留 15 条全为冻结件；F-6 / F-8 登记；R = 1、D = 1；准则 v1.89 → v1.90；OB-154 顺延第 31 次；两腿 SELFTEST 820/820、`TOTAL_FAIL=0`）；下一步 = 无（队列清空）；下一裁定项 = D-3 / S2 前重评排期；层 3 仅剩 `OB-59 [PILOT]`；S2 前重评（S-G1 / S-G8）待 S2 enforcement 接入后解锁。
 
 ## §十一 当前状态一句话
 
-P105 **闭环**（主提交 `a9bea93` → 回填 `2184583` 已推 origin；主轮 `46608115892` 双腿 success、回填轮 `46609069312` 仅观察；两腿 `SELFTEST 820/820`、`TOTAL_FAIL=0`；R = 1、§5.1 临时件 D = 1；**准则 v1.90**；OB max 154；DR max 20；`tmp` 顶层复位两件）；下一步 = **无（队列清空）**；下一裁定项 = D-1 / S2 enforcement 前置验证片 / S2 前重评排期；层 3 仅剩 `OB-59 [PILOT]`；S2 前重评（S-G1 / S-G8）待 S2 enforcement 接入后解锁。
+P105 **闭环**（主提交 `a9bea93` → 回填 `2184583` 已推 origin；主轮 `46608115892` 双腿 success、回填轮 `46609069312` 仅观察；两腿 `SELFTEST 820/820`、`TOTAL_FAIL=0`；R = 1、§5.1 临时件 D = 1；**准则 v1.90**；OB max 154；DR max 20；`tmp` 顶层复位两件）；下一步 = **无（队列清空）**；下一裁定项 = D-3 / S2 前重评排期；层 3 仅剩 `OB-59 [PILOT]`；S2 前重评（S-G1 / S-G8）待 S2 enforcement 接入后解锁。
