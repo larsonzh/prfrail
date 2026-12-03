@@ -170,7 +170,7 @@
 | 字段 | 内容 |
 |---|---|
 | 标识 | `OB-50` / `OB-147`（spawnGit，观察中） / `ci 冻结成本` / `%TEMP% 历史遗留 22 件`（本版空集：`OB-59` 已出登记位） |
-| 当前状态（逐项核实） | OB-50 = **已处置**（§12.4，v1.41）；spawnGit = **已立 OB-147**（观察中，P99；出处 = P27 报告 §5 第 5 条与 §7.3），出登记位；ci 冻结成本 = 已由 P90 处置；%TEMP% 历史遗留 = OB-98 已处置、OB-99 / OB-100 已由 P102 裁决（接受 ⑧c 记录态收口 / 维持三段处置架）；`OB-145` 已由 P91 处置（v1.74）；`GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` 均已闭环出层；`GATES-G1A-COLUMN-COUNT` = **已由 P103 消费**（v1.88）出登记位；**P105 消费**：`LEDGER-COLUMN-DRIFT-FIX` 已由 P105 修形清零（v1.90）出登记位；**P106 消费**：`OB-59 [PILOT]` 的契约侧方案已产出并出层；**P107 消费**：OB-59 的 A 方向实施已落地（v1.92）出登记位；**P110 未新增层 3 条目** |
+| 当前状态（逐项核实） | OB-50 = **已处置**（§12.4，v1.41）；`spawnGit` = **已立 OB-147**（观察中，P99；出处 = P27 报告 §5 第 5 条与 §7.3），出登记位；ci 冻结成本 = 已由 P90 处置；`%TEMP%` 历史遗留 = OB-98 已处置、OB-99 / OB-100 已由 P102 裁决（接受 ⑧c 记录态收口 / 维持三段处置架）；`OB-145` 已由 P91 处置（v1.74）；`GATES-SELFTEST-SPLIT` / `GATES-EXEMPT` / `GATES-CRITERIA-ASYNC` / `GATES-BASE-CACHE` 均已闭环出层；`GATES-G1A-COLUMN-COUNT` = **已由 P103 消费**（v1.88）出登记位；**P105 消费**：`LEDGER-COLUMN-DRIFT-FIX` 已由 P105 修形清零（v1.90）出登记位；**P106 消费**：`OB-59 [PILOT]` 的契约侧方案已产出并出层；**P107 消费**：OB-59 的 A 方向实施已落地（v1.92）出登记位；**P110 未新增层 3 条目** |
 | 内含 | 逐项见 §12.4 对应行；`GATES-PERF-ASSESS`（P88，v1.73）与 `GATES-CI-PERF`（P90）均已闭环出层；性能候选见下表；`GATES-G1A-COLUMN-COUNT` = 已由 P103 落地为 `g1a.js` 第 2 条（v1.88）；`LEDGER-COLUMN-DRIFT-FIX` 已由 P105 清零（报告对 `docs/validation/ledger-column-drift-fix{,_EN}.md`）；`OB-59` 的契约侧方案与 A 方向实施分别由 P106 / P107 完成。 |
 | 依赖 | 长期挂起仅针对未处置项，均无明确触发；spawnGit 已转 OB-147 观察中；`GATES-G1A-COLUMN-COUNT` 已出登记位（P103 消费）；`LEDGER-COLUMN-DRIFT-FIX` 已出登记位（P105 消费）；`OB-59` 已出登记位（P106 / P107 消费） |
 | 规模 | 不等（含 S 到 M-L） |
