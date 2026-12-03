@@ -245,6 +245,13 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 	if err := agentRunnerValidateCLI(options.AgentCLI); err != nil {
 		return RunSummary{}, err
 	}
+	// The enforcement matrix is a declaration of facts; the run argv is what
+	// actually constrains the candidate. The two are reconciled here, in Step 1 and
+	// before the probe permit is claimed, so a declaration the argv cannot back is
+	// refused without burning the one-shot quota (design section 2.3).
+	if err := agentRunnerValidateEnforcementArgv(options.CapabilityRecord, options.EnforcementRecord, options.AgentCLI.RunArgs); err != nil {
+		return RunSummary{}, err
+	}
 
 	// T1 (finding F2): a production assembly must be authorised by a LIVE ledger
 	// source. The two on-disk ledgers are the operator CLI's append-only files, so
@@ -333,6 +340,16 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 		EnvAllow:     append([]string(nil), options.AgentCLI.EnvAllow...),
 		CheckTimeout: options.AgentCLI.CheckTimeout,
 		Grace:        options.AgentCLI.Grace,
+		// The spawn template is frozen here, at assembly time: executable, argv,
+		// closed environment key set and stop bound. The launcher reconciles every
+		// launch against it, so nothing between this point and the spawn can change
+		// what is executed (design section 2.6).
+		FrozenSpawn: adapters.AgentRunnerFrozenSpawn{
+			Executable: options.AgentCLI.Executable,
+			Args:       append([]string(nil), options.AgentCLI.RunArgs...),
+			EnvKeys:    agentRunnerFrozenEnvKeys(options.AgentCLI.EnvAllow),
+			Grace:      options.AgentCLI.Grace,
+		},
 	}, store)
 	if err != nil {
 		return RunSummary{}, err
@@ -1828,6 +1845,17 @@ func agentRunnerValidateCLI(cli AgentRunnerCLIOptions) error {
 	if strings.TrimSpace(cli.Executable) == "" || strings.TrimSpace(cli.Version) == "" {
 		return fmt.Errorf("%w: agent executable and version are required", ErrInvalidConfig)
 	}
+	// The run argv is the only way the assembly can hand the candidate its
+	// instruction, so an empty argv is a launch with nothing to run, and an argv
+	// without a usable prompt is a launch with no task. Both rules are the shared
+	// adapters entry rather than a console-local copy: a programmatic assembly
+	// must be judged exactly like the command line (P109 S2 fix round 2, M2).
+	if len(cli.RunArgs) == 0 {
+		return fmt.Errorf("%w: run args are required", ErrInvalidConfig)
+	}
+	if err := adapters.ValidateAgentRunnerRunArgs(cli.RunArgs); err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalidConfig, err)
+	}
 	if cli.Timeout <= 0 {
 		return fmt.Errorf("%w: a positive run timeout is required", ErrInvalidConfig)
 	}
@@ -1835,6 +1863,111 @@ func agentRunnerValidateCLI(cli AgentRunnerCLIOptions) error {
 		return fmt.Errorf("%w: a positive log bound is required", ErrInvalidConfig)
 	}
 	return nil
+}
+
+// agentRunnerValidateEnforcementArgv reconciles the declared enforcement facts
+// with the argv that will actually be launched.
+//
+// The matrix in the capability record and in the enforcement record is a FACT
+// DECLARATION (adapters.AgentRunnerEnforcementMatrix): it says what was proven
+// about the candidate. The argv is the ENFORCEMENT: only the flags present there
+// constrain the child process. Declaring a verified control the argv does not
+// carry would be an unprovable claim, and carrying enforcement flags the
+// declarations do not back would be an unaccounted behaviour, so both directions
+// fail closed. The reverse direction is judged PER SIDE, not only when both sides
+// are unverified: an argv that denies a URL family while the network control is
+// unverified is refused even though the tool control is verified (P109 S2 fix
+// round 2, M1). The verified/not-verified rule is the same OR the admission uses
+// (adapters.ValidateAgentRunnerAdmission).
+func agentRunnerValidateEnforcementArgv(capability adapters.AgentRunnerCapabilityRecord, enforcement *adapters.AgentRunnerEnforcementRecord, runArgs []string) error {
+	// The parse validates the enforcement values as well as counting them, so an
+	// argv whose --deny-url/--available-tools/--deny-tool value is outside its
+	// class is refused here even on a path that never passed the CLI layer.
+	usage, err := adapters.AgentRunnerRunEnforcementFlags(runArgs)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalidConfig, err)
+	}
+	toolVerified := capability.Capability.Matrix.ToolControl.Status == "verified"
+	networkVerified := capability.Capability.Matrix.NetworkControl.Status == "verified"
+	if enforcement != nil {
+		toolVerified = toolVerified || enforcement.Enforcement.Matrix.ToolControl.Status == "verified"
+		networkVerified = networkVerified || enforcement.Enforcement.Matrix.NetworkControl.Status == "verified"
+	}
+	if toolVerified && (!usage.AvailableTools || !usage.DenyTool) {
+		return fmt.Errorf("%w: the declared tool control is verified but the run argv carries no --available-tools/--deny-tool enforcement", ErrInvalidConfig)
+	}
+	// Counting entries is not enough: two https://* entries deny one family twice
+	// and leave the other open, so the verified network control requires one entry
+	// per family (design section 2.3).
+	if networkVerified && (!usage.HTTPSDenied || !usage.HTTPDenied) {
+		return fmt.Errorf("%w: the declared network control is verified but the run argv does not carry one --deny-url entry per family (%s: %t, %s: %t)", ErrInvalidConfig, adapters.AgentRunnerDenyURLHTTPS, usage.HTTPSDenied, adapters.AgentRunnerDenyURLHTTP, usage.HTTPDenied)
+	}
+	if !networkVerified && usage.DenyURLs > 0 {
+		return fmt.Errorf("%w: the run argv carries --deny-url, and no declared capability fact backs the network control", ErrInvalidConfig)
+	}
+	if !toolVerified && (usage.AvailableTools || usage.DenyTool) {
+		return fmt.Errorf("%w: the run argv carries --available-tools/--deny-tool, and no declared capability fact backs the tool control", ErrInvalidConfig)
+	}
+	return nil
+}
+
+// agentRunnerFrozenEnvKeys is the closed child-environment key set of the frozen
+// spawn template. It is upper-cased and sorted so the frozen template is stable
+// regardless of how the operator spelled the names.
+//
+// Design section 2.6 writes the set as "EnvAllow plus the evidence directory".
+// This function reads that literally for a declared allowlist, and reads the
+// ABSENCE of an allowlist as the production default it is: no allowlist means
+// the child inherits the whole environment (adapters childEnv returns
+// os.Environ()), so the frozen set is the inherited key set plus the evidence
+// directory. Freezing only the evidence directory would make every launch
+// without --agent-env-allow fail the spawn reconciliation - after the probe
+// permit, the replay intent and the launch intent were already spent - and a
+// closed set that does not describe the spawn it freezes is not a closed set at
+// all. The assembly-to-spawn window stays fail-closed either way: a key that
+// enters the environment after this point is not in the frozen set and the
+// launcher refuses.
+func agentRunnerFrozenEnvKeys(envAllow []string) []string {
+	names := envAllow
+	if len(names) == 0 {
+		names = agentRunnerInheritedEnvKeys()
+	}
+	keys := make([]string, 0, len(names)+1)
+	seen := make(map[string]struct{}, len(names)+1)
+	for _, name := range append(append([]string(nil), names...), adapters.AgentRunnerEvidenceDirEnvVar) {
+		key := strings.ToUpper(strings.TrimSpace(name))
+		if key == "" {
+			continue
+		}
+		if _, duplicate := seen[key]; duplicate {
+			continue
+		}
+		seen[key] = struct{}{}
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// agentRunnerInheritedEnvKeys is the key set this process hands to a child by
+// inheritance: the name before '=' of every os.Environ() entry. Entries that
+// name no variable (Windows per-drive working directories start with '=') are
+// dropped here exactly as the spawn reconciliation drops them, so the frozen set
+// and the compared spawn agree on what an env key is.
+func agentRunnerInheritedEnvKeys() []string {
+	entries := os.Environ()
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		name := entry
+		if index := strings.IndexByte(entry, '='); index >= 0 {
+			name = entry[:index]
+		}
+		if strings.TrimSpace(name) == "" {
+			continue
+		}
+		names = append(names, name)
+	}
+	return names
 }
 
 // agentRunnerAdmissionPolicy derives the current-evaluation-environment policy.

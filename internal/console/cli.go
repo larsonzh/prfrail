@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/larsonzh/prfrail/internal/adapters"
 	"github.com/larsonzh/prfrail/internal/chain"
@@ -303,12 +304,54 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 	costLedger := set.String("cost-ledger", "", "path to a cost ledger")
 	agentCLIPath := set.String("agent-cli", "", "path to the pinned agent CLI executable")
 	agentVersion := set.String("agent-version", "", "pinned agent CLI version")
+	// --agent-run-args is the argv the pinned CLI is launched with, one token per
+	// occurrence. It is repeatable because an argv is a token sequence; a
+	// comma-separated value would make a token that legitimately contains a comma
+	// impossible to express. The prompt is part of that argv (-p/--prompt), which
+	// is why the run command validates its presence below.
+	agentRunArgs := make([]string, 0)
+	set.Func("agent-run-args", "one token of the pinned agent CLI run argv (repeatable; must carry -p or --prompt)", func(value string) error {
+		token := strings.TrimSpace(value)
+		if token == "" {
+			return fmt.Errorf("agent run argument is empty")
+		}
+		if len(token) > adapters.AgentRunnerRunArgsMaxTokenBytes {
+			return fmt.Errorf("agent run argument exceeds %d bytes", adapters.AgentRunnerRunArgsMaxTokenBytes)
+		}
+		for _, char := range token {
+			if unicode.IsControl(char) {
+				return fmt.Errorf("agent run argument contains a control character")
+			}
+		}
+		agentRunArgs = append(agentRunArgs, token)
+		return nil
+	})
+	// --agent-env-allow narrows the environment the pinned CLI inherits to the
+	// declared names. Without it the child inherits the whole environment.
+	agentEnvAllow := make([]string, 0)
+	set.Func("agent-env-allow", "one environment variable name the pinned agent CLI may inherit (repeatable)", func(value string) error {
+		name := strings.TrimSpace(value)
+		if name == "" {
+			return fmt.Errorf("agent environment name is empty")
+		}
+		agentEnvAllow = append(agentEnvAllow, name)
+		return nil
+	})
 	probePermit := set.String("probe-permit", "", "path to the one-shot probe permit marker (required for the AgentRunner and supervised assembly routes)")
 	if err := set.Parse(args); err != nil {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, parseErr.String(), runUsage)
 	}
 	if len(set.Args()) != 0 {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, "run does not accept positional arguments", runUsage)
+	}
+	// The run argv is judged here, at the CLI layer, through the same shared
+	// entry the assembly uses (adapters.ValidateAgentRunnerRunArgs): one rule
+	// means the command line and a programmatic assembly cannot disagree about
+	// what a usable argv is. Only the phrasing is CLI-flavoured.
+	if len(agentRunArgs) > 0 {
+		if err := adapters.ValidateAgentRunnerRunArgs(agentRunArgs); err != nil {
+			return writeUsageError(stdout, stderr, "run", *jsonOutput, agentRunnerCLIRunArgsError(err), runUsage)
+		}
 	}
 	// The sandbox trigger is resolved once, before any file read, and injected
 	// into the two dispatch routes. An invalid value is a usage error with zero
@@ -342,6 +385,8 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 		costLedger:          *costLedger,
 		agentCLI:            *agentCLIPath,
 		agentVersion:        *agentVersion,
+		agentRunArgs:        agentRunArgs,
+		agentEnvAllow:       agentEnvAllow,
 	}
 	if strings.TrimSpace(inputs.requestRecord) != "" && len(inputs.requestRecords) > 0 {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, "--request-record and --request-records are mutually exclusive", runUsage)
@@ -439,7 +484,20 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 	return writeRunSummary(stdout, *jsonOutput, resolvedRunDir, summary)
 }
 
-const runUsage = "usage: prfrail run [--chain <path>] [--run-id <id>] [--run-dir <path>] [--json] [--progress] (--request-record <path> | --request-records <path>)... --capability-record <path> --enforcement-record <path> --availability-record <path> --agent-cli <path> --agent-version <version> --probe-permit <path> [--authorization-ledger <path>] [--cost-ledger <path>]"
+const runUsage = "usage: prfrail run [--chain <path>] [--run-id <id>] [--run-dir <path>] [--json] [--progress] (--request-record <path> | --request-records <path>)... --capability-record <path> --enforcement-record <path> --availability-record <path> --agent-cli <path> --agent-version <version> [--agent-run-args <token>]... [--agent-env-allow <name>]... --probe-permit <path> [--authorization-ledger <path>] [--cost-ledger <path>]"
+
+// agentRunnerCLIRunArgsError keeps the CLI usage phrasing for the prompt rule
+// while the rule itself lives in the shared adapters entry. The sentinels are the
+// only thing read here; the rule is never re-implemented.
+func agentRunnerCLIRunArgsError(err error) string {
+	switch {
+	case errors.Is(err, adapters.ErrAgentRunnerRunArgsPromptMissing):
+		return "--agent-run-args must declare -p or --prompt with a prompt value"
+	case errors.Is(err, adapters.ErrAgentRunnerRunArgsPromptValue):
+		return fmt.Sprintf("--agent-run-args carries -p/--prompt without a prompt value (%v)", err)
+	}
+	return err.Error()
+}
 
 // agentRunnerRunInputs is the declared AgentRunner CLI surface. Before the
 // run command routes to the AgentRunner assembly the request-record dimension
@@ -462,6 +520,13 @@ type agentRunnerRunInputs struct {
 	costLedger          string
 	agentCLI            string
 	agentVersion        string
+	// agentRunArgs is the argv the pinned CLI is launched with. It is part of the
+	// declaration, not an assembly-time extra: an argv supplied by the caller is
+	// the only way the production entry can hand the candidate its instruction.
+	agentRunArgs []string
+	// agentEnvAllow is the closed set of environment names the candidate may
+	// inherit, frozen into the spawn template together with the evidence directory.
+	agentEnvAllow []string
 }
 
 // complete reports whether the AgentRunner CLI surface is fully declared enough to
@@ -495,7 +560,7 @@ func (inputs agentRunnerRunInputs) complete() bool {
 // anyProvided reports whether at least one AgentRunner input flag was supplied.
 // It is the hazard half of the supervised/AgentRunner mutual exclusion.
 func (inputs agentRunnerRunInputs) anyProvided() bool {
-	if len(inputs.requestRecords) > 0 {
+	if len(inputs.requestRecords) > 0 || len(inputs.agentRunArgs) > 0 || len(inputs.agentEnvAllow) > 0 {
 		return true
 	}
 	for _, value := range []string{
@@ -652,6 +717,12 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 			Executable:  agentCLIPath,
 			Version:     inputs.agentVersion,
 			VersionArgs: []string{agentRunnerDefaultVersionFlag},
+			// RunArgs and EnvAllow are the launched candidate's argv and closed
+			// environment. Env stays nil: inheriting the environment and filtering it
+			// through EnvAllow is the existing semantics, and the frozen spawn template
+			// is what makes the inherited key set provable.
+			RunArgs:     append([]string(nil), inputs.agentRunArgs...),
+			EnvAllow:    append([]string(nil), inputs.agentEnvAllow...),
 			Timeout:     agentRunnerDefaultRunTimeout,
 			MaxLogBytes: agentRunnerDefaultMaxLogBytes,
 		},

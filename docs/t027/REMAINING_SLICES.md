@@ -2867,6 +2867,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 起跑条件 | 用户点名（2026-12-02）；四要素留痕；v91 快照闭环 |
 完成记录（2026-12-03）：三件产出完成（只设计不执行；真实候选调用 0 / 探针 0）；ADR-049（S2 启动裁定）与 ADR-050（⑤ 单点收窄读的额度例外，含编排失误登记）已立项；审查链 ⑤ 两读 `PASS WITH FIXES` 后单点收窄读 `PASS`、⑥ `FINDINGS` → `PASS`、⑦ `PASS WITH FIXES` → `RE-REVIEW: PASS`，无 Medium+ 遗留；R = 0、D = 0（⑤ 额度越界单列，不折入）；准则 v1.93；三作用域 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`；报告对 `docs/validation/s2-enforcement-hookup{,_EN}.md`；证据包 7 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；提交与 CI：主提交 `42709cb`，CI run `47021167354` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=15`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
+### P109 — `S2-ENFORCEMENT-ASSEMBLY`（S2 enforcement 真实候选装配）· 🔄 执行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-ENFORCEMENT-ASSEMBLY`（台账编号 = P109；来源 = P108 报告 §5 路线图第 1 项 + ADR-049 + 用户 2026-12-03 点名） |
+| 状态 | 🔄 执行中（2026-12-03；停点 1 当日裁定 a–e 整批采纳（含 e 两点专项：GLM 可选不设下限 / 主控 ②→⑩ 切换 `DeepSeek V4 Pro (deepseek)` High 档）；R = 0、D = 0 起跑基线） |
+| 目标 | ① 真实候选 argv 注入（launch 请求构建接缝 `internal/console/runtime_agent.go`）；② enforcement 矩阵按真实候选 capability 重立；③ KL-1（真实 CLI 自写子 pid 义务）与 KL-4（`O_EXCL` 竞态）重评；④ 运行侧 FrozenSpawn 对账实测；⑤ 契约覆盖核查（P106 §4.4 前置）；真实端到端与 S-G8 验证本体留验证片 |
+| 依赖 | P108 三件产出与 ADR-049；ADR-044（Sandbox 接口）/ ADR-045（R-3 域）/ ADR-047（COMPENSATED）；P107 A 写入侧（三态恒定写）；P106 §4.4 契约覆盖核查前置 |
+| 规模 | M（候选 L：触及 admission / launch 接缝） |
+| 步骤 | 0 → ①（含契约覆盖核查结论）→ 停点 1（用户裁定 a–e）→ ② 实现 → ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 装配接缝只派生 `AgentRunnerProcessConfig`，`AgentRunnerCLIOptions` 的 `RunArgs` / `Env` / `EnvAllow` 未供给（`cli.go` 仅给 `Version` / `VersionArgs`）⇒ 真实候选以空 argv 启动；enforcement 记录为「校验 + 准入绑定」而未注入 argv；KL-1 / KL-4 未证；运行侧 FrozenSpawn 对账未证实 |
+| 交付物 | ① 方案书（argv 注入面 / 矩阵重立口径 / KL-1 KL-4 处置 / FrozenSpawn 对账结论 / 契约覆盖核查）；② 实现与测试（`internal/console/**` / `internal/adapters/**`）；③ 报告对 `docs/validation/s2-enforcement-assembly{,_EN}.md`；④ 台账 P109 段与完成记录；⑤ 证据包 `docs/validation/evidence/P109-S2-ENFORCEMENT-ASSEMBLY/` |
+| 验收证据 | ① A-pos / A-neg 断言矩阵（真实候选形态）；② `gofmt` / `go build` / `go vet` / `go test ./...` 全绿；③ 三作用域 `--all --skip-base` 全绿 + SELFTEST 820/820 不变；④ 双语六形状全等 + numstat 对称；⑤ 契约覆盖核查结论与 diff 路径集一致；⑥ KL-1 结论如实（空报告可能掩盖 CLI 下级进程 = 已知限制，不虚报） |
+| 边界 | 只做装配（argv 注入 + enforcement 矩阵 + KL-1/KL-4 + FrozenSpawn 对账 + 契约覆盖核查）；真实端到端、S-G8 验证本体、S2 前重评不执行；契约文件仅在停点 1 裁定后按协议先行另列；不动 `tools/gates/**` / `ci.yml` / workflows / `DEV_PLAN`；不新增 ADR（除非停点 1 裁定）；不做 gitee；不 commit/push |
+| 分级 | `[PILOT]` |
+| 探针额度 | 0（若 ① 论证装配必须真实 capability 读数 ⇒ 停点 1 提请裁定，不得自行起探针） |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P109-S2-ENFORCEMENT-ASSEMBLY/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P109-S2-ENFORCEMENT-ASSEMBLY/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档常规 1+2（代码片一律 Codex；不触判据本体 ⇒ 不升深度档）；⑥ = `MAI Code 2 Flash (copilot)` 必做 ≤3；⑤ = V4 Pro 1+1（UI 档 Max）；① = V4 Pro（UI 档 Max）；②③⑧ = Flash 载体；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
+| 起跑条件 | 用户点名（2026-12-03）；四要素留痕；v92 快照闭环 |
+
+完成记录（2026-12-03）：装配 PASS（argv 注入 + enforcement 按侧双向对账（先于 requireProbePermit）+ run 侧 FrozenSpawn 全量对账 + KL-1 如实登记 + KL-4 进程级并发测试 + `--` 终止符语义）；契约覆盖核查判零契约改动；CONTRACTS.md:230 的 run 侧 argv 摘要义务登记为遗留项（承接触发 = 验证片起跑前必须处理，协议先行或并入验证片）；审查链 ① 1 读 DESIGN: DONE、⑤ 2 读（r1 2 Medium → r2 RE-REVIEW: PASS）、⑥ 2 读（r1 4 Medium + 1 Low → r2 INDEPENDENT SCAN: PASS）、⑦ 2 读（r1 1 High + 1 Medium + 1 Info → r2 RE-REVIEW: PASS），无 Medium+ 遗留；R = 0、D = 0；GLM 0（可选不设下限，F-7）、探针 0；三作用域 TOTAL_FAIL=0、SELFTEST 820/820、全量 15 ok / 0 FAIL（⑨ 首跑失败为共用终端遗留 PROOFRAIL_EVIDENCE_DIR 环境变量、清除后全绿，已如实登记）；⑩ 停于暂存（未提交，提交授权请求见报告 §9）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

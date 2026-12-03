@@ -124,6 +124,16 @@ type assemblyKnobs struct {
 	declaredExecutable    string
 	declaredVersion       string
 	runArgs               []string
+	// enforcementArgv selects the enforcement tokens appended to the fixture
+	// argv: "" is the compliant default (both tool flags and both --deny-url
+	// entries), "none" appends nothing and "single-deny-url" appends only one
+	// --deny-url so the network half of the gate can be exercised.
+	enforcementArgv string
+	// envAllow is the declared child-environment allowlist. A nil value means no
+	// allowlist at all, which is the production default: the child inherits the
+	// environment and the frozen spawn key set is derived from that inheritance
+	// (agentRunnerFrozenEnvKeys). A non-nil slice declares the closed set.
+	envAllow []string
 }
 
 type assemblyFixture struct {
@@ -430,7 +440,8 @@ func newAssemblyFixture(t *testing.T, knobs assemblyKnobs) *assemblyFixture {
 				Executable:  knobs.declaredExecutable,
 				Version:     knobs.declaredVersion,
 				VersionArgs: []string{"-version"},
-				RunArgs:     append([]string(nil), knobs.runArgs...),
+				RunArgs:     assemblyRunArgs(knobs),
+				EnvAllow:    assemblyEnvAllow(knobs),
 				Timeout:     30 * time.Second,
 				MaxLogBytes: 1 << 20,
 				VerifyWait:  1500 * time.Millisecond,
@@ -439,6 +450,65 @@ func newAssemblyFixture(t *testing.T, knobs assemblyKnobs) *assemblyFixture {
 			Clock:         func() time.Time { return time.Now().UTC() },
 		},
 	}
+}
+
+// assemblyEnforcementArgvTokens is the enforcement half of the fixture argv. The
+// default is the pair a verified tool/network declaration requires; the other two
+// modes let a test withhold it.
+func assemblyEnforcementArgvTokens(mode string) []string {
+	switch mode {
+	case "none":
+		return nil
+	case "single-deny-url":
+		return []string{"--available-tools", "*", "--deny-tool", "*", "--deny-url", "https://*"}
+	default:
+		return []string{"--available-tools", "*", "--deny-tool", "*", "--deny-url", "https://*", "--deny-url", "http://*"}
+	}
+}
+
+// assemblyPromptSuffix is the single source of the prompt segment every fixture
+// argv carries. It sits inside the option region, because "-p" after "--" is
+// positional data: the child would receive it as a plain argument and the launch
+// would carry no instruction at all. The pinned offline stub accepts -p without
+// applying it (tools/agent-stub/main.go, enforcementSurface), so the same argv is
+// both a valid production declaration and a runnable fixture argv (P109 S2 fix
+// round 3, H2).
+func assemblyPromptSuffix() []string {
+	return []string{"-p", "t027-prompt"}
+}
+
+// assemblyRunArgs builds the declared run argv of a fixture assembly: the caller's
+// stub flags (or the "-mode run" default), the shared prompt segment, and the
+// enforcement flags the verified capability matrix requires.
+//
+// Every token is an option, i.e. all of them stay before any "--" terminator: the
+// argv the assembly reconciles against is the argv the child actually parses, so
+// a flag parked after a terminator would pass the gate while enforcing nothing
+// (P109 S2 fix round 3, H1/H2). Stub behaviour flags (-mode, -sleep, ...) stay
+// first; the enforcement surface follows the prompt.
+func assemblyRunArgs(knobs assemblyKnobs) []string {
+	args := append([]string(nil), knobs.runArgs...)
+	if len(args) == 0 {
+		args = []string{"-mode", "run"}
+	}
+	args = append(args, assemblyPromptSuffix()...)
+	tokens := assemblyEnforcementArgvTokens(knobs.enforcementArgv)
+	if len(tokens) == 0 {
+		return args
+	}
+	return append(args, tokens...)
+}
+
+// assemblyEnvAllow is the declared child-environment allowlist: the caller's
+// declaration, or nil. A nil declaration is handed through as-is so the fixture
+// exercises the production default - no allowlist, inherited environment, frozen
+// key set derived from the inheritance by agentRunnerFrozenEnvKeys - instead of
+// re-deriving the inherited key set here.
+func assemblyEnvAllow(knobs assemblyKnobs) []string {
+	if knobs.envAllow == nil {
+		return nil
+	}
+	return append([]string(nil), knobs.envAllow...)
 }
 
 // newTestProbePermit returns a fresh one-shot probe permit bound to a marker in
@@ -515,6 +585,15 @@ func requireAgentRunnerEventReason(t *testing.T, runRoot, reason string) {
 // TestAgentRunnerAssemblyFullChain is the positive production leg. It runs only
 // where the replay store proves publication durability, because the production
 // dispatcher refuses to publish R anywhere else.
+//
+// Since P109 S2 fix round 3 (H2) this leg runs the fixture argv in its production
+// shape: -p and every enforcement flag sit inside the option region and the
+// pinned stub really parses all of them (tools/agent-stub/main.go,
+// enforcementSurface), so a flag the child could not accept - or one parked after
+// a "--" terminator - would make this chain fail instead of silently passing a
+// gate that enforces nothing. What this leg proves is the argv TRANSPORT and the
+// candidate's parse surface; whether the enforcement is EFFECTIVE against a real
+// CLI is a platform fact measured by the validation slice, not here.
 func TestAgentRunnerAssemblyFullChain(t *testing.T) {
 	if durability := agentRunnerPublicationDurability(t); durability != adapters.PublishDurabilityProven {
 		t.Skipf("SKIP: publication durability is %s on %s, so the production dispatcher refuses before R and the full chain cannot run here. The Windows-native evidence is TestAgentRunnerAssemblyRefusesOnUnprovenDurability; the full chain runs on Ubuntu CI (local Unix).", durability, runtime.GOOS)
@@ -579,7 +658,9 @@ func TestAgentRunnerAssemblyRefusesOnUnprovenDurability(t *testing.T) {
 // reverse leg: a non-compatible capability without an enforcement record is
 // refused by the frozen admission, before any dispatch.
 func TestAgentRunnerAssemblyRefusesOnUncompensatedCapability(t *testing.T) {
-	fixture := newAssemblyFixture(t, assemblyKnobs{capabilityDisposition: "blocked"})
+	// No enforcement flag is declared either: the leg under test is the absent
+	// external enforcement, so the argv must not claim enforcement of its own.
+	fixture := newAssemblyFixture(t, assemblyKnobs{capabilityDisposition: "blocked", enforcementArgv: "none"})
 	_, err := ExecuteAgentRunnerRun(context.Background(), fixture.options)
 	if err == nil {
 		t.Fatal("a non-compatible capability without enforcement must be refused")

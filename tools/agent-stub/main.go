@@ -59,6 +59,20 @@ type options struct {
 	noEvents   bool
 }
 
+// enforcementSurface is the candidate CLI's enforcement flag surface: the flags a
+// real agent CLI receives from its launcher. The stub PARSES them so a fixture
+// argv can prove the argv transport (the flags reach the child and are accepted
+// where they belong), and it deliberately never APPLIES them. Enforcement itself
+// is a platform fact, not a stub semantic: the stub has no tools to withhold and
+// no network to deny, so claiming enforcement here would be a fabricated fact
+// rather than a simulated one (P109 S2 fix round 3, H2).
+type enforcementSurface struct {
+	prompts        []string
+	denyURLs       []string
+	availableTools string
+	denyTool       string
+}
+
 func main() {
 	mode := flag.String("mode", "run", "run|spawn|spawn-exit|spawn-wait|crash|no-usage|ask|hang|fail-fast|mutate-workspace|torn-events|child")
 	sleep := flag.Duration("sleep", time.Minute, "how long the run stays alive before exiting")
@@ -71,6 +85,25 @@ func main() {
 	tornUsage := flag.Bool("torn-usage", false, "write an unparsable usage artifact")
 	noEvents := flag.Bool("no-events", false, "omit the event log")
 	showVersion := flag.Bool("version", false, "print the pinned version and exit")
+	// The enforcement surface is accepted and never applied; see
+	// enforcementSurface. "-p"/"--prompt" are the two prompt spellings, "--deny-url"
+	// is repeatable, and the tool flags take one value each - the same shapes the
+	// real CLI documents, both inline (--flag=value) and separated (--flag value).
+	var surface enforcementSurface
+	flag.Func("p", "prompt (parsed, never applied by the stub)", func(value string) error {
+		surface.prompts = append(surface.prompts, value)
+		return nil
+	})
+	flag.Func("prompt", "prompt (parsed, never applied by the stub)", func(value string) error {
+		surface.prompts = append(surface.prompts, value)
+		return nil
+	})
+	flag.Func("deny-url", "denied URL family (repeatable, parsed, never applied)", func(value string) error {
+		surface.denyURLs = append(surface.denyURLs, value)
+		return nil
+	})
+	flag.StringVar(&surface.availableTools, "available-tools", "", "tool allowlist (parsed, never applied)")
+	flag.StringVar(&surface.denyTool, "deny-tool", "", "denied tool (parsed, never applied)")
 	flag.Parse()
 
 	if *showVersion {

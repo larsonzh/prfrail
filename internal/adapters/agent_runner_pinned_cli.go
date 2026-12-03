@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -41,12 +42,42 @@ var (
 // what the run actually produced.
 const agentRunnerEvidenceDirEnvVar = "PROOFRAIL_EVIDENCE_DIR"
 
+// AgentRunnerEvidenceDirEnvVar is the exported name of the evidence-directory
+// environment variable. The assembly layer freezes the child environment key set
+// of its spawn template (AgentRunnerFrozenSpawn.EnvKeys) and must include this key
+// without duplicating the literal.
+const AgentRunnerEvidenceDirEnvVar = agentRunnerEvidenceDirEnvVar
+
 // agentRunnerLaunchSlotFreshness bounds how long a launch slot is treated as
 // owned without proof. Inside the window a claimed slot may belong to a launch
 // that is still publishing its identity, so it is never taken over; after it, an
 // unexaminable or dead identity mirror proves the owner is gone and the slot may
 // be reused.
 const agentRunnerLaunchSlotFreshness = 10 * time.Second
+
+// AgentRunnerFrozenSpawn is the spawn template the assembly freezes before any
+// launch: the executable, the run argv, the closed set of child environment keys
+// and the stop grace one launch must observe. The zero value means "not frozen"
+// (the compatibility path every caller that does not pin a template keeps): when
+// frozen, StartAgentRunnerProcess compares the effective spawn against it element
+// by element and refuses a mismatch with zero artifacts.
+//
+// EnvKeys is the closed key set, not a value set: the values are resolved at
+// spawn time (inherited environment or the request's own), and only their names
+// are frozen.
+type AgentRunnerFrozenSpawn struct {
+	Executable string
+	Args       []string
+	EnvKeys    []string
+	Grace      time.Duration
+}
+
+// frozen reports whether the template pins anything. A template that pins no
+// executable, no argv and no env key is the zero value and keeps the pre-freeze
+// spawn path byte for byte.
+func (frozen AgentRunnerFrozenSpawn) frozen() bool {
+	return strings.TrimSpace(frozen.Executable) != "" || len(frozen.Args) > 0 || len(frozen.EnvKeys) > 0
+}
 
 // AgentRunnerPinnedCLIConfig pins the offline CLI one launcher may run. A6 runs
 // only the deterministic stub: the launcher refuses a request that names another
@@ -59,6 +90,9 @@ type AgentRunnerPinnedCLIConfig struct {
 	EnvAllow     []string
 	CheckTimeout time.Duration
 	Grace        time.Duration
+	// FrozenSpawn is the assembly-frozen spawn template. The zero value keeps the
+	// compatibility path (no reconciliation).
+	FrozenSpawn AgentRunnerFrozenSpawn
 }
 
 // AgentRunnerPinnedCLILauncher implements chain.AgentRunnerLauncher for the
@@ -132,6 +166,19 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 	grace := launcher.config.Grace
 	if launch.Grace > 0 {
 		grace = launch.Grace
+	}
+	// The effective child environment is snapshotted exactly once, here, and the
+	// same slice feeds both the frozen-template reconciliation and the spawn. Two
+	// reads (one for each) would leave a window in which a key that entered
+	// os.Environ() between them could escape the frozen closed set and still reach
+	// the child, which is exactly what the template exists to prevent.
+	effectiveEnv := launcher.childEnv(launch.Env)
+	// The frozen template is reconciled before anything observable happens: no
+	// version precheck process, no launch slot, no log artifact and no spawn. A
+	// mismatch therefore leaves the run root exactly as it was and the slot free
+	// for the next launch (design section 2.6).
+	if err := launcher.reconcileFrozenSpawn(launch, grace, effectiveEnv); err != nil {
+		return chain.AgentRunnerLaunchResult{}, err
 	}
 	if err := launcher.checkPinnedVersion(ctx); err != nil {
 		return chain.AgentRunnerLaunchResult{}, err
@@ -219,7 +266,9 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		Command: launcher.config.Executable,
 		Args:    append([]string(nil), args...),
 		Dir:     launch.Dir,
-		Env:     append(launcher.childEnv(launch.Env), agentRunnerEvidenceDirEnvVar+"="+evidenceDir),
+		// The same snapshot the reconciliation judged: the child cannot see an env
+		// key the frozen template never declared.
+		Env:     append(append([]string(nil), effectiveEnv...), agentRunnerEvidenceDirEnvVar+"="+evidenceDir),
 		Stdout:  stdout,
 		Stderr:  stderr,
 		OnSpawn: onSpawn,
@@ -897,6 +946,75 @@ func (launcher *AgentRunnerPinnedCLILauncher) checkPinnedVersion(ctx context.Con
 	}
 	if reported := strings.TrimSpace(stdout.String()); reported != launcher.config.Version {
 		return fmt.Errorf("%w: reported %q, pinned %q", ErrAgentRunnerLaunchVersion, reported, launcher.config.Version)
+	}
+	return nil
+}
+
+// reconcileFrozenSpawn compares the effective spawn of one launch against the
+// assembly-frozen template. It is the run-side counterpart of the probe's frozen
+// invocation: the template is built once at assembly time and copied in, so the
+// window between "the assembly decided what to spawn" and "the process exists" no
+// longer has a way to change the executable, the argv, the environment key set or
+// the stop bound without being refused.
+//
+// effectiveEnv is the caller's single childEnv snapshot, taken once immediately
+// before this call and reused verbatim for the spawn. This function must never
+// read the environment itself: a second read would reconcile one view and spawn
+// another, and any key that appeared in between would escape the closed set.
+//
+// The comparison is element by element and fail-closed. A frozen template that
+// leaves Grace zero means "the launcher's own default", which is the same value
+// the spawn then resolves, so a caller that does not tighten the bound does not
+// have to duplicate the launcher's default.
+func (launcher *AgentRunnerPinnedCLILauncher) reconcileFrozenSpawn(launch chain.AgentRunnerLaunchRequest, grace time.Duration, effectiveEnv []string) error {
+	frozen := launcher.config.FrozenSpawn
+	if !frozen.frozen() {
+		return nil
+	}
+	if launcher.config.Executable != frozen.Executable {
+		return fmt.Errorf("%w: frozen spawn mismatch: executable %q, spawning %q", ErrInvalidAgentRunnerLauncher, frozen.Executable, launcher.config.Executable)
+	}
+	args := launch.Args
+	if len(args) == 0 {
+		args = launcher.config.RunArgs
+	}
+	if !slices.Equal(args, frozen.Args) {
+		return fmt.Errorf("%w: frozen spawn mismatch: args %q, spawning %q", ErrInvalidAgentRunnerLauncher, frozen.Args, args)
+	}
+	frozenGrace := frozen.Grace
+	if frozenGrace <= 0 {
+		frozenGrace = launcher.config.Grace
+	}
+	if grace != frozenGrace {
+		return fmt.Errorf("%w: frozen spawn mismatch: grace %s, spawning %s", ErrInvalidAgentRunnerLauncher, frozenGrace, grace)
+	}
+	// The frozen key set is a closed set: every key the child can see must have
+	// been declared when the template was frozen, and the evidence directory the
+	// launcher appends is part of that declaration rather than an exception to it.
+	frozenKeys := make(map[string]struct{}, len(frozen.EnvKeys))
+	for _, key := range frozen.EnvKeys {
+		if name := strings.ToUpper(strings.TrimSpace(key)); name != "" {
+			frozenKeys[name] = struct{}{}
+		}
+	}
+	if _, ok := frozenKeys[strings.ToUpper(agentRunnerEvidenceDirEnvVar)]; !ok {
+		return fmt.Errorf("%w: frozen spawn mismatch: %s is not a frozen env key", ErrInvalidAgentRunnerLauncher, agentRunnerEvidenceDirEnvVar)
+	}
+	for _, entry := range effectiveEnv {
+		name := entry
+		if index := strings.IndexByte(entry, '='); index >= 0 {
+			name = entry[:index]
+		}
+		if strings.TrimSpace(name) == "" {
+			// An entry that starts with '=' names no variable (Windows carries the
+			// per-drive working directories that way), so it is neither declarable
+			// nor an allowlist bypass: it passes through inheritance and is dropped
+			// by any allowlist, exactly like before the template existed.
+			continue
+		}
+		if _, ok := frozenKeys[strings.ToUpper(name)]; !ok {
+			return fmt.Errorf("%w: frozen spawn mismatch: env key %q is not part of the frozen env keys", ErrInvalidAgentRunnerLauncher, name)
+		}
 	}
 	return nil
 }
