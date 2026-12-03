@@ -111,6 +111,7 @@ INDEPENDENT SCAN: PASS
 - G8：证据包自洽 PASS（④ 读数：G8-a / G8-b / G8-c / G8-d 全绿，1 pack 自洽）。
 - 未同步项（已闭合）：⑦ 原文归档件 `04-reviews/07-final-review-r1.md` 的 MANIFEST 与 SHA256SUMS 并入已由 ⑧b 完成，G8-b 复跑自洽 PASS。
 - ⑨ 三作用域 `--all --skip-base`：index / tree / ci 三跑均 `TOTAL_FAIL=0`；`--selftest` 为 `SELFTEST: PASS 820/820`（与起跑基线一致，`tools/gates/**` 零改动）；G7-b 在精确暂存后复跑 PASS（36 artifact row(s) OK）。
+- CI（主提交 `97fdb69`，run `47155521427`）：双腿 success；两腿 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=18`、`TOTAL_FAIL=0`（日志逐条提取）。
 
 ## 10 成本与计量
 

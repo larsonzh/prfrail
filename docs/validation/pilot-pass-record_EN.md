@@ -111,6 +111,7 @@ INDEPENDENT SCAN: PASS
 - G8: the evidence pack is self-consistent PASS (④ reading: G8-a / G8-b / G8-c / G8-d all green, 1 pack self-consistent).
 - Out-of-sync item (closed): folding the ⑦ verbatim archive `04-reviews/07-final-review-r1.md` into MANIFEST and SHA256SUMS was completed at ⑧b, and the G8-b re-run is self-consistent PASS.
 - ⑨ three scopes `--all --skip-base`: index / tree / ci all report `TOTAL_FAIL=0`; `--selftest` reports `SELFTEST: PASS 820/820` (same as the kickoff baseline, `tools/gates/**` unchanged); G7-b re-ran PASS after precise staging (36 artifact row(s) OK).
+- CI (main commit `97fdb69`, run `47155521427`): both legs success; both legs report `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=18` and `TOTAL_FAIL=0` (extracted line by line from the logs).
 
 ## 10 Cost and metering
 

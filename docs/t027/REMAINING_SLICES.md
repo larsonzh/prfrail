@@ -2913,7 +2913,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ⑤ = `DeepSeek V4 Pro (deepseek)` 1+1（UI 档 Max）；① = 同款 1 读；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤2；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规 S 档 1+1；②③⑧ = Flash 载体；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
 | 起跑条件 | 用户点名（2026-12-03）；四要素留痕；v93 快照闭环 |
 
-完成记录（2026-12-03）：四落点 + ADR-051 落地（准则 v1.94；`docs/DELIVERY_DIRECTIVE.md:39`、`:142`、`:1114`、`:1139`，`docs/ADR_REGISTER.md:62`）；审查链 ① 1 读 `DESIGN: DONE`、③ `DOCS: DONE`、⑤ `PRE-REVIEW: PASS`（F-1 至 F-3 均 Low）、⑥ `INDEPENDENT SCAN: PASS`、⑦ `FINAL REVIEW: PASS`（High/Medium/Low = 0/0/0）；R = 0、D = 0、探针 0、GLM 0；三作用域 `--all --skip-base` 均 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`（不变）；报告对 `docs/validation/pilot-pass-record{,_EN}.md`；证据包 10 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；⑩ 停于暂存（未提交，授权请求见报告 §9 与 ⑩ 回执）；提交与 CI 读数由授权后的回填提交补入（§11.2）。
+完成记录（2026-12-03）：四落点 + ADR-051 落地（准则 v1.94；`docs/DELIVERY_DIRECTIVE.md:39`、`:142`、`:1114`、`:1139`，`docs/ADR_REGISTER.md:62`）；审查链 ① 1 读 `DESIGN: DONE`、③ `DOCS: DONE`、⑤ `PRE-REVIEW: PASS`（F-1 至 F-3 均 Low）、⑥ `INDEPENDENT SCAN: PASS`、⑦ `FINAL REVIEW: PASS`（High/Medium/Low = 0/0/0）；R = 0、D = 0、探针 0、GLM 0；三作用域 `--all --skip-base` 均 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`（不变）；报告对 `docs/validation/pilot-pass-record{,_EN}.md`；证据包 10 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；⑩ 停于暂存（未提交，授权请求见报告 §9 与 ⑩ 回执）；主提交 `97fdb69`，CI run `47155521427` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=18`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
 ## 已知缺陷（后续切片前处理）
 
