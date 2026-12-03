@@ -112,6 +112,7 @@
 - `SELFTEST`: `PASS 820/820` (this slice does not change `tools/gates/**`).
 - Bilingual six shapes (report pair): 186 lines / 29 bold / 45 pipes / 54 blanks / 362 backticks, with identical per-line heading-level sequences and zero per-line structure-tuple mismatches.
 - numstat symmetry: the directive pair `3/1` vs `3/1`, the ledger pair `23/0` vs `23/0`, the ADR pair `2/0` vs `2/0`, and the report pair `186/0` vs `186/0`, all four equal.
+- Commit and CI: the main commit is `42709cb`; CI run `47021167354` is `success` on both legs (both leg logs measured `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=15`, `TOTAL_FAIL=0`); per §11.2 the CI of this backfill commit itself is observation-only.
 
 ## 9 Staging and commit authorization request
 

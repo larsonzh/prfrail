@@ -2844,12 +2844,12 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 起跑条件 | 用户点名（2026-12-02）；四要素留痕；v90 快照闭环 |
 完成记录（2026-12-02）：实现 PASS（写入点落地；A-pos 红转绿；A-neg1 / A-neg2 通过；消费侧与 harness 零改动）；契约覆盖核查判定不须动 `CONTRACTS`；⑤ `PRE-REVIEW: PASS WITH FIXES`（1 Low，r2 `RE-REVIEW: PASS`）→ ⑥ `INDEPENDENT SCAN: PASS` → ⑦ `FINAL REVIEW: PASS`；本地与 VM Linux 腿 build / vet / test 全绿；门禁三作用域 tree / index / ci 均 `TOTAL_FAIL=0`；`SELFTEST: PASS 820/820`；试点指标读数如实归档（自捕获率 1/2）；R = 3（①/②/③ 主控承接）、D = 0；⑩ 裁定（2026-12-02）：试点测量无效、不计入试点评估（OB-37 登记、不得作先例）；A 实现成果保留并按实现片提交；试点顺延第 33 次留待下一片步骤 0 登记（OB-156）。CI：主提交 `aa41791` 的 run `46753997658` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=25`、`TOTAL_FAIL=0`）；回填提交按 §11.2 仅观察。
 
-### P108 — `S2-ENFORCEMENT-HOOKUP`（S2 enforcement 接入 · 装配与验证准备）· 🔄 执行中
+### P108 — `S2-ENFORCEMENT-HOOKUP`（S2 enforcement 接入 · 装配与验证准备）· ✅ 闭环
 
 | 字段 | 内容 |
 |---|---|
 | 标识 | `S2-ENFORCEMENT-HOOKUP`（台账编号 = P108；来源 = v91 快照 §六「下一裁定项 S2 enforcement 排期」+ v91 附段 A「试点顺延第 33 次登记义务」+ 用户 2026-12-02 裁定「同意启动 S2（范围 a）」） |
-| 状态 | 🔄 执行中（2026-12-02 步骤 0 完成；停点 1 于 2026-12-03 裁定 a–e 整批采纳并立 ADR-049；审查链进行至 ⑥） |
+| 状态 | ✅ 闭环（2026-12-03；停点 1 于当日裁定 a–e 整批采纳并立 ADR-049；主提交 `42709cb`，CI run `47021167354` 双腿 success；ADR-049 与 ADR-050 已立项） |
 | 目标 | 范围 a：① 真实候选装配准备（准入路径 / 约束映射 / P107 报告装配位置确认）；② S-G8 验证准备清单（harness 设计 + 环境清单 + 验收口径，只设计不执行）；③ S2 路线图细化（装配片 → 验证片 → S2 前重评片次序）；真实端到端装配与验证本体留后续子片；步骤 0 登记 OB-156（顺延第 33 次，履行附段 A 义务） |
 | 依赖 | v91 快照闭环；P106 前置验证（六项结论）；P107 A 实施（真实路径三态写入方就绪）；ADR-044（Sandbox 接口已提前 S1）/ ADR-045（R-3 域）/ ADR-047（COMPENSATED）；用户 S2 启动裁定；无其它前置 |
 | 规模 | M |
@@ -2865,7 +2865,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P108-S2-ENFORCEMENT-HOOKUP/`（⑧c 前只增不删） |
 | 额度口径披露 | ⑦ = `GPT-5.3-Codex (copilot)` M 档 1+2（不触判据本体 ⇒ 常规档）；⑥ = `MAI Code 2 Flash (copilot)` ≤2（§7.2 三条件成立可经 ⑦ 确认跳过并声明）；⑤ = V4 Pro 1+1（UI 档 Max）；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮；credits 由 operator 侧计量 |
 | 起跑条件 | 用户点名（2026-12-02）；四要素留痕；v91 快照闭环 |
-完成记录（2026-12-03）：三件产出完成（只设计不执行；真实候选调用 0 / 探针 0）；ADR-049（S2 启动裁定）与 ADR-050（⑤ 单点收窄读的额度例外，含编排失误登记）已立项；审查链 ⑤ 两读 `PASS WITH FIXES` 后单点收窄读 `PASS`、⑥ `FINDINGS` → `PASS`、⑦ `PASS WITH FIXES` → `RE-REVIEW: PASS`，无 Medium+ 遗留；R = 0、D = 0（⑤ 额度越界单列，不折入）；准则 v1.93；三作用域 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`；报告对 `docs/validation/s2-enforcement-hookup{,_EN}.md`；证据包 7 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；提交与 CI 事实待授权后在报告 §8 记录。
+完成记录（2026-12-03）：三件产出完成（只设计不执行；真实候选调用 0 / 探针 0）；ADR-049（S2 启动裁定）与 ADR-050（⑤ 单点收窄读的额度例外，含编排失误登记）已立项；审查链 ⑤ 两读 `PASS WITH FIXES` 后单点收窄读 `PASS`、⑥ `FINDINGS` → `PASS`、⑦ `PASS WITH FIXES` → `RE-REVIEW: PASS`，无 Medium+ 遗留；R = 0、D = 0（⑤ 额度越界单列，不折入）；准则 v1.93；三作用域 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`；报告对 `docs/validation/s2-enforcement-hookup{,_EN}.md`；证据包 7 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；提交与 CI：主提交 `42709cb`，CI run `47021167354` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=15`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
 ## 已知缺陷（后续切片前处理）
 
