@@ -104,6 +104,7 @@
 - Boundary assertion: the staged path set contains zero occurrences of `docs/CONTRACTS*`, `schemas/` and `testdata/contracts/`.
 - **⑨ first-run failure event (registered as it happened)**: on the first full `go test ./...` run of ⑨, `internal/adapters` reported 37 failures (`never published …/stub.pid` plus temp-directory cleanup); the source = the stub run evidence of ② fix round 3 left the environment variable `PROOFRAIL_EVIDENCE_DIR` (its directory already deleted) behind in a shared terminal, and the test subprocesses inherited it and wrote pid reports to a dead path; **an environment problem, not a code defect** — after clearing the variable the full re-run reported 15 ok / 0 FAIL. Note: an evidence approach that hands the environment to test subprocesses must not leave state variables behind in a shared terminal; later evidence runs must run in a subshell or after restoring the environment.
 - ④ mid-state note: before the evidence pack was complete the tree scope once reported one G8-a finding (not a pack member), and it turned green once the pack landed; this is not a criteria defect.
+- **Commit and CI (main commit)**: the main commit `97ebc52`; CI run `47087628802` is green on both legs (`Go ubuntu-latest` 2m47s / `Go windows-latest` 1m58s); both legs' `Gates` step logs show `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=21` and `TOTAL_FAIL=0`; the Ubuntu leg `Test` reports 15 ok and the `Race` leg is ok; the §11.2 backfill is in section 14.
 
 ## 9 Staging and commit authorization request
 
@@ -196,3 +197,11 @@ INDEPENDENT SCAN: PASS
 ```
 
 > Note: the fence transcribes the round-2 conclusion of ⑥ in order and keeps the original `## Section A` through `## Section E` structure; G7-f requires the note outside the fence, so it follows the fence.
+
+## 14 Commit and CI (§11.2 backfill)
+
+- The main commit `97ebc52` (`feat: assemble the real-candidate run argv and enforcement reconciliation for S2 (P109)`, 21 paths, +2850/-5) was pushed to `origin/main` (SSH, not gitee).
+- CI run `47087628802` is green on both legs: `Go ubuntu-latest` 2m47s, `Go windows-latest` 1m58s; both legs' `Gates` step reports `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=21` and `TOTAL_FAIL=0` (extracted from the logs).
+- Ratification note (a): the scope expansion of `tools/agent-stub/main.go` (the test-tool parsing surface driven by ⑦ H2) is ratified by the user after the fact and must not serve as a precedent; the registration in report section 2 is not deleted or altered.
+- Tier note (b): the orchestrator tier High → Max (the user switched it manually before ⑤; after the switch the orchestrator turns actually ran at the session tier Max), which is an operator environment setting, not counted as D, and must not serve as a precedent.
+- This section was added by the docs-only commit after the double-green CI (§11.2); that backfill commit's own CI run is observation-only.

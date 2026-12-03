@@ -104,6 +104,7 @@
 - 边界断言：暂存路径集中 `docs/CONTRACTS*`、`schemas/`、`testdata/contracts/` 零出现。
 - **⑨ 首跑失败事件（如实登记）**：⑨ 全量 `go test ./...` 首跑时 `internal/adapters` 出现 37 条失败（`never published …/stub.pid` 与临时目录清理）；来源 = ② 修复轮 3 的 stub 运行实证在共用终端遗留环境变量 `PROOFRAIL_EVIDENCE_DIR`（目录已删除），测试子进程继承该变量后将 pid 报告写到失效路径；**环境问题、非代码缺陷**——清除该变量后全量复跑 15 ok / 0 FAIL。注记：测试子进程继承环境的实证方式不得在共用终端遗留状态变量，后续实证须在子 shell 或复原环境后执行。
 - ④ 中态说明：证据包未成型时 tree 作用域曾报 1 条 G8-a（not a pack member），证据包落成后转绿；不构成判据缺陷。
+- **提交与 CI（主提交）**：主提交 `97ebc52`；CI run `47087628802` 双腿 success（`Go ubuntu-latest` 2m47s / `Go windows-latest` 1m58s）；两腿 `Gates` 步日志实测 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=21`、`TOTAL_FAIL=0`；Ubuntu 腿 `Test` 15 ok 与 `Race` 腿 ok；§11.2 回填见第 14 节。
 
 ## 9 暂存与提交授权请求
 
@@ -196,3 +197,11 @@ INDEPENDENT SCAN: PASS
 ```
 
 > 注记：围栏为 ⑥ 第 2 轮结论的按序转录，`## Section A` 至 `## Section E` 五段标题沿用原结构；G7-f 要求注记在围栏外，故本条紧随围栏之后。
+
+## 14 提交与 CI（§11.2 回填）
+
+- 主提交 `97ebc52`（`feat: assemble the real-candidate run argv and enforcement reconciliation for S2 (P109)`，21 路径，+2850/-5）已推 `origin/main`（SSH，未推 gitee）。
+- CI run `47087628802` 双腿 success：`Go ubuntu-latest` 2m47s、`Go windows-latest` 1m58s；两腿 `Gates` 步 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=21`、`TOTAL_FAIL=0`（日志逐条提取）。
+- 追认注记（a）：`tools/agent-stub/main.go` 的范围扩展（⑦ H2 驱动的测试工具解析面）由用户事后追认、不得作先例；报告 §2 的登记不删改。
+- 档位注记（b）：主控档位 High → Max（用户于 ⑤ 前手工切换，切换后主控回合实际按会话档 Max 执行），系 operator 环境设定、不记 D、不得作先例。
+- 本节由 CI 双绿后的 docs-only 提交补入（§11.2）；该回填提交自身的 CI run 只作观察记录。
