@@ -2891,6 +2891,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-03）：装配 PASS（argv 注入 + enforcement 按侧双向对账（先于 requireProbePermit）+ run 侧 FrozenSpawn 全量对账 + KL-1 如实登记 + KL-4 进程级并发测试 + `--` 终止符语义）；契约覆盖核查判零契约改动；CONTRACTS.md:230 的 run 侧 argv 摘要义务登记为遗留项（承接触发 = 验证片起跑前必须处理，协议先行或并入验证片）；审查链 ① 1 读 DESIGN: DONE、⑤ 2 读（r1 2 Medium → r2 RE-REVIEW: PASS）、⑥ 2 读（r1 4 Medium + 1 Low → r2 INDEPENDENT SCAN: PASS）、⑦ 2 读（r1 1 High + 1 Medium + 1 Info → r2 RE-REVIEW: PASS），无 Medium+ 遗留；R = 0、D = 0；GLM 0（可选不设下限，F-7）、探针 0；三作用域 TOTAL_FAIL=0、SELFTEST 820/820、全量 15 ok / 0 FAIL（⑨ 首跑失败为共用终端遗留 PROOFRAIL_EVIDENCE_DIR 环境变量、清除后全绿，已如实登记）；⑩ 停于暂存（未提交，提交授权请求见报告 §9）。CI：主提交 `97ebc52`，run `47087628802` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=21`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
+### P110 — `PILOT-PASS-RECORD`（P109 试点通过准则落盘 · 治理记录 · docs-only）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `PILOT-PASS-RECORD`（台账编号 = P110；来源 = v93 快照 §二 的试点判定 + 附段 A 销项 + 用户 2026-12-03 点名） |
+| 状态 | ✅ 完成（2026-12-03；停点 1 当日裁定 a–e 整批采纳；R = 0、D = 0） |
+| 目标 | ① §12.4 的 OB-14 处置列追加记录注记（DR-FIX 复评转记录项）；② §12.2 双轨① 落地记录句；③ §0.2 注记（试点已通过）；④ 新增 ADR-051（决策记录）；⑤ 准则升 v1.94 与 §0.3 变更日志行 |
+| 依赖 | v93 快照闭环；P109 报告对 §10 与 §14；ADR-049 / ADR-050 体例；用户 2026-12-03 的试点通过裁定 |
+| 规模 | S（治理记录，docs-only） |
+| 步骤 | 0 → ① 方案书 → 停点 1（用户裁定 a–e）→ ② 落稿 → ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 准则仍停留 v1.93：§12.4 的 OB-14 处置列未记「转记录项」、§12.2 无双轨① 落地句、§0.2 的自我验证声明未登记解锁、ADR-051 未立 |
+| 交付物 | ① 方案书；② 准则 v1.94（四落点）；③ ADR-051；④ 台账 P110 段与完成记录；⑤ 报告对 `docs/validation/pilot-pass-record{,_EN}.md`；⑥ 证据包 `docs/validation/evidence/P110-PILOT-PASS-RECORD/` |
+| 验收证据 | ① 三作用域 `--all --skip-base` 全绿 + SELFTEST 820/820 不变；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 变更集与 `artifacts` 围栏一致 |
+| 边界 | 只做试点通过记录的准则落盘与 ADR-051；不改判据本体、不改 §12.1 指标表、不动契约与门表、不新增 OB / DR；不 commit/push；不做 gitee；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P110-PILOT-PASS-RECORD/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P110-PILOT-PASS-RECORD/`（⑧c 前只增不删） |
+| 额度口径披露 | ⑤ = `DeepSeek V4 Pro (deepseek)` 1+1（UI 档 Max）；① = 同款 1 读；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤2；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规 S 档 1+1；②③⑧ = Flash 载体；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
+| 起跑条件 | 用户点名（2026-12-03）；四要素留痕；v93 快照闭环 |
+
+完成记录（2026-12-03）：四落点 + ADR-051 落地（准则 v1.94；`docs/DELIVERY_DIRECTIVE.md:39`、`:142`、`:1114`、`:1139`，`docs/ADR_REGISTER.md:62`）；审查链 ① 1 读 `DESIGN: DONE`、③ `DOCS: DONE`、⑤ `PRE-REVIEW: PASS`（F-1 至 F-3 均 Low）、⑥ `INDEPENDENT SCAN: PASS`、⑦ `FINAL REVIEW: PASS`（High/Medium/Low = 0/0/0）；R = 0、D = 0、探针 0、GLM 0；三作用域 `--all --skip-base` 均 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`（不变）；报告对 `docs/validation/pilot-pass-record{,_EN}.md`；证据包 10 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；⑩ 停于暂存（未提交，授权请求见报告 §9 与 ⑩ 回执）；提交与 CI 读数由授权后的回填提交补入（§11.2）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

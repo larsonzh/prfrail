@@ -2878,6 +2878,30 @@ Completion record (2026-12-03): all three deliverables done (design only, not ex
 
 Completion record (2026-12-03): assembly PASS (argv injection + enforcement reconciled in both directions per side (before `requireProbePermit`) + full run-side FrozenSpawn reconciliation + KL-1 registered as it stands + KL-4 process-level concurrency tests + the `--` terminator semantics); the contract coverage check finds zero contract change; the run-side argv-summary duty at `CONTRACTS.md:230` is registered as a residual item (carrying trigger = must be handled before the validation slice starts, protocol first or folded into the validation slice); the review chain ran ① one read `DESIGN: DONE`, ⑤ two reads (r1 2 Medium → r2 `RE-REVIEW: PASS`), ⑥ two reads (r1 4 Medium + 1 Low → r2 `INDEPENDENT SCAN: PASS`), ⑦ two reads (r1 1 High + 1 Medium + 1 Info → r2 `RE-REVIEW: PASS`), with no Medium+ left open; R = 0, D = 0; GLM 0 (optional, no floor, F-7), probe 0; all three scopes `TOTAL_FAIL=0`, `SELFTEST 820/820`, and the full test run reported 15 ok / 0 FAIL (the ⑨ first-run failure came from a shared-terminal leftover `PROOFRAIL_EVIDENCE_DIR` environment variable and turned fully green after clearing it, registered as it happened); ⑩ stops at staging (no commit; the commit authorization request is in report section 9). CI: the main commit `97ebc52`, run `47087628802` green on both legs (both legs `SELFTEST: PASS 820/820`, `changed=21`, `TOTAL_FAIL=0`); this section was added by the docs-only commit after the double-green CI (§11.2).
 
+### P110 — `PILOT-PASS-RECORD` (landing the P109 pilot pass into the directive · governance record · docs-only) · ✅ Complete
+
+| Field | Content |
+|---|---|
+| Identifier | `PILOT-PASS-RECORD` (ledger number = P110; source = v93 snapshot section 2 pilot ruling + appendix A discharge item + user naming on 2026-12-03) |
+| Status | ✅ Complete (2026-12-03; stop 1 ruled the same day with a–e adopted in full; R = 0, D = 0) |
+| Goal | (1) Append the record note to the OB-14 disposition cell in §12.4 (the DR-FIX re-assessment turns into a record item); (2) land the dual-track ① record sentence in §12.2; (3) add the §0.2 note (the pilot has passed); (4) add ADR-051 (a decision record); (5) raise the directive to v1.94 with a §0.3 change-log row |
+| Dependencies | The v93 snapshot is closed; P109 report sections 10 and 14; the ADR-049 / ADR-050 style; the user pilot-pass ruling of 2026-12-03 |
+| Size | S (governance record, docs-only) |
+| Steps | 0 → 1 design note → stop 1 (user ruling on a–e) → 2 landing → 3 checks → 4 → 5 → 6 mandatory → 7 → 8a → 9 → 8b → 8c → 10 (stage only, no commit) |
+| Current gaps | The directive still sits at v1.93: the OB-14 disposition cell in §12.4 carries no record note, §12.2 has no dual-track ① landing sentence, the §0.2 self-verification statement is not unlocked on record, and ADR-051 does not exist |
+| Deliverables | (1) The design note; (2) directive v1.94 with the four landing points; (3) ADR-051; (4) the P110 ledger section and completion record; (5) the report pair `docs/validation/pilot-pass-record{,_EN}.md`; (6) the evidence pack `docs/validation/evidence/P110-PILOT-PASS-RECORD/` |
+| Acceptance evidence | (1) All three scopes with `--all --skip-base` green plus SELFTEST 820/820 unchanged; (2) six-shape equality on the mirror pairs plus numstat symmetry; (3) the G4b new-character pre-check; (4) the change set matches the `artifacts` fence |
+| Boundary | Only the governance landing of the pilot pass plus ADR-051; the criteria bodies, the §12.1 metric table, the contracts and the gate tables stay untouched; no new OB / DR; no commit/push; no gitee; never extra rounds |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P110-PILOT-PASS-RECORD/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at kickoff) |
+| Temp-file location | `tmp/P110-PILOT-PASS-RECORD/` (append-only before 8c) |
+| Budget disclosure | 5 = `DeepSeek V4 Pro (deepseek)` 1+1 (Max in the operator UI); 1 = the same model, one read; 6 = `independent-reviewer` + `MAI Code 2 Flash (copilot)` mandatory <=2; 7 = `independent-reviewer` + `GPT-5.3-Codex (copilot)` regular tier S 1+1; 2/3/8 = Flash carriers; GLM optional with no floor; no blind review; control = Flash High; budget control = tier × hard round caps, never extra rounds |
+| Start condition | Named by the user (2026-12-03); four elements on record; the v93 snapshot closed |
+
+Completion record (2026-12-03): the four landing points and ADR-051 landed (directive v1.94; `docs/DELIVERY_DIRECTIVE.md:39`, `:142`, `:1114`, `:1139`, `docs/ADR_REGISTER.md:62`); the review chain ran ① one read `DESIGN: DONE`, ③ `DOCS: DONE`, ⑤ `PRE-REVIEW: PASS` (F-1 to F-3 all Low), ⑥ `INDEPENDENT SCAN: PASS`, ⑦ `FINAL REVIEW: PASS` (High/Medium/Low = 0/0/0); R = 0, D = 0, probe 0, GLM 0; all three scopes with `--all --skip-base` report `TOTAL_FAIL=0` and `SELFTEST: PASS 820/820` (unchanged); the report pair is `docs/validation/pilot-pass-record{,_EN}.md`; the evidence pack has 10 items including `MANIFEST.md` and `SHA256SUMS.txt`; ⑩ stops at staging (no commit; the authorization request is in report section 9 and the ⑩ receipt); commit and CI readings are added by the backfill commit after authorization (§11.2).
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.
