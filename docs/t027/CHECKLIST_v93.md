@@ -41,7 +41,7 @@
 
 ## §二 P109 事实包
 
-- **切片 / 规模**：`S2-ENFORCEMENT-ASSEMBLY`（S2 enforcement 真实候选装配 · 行为变更实现）/ **M**；分级 **[PILOT]**（试点候选）；主控 `DeepSeek V4.1 Flash` High（档位系 operator 环境设定 High→Max，见报告 §14）；停点 1 于 2026-12-03 整批采纳 a–e（含 e 两点专项：GLM 可选不设下限 F-7 / 主控 ②→⑩ 授权切 Pro）。
+- **切片 / 规模**：`S2-ENFORCEMENT-ASSEMBLY`（S2 enforcement 真实候选装配 · 行为变更实现）/ **M**；分级 **[PILOT]**（试点候选）；主控 `DeepSeek V4.1 Flash` High 起跑、②→⑩ 切 `DeepSeek V4 Pro` High（V4 Pro 档位系 operator 环境设定 High→Max，见报告 §14）；停点 1 于 2026-12-03 整批采纳 a–e（含 e 两点专项：GLM 可选不设下限 F-7 / 主控 ②→⑩ 授权切 Pro）。
 - **目标**：① 真实候选 argv 注入（`--agent-run-args` 填 `RunArgs`）；② enforcement 矩阵按真实候选 capability 重立为「事实声明 ↔ argv 执法」装配期按侧双向对账（先于 `requireProbePermit`）；③ run 侧 FrozenSpawn 全量对账（单次 env 快照）；④ KL-1 如实登记、KL-4 进程级并发测试；⑤ 契约覆盖核查（零契约改动）。真实端到端与 S-G8 验证本体留验证片。
 - **结论**：**`CLOSED`**（行为变更实现）。审查链 ① 1 读 `DESIGN: DONE`、⑤ 2 读（r1 `PASS WITH FIXES` 2 Medium → r2 `RE-REVIEW: PASS`）、⑥ 2 读（r1 `FINDINGS` 4 Medium + 1 Low → r2 `INDEPENDENT SCAN: PASS`）、⑦ 2 读（r1 `FINDINGS` 1 High + 1 Medium + 1 Info → r2 `RE-REVIEW: PASS`），无 Medium+ 遗留；R = 0、D = 0（①②③ 全程派单指定载体）；GLM 0、探针 0。
 - **试点判定（用户 2026-12-03 裁定，双轨① 成立）**：§12.1 五项指标逐项达标（自捕获率 8/8 ≥ 3/4、返工 ③1/④0 ≤2、⑦ 无效轮次 0、主控兜底 R=0 ≤3、用户发现遗漏 0）⇒ 本准则视为通过试点；DR-FIX 复评转为记录项、§12.2 回退路径不触发、试点顺延第 33 次序列终结。
