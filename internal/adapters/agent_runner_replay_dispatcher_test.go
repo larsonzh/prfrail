@@ -23,6 +23,12 @@ type recordingLaunchStub struct {
 	launchID  string
 	processID string
 	startedAt time.Time
+	// Additive argv report the stub hands back, so a test can prove the identity
+	// record copies whatever the launcher reported. The fields are pointers so a
+	// test can also report only part of the summary (a launcher contract breach).
+	spawnArgvDigest     *string
+	spawnArgvTokenCount *int
+	spawnArgvBytes      *int
 }
 
 func (stub *recordingLaunchStub) StartAgentRunnerProcess(_ context.Context, launch chain.AgentRunnerLaunchRequest) (chain.AgentRunnerLaunchResult, error) {
@@ -45,7 +51,24 @@ func (stub *recordingLaunchStub) StartAgentRunnerProcess(_ context.Context, laun
 	if stub.launchID != "" {
 		launchID = stub.launchID
 	}
-	return chain.AgentRunnerLaunchResult{LaunchID: launchID, ProcessID: processID, StartedAt: startedAt}, nil
+	return chain.AgentRunnerLaunchResult{
+		LaunchID:            launchID,
+		ProcessID:           processID,
+		StartedAt:           startedAt,
+		SpawnArgvDigest:     stub.spawnArgvDigest,
+		SpawnArgvTokenCount: stub.spawnArgvTokenCount,
+		SpawnArgvBytes:      stub.spawnArgvBytes,
+	}, nil
+}
+
+// spawnArgvStringPtr and spawnArgvIntPtr build the presence-carrying report
+// fields the stub hands back, so a test can set exactly the fields it means to.
+func spawnArgvStringPtr(value string) *string {
+	return &value
+}
+
+func spawnArgvIntPtr(value int) *int {
+	return &value
 }
 
 func (stub *recordingLaunchStub) callCount() int {
@@ -106,6 +129,120 @@ func TestAgentRunnerReplayDispatcherFirstDispatchPublishesReceiptsAndLaunches(t 
 	if err != nil || state != AgentRunnerReplayStateDispatchedUnknown {
 		t.Fatalf("expected dispatched-unknown state, got state=%v err=%v", state, err)
 	}
+}
+
+func TestAgentRunnerReplayDispatcherRecordsArgvSummaries(t *testing.T) {
+	dispatcher, _, launcher, request := replayDispatcherFixture(t)
+	process := AgentRunnerProcessConfig{Command: "agent-stub", Args: []string{"--mode", "edit", "workspace/one"}}
+	dispatcher.Process = process
+	launcher.spawnArgvDigest = spawnArgvStringPtr(queueHashFive)
+	launcher.spawnArgvTokenCount = spawnArgvIntPtr(7)
+	launcher.spawnArgvBytes = spawnArgvIntPtr(99)
+
+	if _, err := dispatcher.DispatchAgentRunner(context.Background(), request); err != nil {
+		t.Fatalf("expected the dispatch to succeed, got %v", err)
+	}
+
+	receipt, found, err := dispatcher.Store.LaunchReceipt("request-one")
+	if err != nil || !found {
+		t.Fatalf("expected launch receipt: found=%v err=%v", found, err)
+	}
+	wantDigest, wantTokens, wantBytes := independentArgvSummary(t, process.Command, process.Args)
+	if argvDigestText(receipt.Receipt.RequestArgvDigest) != wantDigest ||
+		argvCountValue(receipt.Receipt.RequestArgvTokenCount) != wantTokens ||
+		argvCountValue(receipt.Receipt.RequestArgvBytes) != wantBytes {
+		t.Fatalf("request argv summary = %s/%d/%d, want %s/%d/%d",
+			argvDigestText(receipt.Receipt.RequestArgvDigest), argvCountValue(receipt.Receipt.RequestArgvTokenCount), argvCountValue(receipt.Receipt.RequestArgvBytes),
+			wantDigest, wantTokens, wantBytes)
+	}
+	if receipt.Receipt.RequestArgvDigest == nil || receipt.Receipt.RequestArgvTokenCount == nil || receipt.Receipt.RequestArgvBytes == nil {
+		t.Fatalf("a specified request argv must be recorded as a complete triple, got %+v", receipt.Receipt)
+	}
+	if err := ValidateAgentRunnerLaunchReceiptRecord(receipt); err != nil {
+		t.Fatalf("the published receipt must validate: %v", err)
+	}
+
+	identity, found, err := dispatcher.Store.LaunchIdentity("launch-request-one")
+	if err != nil || !found {
+		t.Fatalf("expected launch identity: found=%v err=%v", found, err)
+	}
+	if argvDigestText(identity.Identity.SpawnArgvDigest) != queueHashFive ||
+		argvCountValue(identity.Identity.SpawnArgvTokenCount) != 7 ||
+		argvCountValue(identity.Identity.SpawnArgvBytes) != 99 {
+		t.Fatalf("identity must copy the launcher argv report: %+v", identity.Identity)
+	}
+	if identity.Identity.SpawnArgvDigest == nil || identity.Identity.SpawnArgvTokenCount == nil || identity.Identity.SpawnArgvBytes == nil {
+		t.Fatalf("a reported spawn argv must be recorded as a complete triple, got %+v", identity.Identity)
+	}
+	if err := ValidateAgentRunnerLaunchIdentityRecord(identity); err != nil {
+		t.Fatalf("the published identity must validate: %v", err)
+	}
+}
+
+// TestAgentRunnerReplayDispatcherOmitsRequestArgvWhenNoneSpecified pins the H1
+// rule: an unspecified Process.Args means the launcher falls back to its own run
+// args, so the intent must record NO request argv at all rather than a digest of
+// an empty argv. The spawn summary still comes from the launcher report.
+func TestAgentRunnerReplayDispatcherOmitsRequestArgvWhenNoneSpecified(t *testing.T) {
+	dispatcher, _, launcher, request := replayDispatcherFixture(t)
+	// The command is pinned while the args are left empty: the launcher decides
+	// the effective argv, so the request never asked for one.
+	dispatcher.Process = AgentRunnerProcessConfig{Command: "agent-stub"}
+	launcher.spawnArgvDigest = spawnArgvStringPtr(queueHashFive)
+	launcher.spawnArgvTokenCount = spawnArgvIntPtr(0)
+	launcher.spawnArgvBytes = spawnArgvIntPtr(0)
+
+	if _, err := dispatcher.DispatchAgentRunner(context.Background(), request); err != nil {
+		t.Fatalf("expected the dispatch to succeed, got %v", err)
+	}
+
+	receipt, found, err := dispatcher.Store.LaunchReceipt("request-one")
+	if err != nil || !found {
+		t.Fatalf("expected launch receipt: found=%v err=%v", found, err)
+	}
+	if receipt.Receipt.RequestArgvDigest != nil ||
+		receipt.Receipt.RequestArgvTokenCount != nil ||
+		receipt.Receipt.RequestArgvBytes != nil {
+		t.Fatalf("an unspecified request argv must leave the whole triple absent, got %+v", receipt.Receipt)
+	}
+	if err := ValidateAgentRunnerLaunchReceiptRecord(receipt); err != nil {
+		t.Fatalf("a receipt without a request argv must validate: %v", err)
+	}
+	for _, key := range []string{"requestArgvDigest", "requestArgvTokenCount", "requestArgvBytes"} {
+		if strings.Contains(string(launchWire(t, receipt)), key) {
+			t.Fatalf("an unspecified request argv must not serialize %q", key)
+		}
+	}
+
+	identity, found, err := dispatcher.Store.LaunchIdentity("launch-request-one")
+	if err != nil || !found {
+		t.Fatalf("expected launch identity: found=%v err=%v", found, err)
+	}
+	if argvDigestText(identity.Identity.SpawnArgvDigest) != queueHashFive {
+		t.Fatalf("the spawn summary must still come from the launcher report: %+v", identity.Identity)
+	}
+}
+
+// TestAgentRunnerReplayDispatcherRefusesPartialSpawnArgvReport pins the
+// fail-closed half of the presence rule: a launcher that reports only part of
+// the spawn argv summary (here a token count without a digest) broke the report
+// contract. The dispatcher copies the partial triple as-is, the identity record
+// constructor refuses it, and the unproven spawn goes through the existing
+// reclaim path - it must never be published as an identity missing the digest.
+func TestAgentRunnerReplayDispatcherRefusesPartialSpawnArgvReport(t *testing.T) {
+	dispatcher, launcher, request := reclaimingDispatcherFixture(t)
+	dispatcher.Process = AgentRunnerProcessConfig{Command: "agent-stub", Args: []string{"--mode", "edit"}}
+	launcher.spawnArgvTokenCount = spawnArgvIntPtr(2)
+
+	_, err := dispatcher.DispatchAgentRunner(context.Background(), request)
+	if !errors.Is(err, ErrAgentRunnerLaunchIdentityUnproven) {
+		t.Fatalf("a partial spawn argv report must fail closed as an unproven identity, got %v", err)
+	}
+	if !errors.Is(err, ErrInvalidAgentRunnerLaunchIdentity) || !strings.Contains(err.Error(), "incomplete argv summary") {
+		t.Fatalf("expected the incomplete-summary cause to be preserved, got %v", err)
+	}
+	assertReclaimOnce(t, dispatcher, launcher, request)
+	assertNoIdentityPublished(t, dispatcher)
 }
 
 func TestAgentRunnerReplayDispatcherBlocksWithoutClaiming(t *testing.T) {

@@ -107,6 +107,31 @@ func (dispatcher *AgentRunnerReplayDispatcher) reclaimUnprovenLaunch(ctx context
 	}
 }
 
+// copyAgentRunnerSpawnArgvSummary copies the spawn argv summary a launcher
+// reported into presence-carrying fields, one field at a time. The pointer form
+// is what lets the identity record tell "not reported" apart from "reported with
+// zero counts": a launcher that reported none of the three fields (a pre-summary
+// or non-production launcher) leaves all three absent, while a partial report is
+// copied as-is and then refused by the identity validation, because a launcher
+// that reports only part of the summary broke the report contract - that is a
+// fail-closed case, not a field to complete or drop. The values are copied, not
+// aliased, so a launcher cannot change the record after it returns.
+func copyAgentRunnerSpawnArgvSummary(result chain.AgentRunnerLaunchResult) (digest *string, tokenCount *int, byteCount *int) {
+	if result.SpawnArgvDigest != nil {
+		value := *result.SpawnArgvDigest
+		digest = &value
+	}
+	if result.SpawnArgvTokenCount != nil {
+		value := *result.SpawnArgvTokenCount
+		tokenCount = &value
+	}
+	if result.SpawnArgvBytes != nil {
+		value := *result.SpawnArgvBytes
+		byteCount = &value
+	}
+	return digest, tokenCount, byteCount
+}
+
 // DispatchAgentRunner performs the first-dispatch path for one step request.
 // Replays never relaunch: R-only states, existing launch intents, and terminal
 // states all block with errors.Is-identifiable outcomes, and the dispatcher
@@ -199,18 +224,39 @@ func (dispatcher *AgentRunnerReplayDispatcher) DispatchAgentRunner(ctx context.C
 	if now.IsZero() {
 		return chain.StepResult{}, fmt.Errorf("%w: evaluation clock returned zero time", ErrAgentRunnerLaunchReconfirmation)
 	}
+	// The request argv summary is derived before anything durable is published, so a
+	// derivation failure publishes no launch intent at all. It is recorded only when
+	// the request explicitly carries an argv: an empty Process.Args makes the
+	// launcher fall back to config.RunArgs, so recording a digest of an empty argv
+	// would claim "the request asked for no arguments" when the request simply did
+	// not specify any (CONTRACTS.md:251).
+	var (
+		requestArgvDigest     *string
+		requestArgvTokenCount *int
+		requestArgvBytes      *int
+	)
+	if len(dispatcher.Process.Args) > 0 {
+		summaryDigest, summaryTokens, summaryBytes, summaryErr := newAgentRunnerLaunchArgvSummary(dispatcher.Process.Command, dispatcher.Process.Args)
+		if summaryErr != nil {
+			return chain.StepResult{}, summaryErr
+		}
+		requestArgvDigest, requestArgvTokenCount, requestArgvBytes = &summaryDigest, &summaryTokens, &summaryBytes
+	}
 	receipt, err := NewAgentRunnerLaunchReceiptRecord(AgentRunnerLaunchReceipt{
-		LaunchID:          launchID,
-		RequestID:         body.RequestID,
-		RequestHash:       dispatcher.RequestRecord.RecordHash,
-		RunID:             body.RunID,
-		TaskID:            body.TaskID,
-		StepID:            body.StepID,
-		Attempt:           body.Attempt,
-		AdapterID:         body.AdapterID,
-		ReconfirmedAt:     now.Format(time.RFC3339),
-		AuthorizationHash: body.AuthorizationHash,
-		BudgetHash:        body.BudgetHash,
+		LaunchID:              launchID,
+		RequestID:             body.RequestID,
+		RequestHash:           dispatcher.RequestRecord.RecordHash,
+		RunID:                 body.RunID,
+		TaskID:                body.TaskID,
+		StepID:                body.StepID,
+		Attempt:               body.Attempt,
+		AdapterID:             body.AdapterID,
+		ReconfirmedAt:         now.Format(time.RFC3339),
+		AuthorizationHash:     body.AuthorizationHash,
+		BudgetHash:            body.BudgetHash,
+		RequestArgvDigest:     requestArgvDigest,
+		RequestArgvTokenCount: requestArgvTokenCount,
+		RequestArgvBytes:      requestArgvBytes,
 	})
 	if err != nil {
 		return chain.StepResult{}, err
@@ -243,12 +289,23 @@ func (dispatcher *AgentRunnerReplayDispatcher) DispatchAgentRunner(ctx context.C
 		return chain.StepResult{}, dispatcher.reclaimUnprovenLaunch(ctx, launchID,
 			fmt.Errorf("%w: launcher returned launchId %s, want %s", ErrAgentRunnerLaunchIdentityUnproven, result.LaunchID, launchID))
 	}
+	// The spawn summary is copied from what the launcher reported, never derived
+	// here. Presence is per field: a launcher that reported nothing leaves the
+	// whole triple absent (a pre-summary or non-production launcher), while a
+	// partial report is copied as-is so the identity record validation refuses it
+	// as unproven through the existing reclaim path. Inferring the missing fields
+	// would claim evidence the launcher never gave, and dropping the reported ones
+	// would silently lose it.
+	spawnArgvDigest, spawnArgvTokenCount, spawnArgvBytes := copyAgentRunnerSpawnArgvSummary(result)
 	identity, err := NewAgentRunnerLaunchIdentityRecord(AgentRunnerLaunchIdentity{
-		LaunchID:         launchID,
-		RequestID:        body.RequestID,
-		IntentRecordHash: receipt.RecordHash,
-		ProcessID:        result.ProcessID,
-		StartedAt:        result.StartedAt.UTC().Format(time.RFC3339),
+		LaunchID:            launchID,
+		RequestID:           body.RequestID,
+		IntentRecordHash:    receipt.RecordHash,
+		ProcessID:           result.ProcessID,
+		StartedAt:           result.StartedAt.UTC().Format(time.RFC3339),
+		SpawnArgvDigest:     spawnArgvDigest,
+		SpawnArgvTokenCount: spawnArgvTokenCount,
+		SpawnArgvBytes:      spawnArgvBytes,
 	})
 	if err != nil {
 		return chain.StepResult{}, dispatcher.reclaimUnprovenLaunch(ctx, launchID,

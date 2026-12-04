@@ -19,6 +19,10 @@ import (
 // agentRunnerPinnedCLITestVersion is the version the re-exec helper reports.
 const agentRunnerPinnedCLITestVersion = "agent-stub-0.1.0-test"
 
+// agentRunnerPinnedCLIVersionOutputSentinel is the text the version-echo helper
+// prints. It must never reach an error: the reported version is process output.
+const agentRunnerPinnedCLIVersionOutputSentinel = "SECRET-SENTINEL-VERSION-OUTPUT"
+
 // TestAgentRunnerPinnedCLIHelper is the deterministic pinned CLI used by the
 // launcher tests. It only acts when re-executed with "--" plus a mode, so a normal
 // test run simply returns.
@@ -36,6 +40,11 @@ func TestAgentRunnerPinnedCLIHelper(t *testing.T) {
 	switch os.Args[separator+1] {
 	case "version":
 		fmt.Fprintln(os.Stdout, agentRunnerPinnedCLITestVersion)
+		os.Exit(0)
+	case "version-echo":
+		// A precheck whose reported version is attacker-controlled text: the launcher
+		// may only classify it, never echo it.
+		fmt.Fprintln(os.Stdout, agentRunnerPinnedCLIVersionOutputSentinel)
 		os.Exit(0)
 	case "version-slow":
 		// A precheck that takes long enough to observe that no launch slot is held
@@ -542,6 +551,276 @@ func TestAgentRunnerPinnedCLILauncherHoldsNoSlotDuringThePrecheck(t *testing.T) 
 		}
 	case err := <-failed:
 		t.Fatalf("the slow precheck must still launch: %v", err)
+	}
+}
+
+// TestAgentRunnerPinnedCLIVersionPrecheckNeverEchoesArguments pins the redaction
+// of the version precheck: neither a resolution failure (whose errno text names
+// the executable) nor a mismatched version output (arbitrary process text) may
+// reach the error, while the stable classification stays recognisable.
+func TestAgentRunnerPinnedCLIVersionPrecheckNeverEchoesArguments(t *testing.T) {
+	const executableSentinel = "SECRET-SENTINEL-PINNED-EXECUTABLE"
+	unresolvable, err := NewAgentRunnerPinnedCLILauncher(AgentRunnerPinnedCLIConfig{
+		Executable:   executableSentinel,
+		Version:      "agent-stub-0.1.0",
+		CheckTimeout: 5 * time.Second,
+		Grace:        500 * time.Millisecond,
+	}, replayStoreForRunRoot(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = unresolvable.checkPinnedVersion(context.Background())
+	if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+		t.Fatalf("an unresolvable executable must be a version precheck refusal, got %v", err)
+	}
+	if strings.Contains(err.Error(), executableSentinel) {
+		t.Fatalf("the precheck echoed the executable: %v", err)
+	}
+
+	config := agentRunnerPinnedCLIConfig("")
+	config.VersionArgs = append(append([]string{}, "-test.run=^TestAgentRunnerPinnedCLIHelper$", "--"), "version-echo")
+	echoing, err := NewAgentRunnerPinnedCLILauncher(config, replayStoreForRunRoot(t, t.TempDir()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = echoing.checkPinnedVersion(context.Background())
+	if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+		t.Fatalf("an unexpected reported version must be a version precheck refusal, got %v", err)
+	}
+	if strings.Contains(err.Error(), agentRunnerPinnedCLIVersionOutputSentinel) {
+		t.Fatalf("the precheck echoed the reported version: %v", err)
+	}
+	if !strings.Contains(err.Error(), "unexpected version") {
+		t.Fatalf("the refusal must keep its stable classification, got %v", err)
+	}
+}
+
+// TestAgentRunnerPinnedCLIVersionPrecheckFailureIsNeutral pins the neutral
+// classification of a failed version precheck (P111 S2 N-02). Whether the
+// precheck never started or started without proof of completion cannot be
+// decided from the outcome alone, so the refusal must not assert either fact,
+// while the stable ErrAgentRunnerLaunchVersion class stays recoverable and no
+// part of the underlying error may be echoed.
+//
+// A real "started but its completion is unproven" precheck cannot be constructed
+// portably - it needs a child that survives the stop bound on every platform - so
+// the classification is exercised on the single classifier itself. The
+// integration half (an unresolvable executable) stays in
+// TestAgentRunnerPinnedCLIVersionPrecheckNeverEchoesArguments.
+func TestAgentRunnerPinnedCLIVersionPrecheckFailureIsNeutral(t *testing.T) {
+	const executableSentinel = "SECRET-SENTINEL-PRECHECK-EXECUTABLE"
+	const want = "the version precheck did not complete"
+	const startClaim = "cannot be resolved or started"
+	const startedClaim = "started but its completion is unproven"
+	cases := []struct {
+		name string
+		err  error
+	}{
+		{
+			name: "unproven termination alone",
+			err:  guard.ErrTerminationUncertain,
+		},
+		{
+			name: "unproven termination joined with a spawn ownership failure",
+			err:  errors.Join(guard.ErrSpawnOwnership, guard.ErrTerminationUncertain),
+		},
+		{
+			name: "unproven termination wrapped by a stop path",
+			err:  fmt.Errorf("stop: %w", guard.ErrTerminationUncertain),
+		},
+		{
+			name: "spawn ownership failure without unproven termination",
+			err:  fmt.Errorf("%w: resume managed process", guard.ErrSpawnOwnership),
+		},
+		{
+			name: "resolution failure names the executable",
+			err:  &os.PathError{Op: "fork/exec", Path: executableSentinel, Err: os.ErrNotExist},
+		},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			err := agentRunnerPinnedVersionPrecheckFailure(guard.ProcessResult{}, testCase.err)
+			if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+				t.Fatalf("every precheck failure must keep the stable class, got %v", err)
+			}
+			if !strings.Contains(err.Error(), want) {
+				t.Fatalf("the refusal must report %q, got %q", want, err.Error())
+			}
+			for _, claim := range []string{startClaim, startedClaim} {
+				if strings.Contains(err.Error(), claim) {
+					t.Fatalf("the refusal must not assert %q, got %q", claim, err.Error())
+				}
+			}
+			if strings.Contains(err.Error(), executableSentinel) {
+				t.Fatalf("the refusal echoed the executable: %v", err)
+			}
+		})
+	}
+}
+
+// TestAgentRunnerPinnedCLIVersionPrecheckFailureClassification pins the process
+// result half of the single classification point (P111 S2 N-02 residual).
+// guard.RunManaged reports Started: true for a precheck that spawned and then
+// failed to prove its completion - the bounded stop after the precheck context
+// expired, or a natural exit whose process tree had to be stopped - and those
+// outcomes must stay neutral too: neither "cannot be resolved or started" nor
+// "started but its completion is unproven" is provable from the outcome alone.
+func TestAgentRunnerPinnedCLIVersionPrecheckFailureClassification(t *testing.T) {
+	const executableSentinel = "SECRET-SENTINEL-PRECHECK-PATH"
+	const want = "the version precheck did not complete"
+	const startClaim = "cannot be resolved or started"
+	const startedClaim = "started but its completion is unproven"
+	cases := []struct {
+		name    string
+		err     error
+		started bool
+	}{
+		{name: "plain failure that never started", err: errors.New("x"), started: false},
+		{name: "started, then the precheck deadline expired", err: context.DeadlineExceeded, started: true},
+		{name: "started, then the stopped process tree remained", err: guard.ErrProcessTreeRemained, started: true},
+		{name: "unproven termination sentinel without a started flag", err: guard.ErrTerminationUncertain, started: false},
+		{name: "spawn ownership failure without a started flag", err: guard.ErrSpawnOwnership, started: false},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			err := agentRunnerPinnedVersionPrecheckFailure(guard.ProcessResult{Started: testCase.started, ExitCode: -1}, testCase.err)
+			if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+				t.Fatalf("every precheck failure must keep the stable class, got %v", err)
+			}
+			if !strings.Contains(err.Error(), want) {
+				t.Fatalf("the refusal must report %q, got %q", want, err.Error())
+			}
+			for _, claim := range []string{startClaim, startedClaim} {
+				if strings.Contains(err.Error(), claim) {
+					t.Fatalf("the refusal must not assert %q, got %q", claim, err.Error())
+				}
+			}
+			if strings.Contains(err.Error(), executableSentinel) {
+				t.Fatalf("the refusal echoed the executable: %v", err)
+			}
+		})
+	}
+
+	// The failure path must stay redaction-safe even when the OS error itself
+	// names the executable and the search path.
+	err := agentRunnerPinnedVersionPrecheckFailure(guard.ProcessResult{Started: false}, &os.PathError{Op: "fork/exec", Path: executableSentinel, Err: os.ErrNotExist})
+	if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+		t.Fatalf("an unresolvable executable must keep the stable class, got %v", err)
+	}
+	if !strings.Contains(err.Error(), want) {
+		t.Fatalf("an unresolvable executable must keep the neutral phrase, got %v", err)
+	}
+	if strings.Contains(err.Error(), executableSentinel) {
+		t.Fatalf("the refusal echoed the executable: %v", err)
+	}
+}
+
+// TestAgentRunnerPinnedCLIVersionPrecheckFailureNamesNoExecutable pins the
+// addendum of P111 S2 N-02: the neutral precheck failure text carries neither the
+// executable path nor its file name, whatever shape the underlying error has.
+func TestAgentRunnerPinnedCLIVersionPrecheckFailureNamesNoExecutable(t *testing.T) {
+	const executableSentinel = "SECRET-SENTINEL-PINNED-EXECUTABLE-NAME"
+	executablePath := filepath.Join("some", "private", "dir", executableSentinel)
+	privateWorkspace := filepath.Join("some", "private", "workspace")
+	cases := []struct {
+		name string
+		err  error
+	}{
+		{name: "exec lookup failure", err: &exec.Error{Name: executablePath, Err: exec.ErrNotFound}},
+		{name: "working-directory change failure", err: &os.PathError{Op: "chdir", Path: privateWorkspace, Err: os.ErrNotExist}},
+		{name: "wrapped spawn failure", err: fmt.Errorf("start managed process: %w", &os.PathError{Op: "fork/exec", Path: executablePath, Err: os.ErrPermission})},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			err := agentRunnerPinnedVersionPrecheckFailure(guard.ProcessResult{ExitCode: -1}, testCase.err)
+			if !errors.Is(err, ErrAgentRunnerLaunchVersion) {
+				t.Fatalf("the failure must keep the stable class, got %v", err)
+			}
+			for _, forbidden := range []string{executablePath, executableSentinel, filepath.Base(executableSentinel), privateWorkspace} {
+				if strings.Contains(err.Error(), forbidden) {
+					t.Fatalf("the refusal echoed %q: %q", forbidden, err.Error())
+				}
+			}
+		})
+	}
+}
+
+// TestRedactedLaunchFailureKeepsTheOriginalChain pins the wrapper behind N-03: the
+// text is a fixed classification that never echoes the wrapped error, while the
+// chain stays intact for errors.Is and errors.As.
+func TestRedactedLaunchFailureKeepsTheOriginalChain(t *testing.T) {
+	const executableSentinel = "SECRET-SENTINEL-EXECUTABLE"
+	underlying := &os.PathError{Op: "start", Path: filepath.Join("some", "private", "dir", executableSentinel), Err: os.ErrNotExist}
+	wrapped := redactedLaunchFailure{err: underlying}
+	const want = "the pinned executable could not be started"
+	if got := wrapped.Error(); got != want {
+		t.Fatalf("the redacted failure must report %q, got %q", want, got)
+	}
+	if strings.Contains(wrapped.Error(), executableSentinel) {
+		t.Fatalf("the redacted failure echoed the executable: %v", wrapped)
+	}
+	if !errors.Is(wrapped, os.ErrNotExist) {
+		t.Fatalf("wrapping must keep errors.Is(os.ErrNotExist), got %v", wrapped)
+	}
+	if !errors.Is(wrapped, underlying) {
+		t.Fatalf("wrapping must keep errors.Is on the original error, got %v", wrapped)
+	}
+	var pathErr *os.PathError
+	if !errors.As(wrapped, &pathErr) {
+		t.Fatalf("wrapping must keep errors.As(*os.PathError), got %v", wrapped)
+	}
+	if pathErr.Path != underlying.Path {
+		t.Fatalf("errors.As must return the original path error, got %q", pathErr.Path)
+	}
+}
+
+// TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted pins the integration half
+// of N-03: a spawn that fails after a passing version precheck must report only
+// the fixed classification - never the launch directory or the executable - while
+// the guard error chain stays recoverable through the wrapper.
+func TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted(t *testing.T) {
+	runRoot := t.TempDir()
+	missingWorkspace := filepath.Join(t.TempDir(), "SECRET-SENTINEL-MISSING-WORKSPACE")
+	launcher, store := newAgentRunnerPinnedCLILauncher(t, runRoot)
+	if _, err := launcher.StartAgentRunnerProcess(context.Background(), agentRunnerPinnedCLIRequest(missingWorkspace)); err == nil {
+		t.Fatal("a spawn into a missing working directory must fail")
+	} else {
+		const want = "the pinned executable could not be started"
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("the spawn failure must report %q, got %q", want, err.Error())
+		}
+		for name, secret := range map[string]string{
+			"launch directory": missingWorkspace,
+			"executable":       os.Args[0],
+		} {
+			if strings.Contains(err.Error(), secret) {
+				t.Fatalf("the spawn failure echoed the %s: %v", name, err)
+			}
+		}
+		underlying := errors.Unwrap(err)
+		if underlying == nil {
+			t.Fatalf("the redacted failure must keep the original error: %v", err)
+		}
+		// The underlying error is platform-specific, so the wrapper is judged by
+		// preserving whatever the unwrapped error reports.
+		if errors.Is(err, os.ErrNotExist) != errors.Is(underlying, os.ErrNotExist) {
+			t.Fatalf("wrapping changed errors.Is(os.ErrNotExist): wrapped=%v unwrapped=%v", err, underlying)
+		}
+		var pathErr *os.PathError
+		if errors.As(err, &pathErr) {
+			if pathErr.Path != missingWorkspace {
+				t.Fatalf("errors.As must return the original path error, got %q", pathErr.Path)
+			}
+		}
+		t.Logf("guard start error chain: %v (errors.Is(os.ErrNotExist)=%v)", underlying, errors.Is(underlying, os.ErrNotExist))
+	}
+	if launcher.registry.len() != 0 {
+		t.Fatal("a failed spawn must not leave a registered handle")
+	}
+	// The evidence directory is prepared before the spawn, so its presence proves
+	// the failure came from the spawn itself, not from an earlier refusal.
+	if _, statErr := os.Stat(filepath.Join(store.root, agentRunnerReplayEvidenceDirectoryName, "request-one")); statErr != nil {
+		t.Fatalf("the evidence directory must exist once the spawn was attempted: %v", statErr)
 	}
 }
 
@@ -1058,6 +1337,74 @@ func TestAgentRunnerPinnedCLIChildEnvAllowlist(t *testing.T) {
 	if inherited := launcher.childEnv(nil); len(inherited) == 0 {
 		t.Fatal("an empty request environment falls back to the inherited one")
 	}
+}
+
+func TestAgentRunnerPinnedCLILauncherReportsSpawnArgvSummary(t *testing.T) {
+	helper := []string{"-test.run=^TestAgentRunnerPinnedCLIHelper$", "--"}
+	// The config run args and the per-launch args name different helper modes, so
+	// the reported summary tells which one was actually spawned.
+	configWithRunArgs := func(t *testing.T) AgentRunnerPinnedCLIConfig {
+		t.Helper()
+		config := agentRunnerPinnedCLIConfig("")
+		config.RunArgs = append(append([]string{}, helper...), "exit-no-usage")
+		return config
+	}
+
+	t.Run("launch args win", func(t *testing.T) {
+		runRoot := t.TempDir()
+		workspace := t.TempDir()
+		store := replayStoreForRunRoot(t, runRoot)
+		config := configWithRunArgs(t)
+		launcher, err := NewAgentRunnerPinnedCLILauncher(config, store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request := agentRunnerPinnedCLIRequest(workspace)
+		request.Args = append(append([]string{}, helper...), "run")
+		result, err := launcher.StartAgentRunnerProcess(context.Background(), request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = launcher.StopAgentRunnerProcess(context.Background(), result.LaunchID) })
+		wantDigest, wantTokens, wantBytes := independentArgvSummary(t, config.Executable, request.Args)
+		if result.SpawnArgvDigest == nil || result.SpawnArgvTokenCount == nil || result.SpawnArgvBytes == nil {
+			t.Fatalf("the production launcher must report the complete spawn argv triple: %+v", result)
+		}
+		if argvDigestText(result.SpawnArgvDigest) != wantDigest ||
+			argvCountValue(result.SpawnArgvTokenCount) != wantTokens ||
+			argvCountValue(result.SpawnArgvBytes) != wantBytes {
+			t.Fatalf("spawn argv summary = %s/%d/%d, want %s/%d/%d",
+				argvDigestText(result.SpawnArgvDigest), argvCountValue(result.SpawnArgvTokenCount), argvCountValue(result.SpawnArgvBytes),
+				wantDigest, wantTokens, wantBytes)
+		}
+	})
+
+	t.Run("config run args fall back", func(t *testing.T) {
+		runRoot := t.TempDir()
+		workspace := t.TempDir()
+		store := replayStoreForRunRoot(t, runRoot)
+		config := configWithRunArgs(t)
+		launcher, err := NewAgentRunnerPinnedCLILauncher(config, store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := launcher.StartAgentRunnerProcess(context.Background(), agentRunnerPinnedCLIRequest(workspace))
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _, _ = launcher.StopAgentRunnerProcess(context.Background(), result.LaunchID) })
+		wantDigest, wantTokens, wantBytes := independentArgvSummary(t, config.Executable, config.RunArgs)
+		if result.SpawnArgvDigest == nil || result.SpawnArgvTokenCount == nil || result.SpawnArgvBytes == nil {
+			t.Fatalf("the fallback path must also report the complete spawn argv triple: %+v", result)
+		}
+		if argvDigestText(result.SpawnArgvDigest) != wantDigest ||
+			argvCountValue(result.SpawnArgvTokenCount) != wantTokens ||
+			argvCountValue(result.SpawnArgvBytes) != wantBytes {
+			t.Fatalf("fallback spawn argv summary = %s/%d/%d, want %s/%d/%d",
+				argvDigestText(result.SpawnArgvDigest), argvCountValue(result.SpawnArgvTokenCount), argvCountValue(result.SpawnArgvBytes),
+				wantDigest, wantTokens, wantBytes)
+		}
+	})
 }
 
 func TestAgentRunnerPinnedCLILauncherStopWithoutIdentityFailsClosed(t *testing.T) {

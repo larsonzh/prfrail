@@ -360,3 +360,90 @@ func TestAgentRunnerPinnedCLIConcurrentStartLeavesNoLoserArtifacts(t *testing.T)
 		t.Fatalf("retire the winning launch: %v", err)
 	}
 }
+
+// TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheArgv is the P111 F-1
+// leg: the frozen argv mismatch is wrapped into a step error and reaches the run
+// log, so the refusal may name the mismatch and the redacted summaries but never
+// an argv token. The stable prefix and the summary shape stay asserted so the
+// redaction cannot be reached by deleting the diagnosis.
+func TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheArgv(t *testing.T) {
+	runRoot := t.TempDir()
+	store := replayStoreForRunRoot(t, runRoot)
+	launcher, err := NewAgentRunnerPinnedCLILauncher(frozenSpawnConfig(nil), store)
+	if err != nil {
+		t.Fatalf("the frozen template itself is well formed: %v", err)
+	}
+	request := agentRunnerPinnedCLIRequest(t.TempDir())
+	request.Args = []string{"--spawn-mode", agentRunnerLaunchArgvSentinelToken}
+
+	_, err = launcher.StartAgentRunnerProcess(context.Background(), request)
+	if !errors.Is(err, ErrInvalidAgentRunnerLauncher) {
+		t.Fatalf("an argv mismatch must be refused by the launcher, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "frozen spawn mismatch") {
+		t.Fatalf("the refusal must keep naming the frozen mismatch, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "args digest") || !strings.Contains(err.Error(), "tokens") || !strings.Contains(err.Error(), "bytes") {
+		t.Fatalf("the refusal must report both redacted summaries with their counts, got %v", err)
+	}
+	if strings.Contains(err.Error(), agentRunnerLaunchArgvSentinelToken) {
+		t.Fatalf("the refusal must never carry an argv token: %v", err)
+	}
+}
+
+// TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheExecutable pins the
+// executable half: the executable is the first argv element, so the disagreement
+// is reported as two digests rather than as two paths.
+func TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheExecutable(t *testing.T) {
+	runRoot := t.TempDir()
+	store := replayStoreForRunRoot(t, runRoot)
+	config := frozenSpawnConfig(nil)
+	config.FrozenSpawn.Executable = filepath.Join(t.TempDir(), "SECRET-SENTINEL-EXECUTABLE")
+	launcher, err := NewAgentRunnerPinnedCLILauncher(config, store)
+	if err != nil {
+		t.Fatalf("the frozen template itself is well formed: %v", err)
+	}
+
+	_, err = launcher.StartAgentRunnerProcess(context.Background(), agentRunnerPinnedCLIRequest(t.TempDir()))
+	if !errors.Is(err, ErrInvalidAgentRunnerLauncher) {
+		t.Fatalf("an executable mismatch must be refused by the launcher, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "frozen spawn mismatch") || !strings.Contains(err.Error(), "executable digest") {
+		t.Fatalf("the refusal must keep naming the executable mismatch by digest, got %v", err)
+	}
+	if strings.Contains(err.Error(), "SECRET-SENTINEL-EXECUTABLE") {
+		t.Fatalf("the refusal must never carry the frozen executable path: %v", err)
+	}
+	if strings.Contains(err.Error(), config.Executable) {
+		t.Fatalf("the refusal must never carry the spawning executable path: %v", err)
+	}
+}
+
+// TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheEnvValue pins the
+// environment half: an undeclared key is named by key (it is not a secret), and
+// its value never appears in the refusal.
+func TestAgentRunnerPinnedCLIFrozenSpawnMismatchNeverPrintsTheEnvValue(t *testing.T) {
+	const (
+		key           = "PROOFRAIL_UNFROZEN_SENTINEL"
+		valueSentinel = "SECRET-SENTINEL-ENV-VALUE"
+	)
+	runRoot := t.TempDir()
+	store := replayStoreForRunRoot(t, runRoot)
+	launcher, err := NewAgentRunnerPinnedCLILauncher(frozenSpawnConfig(nil), store)
+	if err != nil {
+		t.Fatalf("the frozen template itself is well formed: %v", err)
+	}
+	request := agentRunnerPinnedCLIRequest(t.TempDir())
+	request.Env = []string{key + "=" + valueSentinel}
+
+	_, err = launcher.StartAgentRunnerProcess(context.Background(), request)
+	if !errors.Is(err, ErrInvalidAgentRunnerLauncher) {
+		t.Fatalf("an undeclared env key must be refused by the launcher, got %v", err)
+	}
+	if !strings.Contains(err.Error(), "env key") || !strings.Contains(err.Error(), key) {
+		t.Fatalf("the refusal must name the undeclared key by name, got %v", err)
+	}
+	if strings.Contains(err.Error(), valueSentinel) {
+		t.Fatalf("the refusal must never carry an env value: %v", err)
+	}
+}

@@ -519,6 +519,54 @@ func TestP109S2CLIRefusesUnusableRunArgsTokens(t *testing.T) {
 	}
 }
 
+// TestP109S2CLINeverEchoesRefusedRunArgsTokens pins the diagnostic redaction: the
+// flag package echoes a refused value verbatim, so neither the text output nor the
+// --json error field may carry the token, while the stable classification and the
+// flag name stay diagnosable.
+func TestP109S2CLINeverEchoesRefusedRunArgsTokens(t *testing.T) {
+	cli := newTestCLI(t.TempDir())
+	chainPath := p51WriteChainConfig(t, p51SingleTaskChain()...)
+	const sentinel = "SECRET-SENTINEL-ARGV-TOKEN"
+	cases := []struct {
+		name    string
+		tokens  []string
+		wantMsg string
+	}{
+		{
+			name:    "control character",
+			tokens:  []string{"--agent-run-args", sentinel + "\ntail", "--agent-run-args", "-p", "--agent-run-args", "prompt"},
+			wantMsg: "control character",
+		},
+		{
+			name:    "over-long token",
+			tokens:  []string{"--agent-run-args", sentinel + strings.Repeat("a", adapters.AgentRunnerRunArgsMaxTokenBytes)},
+			wantMsg: "exceeds",
+		},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			for _, jsonMode := range []bool{false, true} {
+				extra := testCase.tokens
+				if jsonMode {
+					// --json must precede the failing flag: the parse aborts at the
+					// refusal, so a later --json would never be applied.
+					extra = append([]string{"--json"}, testCase.tokens...)
+				}
+				code, stdout, stderr := runCLI(t, cli, p51RunArgs(chainPath, extra...)...)
+				if code != exitUsage {
+					t.Fatalf("jsonMode=%v: an unusable declaration must be a usage error, code=%d stdout=%s stderr=%s", jsonMode, code, stdout, stderr)
+				}
+				if !strings.Contains(stdout+stderr, testCase.wantMsg) {
+					t.Fatalf("jsonMode=%v: the refusal must keep %q, stdout=%q stderr=%q", jsonMode, testCase.wantMsg, stdout, stderr)
+				}
+				if strings.Contains(stdout, sentinel) || strings.Contains(stderr, sentinel) {
+					t.Fatalf("jsonMode=%v: the refusal echoed the argv token, stdout=%q stderr=%q", jsonMode, stdout, stderr)
+				}
+			}
+		})
+	}
+}
+
 // TestP109S2CLICollectsTheNewFlags pins that the two repeatable flags reach the
 // declaration: on a supervised definition they are AgentRunner inputs, so the
 // mutual exclusion must refuse before anything is read.

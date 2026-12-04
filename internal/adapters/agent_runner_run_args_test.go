@@ -220,3 +220,29 @@ func TestAgentRunnerRunArgsTerminatorEndsTheOptionScan(t *testing.T) {
 		t.Fatalf("an argv with positional data after -- must validate: %v", err)
 	}
 }
+
+// TestAgentRunnerRunArgsRefusalsNeverEchoValues pins the redaction rule of the
+// refusal text (H2): a denied URL, a tool name and a prompt value are all tokens
+// that may carry a secret or an entire instruction, so the refusal must name the
+// flag, the token index and the defect class and never repeat the value.
+func TestAgentRunnerRunArgsRefusalsNeverEchoValues(t *testing.T) {
+	const sentinel = "SECRET-SENTINEL-RUN-ARG"
+	cases := map[string][]string{
+		"deny-url separated": {"-p", "prompt", "--deny-url", sentinel},
+		"deny-url inline":    {"-p", "prompt", "--deny-url=" + sentinel},
+		"available-tools":    {"-p", "prompt", "--available-tools", sentinel},
+		"deny-tool inline":   {"-p", "prompt", "--deny-tool=" + sentinel},
+		"prompt value":       {"-p", "--" + sentinel},
+	}
+	for name, args := range cases {
+		t.Run(name, func(t *testing.T) {
+			err := ValidateAgentRunnerRunArgs(args)
+			if !errors.Is(err, ErrInvalidAgentRunnerRunArgs) {
+				t.Fatalf("a sentinel-bearing argv must be refused, got %v", err)
+			}
+			if strings.Contains(err.Error(), sentinel) {
+				t.Fatalf("the refusal must not echo the offending value: %v", err)
+			}
+		})
+	}
+}

@@ -153,17 +153,20 @@ func AgentRunnerRunEnforcementFlags(args []string) (AgentRunnerRunEnforcementUsa
 			case AgentRunnerDenyURLHTTP:
 				usage.HTTPDenied = true
 			default:
-				return usage, fmt.Errorf("%w: %s value %q is outside its class (%s or %s)", ErrInvalidAgentRunnerRunArgs, name, value, AgentRunnerDenyURLHTTPS, AgentRunnerDenyURLHTTP)
+				// The offending value is never printed: a denied URL is exactly the kind
+				// of token that must not end up in a log line. The flag name, the token
+				// index and the closed class are enough to reproduce the refusal.
+				return usage, fmt.Errorf("%w: %s at token %d is outside its class (%s or %s)", ErrInvalidAgentRunnerRunArgs, name, index, AgentRunnerDenyURLHTTPS, AgentRunnerDenyURLHTTP)
 			}
 			usage.DenyURLs++
 		case agentRunnerAvailableToolsFlag:
 			if !agentRunnerToolValueToken(value) {
-				return usage, fmt.Errorf("%w: %s value %q is outside its class", ErrInvalidAgentRunnerRunArgs, name, value)
+				return usage, fmt.Errorf("%w: %s at token %d is outside its class", ErrInvalidAgentRunnerRunArgs, name, index)
 			}
 			usage.AvailableTools = true
 		case agentRunnerDenyToolFlag:
 			if !agentRunnerToolValueToken(value) {
-				return usage, fmt.Errorf("%w: %s value %q is outside its class", ErrInvalidAgentRunnerRunArgs, name, value)
+				return usage, fmt.Errorf("%w: %s at token %d is outside its class", ErrInvalidAgentRunnerRunArgs, name, index)
 			}
 			usage.DenyTool = true
 		}
@@ -271,7 +274,10 @@ func agentRunnerValidateRunArgsPrompt(args []string) error {
 			return fmt.Errorf("%w: %w: %s at token %d carries an empty prompt value", ErrInvalidAgentRunnerRunArgs, ErrAgentRunnerRunArgsPromptValue, name, index)
 		}
 		if strings.HasPrefix(value, "-") {
-			return fmt.Errorf("%w: %w: %s at token %d carries no prompt value (found %q)", ErrInvalidAgentRunnerRunArgs, ErrAgentRunnerRunArgsPromptValue, name, index, value)
+			// The flag-like value itself is never printed: it may carry an entire
+			// instruction or secret. The flag name and the token index locate the
+			// refusal; the shape of the defect classifies it.
+			return fmt.Errorf("%w: %w: %s at token %d carries no prompt value (the next token looks like a flag)", ErrInvalidAgentRunnerRunArgs, ErrAgentRunnerRunArgsPromptValue, name, index)
 		}
 	}
 	if !declared {

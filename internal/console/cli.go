@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -282,7 +283,7 @@ func (cli CLI) executeConfigExplain(args []string, stdout, stderr io.Writer) int
 }
 
 func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	set, parseErr := newFlagSet("run")
+	set, parseErr := newFlagSetRedactingValues("run")
 	chainPath := set.String("chain", "", "path to chain config file")
 	runDir := set.String("run-dir", "", "run directory")
 	runID := set.String("run-id", "", "run identifier")
@@ -313,13 +314,16 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 	set.Func("agent-run-args", "one token of the pinned agent CLI run argv (repeatable; must carry -p or --prompt)", func(value string) error {
 		token := strings.TrimSpace(value)
 		if token == "" {
+			parseErr.withhold(value)
 			return fmt.Errorf("agent run argument is empty")
 		}
 		if len(token) > adapters.AgentRunnerRunArgsMaxTokenBytes {
+			parseErr.withhold(value)
 			return fmt.Errorf("agent run argument exceeds %d bytes", adapters.AgentRunnerRunArgsMaxTokenBytes)
 		}
 		for _, char := range token {
 			if unicode.IsControl(char) {
+				parseErr.withhold(value)
 				return fmt.Errorf("agent run argument contains a control character")
 			}
 		}
@@ -332,6 +336,7 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 	set.Func("agent-env-allow", "one environment variable name the pinned agent CLI may inherit (repeatable)", func(value string) error {
 		name := strings.TrimSpace(value)
 		if name == "" {
+			parseErr.withhold(value)
 			return fmt.Errorf("agent environment name is empty")
 		}
 		agentEnvAllow = append(agentEnvAllow, name)
@@ -963,4 +968,62 @@ func newFlagSet(name string) (*flag.FlagSet, *bytes.Buffer) {
 	set := flag.NewFlagSet(name, flag.ContinueOnError)
 	set.SetOutput(buffer)
 	return set, buffer
+}
+
+// flagValueRedactor collects flag-package diagnostics while withholding every
+// value a flag callback refused. The flag package echoes a refused value as %q
+// ("invalid value %q for flag -name: ..."), which would put a launch argv token
+// on the error surface; each withheld value is replaced by a fixed marker while
+// the flag name and the refusal classification stay diagnosable.
+type flagValueRedactor struct {
+	buffer   bytes.Buffer
+	withheld []string
+}
+
+// withhold registers a value that must not appear in the collected diagnostics.
+// A callback calls it before returning its error, so the redaction is already in
+// effect when the flag package echoes the value.
+//
+// Only the form the flag package actually prints is registered. It echoes a
+// refused value with %q, which is exactly strconv.Quote (and QuoteToASCII only
+// differs for non-ASCII runes, where the two spellings are registered as well so
+// a downstream re-formatting of the diagnostic stays covered). A bare value is
+// deliberately NOT registered: for a whitespace value - a single space is a
+// perfectly ordinary refused argv token - a plain substring replacement would
+// rewrite every space of the whole diagnostic block, including the help text of
+// unrelated flags, and destroy the very diagnostics this type exists to keep.
+func (redactor *flagValueRedactor) withhold(value string) {
+	if value == "" {
+		return
+	}
+	quoted := strconv.Quote(value)
+	redactor.withheld = append(redactor.withheld, quoted)
+	if ascii := strconv.QuoteToASCII(value); ascii != quoted {
+		redactor.withheld = append(redactor.withheld, ascii)
+	}
+}
+
+func (redactor *flagValueRedactor) Write(chunk []byte) (int, error) {
+	text := string(chunk)
+	for _, value := range redactor.withheld {
+		text = strings.ReplaceAll(text, value, "<redacted>")
+	}
+	if _, err := redactor.buffer.WriteString(text); err != nil {
+		return 0, err
+	}
+	return len(chunk), nil
+}
+
+func (redactor *flagValueRedactor) String() string {
+	return redactor.buffer.String()
+}
+
+// newFlagSetRedactingValues is newFlagSet for the flag sets that carry argv
+// tokens: their diagnostics are collected through a redactor, so a refused value
+// is never echoed back.
+func newFlagSetRedactingValues(name string) (*flag.FlagSet, *flagValueRedactor) {
+	redactor := &flagValueRedactor{}
+	set := flag.NewFlagSet(name, flag.ContinueOnError)
+	set.SetOutput(redactor)
+	return set, redactor
 }

@@ -2915,6 +2915,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-03）：四落点 + ADR-051 落地（准则 v1.94；`docs/DELIVERY_DIRECTIVE.md:39`、`:142`、`:1114`、`:1139`，`docs/ADR_REGISTER.md:62`）；审查链 ① 1 读 `DESIGN: DONE`、③ `DOCS: DONE`、⑤ `PRE-REVIEW: PASS`（F-1 至 F-3 均 Low）、⑥ `INDEPENDENT SCAN: PASS`、⑦ `FINAL REVIEW: PASS`（High/Medium/Low = 0/0/0）；R = 0、D = 0、探针 0、GLM 0；三作用域 `--all --skip-base` 均 `TOTAL_FAIL=0`、`SELFTEST: PASS 820/820`（不变）；报告对 `docs/validation/pilot-pass-record{,_EN}.md`；证据包 10 件含 `MANIFEST.md` 与 `SHA256SUMS.txt`；⑩ 停于暂存（未提交，授权请求见报告 §9 与 ⑩ 回执）；主提交 `97fdb69`，CI run `47155521427` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`changed=18`、`TOTAL_FAIL=0`）；本节由 CI 双绿后的 docs-only 提交补入（§11.2）。
 
+### P111 — `S2-ARGV-EVIDENCE`（run 侧 argv 摘要证据 · 协议先行 + 实现一体 · 触协议语义）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-ARGV-EVIDENCE`（台账编号 = P111；来源 = P109 遗留义务 `CONTRACTS.md:230` + v94 快照附段 A 照录 + 用户 2026-12-04 点名） |
+| 状态 | ✅ 完成（2026-12-04；停点 1 五个候选全采纳 A；⑦ 第 5 读为 OB-157 收窄授权后 PASS；R = 0、D = 0） |
+| 目标 | 兑现 `CONTRACTS.md:230` 的 run 侧 argv 脱敏摘要记录义务：① 修订 `CONTRACTS{,_EN}.md`（`CN:230` 记录口径、`CN:251` / `EN:245` 二文件协议字段清单）；② 同步 `schemas` / 契约夹具（范围待停点 1 c）；③ run 侧 launch-intent / identity 字段填充与脱敏；④ 聚焦测试；⑤ 文档回写 |
+| 依赖 | v94 快照；P109 报告 §5 与 `docs/validation/evidence/P109-S2-ENFORCEMENT-ASSEMBLY/01-arch/01-arch-design.md:63`、`:102-107`；探针侧脱敏先例 `internal/adapters/ai_probe_copilot.go:463-510` |
+| 规模 | M（高风险 · 触协议语义） |
+| 步骤 | 0 → ① 方案书 → 停点 1（用户裁定 a–e）→ ② 落稿（协议部分单独成环）→ ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 已闭合：`CONTRACTS{,_EN}.md` 四处改写落地（义务口径 + 二文件字段清单）；`AgentRunnerLaunchReceipt` / `AgentRunnerLaunchIdentity` 六指针字段与存在性校验、`AgentRunnerLaunchResult` 三指针回报、有效 argv 单点派生、全链错误面脱敏 |
+| 交付物 | ① 方案书；② `CONTRACTS{,_EN}.md` 协议修订；③ `schemas` / `testdata/contracts` 同步（按停点 1 c）；④ `internal/adapters/**` 实现与聚焦测试；⑤ 台账 P111 段与完成记录；⑥ 报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；⑦ 证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/` |
+| 验收证据 | ① 三作用域 `--all --skip-base` 全绿 + SELFTEST 820/820；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 明文 argv 不入记录的机械可验证断言（脱敏形态长度 + 摘要） |
+| 边界 | 只做 `:230` 义务的契约 + 实现；真实候选端到端、S-G8 验证本体、S2 前重评不执行；不 commit/push；不做 gitee；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P111-S2-ARGV-EVIDENCE/`（⑧c 前只增不删） |
+| 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)`（UI Max）1 读；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` 深度档 Max 主读 + `Gemini 4 Neon (copilot)` Extra High 交叉复核，高风险 1+3（Sol Max 取档 = 起跑消息同轮授权）；⑧ = `prfrail-documenter` + Flash；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
+| 起跑条件 | 用户点名（2026-12-04）；四要素留痕；v94 快照闭环 |
+
+完成记录（2026-12-04）：契约四处改写（`docs/CONTRACTS.md:230`、`:251`，`docs/CONTRACTS_EN.md:224`、`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；实现落 `internal/adapters/agent_runner_launch_receipt.go`、`agent_runner_pinned_cli.go`、`agent_runner_replay_dispatcher.go`、`agent_runner_run_args.go`、`internal/chain/agent_runner_launcher.go` 与 `internal/console/cli.go`（`schemas/**` 与 `testdata/contracts/**` 零改动）；审查链 ⑤ 2 轮（r1 1 Medium → r2 PASS）、⑥ 3 轮（r1 1 High 与 3 Medium → r2 1 Medium → r3 PASS）、⑦ 5 读（r1 6 Medium → r2 4 Medium → r3 2 Medium → r4 2 Medium → r5 收窄 PASS；第 5 读为 OB-157）；准则升 v1.95（§0.3 行 + §12.4 的 OB-157）；报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

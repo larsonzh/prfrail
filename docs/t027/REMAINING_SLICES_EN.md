@@ -2902,6 +2902,30 @@ Completion record (2026-12-03): assembly PASS (argv injection + enforcement reco
 
 Completion record (2026-12-03): the four landing points and ADR-051 landed (directive v1.94; `docs/DELIVERY_DIRECTIVE.md:39`, `:142`, `:1114`, `:1139`, `docs/ADR_REGISTER.md:62`); the review chain ran ① one read `DESIGN: DONE`, ③ `DOCS: DONE`, ⑤ `PRE-REVIEW: PASS` (F-1 to F-3 all Low), ⑥ `INDEPENDENT SCAN: PASS`, ⑦ `FINAL REVIEW: PASS` (High/Medium/Low = 0/0/0); R = 0, D = 0, probe 0, GLM 0; all three scopes with `--all --skip-base` report `TOTAL_FAIL=0` and `SELFTEST: PASS 820/820` (unchanged); the report pair is `docs/validation/pilot-pass-record{,_EN}.md`; the evidence pack has 10 items including `MANIFEST.md` and `SHA256SUMS.txt`; ⑩ stops at staging (no commit; the authorization request is in report section 9 and the ⑩ receipt); the main commit is `97fdb69` and CI run `47155521427` is green on both legs (both legs `SELFTEST: PASS 820/820`, `changed=18`, `TOTAL_FAIL=0`); this section was added by the docs-only commit after the double-green CI (§11.2).
 
+### P111 — `S2-ARGV-EVIDENCE` (run-side argv digest evidence · protocol-first plus implementation · touches protocol semantics) · ✅ Complete
+
+| Field | Content |
+|---|---|
+| Identifier | `S2-ARGV-EVIDENCE` (ledger number = P111; source = the P109 leftover obligation `CONTRACTS.md:230` + the v94 snapshot appendix A carry-over + user naming on 2026-12-04) |
+| Status | ✅ Complete (2026-12-04; stop 1 adopted A for all five candidates; the ⑦ fifth read passed under the OB-157 narrowed authorization; R = 0, D = 0) |
+| Goal | Discharge the run-side redacted argv digest obligation in `CONTRACTS.md:230`: (1) revise `CONTRACTS{,_EN}.md` (`CN:230` record wording, `CN:251` / `EN:245` two-file protocol field list); (2) sync `schemas` and the contract fixtures (scope pending stop 1 c); (3) fill and redact the launch-intent / identity fields on the run side; (4) focused tests; (5) documentation write-back |
+| Dependencies | The v94 snapshot; P109 report section 5 and `docs/validation/evidence/P109-S2-ENFORCEMENT-ASSEMBLY/01-arch/01-arch-design.md:63`, `:102-107`; the probe-side redaction precedent in `internal/adapters/ai_probe_copilot.go:463-510` |
+| Size | M (high risk, touches protocol semantics) |
+| Steps | 0 → 1 design note → stop 1 (user ruling on a–e) → 2 landing (protocol part as its own loop) → 3 checks → 4 → 5 → 6 mandatory → 7 → 8a → 9 → 8b → 8c → 10 (stage only, no commit) |
+| Current gaps | Closed: the four `CONTRACTS{,_EN}.md` edits landed (obligation wording plus the two-file field list); six pointer fields with presence validation in `AgentRunnerLaunchReceipt` / `AgentRunnerLaunchIdentity`, three pointer fields in `AgentRunnerLaunchResult`, single-source effective argv derivation, and error-surface redaction across the chain |
+| Deliverables | (1) The design note; (2) the `CONTRACTS{,_EN}.md` protocol revision; (3) the `schemas` / `testdata/contracts` sync (per stop 1 c); (4) `internal/adapters/**` implementation and focused tests; (5) the P111 ledger section and completion record; (6) the report pair `docs/validation/s2-argv-evidence{,_EN}.md`; (7) the evidence pack `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/` |
+| Acceptance evidence | (1) All three scopes with `--all --skip-base` green plus SELFTEST 820/820; (2) six-shape equality on the mirror pairs plus numstat symmetry; (3) the G4b new-character pre-check; (4) mechanically checkable assertions that plaintext argv never enters a record (redacted form = length plus digest) |
+| Boundary | Only the contract and implementation work for the `:230` obligation; real-candidate end-to-end runs, the S-G8 validation body and the pre-S2 reassessment are out of scope; no commit/push; no gitee; never extra rounds |
+| Tier | `[SLICE]` |
+| Probe budget | 0 |
+| Freedom-list path | `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/freedom-list.md` |
+| R/D baseline | R = 0, D = 0 (registered at kickoff) |
+| Temp-file location | `tmp/P111-S2-ARGV-EVIDENCE/` (append-only before 8c) |
+| Budget disclosure | 1 = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` (Max in the operator UI), one read; 2 = `prfrail-implementer` + Flash; 3 = `prfrail-tester` + Flash; 5 = the same model as 1, 1+1; 6 = `independent-reviewer` + `MAI Code 2 Flash (copilot)` mandatory <=3; 7 = `independent-reviewer` + `GPT-6.2 Sol (copilot)` deep tier Max as the main read plus `Gemini 4 Neon (copilot)` Extra High as the cross-check, high risk 1+3 (the Sol Max tier take is authorized in the same turn as the kickoff message); 8 = `prfrail-documenter` + Flash; GLM optional with no floor; no blind review; control = Flash High; budget control = tier × hard round caps, never extra rounds |
+| Start condition | Named by the user (2026-12-04); four elements on record; the v94 snapshot closed |
+
+Completion record (2026-12-04): four contract edits (`docs/CONTRACTS.md:230`, `:251`, `docs/CONTRACTS_EN.md:224`, `:245`) plus the new digest domain `proofrail:agent-runner-launch-argv:1`; the implementation landed in `internal/adapters/agent_runner_launch_receipt.go`, `agent_runner_pinned_cli.go`, `agent_runner_replay_dispatcher.go`, `agent_runner_run_args.go`, `internal/chain/agent_runner_launcher.go` and `internal/console/cli.go` (`schemas/**` and `testdata/contracts/**` unchanged); review chain ⑤ two rounds (r1 one Medium -> r2 PASS), ⑥ three rounds (r1 one High and three Medium -> r2 one Medium -> r3 PASS), ⑦ five reads (r1 six Medium -> r2 four Medium -> r3 two Medium -> r4 two Medium -> r5 narrowed PASS; the fifth read is OB-157); the directive rose to v1.95 (a section 0.3 row plus OB-157 in section 12.4); the report pair is `docs/validation/s2-argv-evidence{,_EN}.md`; the evidence pack is `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`; ⑩ stops at staging (no commit; the authorization request is in the ⑩ receipt).
+
 ## Known defects (to be handled before later slices)
 
 > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.

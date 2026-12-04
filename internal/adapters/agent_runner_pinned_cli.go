@@ -36,6 +36,23 @@ var (
 	ErrAgentRunnerLaunchUnsettled = errors.New("AgentRunner launch unsettled")
 )
 
+// redactedLaunchFailure reports a refused spawn without echoing what guard's OS
+// error chain carries: the executable (argv[0]) on a resolution or exec failure,
+// and the launch directory on a failed working-directory change. The text is a
+// fixed classification, while Unwrap preserves the original chain, so errors.Is
+// and errors.As observe exactly the error guard returned.
+type redactedLaunchFailure struct {
+	err error
+}
+
+// Error reports the fixed classification. The wrapped error is never printed.
+func (failure redactedLaunchFailure) Error() string {
+	return "the pinned executable could not be started"
+}
+
+// Unwrap returns the original guard error unchanged.
+func (failure redactedLaunchFailure) Unwrap() error { return failure.err }
+
 // agentRunnerEvidenceDirEnvVar tells the pinned CLI where its evidence artifacts
 // belong. Redirecting them into the evidence directory keeps the isolated
 // workspace a clean candidate output tree, so the manifest and diff only cover
@@ -138,7 +155,10 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		return chain.AgentRunnerLaunchResult{}, fmt.Errorf("%w: invalid requestId", ErrInvalidAgentRunnerLauncher)
 	}
 	if command := strings.TrimSpace(launch.Command); command != "" && command != launcher.config.Executable {
-		return chain.AgentRunnerLaunchResult{}, fmt.Errorf("%w: request names %q but the launcher is pinned to %q", ErrInvalidAgentRunnerLauncher, command, launcher.config.Executable)
+		// The request command is the executable component of the launched argv, so
+		// the refusal states the mismatch without printing either path: an argv
+		// literal must never reach an error text that a run log records.
+		return chain.AgentRunnerLaunchResult{}, fmt.Errorf("%w: the request executable differs from the pinned executable", ErrInvalidAgentRunnerLauncher)
 	}
 	workspaceRoot := strings.TrimSpace(launch.WorkspaceRoot)
 	if workspaceRoot == "" {
@@ -228,6 +248,15 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 	if len(args) == 0 {
 		args = launcher.config.RunArgs
 	}
+	// The effective argv is derived exactly once, here: the same slice is handed to
+	// the spawn below and summarized for the redacted report, so the recorded
+	// summary can never describe an argv other than the spawned one.
+	spawnArgvDigest, spawnArgvTokenCount, spawnArgvBytes, err := newAgentRunnerLaunchArgvSummary(launcher.config.Executable, args)
+	if err != nil {
+		_ = stdout.Close()
+		_ = stderr.Close()
+		return chain.AgentRunnerLaunchResult{}, err
+	}
 	// The spawn is registered in its starting phase from inside the OnSpawn hook:
 	// guard calls it after the process exists with a complete identity and before
 	// it may run, which is the only moment where a durable marker can honestly say
@@ -278,7 +307,11 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		launcher.discardStartingLaunch(launchID)
 		_ = stdout.Close()
 		_ = stderr.Close()
-		return chain.AgentRunnerLaunchResult{}, err
+		// The start error is an OS error chain whose text names the executable
+		// (argv[0]) and, for a failed working-directory change, the launch
+		// directory. The failure is reported with a fixed classification instead;
+		// Unwrap keeps errors.Is / errors.As exactly as guard left them.
+		return chain.AgentRunnerLaunchResult{}, redactedLaunchFailure{err: err}
 	}
 	processID, err := agentRunnerProcessID(process.Identity())
 	if err != nil {
@@ -322,7 +355,17 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 	// The launch owns the slot until it is retired, so the deferred release must not
 	// fire for a successful start.
 	claimed = false
-	return chain.AgentRunnerLaunchResult{LaunchID: launchID, ProcessID: processID, StartedAt: startedAt}, nil
+	// The summary is reported as a complete, presence-carrying triple: this
+	// launcher always derives all three values from the effective argv it spawned,
+	// so none of the pointers is left nil on the success path.
+	return chain.AgentRunnerLaunchResult{
+		LaunchID:            launchID,
+		ProcessID:           processID,
+		StartedAt:           startedAt,
+		SpawnArgvDigest:     &spawnArgvDigest,
+		SpawnArgvTokenCount: &spawnArgvTokenCount,
+		SpawnArgvBytes:      &spawnArgvBytes,
+	}, nil
 }
 
 // StopAgentRunnerProcess stops one launch through its durable identity, which is
@@ -921,6 +964,25 @@ func agentRunnerSettleWait(grace time.Duration) time.Duration {
 	return wait
 }
 
+// agentRunnerPinnedVersionPrecheckFailure reports a failed version precheck in
+// one neutral phrase (P111 S2 N-02). Whether the precheck never started or
+// started without proof of completion cannot be decided from the outcome alone:
+// the same sentinels and a Started result both appear in shapes that prove
+// neither, so a classification asserting either fact would overstate the
+// evidence. The operator learns that the precheck did not complete, and the
+// stable ErrAgentRunnerLaunchVersion class stays recoverable with errors.Is.
+//
+// Neither the process result nor the wrapped error is echoed: the executable is
+// argv content, so the wrapped OS error would repeat the command name and its
+// search path.
+//
+// This remains the single classification point of the precheck outcome; the
+// parameters are kept so a future split can be reintroduced here and nowhere
+// else.
+func agentRunnerPinnedVersionPrecheckFailure(_ guard.ProcessResult, _ error) error {
+	return fmt.Errorf("%w: the version precheck did not complete", ErrAgentRunnerLaunchVersion)
+}
+
 // checkPinnedVersion runs the precheck through the reviewed process boundary and
 // refuses to spawn the run on any mismatch. The precheck spawn is contained by
 // the same mechanism as the run itself, so an unanswered precheck cannot leak a
@@ -939,15 +1001,30 @@ func (launcher *AgentRunnerPinnedCLILauncher) checkPinnedVersion(ctx context.Con
 		Stdout:  &stdout,
 	}, launcher.config.Grace)
 	if err != nil {
-		return fmt.Errorf("%w: %v", ErrAgentRunnerLaunchVersion, err)
+		return agentRunnerPinnedVersionPrecheckFailure(result, err)
 	}
 	if result.ExitCode != 0 {
 		return fmt.Errorf("%w: the version precheck exited with %d", ErrAgentRunnerLaunchVersion, result.ExitCode)
 	}
 	if reported := strings.TrimSpace(stdout.String()); reported != launcher.config.Version {
-		return fmt.Errorf("%w: reported %q, pinned %q", ErrAgentRunnerLaunchVersion, reported, launcher.config.Version)
+		// The reported version is arbitrary process output: it is classified, never
+		// echoed, exactly like the argv it was read from.
+		return fmt.Errorf("%w: the pinned executable reported an unexpected version", ErrAgentRunnerLaunchVersion)
 	}
 	return nil
+}
+
+// agentRunnerSpawnDigest reports one side of the frozen-spawn reconciliation as
+// the redacted launch-argv digest of {executable, args}. It goes through the
+// package's single derivation point, so the refusal names exactly the value a
+// launch receipt would record; a canonical encoding failure degrades to a fixed
+// marker rather than to a plaintext fallback.
+func agentRunnerSpawnDigest(executable string, args []string) string {
+	digest, _, _, err := newAgentRunnerLaunchArgvSummary(executable, args)
+	if err != nil {
+		return "unavailable"
+	}
+	return digest
 }
 
 // reconcileFrozenSpawn compares the effective spawn of one launch against the
@@ -972,14 +1049,28 @@ func (launcher *AgentRunnerPinnedCLILauncher) reconcileFrozenSpawn(launch chain.
 		return nil
 	}
 	if launcher.config.Executable != frozen.Executable {
-		return fmt.Errorf("%w: frozen spawn mismatch: executable %q, spawning %q", ErrInvalidAgentRunnerLauncher, frozen.Executable, launcher.config.Executable)
+		// The executable is the first element of the launched argv, so neither side
+		// is printed: the refusal reports the two redacted summaries instead.
+		return fmt.Errorf("%w: frozen spawn mismatch: executable digest %s, spawning digest %s",
+			ErrInvalidAgentRunnerLauncher,
+			agentRunnerSpawnDigest(frozen.Executable, nil),
+			agentRunnerSpawnDigest(launcher.config.Executable, nil))
 	}
 	args := launch.Args
 	if len(args) == 0 {
 		args = launcher.config.RunArgs
 	}
 	if !slices.Equal(args, frozen.Args) {
-		return fmt.Errorf("%w: frozen spawn mismatch: args %q, spawning %q", ErrInvalidAgentRunnerLauncher, frozen.Args, args)
+		// An argv token is never printed. Both sides are reported by the same
+		// redacted summary the launch receipt records, with the token and byte
+		// counts that let an operator tell the two apart.
+		frozenDigest, frozenTokens, frozenBytes, frozenErr := newAgentRunnerLaunchArgvSummary(frozen.Executable, frozen.Args)
+		spawnDigest, spawnTokens, spawnBytes, spawnErr := newAgentRunnerLaunchArgvSummary(launcher.config.Executable, args)
+		if frozenErr != nil || spawnErr != nil {
+			return fmt.Errorf("%w: frozen spawn mismatch: argv digest unavailable", ErrInvalidAgentRunnerLauncher)
+		}
+		return fmt.Errorf("%w: frozen spawn mismatch: args digest %s (%d tokens, %d bytes), spawning digest %s (%d tokens, %d bytes)",
+			ErrInvalidAgentRunnerLauncher, frozenDigest, frozenTokens, frozenBytes, spawnDigest, spawnTokens, spawnBytes)
 	}
 	frozenGrace := frozen.Grace
 	if frozenGrace <= 0 {
