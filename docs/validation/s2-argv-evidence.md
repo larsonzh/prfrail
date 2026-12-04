@@ -122,6 +122,8 @@ INDEPENDENT SCAN: PASS
 - ⑨ 三作用域：index / tree / ci 三跑均 `TOTAL_FAIL=0`；G7-b 精确暂存后 `64 artifact row(s) OK`；G8-b `1 pack(s) self-consistent`。
 - 证据包落点：已迁入 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`（MANIFEST 与 SHA256SUMS 自洽，G8-b PASS）。
 - G7-b 终态：精确暂存后 PASS（`64 artifact row(s) OK`）；⑧c 后复跑 tree / index 均为 `TOTAL_FAIL=0`。
+- CI：主提交 `cb78927`（run `47349349524`）windows 腿 success、ubuntu 腿 `Test` 步红（DR-21）；修复提交 `131ebf1`（run `47370542581`）双腿 success——两腿 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=5`、`TOTAL_FAIL=0`，ubuntu 腿 `internal/adapters ok`。
+- 回填轮（本提交）自身 run 仅观察，不再为其新增提交（§11.2）。
 
 ## 10 成本与计量
 

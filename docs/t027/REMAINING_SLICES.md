@@ -2937,7 +2937,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)`（UI Max）1 读；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` 深度档 Max 主读 + `Gemini 4 Neon (copilot)` Extra High 交叉复核，高风险 1+3（Sol Max 取档 = 起跑消息同轮授权）；⑧ = `prfrail-documenter` + Flash；GLM 可选不设下限；盲审不抽；主控 = Flash High；预算控制 = 档位 × 轮次硬上限、不得加轮 |
 | 起跑条件 | 用户点名（2026-12-04）；四要素留痕；v94 快照闭环 |
 
-完成记录（2026-12-04）：契约四处改写（`docs/CONTRACTS.md:230`、`:251`，`docs/CONTRACTS_EN.md:224`、`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；实现落 `internal/adapters/agent_runner_launch_receipt.go`、`agent_runner_pinned_cli.go`、`agent_runner_replay_dispatcher.go`、`agent_runner_run_args.go`、`internal/chain/agent_runner_launcher.go` 与 `internal/console/cli.go`（`schemas/**` 与 `testdata/contracts/**` 零改动）；审查链 ⑤ 2 轮（r1 1 Medium → r2 PASS）、⑥ 3 轮（r1 1 High 与 3 Medium → r2 1 Medium → r3 PASS）、⑦ 5 读（r1 6 Medium → r2 4 Medium → r3 2 Medium → r4 2 Medium → r5 收窄 PASS；第 5 读为 OB-157）；准则升 v1.95（§0.3 行 + §12.4 的 OB-157）；报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）。
+完成记录（2026-12-04）：契约四处改写（`docs/CONTRACTS.md:230`、`:251`，`docs/CONTRACTS_EN.md:224`、`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；实现落 `internal/adapters/agent_runner_launch_receipt.go`、`agent_runner_pinned_cli.go`、`agent_runner_replay_dispatcher.go`、`agent_runner_run_args.go`、`internal/chain/agent_runner_launcher.go` 与 `internal/console/cli.go`（`schemas/**` 与 `testdata/contracts/**` 零改动）；审查链 ⑤ 2 轮（r1 1 Medium → r2 PASS）、⑥ 3 轮（r1 1 High 与 3 Medium → r2 1 Medium → r3 PASS）、⑦ 5 读（r1 6 Medium → r2 4 Medium → r3 2 Medium → r4 2 Medium → r5 收窄 PASS；第 5 读为 OB-157）；准则升 v1.95（§0.3 行 + §12.4 的 OB-157）；报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）；主提交 `cb78927`（run `47349349524`，windows 腿 success、ubuntu 腿红）+ 修复提交 `131ebf1`（run `47370542581` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）。
 
 ## 已知缺陷（后续切片前处理）
 
@@ -2982,7 +2982,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | DR-17 | `TestP84T5h4C7HistoryDepthIsFailClosed` | 无（本机单次观测） | 隔离复跑 3/3 绿 | P84 BOUNDDIR-RESIDUAL |
 | DR-19 | `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree` | `46180843607`（`8c7663a`）attempt 1 | attempt 2 双腿绿 | v83 快照 |
 | DR-20 | `Test-CandidateProbe.ps1` reparse 断言（junction 环境性 flake） | 无（本机单次观测） | 立即复跑全绿（`checks=52 failures=0`） | P103 GATES-AGENTPROBE-HYGIENE |
-| DR-21 | `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted` | `47349349524`（`cb78927`） | 修复提交后复跑（结果见报告 §9） | P111 S2-ARGV-EVIDENCE |
+| DR-21 | `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted` | `47349349524`（`cb78927`） | 修复后 `47370542581`（`131ebf1`）双腿绿 | P111 S2-ARGV-EVIDENCE |
 
 > **修复后延续口径（2026-09-22）**：本表**只登记“首跑红”事件**；DR-FIX 切片后三次连续 push **首跑双腿绿**（逐条包级证据见 `docs/validation/dr-fix-enforcement-proxy.md` §5.2）⇒ **未新增行**。**边界③即时生效**：此后同包任何 flake **不再计入本表**，而是“**修复失败**”的证据，**必须单独登记**。
 

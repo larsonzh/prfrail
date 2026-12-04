@@ -122,6 +122,8 @@ INDEPENDENT SCAN: PASS
 - ⑨ three scopes: index / tree / ci all report `TOTAL_FAIL=0`; after precise staging G7-b reports `64 artifact row(s) OK` and G8-b `1 pack(s) self-consistent`.
 - Evidence-pack landing: migrated to `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/` (MANIFEST and SHA256SUMS self-consistent, G8-b PASS).
 - G7-b final state: PASS after precise staging (`64 artifact row(s) OK`); after ⑧c both tree and index re-runs report `TOTAL_FAIL=0`.
+- CI: the main commit `cb78927` (run `47349349524`) was green on the Windows leg and red at the ubuntu leg `Test` step (DR-21); the fix commit `131ebf1` (run `47370542581`) is green on both legs - both legs `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=5`, `TOTAL_FAIL=0`, and the ubuntu leg reports `internal/adapters ok`.
+- The backfill commit (this one) only has its own run observed; no extra commit is added for it (section 11.2).
 
 ## 10 Cost and metering
 
