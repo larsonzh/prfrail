@@ -2962,6 +2962,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | **DR-17** | 测试：`internal/console` 的 `TestP84T5h4C7HistoryDepthIsFailClosed`（**本片 P84 新增**） | go1.22.12 全量首次运行中因 lease 文件重命名 `Access is denied` 失败一次；隔离复跑 3/3 PASS、全量第二次 15/15 ok、CI 两腿 `base go test ./... :: ok=15 FAIL=0` 均绿 ⇒ 疑为本机环境（AV/IO 时序）抖动 | 本机单次观测，无 CI 红 | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P84；若再现同一断言串即重开 |
 | **DR-19** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree`（docs-only 提交触发，非本片引入） | `agent_runner_run_test.go:280: unparseable pid "": EOF`（0.88s 快速失败）；同提交 ubuntu 腿 Test 与 Gates 均绿 ⇒ 疑为时序抖动（同 DR-7 / DR-13 口径） | run `46180843607`（head `8c7663a`）attempt 1 windows 腿 `Test` 红、attempt 2（`gh run rerun --failed`）双腿绿且该测试未再现、终态 `success` | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 v83 快照闭环；**观察中**：若再现同一断言串即重开 / 升格为独立修复片 |
 | **DR-20** | 测试：`tools/agent-probe/Test-CandidateProbe.ps1` 的 reparse 断言（本片 P103 本地首跑） | `the refusal names the reparse rule` 断言**失败一次**（junction 创建/属性探测的环境性 flake）；同一进程内立即复跑 `checks=52 failures=0` 全绿 | 无 CI run（本机单次观测，两次运行间隔数秒） | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P103；**观察中**：再现同一断言串即重开 / 升格修复片 |
+| **DR-21** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted`（**本片 P111 新增**） | 首跑红：CI run `47349349524`（head `cb78927`）ubuntu 腿 `Test` 步——`agent_runner_pinned_cli_test.go:812: errors.As must return the original path error, got ".../adapters.test"`。根因 = Linux `fork/exec` 的 `*os.PathError.Path` 指向可执行文件而非缺失工作目录，测试断言假定了后者；Windows 腿该分支未触发（底层错误不是 `*os.PathError`）⇒ 平台差异，非 flake | run `47349349524`：windows 腿 success（`SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）、ubuntu 腿 red；本机（Windows）底层错误为 `syscall.Errno`（非 `*os.PathError`）、不进入该分支故为绿 | 按 DR 处置口径边界①登记（新测试名 ⇒ 单独登记）；**本片修复**：断言改为「固定分类句精确相等 + `Unwrap` 非空 + `errors.As(*syscall.Errno)` 非零」，不再假定 `Path` 取值；`errors.Is`/`errors.As` 链的保留由哨兵用例 `TestRedactedLaunchFailureKeepsTheOriginalChain` 证伪，生产代码零改动；交叉复核第 2 读后整改经用户 2026-12-04 裁定豁免第 3 读确认（不得作先例）；修复提交与修复后 run 见报告 §9 与 ⑩ 回执 |
 
 > 本表只登记**已观测到证据**的缺陷；DR-1 见 `DEV_PLAN.md` 的 B1 段与 `docs/validation/t027-b1-candidate-live-discovery.md`（产品缺陷，属生产行为变更，需独立切片）。
 
@@ -2981,6 +2982,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | DR-17 | `TestP84T5h4C7HistoryDepthIsFailClosed` | 无（本机单次观测） | 隔离复跑 3/3 绿 | P84 BOUNDDIR-RESIDUAL |
 | DR-19 | `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree` | `46180843607`（`8c7663a`）attempt 1 | attempt 2 双腿绿 | v83 快照 |
 | DR-20 | `Test-CandidateProbe.ps1` reparse 断言（junction 环境性 flake） | 无（本机单次观测） | 立即复跑全绿（`checks=52 failures=0`） | P103 GATES-AGENTPROBE-HYGIENE |
+| DR-21 | `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted` | `47349349524`（`cb78927`） | 修复提交后复跑（结果见报告 §9） | P111 S2-ARGV-EVIDENCE |
 
 > **修复后延续口径（2026-09-22）**：本表**只登记“首跑红”事件**；DR-FIX 切片后三次连续 push **首跑双腿绿**（逐条包级证据见 `docs/validation/dr-fix-enforcement-proxy.md` §5.2）⇒ **未新增行**。**边界③即时生效**：此后同包任何 flake **不再计入本表**，而是“**修复失败**”的证据，**必须单独登记**。
 

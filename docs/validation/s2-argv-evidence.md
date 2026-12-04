@@ -63,6 +63,9 @@
 - 本机观测 flake 一：`TestP84T5h4C7HistoryDepthIsFailClosed` 首跑失败一次，隔离复跑与整包复跑均绿，属已登记 DR-17 的本机观测级 flake。
 - 本机观测 flake 二：`TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` 一次 TempDir 清理竞态，单独与整包复跑均绿；如实登记为观测项，不新立 DR 号。
 - ⑦ 额度裁定：§7.5 高风险 1+3 用尽后仍余 N-03（`:230` 兑现判定）与 N-02 残留，用户 2026-12-04 裁定追加单点收窄读；已按 OB-37 元规则登记 **OB-157**（准则 v1.95 §12.4 行），含四要素、收窄范围与「不得作为先例」。
+- 异常五（⑧b 载体偏离，不记 R）：⑧b 定稿由主控承担、未派 `prfrail-documenter`；用户 2026-12-04 裁定如实登记于本节、不记 R（载体承接计 R 口径仅 ①②③），今后 ⑧b 按起跑消息口径派单。
+- 异常六（CI 首跑红，DR-21）：主提交 `cb78927` 的 CI run `47349349524` ubuntu 腿 `Test` 步红（`TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted` 的 `Path` 断言假定不成立，Windows 腿 success）；按 §6.4 与 DR 处置口径边界①登记 **DR-21**，测试断言改为平台中立（生产代码零改动）。
+- 异常七（交叉复核收尾，不记 R）：交叉复核第 2 读后的整改（`syscall.Errno` 可证伪锚点 + DR-21 措辞对齐）未经第 3 读确认；用户 2026-12-04 裁定豁免（依据 = 逐字落地最小修法 + CI ubuntu 腿机械验证），**不得作先例**。
 - 计数：**R = 0、D = 0、探针 0、GLM 0（可选不设下限）**；无中途中止。
 
 ## 6 环境与档位

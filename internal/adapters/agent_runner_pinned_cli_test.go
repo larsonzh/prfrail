@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -786,8 +787,10 @@ func TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted(t *testing.T) {
 		t.Fatal("a spawn into a missing working directory must fail")
 	} else {
 		const want = "the pinned executable could not be started"
-		if !strings.Contains(err.Error(), want) {
-			t.Fatalf("the spawn failure must report %q, got %q", want, err.Error())
+		// Equality, not containment: a concatenated original message would pass a
+		// containment check while leaking the argv it was supposed to redact.
+		if err.Error() != want {
+			t.Fatalf("the redacted failure must be exactly %q, got %q", want, err.Error())
 		}
 		for name, secret := range map[string]string{
 			"launch directory": missingWorkspace,
@@ -801,18 +804,23 @@ func TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted(t *testing.T) {
 		if underlying == nil {
 			t.Fatalf("the redacted failure must keep the original error: %v", err)
 		}
-		// The underlying error is platform-specific, so the wrapper is judged by
-		// preserving whatever the unwrapped error reports.
-		if errors.Is(err, os.ErrNotExist) != errors.Is(underlying, os.ErrNotExist) {
-			t.Fatalf("wrapping changed errors.Is(os.ErrNotExist): wrapped=%v unwrapped=%v", err, underlying)
+		// The guard error is platform-specific: Linux returns an *os.PathError
+		// naming the executable, while Windows returns a syscall.Errno from
+		// CreateProcessW. This case therefore asserts only that the chain is kept;
+		// comparing the wrapper against its own Unwrap would be tautological, so
+		// the falsifiable proof that errors.Is/errors.As survive belongs to
+		// TestRedactedLaunchFailureKeepsTheOriginalChain, whose sentinel error can
+		// distinguish a rebuilt error from the original one.
+		//
+		// A dummy replacement error would still satisfy the checks above (a non-nil
+		// Unwrap and the fixed message), so the OS classification is the falsifiable
+		// anchor here: both platforms expose a non-zero errno through the wrapper,
+		// and a substituted error would not.
+		var errno syscall.Errno
+		if !errors.As(err, &errno) || errno == 0 {
+			t.Fatal("the redacted failure must keep the OS error class of the original spawn failure")
 		}
-		var pathErr *os.PathError
-		if errors.As(err, &pathErr) {
-			if pathErr.Path != missingWorkspace {
-				t.Fatalf("errors.As must return the original path error, got %q", pathErr.Path)
-			}
-		}
-		t.Logf("guard start error chain: %v (errors.Is(os.ErrNotExist)=%v)", underlying, errors.Is(underlying, os.ErrNotExist))
+		t.Logf("guard start error chain: %v (errno=%v)", underlying, errno)
 	}
 	if launcher.registry.len() != 0 {
 		t.Fatal("a failed spawn must not leave a registered handle")
