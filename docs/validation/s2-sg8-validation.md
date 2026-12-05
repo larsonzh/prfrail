@@ -65,7 +65,7 @@
 - §13.1.20 commandErrata：`anomalies.md` 的 E-1 / E-2 为捕获件 `COMMAND:` 摘要与真实命令不一致的权威更正，`index.json` 同步指针；捕获件载荷不改写。
 - 载体偏离：② 首派未传限定名模型 ⇒ 实际载体偏离（`D = 1`），影响评估已落盘；该轮 ② 不得宣称与 ① 载体独立。
 - 主控漂移计数 = 1（延续）；再出现 1 次即触发停止条件⑥。
-- 归档缺口：⑤⑥⑦ 的逐字回执尚未落盘，本报告仅作结论级转录，逐字归档与登记由 ⑧b 补入；该缺口不影响机械读数与结论口径。
+- 归档：⑤⑥⑦ 与盲审的逐字回执已落盘 `04-reviews/`（⑧b 归档）；本报告正文仍为结论级转录。
 - artifacts 声明：台账对为修改项，其余为复跑新增且尚未跟踪；第二列统一 `repo`，处置取值以门禁闭集为准。
 - 计数：R = 0、D = 1；无中途中止。
 
@@ -155,6 +155,14 @@ INDEPENDENT SCAN: PASS
 INDEPENDENT SCAN: PASS
 ```
 
-> 注记：围栏内为结论级转录（非逐字）；五段标题与首末结论行按 G7-f 形态落位，逐字回执归档待 ⑧b 补入。
+> 注记：围栏内为结论级转录（非逐字）；五段标题与首末结论行按 G7-f 形态落位；⑤⑥⑦与盲审的逐字回执已由 ⑧b 归档 `04-reviews/`。
+
+## 9 提交与 CI
+
+- 主提交 `151eacf`（`docs: close P112 S-G8 validation with the structural-blocked ruling`，46 件 +1835/-12）已推 `origin/main`（SSH，`4f8a5c6..151eacf`；未推 gitee）。
+- CI run `47556573175`（head `151eacf`，attempt 1）：conclusion `success`；`Go ubuntu-latest` => success、`Go windows-latest` => success；dispatch 专用三作业常态 skipped。
+- 双腿 `Gates` 实测：`SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`（两腿同）。
+- 包级 `ok`：ubuntu `Test` 15 ok + `Race` 6 ok（adapters / chain / console / gates / guard / tickets）；windows `Test` 15 ok；`FAIL` 0。
+- 回填提交（本件 + 台账完成记录补 commit/run）紧随本取证后提交并推送；其自身 run 不再新增提交。
 
 DOCS: DONE

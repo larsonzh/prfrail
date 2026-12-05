@@ -65,7 +65,7 @@
 - §13.1.20 commandErrata: E-1 / E-2 in `anomalies.md` are the authoritative correction of capture files whose `COMMAND:` line is a summary rather than the real command, with matching pointers in `index.json`; the capture payloads are not rewritten.
 - Carrier drift: the first ② dispatch did not pass a qualified model ⇒ the real carrier drifted (`D = 1`), the impact assessment is on disk, and that round's ② may not claim carrier independence from ①.
 - Controller drift count = 1 (carried over); one more occurrence triggers stop condition ⑥.
-- Archive gap: the verbatim ⑤⑥⑦ receipts are not on disk yet, so this report carries a conclusion-level transcription only and the verbatim archiving and registration is done by ⑧b; the gap changes neither the mechanical readings nor the conclusion wording.
+- Archive: the verbatim ⑤⑥⑦ and blind-review receipts are now on disk under `04-reviews/` (archived by ⑧b); this report still carries the conclusion-level transcription as its inline record.
 - artifacts declaration: the ledger pair is a modification and every other row is a resume addition, still untracked; the second column stays `repo` and the allowed disposition values are the gate's closed set.
 - Counters: R = 0, D = 1; no mid-slice abort.
 
@@ -155,6 +155,14 @@ The conclusion scope is limited to closing out direction 2; a later measurement 
 INDEPENDENT SCAN: PASS
 ```
 
-> Note: the fence holds a conclusion-level transcription (not verbatim); the five headings and the first and final conclusion lines sit at the G7-f positions, and the verbatim receipt archiving is done by ⑧b.
+> Note: the fence holds a conclusion-level transcription (not verbatim); the five headings and the first and final conclusion lines sit at the G7-f positions; the verbatim 5/6/7 and blind-review receipts are archived by 8b in `04-reviews/`.
+
+## 9 Commit and CI
+
+- The main commit `151eacf` (`docs: close P112 S-G8 validation with the structural-blocked ruling`, 46 items +1835/-12) is pushed to `origin/main` (SSH, `4f8a5c6..151eacf`; not to gitee).
+- CI run `47556573175` (head `151eacf`, attempt 1): conclusion `success`; `Go ubuntu-latest` => success, `Go windows-latest` => success; the three dispatch-only jobs skipped as usual.
+- The `Gates` step on both legs: `SELFTEST: PASS 820/820`, `TOTAL_FAIL=0` (both legs).
+- Package `ok`: ubuntu `Test` 15 ok + `Race` 6 ok (adapters / chain / console / gates / guard / tickets); windows `Test` 15 ok; `FAIL` 0.
+- The backfill commit (this section plus the ledger completion-record commit/run backfill) follows this evidence capture and is pushed right after; its own run adds no further commit.
 
 DOCS: DONE
