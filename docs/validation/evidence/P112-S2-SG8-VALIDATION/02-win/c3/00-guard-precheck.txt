@@ -1,0 +1,31 @@
+COMMAND: New-Item -ItemType Directory -Path "tmp\P112-S2-SG8-VALIDATION\guardprobe-run\agent-runner-policy" -Force
+COMMAND: go build -o tmp\P112-S2-SG8-VALIDATION\guardprobe.exe .\tmp\P112-S2-SG8-VALIDATION\guardprobe
+COMMAND: D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\guardprobe.exe D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\guardprobe-run\agent-runner-policy
+EXIT: 0
+STARTED: 2026-12-05T09:47:16.129Z
+FINISHED: 2026-12-05T09:47:17.675Z
+DURATION_MS: 1546
+CWD: D:\LZProjects\prfrail
+STDOUT_BYTES: 1294
+STDERR_BYTES: 0
+
+NOTE
+  The probe mirrors the exact directory layout the AgentRunner assembly creates:
+  <run-root>\agent-runner-policy (internal/console/agent_runner_policy.go:47-49,
+  :81-83). The directory was created here by the same user that runs the
+  assembly, which is what the assembly itself does (os.MkdirAll at
+  internal/console/agent_runner_policy.go:495).
+  Exit code 0 is the probe's own exit status; the verdict is the printed line.
+  No provider request, no probe permit, no run state was created by this probe.
+
+--- STDOUT (raw) ---
+DIR=D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\guardprobe-run\agent-runner-policy
+  NAME_FORM=REFUSED digest=sha256:3bc7b850699ea4ac4d933070e38e37e0b103aa6231b0b0b27103ec42d67fe5eb
+  NAME_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\guardprobe-run"
+  HANDLE_FORM=REFUSED digest=sha256:3bc7b850699ea4ac4d933070e38e37e0b103aa6231b0b0b27103ec42d67fe5eb
+  HANDLE_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\guardprobe-run"
+
+--- STDERR (raw) ---
+(empty)

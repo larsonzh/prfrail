@@ -1,0 +1,54 @@
+COMMAND (verbatim):
+  powershell -NoProfile -ExecutionPolicy Bypass -File <repo>\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\00-resume-probe\frozen-recheck.ps1
+SCRIPT (verbatim):
+# frozen-recheck.ps1 - one-shot frozen-integrity recheck (pure .NET, no module deps).
+# Output lines: "<OK|BAD> <recomputed-prefix-16> <relative-path>"
+# Run: powershell -NoProfile -ExecutionPolicy Bypass -File <this file>
+$pack = Join-Path (Get-Location) 'docs\validation\evidence\P112-S2-SG8-VALIDATION'
+$sha256 = [System.Security.Cryptography.SHA256]::Create()
+Get-Content (Join-Path $pack 'SHA256SUMS.txt') | ForEach-Object {
+    if ($_ -match '^([0-9a-f]{64})\s+(.+)$') {
+        $stream = [System.IO.File]::OpenRead((Join-Path $pack $matches[2]))
+        try {
+            $hash = $sha256.ComputeHash($stream)
+        } finally {
+            $stream.Dispose()
+        }
+        $hex = ([System.BitConverter]::ToString($hash)).Replace('-', '').ToLower()
+        if ($hex -eq $matches[1]) {
+            '{0} {1} {2}' -f 'OK', $hex.Substring(0, 16), $matches[2]
+        } else {
+            '{0} {1} {2}' -f 'BAD', $hex.Substring(0, 16), $matches[2]
+        }
+    }
+}
+$sha256.Dispose()
+
+--- stdout (verbatim) ---
+OK a22e13708ff0de04 00-briefing.md
+OK 32f6f785bae42240 01-arch/01-arch-design.md
+OK 484baf4c58a6cc92 02-stop1-candidates.md
+OK 3c02757a3cf37523 02-vm/00-step0/00-step0-transcript.md
+OK af933195cbaf56f8 02-vm/00-step0/01-probe-scripts.md
+OK c633220ee8291be2 02-vm/02-execution-notes.md
+OK 41a6bf31880e9e8f 02-vm/02-probe-ledger.md
+OK ec85c9af06d75099 02-vm/03-carrier-drift-impact.md
+OK 2d7279b6e815a1b7 02-vm/04-blocked-2-adjudication.md
+OK 26ae2d33dc2378a2 02-vm/replay.md
+OK 3ba8ff847102d4d9 02-win/00-step0/00-step0.md
+OK 9683480dd7db7384 02-win/00-step0/01-pinned-cli-identity.txt
+OK 2d4af622672b4446 02-win/00-step0/02-install-source-verifier.txt
+OK 4115f99a8eaaee55 02-win/00-step0/03-acl-capability-probe.txt
+OK 64c39eae22afb01a 02-win/00-step0/04-cli-flags.txt
+OK 1ba601f2dd51ae7f 02-win/02-execution-notes.md
+OK c20fad9dadabefb0 02-win/02-probe-ledger.md
+OK 854195087e9c76d0 02-win/c1/01-stdout.txt
+OK 1a30c35e88a999cb 02-win/c1/02-stderr.txt
+OK be13f85d6647f788 02-win/c1/03-out-record-absent.txt
+OK 8604c5947cdd4ef9 02-win/c2/00-credential-probe.txt
+OK d2c271d31328beff 02-win/chain-host.json
+OK bea8fb1dca1ecdc5 02-win/replay.md
+OK f664a7477a7826a2 03-ruling.md
+OK 2e636a1dd208a3eb 04-ruling-blocked.md
+OK 8c124e4583b89b49 freedom-list.md
+OK 309237420f9fe3fd input-list.md

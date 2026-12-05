@@ -1,0 +1,6 @@
+COMMAND: Get-Content SHA256SUMS.txt | parse '^([0-9a-f]{64}) (.+)$' -> Get-FileHash -Algorithm SHA256 per path; git status --porcelain -uall (frozen files)
+DATE: 2026-12-05 (pre-⑨ recheck; saved as the frozen-integrity evidence the ⑦ M-7 asked to preserve before the MANIFEST/SHA256SUMS rebuild)
+LINES=27 BAD=0
+FROZEN_FILES_WITH_M_STATUS=0 (git status: no M on any of the 27 frozen content files, MANIFEST.md or SHA256SUMS.txt)
+NEON_R1_INDEPENDENT_RECHECK=27/27 0 mismatch (independent reviewer r1 receipt, same-cycle as the Sol main read)
+VERDICT: the frozen 27 items are byte-identical to the SHA256SUMS.txt committed in dac8a33; the ⑨ manifest rebuild will keep their entries unchanged and only append the new resume evidence.

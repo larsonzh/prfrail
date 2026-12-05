@@ -1,0 +1,47 @@
+COMMAND: verify-install-source.exe (throwaway main calling adapters.VerifyAIInstallSource; source in 00-resume-probe.md section 5)
+BINARY: built from repo HEAD 4f8a5c6 (post-P113 256 MiB cap); go1.27.0 windows/amd64
+
+--- probe 1: npm pinned copilot.exe ---
+PATH=C:\Users\妙妙呜\AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe
+  ERR=AI install source is not proven immutable: determine right 0x00010000 of "C:\\Users\\妙妙呜": The process cannot access the file because it is being used by another process.
+
+--- probe 2: winget pinned copilot.exe ---
+PATH=C:\Users\妙妙呜\AppData\Local\Microsoft\WinGet\Packages\GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe\copilot.exe
+  ERR=AI install source is not proven immutable: determine right 0x00010000 of "C:\\Users\\妙妙呜": The process cannot access the file because it is being used by another process.
+
+--- probe 3: SYSTEM-owned control (cmd.exe) ---
+PATH=C:\Windows\System32\cmd.exe
+  HASH=sha256:1338794fe2e50039212c279e4b7648c22f7da1182bed916f7664c455195701e1
+  FILEID=win32:1825482194:1376256:1399695
+  PLATFORM=windows/amd64
+  WINDOWS_DENIES=true ACLHASH=sha256:a0207e07cf11430d7bf262bfc993f534918917eb99a590f44fd1c7d275123753
+  OK
+
+--- probe 4: local control (user-owned, D: tree) ---
+PATH=D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\prfrail-p112.exe
+  ERR=AI install source is not proven immutable: the install source "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\prfrail-p112.exe" grants this user a mutation right somewhere on its chain (see the recorded object states)
+PATH=D:\LZProjects\prfrail\go.mod
+  ERR=AI install source is not proven immutable: the install source "D:\\LZProjects\\prfrail\\go.mod" grants this user a mutation right somewhere on its chain (see the recorded object states)
+
+--- probe 5: persistence retest (npm path, 3 consecutive runs) ---
+Run A: same ERR as probe 1 (DELETE right 0x00010000 on "C:\\Users\\妙妙呜" sharing violation)
+Run B (500ms later): same ERR
+Run C (minutes later): same ERR
+VERDICT: persistent, not transient.
+
+--- cross-check: PowerShell exclusive open of the pinned exe (seconds later) ---
+EXCL-OPEN-OK (FileShare.None succeeds) => the leaf copilot.exe itself is NOT locked;
+the conflicting handle is on the ancestor DIRECTORY C:\Users\妙妙呜 (share mode excludes FILE_SHARE_DELETE).
+
+SUMMARY:
+1. The P113 256 MiB cap removed the byte-bound refusal (the old c1 error text no longer appears).
+2. The install-source judgment now reaches the per-right probe stage and refuses at the
+   DELETE-right (0x00010000) probe on the ancestor directory "C:\Users\妙妙呜" with
+   ERROR_SHARING_VIOLATION - a running process holds the user profile directory open with
+   a share mode that excludes FILE_SHARE_DELETE.
+3. Independent of that transient state, the user-owned install chains grant the owner an
+   implicit WRITE_DAC (frozen evidence 02-win/00-step0/03-acl-capability-probe.txt), so the
+   user-level npm/winget paths cannot pass the immutability judgment even without the sharing
+   violation; the passable shape is an admin/SYSTEM-owned read-only install directory.
+4. Per the resume briefing section 2: stop and report to the user; no self-elevation,
+   no judgment bypass, no new download.

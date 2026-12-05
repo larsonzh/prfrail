@@ -1,0 +1,31 @@
+EXIT: 0
+DURATION_MS: 25390
+OUT_RECORD_EXISTS: True
+COMMAND: "D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\prfrail-p112.exe" ai check --chain D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\chain-host.json --channel agent-runner-cli --copilot "C:\Program Files\prfrail-copilot\copilot.exe" --max-requests 1 --out D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1-pass\availability.json --workspace D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1-pass\ws --json
+--- stdout ---
+{
+  "command": "ai check",
+  "ok": true,
+  "exitCode": 0,
+  "data": {
+    "schemaVersion": "1.0.0",
+    "availability": {
+      "kind": "ai-availability",
+      "probeId": "probe-af4e5f3b66979c37f742badcea68bdaa",
+      "profileId": "copilot-cli-host",
+      "profileConfigHash": "sha256:a718e384e294751fd61d6e2215efe88eeee026767ddb10ed986ecb498379a67c",
+      "channel": "agent-runner-cli",
+      "probedAt": "2026-12-05T09:30:44.463Z",
+      "status": "available",
+      "requestsUsed": 1,
+      "evidence": [
+        "sha256:cc8d43f9eb8190c1b040b99e1dfaab3d82c7abffbda9778594131dc8c1637b77",
+        "sha256:e7488c6744219d7c769edc9ad7ab5bfdbe2ee7210bd0ca3108fe1905f46901b4"
+      ]
+    },
+    "recordHash": "sha256:e59f6efcbc2073a69cb16c46665aa68c19023c00610ad22094193ce21a6051da"
+  }
+}
+
+--- stderr ---
+

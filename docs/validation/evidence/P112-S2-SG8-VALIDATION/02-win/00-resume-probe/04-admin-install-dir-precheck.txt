@@ -1,0 +1,48 @@
+COMMAND: Get-FileHash + icacls + Get-Acl owner + verify-install-source.exe (new file, appended after the blocked-state probes; the earlier probe files are untouched)
+DATE: 2026-12-05 · prepared by the user with local admin rights (copied from the pinned 1.0.83, no new download)
+
+--- identity ---
+PATH=C:\Program Files\prfrail-copilot\copilot.exe
+  SHA256=D3F3BB7B8BBF68357AD29F514A179D09F76135483D8BFB643131B8600F671EE2
+  SIZE=144796448
+  VERSION=1.0.83
+VERDICT: byte-identical to the DR-1 pin and to the npm/winget pinned copies.
+
+--- ACL (icacls) ---
+C:\Program Files\prfrail-copilot:
+  BUILTIN\Users:(OI)(CI)(RX)
+  BUILTIN\Administrators:(OI)(CI)(F)
+  NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+C:\Program Files\prfrail-copilot\copilot.exe:
+  BUILTIN\Users:(I)(RX)
+  BUILTIN\Administrators:(I)(F)
+  NT AUTHORITY\SYSTEM:(I)(F)
+
+--- owners ---
+Directory owner: BUILTIN\Administrators
+File owner:      BUILTIN\Administrators
+VERDICT: the current user token owns neither object => no implicit WRITE_DAC; Users RX only.
+
+--- install-source judgment (product verifier, 256 MiB binary) ---
+PATH=C:\Program Files\prfrail-copilot\copilot.exe
+  HASH=sha256:97d1e41a9f715e012f638b0636f06d62c3ac8f5d02150eeb0e0e5cd9740ed40f
+  FILEID=win32:1825482194:25755648:598668
+  PLATFORM=windows/amd64
+  WINDOWS_DENIES=true ACLHASH=sha256:29f727a21c78bf1abaab9ee2a48ec7b54bb6e75df1db9bb284ab6138910cf8e6
+  OK
+VERDICT: VerifyAIInstallSource PASSES on the admin-owned read-only path. The two
+blockers from the previous probe (profile-directory DELETE-probe sharing violation +
+implicit owner WRITE_DAC on user-level installs) are RESOLVED by the admin-owned
+read-only placement (the judgment is satisfied, not bypassed); the byte-bound fix
+(P113) holds.
+The C1 re-execution can now proceed with --copilot "C:\Program Files\prfrail-copilot\copilot.exe".
+
+ERRATA (§13.1.20 commandErrata): the COMMAND line is a semantic summary. The actual
+commands, in order, were:
+  (1) Get-FileHash -Algorithm SHA256 'C:\Program Files\prfrail-copilot\copilot.exe'
+  (2) (Get-Item 'C:\Program Files\prfrail-copilot\copilot.exe') | Size / Version / MTime
+  (3) icacls 'C:\Program Files\prfrail-copilot'; icacls 'C:\Program Files\prfrail-copilot\copilot.exe'
+  (4) (Get-Acl 'C:\Program Files\prfrail-copilot').Owner; (Get-Acl 'C:\Program Files\prfrail-copilot\copilot.exe').Owner
+  (5) verify-install-source.exe '"C:\Program Files\prfrail-copilot\copilot.exe"' (built via
+      go build from the source reproduced verbatim in 00-resume-probe.md section 5;
+      output captured byte-level via Start-Process -RedirectStandardOutput)

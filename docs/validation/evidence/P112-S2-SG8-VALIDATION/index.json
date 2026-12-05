@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1.0.0",
+  "pack": "P112-S2-SG8-VALIDATION",
+  "entries": [
+    {
+      "id": "c1-pass",
+      "title": "C1-r2 host-auth ai check (exit 0, available, requests=1)",
+      "command": "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\prfrail-p112.exe ai check --chain <pack>\\02-win\\chain-host.json --channel agent-runner-cli --copilot \"C:\\Program Files\\prfrail-copilot\\copilot.exe\" --max-requests 1 --out <pack>\\02-win\\c1-pass\\availability.json --workspace <pack>\\02-win\\c1-pass\\ws --json",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/c1-pass/01-stdout.txt",
+      "bytes": 1377,
+      "sha256": "b1c6339e3ac27a6efe5711b929aed855992f3730a363fd3426376b44bf1bd59d",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "c1-resume",
+      "title": "C1 resume refusal at install-source (exit 1, cli_unavailable)",
+      "command": "D:\\LZProjects\\prfrail\\tmp\\P112-S2-SG8-VALIDATION\\prfrail-p112.exe ai check --chain <pack>\\02-win\\chain-host.json --channel agent-runner-cli --copilot \"C:\\Users\\<user>\\AppData\\Roaming\\npm\\...\\copilot.exe\" --max-requests 1 --out <pack>\\02-win\\c1-resume\\availability.json --workspace <pack>\\02-win\\c1-resume\\ws --json",
+      "exit": 1,
+      "verdict": "INFO",
+      "stored": "02-win/c1-resume/01-stdout.txt",
+      "bytes": 1000,
+      "sha256": "21da9339522b6d506f620827850f9da09e21227321a948c9916d0a9f8958be80",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "adm-precheck",
+      "title": "admin read-only install dir precheck (VerifyAIInstallSource OK)",
+      "command": "see anomalies.md E-1",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/00-resume-probe/04-admin-install-dir-precheck.txt",
+      "bytes": 2583,
+      "sha256": "dea0694aa7114aaa36bce9035a9b881236dd1ebc526a2076c6e0ffab197745ec",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": {
+        "ref": "anomalies.md#E-1",
+        "faithfulCommands": "  (1) Get-FileHash -Algorithm SHA256 'C:\\Program Files\\prfrail-copilot\\copilot.exe'\n  (2) (Get-Item 'C:\\Program Files\\prfrail-copilot\\copilot.exe') | Size / Version / MTime\n  (3) icacls 'C:\\Program Files\\prfrail-copilot'; icacls 'C:\\Program Files\\prfrail-copilot\\copilot.exe'\n  (4) (Get-Acl 'C:\\Program Files\\prfrail-copilot').Owner; (Get-Acl 'C:\\Program Files\\prfrail-copilot\\copilot.exe').Owner\n  (5) verify-install-source.exe '\"C:\\Program Files\\prfrail-copilot\\copilot.exe\"' (built via\n      go build from the source reproduced verbatim in 00-resume-probe.md section 5;\n      output captured byte-level via Start-Process -RedirectStandardOutput)"
+      }
+    },
+    {
+      "id": "byok-recheck",
+      "title": "C2 BYOK credential recheck (all absent, R-1)",
+      "command": "see anomalies.md E-2",
+      "exit": 0,
+      "verdict": "INFO",
+      "stored": "02-win/c2-pass/00-byok-credential-recheck.txt",
+      "bytes": 1678,
+      "sha256": "10b130860373b716e36b0c207ec24e8bfd1dc7ad5179deef2eb8b47e5fd28b71",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": {
+        "ref": "anomalies.md#E-2",
+        "faithfulCommands": "  (1) foreach k in COPILOT_PROVIDER_TYPE, COPILOT_PROVIDER_BASE_URL, COPILOT_PROVIDER_API_KEY,\n      COPILOT_PROVIDER_MODEL, COPILOT_PROVIDER_WIRE_API:\n      '{0} PRESENT={1}' -f $k, (($null -ne [Environment]::GetEnvironmentVariable($k,'Process')) -and\n      ([Environment]::GetEnvironmentVariable($k,'Process') -ne ''))\n  (2) cmdkey /list | Select-String -Pattern 'ProofRail' (counted 0)\nNo secret values were read or recorded."
+      }
+    },
+    {
+      "id": "guard-precheck",
+      "title": "guard precheck name+handle forms REFUSED",
+      "command": "guardprobe.exe <policy-dir> (source in c3/01-guard-probe-source.go.txt)",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/c3/00-guard-precheck.txt",
+      "bytes": 2393,
+      "sha256": "e6bcf3bd33ae7125521fd771e24baabb843b3ef32471ea86989060d8b7672915",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "permit-absence",
+      "title": "C3..C8 permit marker absence check",
+      "command": "Test-Path <cN/permit> for N in 3..8",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/c3/04-permit-absence-check.txt",
+      "bytes": 890,
+      "sha256": "440211f7cf070c2c5ee15910f43108a92775fc877b3937671a96696701bfdd1d",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "frozen-recheck",
+      "title": "frozen 27 SHA256 recheck vs SHA256SUMS.txt",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File <pack>\\02-win\\00-resume-probe\\frozen-recheck.ps1 (output in 05-frozen-integrity-raw.txt)",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/00-resume-probe/05-frozen-integrity-recheck.txt",
+      "bytes": 736,
+      "sha256": "2eccca9b87cb44d4e19e8487c30de510a00bbbb4e368e04f53d2aa95fc299a25",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "sha-recheck",
+      "title": "pinned CLI sha256 recheck vs DR-1 pin",
+      "command": "Get-FileHash -Algorithm SHA256 '<npm copilot.exe>'; (Get-Item ...) Size/Version/MTime",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/00-resume-probe/01-pinned-cli-recheck.txt",
+      "bytes": 522,
+      "sha256": "0f62e839a0f13819faf397877fad4ca98718f233f3126f119a4e358394643f34",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "cred-recheck",
+      "title": "host-auth credential recheck (target names only)",
+      "command": "cmdkey /list (target-name presence only)",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/00-resume-probe/02-host-auth-credential-recheck.txt",
+      "bytes": 541,
+      "sha256": "8a228af99e1503ca38354110a3b72ac46b1160d9e3c183f613c8f366bf654326",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    },
+    {
+      "id": "src-precheck",
+      "title": "install-source precheck blocked-state probes",
+      "command": "verify-install-source.exe (npm/winget/cmd.exe/control/persistence)",
+      "exit": 0,
+      "verdict": "PASS",
+      "stored": "02-win/00-resume-probe/03-install-source-precheck.txt",
+      "bytes": 3289,
+      "sha256": "7b496ce0a785c7043b0c7c7816ea8fe9868893704fdc27ab41102a332187d6a7",
+      "captureMeta": {
+        "rawBytes": null,
+        "crlfNormalized": null
+      },
+      "commandErrata": null
+    }
+  ]
+}

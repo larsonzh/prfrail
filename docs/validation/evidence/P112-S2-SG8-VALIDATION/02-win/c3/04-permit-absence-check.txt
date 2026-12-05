@@ -1,0 +1,12 @@
+COMMAND: Test-Path -PathType Leaf/Any <cN/permit> for C3..C8 permit markers
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c3\permit	EXISTS=False
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c4\permit	EXISTS=False
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c5\permit	EXISTS=False
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c6\permit	EXISTS=False
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c7\permit	EXISTS=False
+docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c8\permit	EXISTS=False
+NOTE: absence is because this slice never started any AgentRunner assembly (C3-C8 were
+never submitted). Inside the assembly the order is claim first (runtime_agent.go:295)
+then the Step 6b freeze refusal (:376), so a real C3 run would have consumed its
+permit; since no run was ever submitted, no marker was ever created and none is ever
+reused.

@@ -1,0 +1,15 @@
+EXIT: 1
+DURATION_MS: 1083
+OUT_RECORD_EXISTS: False
+COMMAND: "D:\LZProjects\prfrail\tmp\P112-S2-SG8-VALIDATION\prfrail-p112.exe" ai check --chain D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\chain-host.json --channel agent-runner-cli --copilot C:\Users\妙妙呜\AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe --max-requests 1 --out D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1-resume\availability.json --workspace D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1-resume\ws --json
+--- stdout ---
+{
+  "command": "ai check",
+  "ok": false,
+  "exitCode": 1,
+  "error": "the probe install source cannot be admitted: AI install source is not proven immutable: determine right 0x00010000 of \"C:\\\\Users\\\\妙妙呜\": The process cannot access the file because it is being used by another process.",
+  "errorClass": "cli_unavailable"
+}
+
+--- stderr ---
+

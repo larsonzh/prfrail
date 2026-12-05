@@ -1,0 +1,7 @@
+COMMAND: Get-FileHash -Algorithm SHA256 '<npm copilot.exe>'; (Get-Item '<npm copilot.exe>') | Size/Version/MTime
+PATH=C:\Users\妙妙呜\AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe
+  SHA256=D3F3BB7B8BBF68357AD29F514A179D09F76135483D8BFB643131B8600F671EE2
+  SIZE=144796448
+  VERSION=1.0.83
+  MTIME=2026-09-10T10:12:22.9955681Z
+VERDICT: MATCH DR-1 pin (D3F3BB7B...0F671EE2) and the frozen 00-step0/01-pinned-cli-identity.txt reading; no new download, no modification.

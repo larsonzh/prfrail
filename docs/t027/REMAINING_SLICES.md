@@ -2939,18 +2939,18 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-04）：契约四处改写（`docs/CONTRACTS.md:230`、`:251`，`docs/CONTRACTS_EN.md:224`、`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；实现落 `internal/adapters/agent_runner_launch_receipt.go`、`agent_runner_pinned_cli.go`、`agent_runner_replay_dispatcher.go`、`agent_runner_run_args.go`、`internal/chain/agent_runner_launcher.go` 与 `internal/console/cli.go`（`schemas/**` 与 `testdata/contracts/**` 零改动）；审查链 ⑤ 2 轮（r1 1 Medium → r2 PASS）、⑥ 3 轮（r1 1 High 与 3 Medium → r2 1 Medium → r3 PASS）、⑦ 5 读（r1 6 Medium → r2 4 Medium → r3 2 Medium → r4 2 Medium → r5 收窄 PASS；第 5 读为 OB-157）；准则升 v1.95（§0.3 行 + §12.4 的 OB-157）；报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）；主提交 `cb78927`（run `47349349524`，windows 腿 success、ubuntu 腿红）+ 修复提交 `131ebf1`（run `47370542581` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）。
 
-### P112 — `S2-SG8-VALIDATION`（受监督路径端到端验证 · 真实候选 · 验证 / 执行）· 🔄 执行中
+### P112 — `S2-SG8-VALIDATION`（受监督路径端到端验证 · 真实候选 · 验证 / 执行）· 🔄 复跑中
 
 | 字段 | 内容 |
 |---|---|
 | 标识 | `S2-SG8-VALIDATION`（台账编号 = P112；来源 = P108 §4.3 七项验收口径 + v95 快照 §四 验证片提示 + 用户 2026-12-05 点名） |
-| 状态 | ⏸ 执行中（2026-12-05 起跑；停点 1 已裁定；② 首派 VM BLOCKED（无 pin/凭据）→ 裁定 b 改 Windows 本机 → ② 重派 BLOCKED：C1 实测暴露生产缺陷（`copilotCLIExecutableMaxBytes = 64 MiB` 绑定上限 < pinned CLI 144,796,448 B，三处常量 + `ai_test.go:486` 断言，P83/P85 安全整改引入），付费 0/8；升级用户裁定解锁路径；R = 0、D = 1） |
+| 状态 | 🔄 复跑中（2026-12-05 起跑；停点 1 已裁定；② 两度 BLOCKED：首派 VM 无 pin/凭据 → 裁定 b 改 Windows 本机；重派 C1 暴露生产缺陷（`copilotCLIExecutableMaxBytes = 64 MiB` < pinned CLI 144,796,448 B）→ 另立 P113 修复闭环（主提交 `dac8a33` + 回填 `4f8a5c6`，CI 双绿）→ 2026-12-05 复跑（自 C1 续跑，原裁定全部沿用，付费额度复跑从 0 计）；R = 0、D = 1（续计）） |
 | 目标 | 在 Windows 本机以真实 pinned Copilot CLI 候选执行 S-G8 判据的受监督路径端到端（P108 §4.3 七项验收口径：host-auth / BYOK / 端到端终态 / 三态注入 / 计量 / 矩阵对照 / 负例），产出 S-G8 重评所需证据（2026-12-05 裁定 b：Ubuntu VM 退役本片角色） |
 | 依赖 | P109 装配闭环 + P111 `:230` 义务闭环；P108 报告 §4（harness / 环境 / 七项验收口径）；P75 A2 / ADR-045 / ADR-049；v95 快照 |
 | 规模 | M（中高风险 · 真实候选 / 机器状态 / 计量；P108 §5 路线图口径） |
 | 步骤 | 0 → ① 验证方案书（七项验收口径 → 执行矩阵 + 探针额度估算）→ 停点 1（探针额度与口径裁定）→ ② 执行（VM 实测 + 证据采集）→ ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
 | 现状缺口 | 七项验收口径未执行；S-G8 保持 blocked（本片不改门表、不改判据本体，状态更新留 S2 前重评片） |
-| 交付物 | ① 方案书；② VM 实测证据（含原始读数）；③ 台账 P112 段与完成记录；④ 报告对 `docs/validation/s2-sg8-validation{,_EN}.md`；⑤ 证据包 `docs/validation/evidence/P112-S2-SG8-VALIDATION/` |
+| 交付物 | ① 方案书；② 本机复跑实测证据（含原始读数）；③ 台账 P112 段与完成记录；④ 报告对 `docs/validation/s2-sg8-validation{,_EN}.md`；⑤ 证据包 `docs/validation/evidence/P112-S2-SG8-VALIDATION/` |
 | 验收证据 | ① 三作用域全绿 + SELFTEST 820/820；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 七项验收逐项证据锚点（命令原文 + 读数 + 工件路径 + 六事实摘要） |
 | 边界 | 只做七项验收的执行与证据；不改生产代码（除非停点 1 裁定的缺陷修复）；S2 前重评不执行；不 commit/push；不做 gitee；全档不得加轮 |
 | 分级 | `[SLICE]` |
@@ -2960,6 +2960,8 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 临时件落点声明 | `tmp/P112-S2-SG8-VALIDATION/`（⑧c 前只增不删） |
 | 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)`（UI Max）1 读；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3（满额足量使用）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` 深度档 Max 主读 + `Gemini 4 Neon (copilot)` Extra High 交叉复核，高风险 1+3（额度出处 §7.5；深度档选型 §5.2；Sol Max 取档 = 起跑消息同轮授权）；⑧ = `prfrail-documenter` + Flash；GLM 可选不设下限；盲审 = 抽 1 次（⑦ 前、不附清单、另计 +1 不占 1+3；§2.2 ⑦ 载体 + 常规档 `GPT-5.3-Codex (copilot)`）；主控 = `DeepSeek V4 Pro (deepseek)` Max（§13.1.8 同轮授权升级）；预算控制 = 档位 × 轮次硬上限、不得加轮 |
 | 起跑条件 | 用户点名（2026-12-05）；四要素留痕；v95 快照闭环 |
+
+完成记录（2026-12-05，复跑收口）：首轮 C1 被字节上限拒绝（`cli_unavailable`，付费 0）→ 另立 P113 修复（主提交 `dac8a33` + 回填 `4f8a5c6`，CI 双绿）→ 复跑：管理员只读安装目录（`C:\Program Files\prfrail-copilot\copilot.exe`，与 DR-1 pin 逐字节一致，产品校验器 `WINDOWS_DENIES=true` OK）→ C1-r2 通过（`status=available`、`requestsUsed=1`）；C2 不可执行（R-1，BYOK 四必需键+可选键均缺失）；C3–C8 结构性阻断（AgentRunner 装配 Step 6b 冻结策略的管理身份写入证明在 S1 同身份主机恒拒，fail-closed 为预期设计——P85 T2/F01、SECURITY.md 信任边界；guard 预检 name/handle 两形态 `REFUSED` 同摘要 `sha256:3bc7b850…7fe5eb`）→ 用户裁定方向 2 收口：S-G8 保持 blocked、门表零改动、解锁入口 = S2 enforcement 真实接入 ⇒ S2 前重评（S-G1/S-G8）；方向 1 排入 S2 主线（S2 启动 → enforcement 真实接入 → S-G8 解锁重评，待排片）、方向 3 不采纳。审查链：③ F-1/F-2 勘误→② 整改；④ 门禁中态（G8-b 红为预期，⑨ 重建清单收口）；⑤ r1 PASS（4 Low 处置）+ r2 终验；⑥ 三读 r3 PASS；盲审 GPT-5.3-Codex 常规档 1 次 PASS（§7.7 必抽）；⑦ Sol Max 主读 1+3 收窄 + Neon Extra High 交叉复核双腿同环；勘误件 `07-c7-a6-errata.md` 与 `anomalies.md`/`index.json`（§13.1.20）。账目：付费 1/8、premium 1/190（预算口径）、permit 认领 0、重试 0；R = 0、D = 1（续计；主控漂移计数 1）。报告对 `docs/validation/s2-sg8-validation{,_EN}.md`；证据包 MANIFEST/SHA256SUMS ⑨ 重建（27 冻结 + 27 新增）。⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）；v96 快照待授权后生成。 |
 
 ### P113 — `FIX-AGENT-CLI-EXEC-BOUND`（64 MiB 可执行体绑定上限修复 · 修复 / 实现）· 🔄 执行中
 

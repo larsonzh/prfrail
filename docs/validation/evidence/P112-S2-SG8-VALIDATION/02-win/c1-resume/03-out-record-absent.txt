@@ -1,0 +1,6 @@
+COMMAND: Test-Path <c1-resume/availability.json> after the C1 run above
+RESULT=False
+MEANING: the refusal happened before the availability record was constructed and written
+(install-source proof stage, internal/console/ai.go recordOrConfirmAIInstallSourceProof),
+so no --out record exists; the authoritative C1 reading is the exit code + errorClass
+(see 01-stdout.txt). No provider request occurred (paid=0, premium credits=0).
