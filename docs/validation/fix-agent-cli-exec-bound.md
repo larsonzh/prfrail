@@ -16,7 +16,7 @@
 ## 2 范围与边界
 
 - 代码面：`internal/adapters/ai_probe_copilot_executor.go`、`internal/adapters/ai_install_proof.go`、`internal/guard/executable_binding.go`、`internal/console/ai_test.go`、两枚 P83 测试与两枚新增 P113 测试。
-- 文档面：`docs/t027/REMAINING_SLICES{,_EN}.md` 的 P113 段、本报告对与证据包 `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`；`.go` 与报告对合计 = 8 个代码文件 + 2 个文档文件（清单见 §10）。
+- 文档面：`docs/t027/REMAINING_SLICES{,_EN}.md` 的 P113 段、本报告对与证据包 `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`；`.go` 与报告对合计 = 8 个代码文件 + 2 个文档文件（清单见 §11）。
 - 未触：`docs/CONTRACTS{,_EN}.md`、`schemas/**`、`tools/gates/**`、准则 v1.95、门表、CHECKLIST、P112 挂起 27 件。
 - 编码与行尾：本报告对 = UTF-8 with BOM + LF；`.go` = UTF-8 without BOM + LF（G4a PASS）。
 
@@ -113,13 +113,20 @@ INDEPENDENT SCAN: PASS
 - G6 全 PASS；G7-b 工件行 134 条 OK；G7-f 2 个 sixstage 围栏完整；G8-a 55 路径 OK；G8-b 2 包自洽（P112 挂起包 + 本片包）。
 - 三作用域 `--all --skip-base` 读数、SELFTEST 值、G4b 新字读数、numstat 对称与六形状，均由 ⑨ 实读回填；本稿不预填数字。
 
-## 9 下一步建议
+## 9 提交与 CI
+
+- 主提交 `dac8a33`（`feat: raise the agent executable binding cap to 256 MiB (P113)`，67 件 +3807/-14）已推 `origin/main`（SSH，`b95b4be..dac8a33`；未推 gitee）。
+- CI run `47497447057`（head `dac8a33`，attempt 1）：conclusion `success`；`Go ubuntu-latest` => success、`Go windows-latest` => success；dispatch 专用三作业常态 skipped。
+- 双腿 `Gates` 实测：`SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=67`、`TOTAL_FAIL=0`。
+- 包级 `ok`：ubuntu `Test` 15 ok + `Race` 6 ok；windows `Test` 15 ok；`FAIL` 0（目标包 `internal/adapters` 与 `internal/guard` 两腿均实际执行并 ok）。
+
+## 10 下一步建议
 
 - P112 从 C1 复跑：a–e 原裁定、盲审抽 1、8 次付费 / 190 premium 沿用。
 - 次级阻断 = 管理员只读安装目录，需用户按需准备。
 - §7.5 修订片义务（OB-157 触发）仍待用户排期。
 
-## 10 变更清单（artifacts）
+## 11 变更清单（artifacts）
 
 ```artifacts
 docs/t027/REMAINING_SLICES.md	repo

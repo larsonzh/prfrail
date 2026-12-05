@@ -16,7 +16,7 @@
 ## 2 Scope and boundaries
 
 - Code surface: `internal/adapters/ai_probe_copilot_executor.go`, `internal/adapters/ai_install_proof.go`, `internal/guard/executable_binding.go`, `internal/console/ai_test.go`, the two P83 tests and the two new P113 tests.
-- Document surface: the P113 section of `docs/t027/REMAINING_SLICES{,_EN}.md`, this report pair and the evidence pack `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`; `.go` plus the report pair together = 8 code files + 2 document files (full list in section 10).
+- Document surface: the P113 section of `docs/t027/REMAINING_SLICES{,_EN}.md`, this report pair and the evidence pack `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`; `.go` plus the report pair together = 8 code files + 2 document files (full list in section 11).
 - Untouched: `docs/CONTRACTS{,_EN}.md`, `schemas/**`, `tools/gates/**`, directive v1.95, the gate table, the CHECKLIST, and the 27 pending P112 items.
 - Encoding and line endings: this report pair = UTF-8 with BOM + LF; `.go` = UTF-8 without BOM + LF (G4a PASS).
 
@@ -113,13 +113,20 @@ INDEPENDENT SCAN: PASS
 - G6 all PASS; G7-b 134 artifact rows OK; G7-f 2 sixstage fences complete; G8-a 55 paths OK; G8-b 2 packs self-consistent (the P112 suspended pack and this pack).
 - The three scopes under `--all --skip-base`, the SELFTEST value, the G4b new-character reading, numstat symmetry and the six shapes are all backfilled from the ⑨ actual reads; this draft pre-fills no numbers.
 
-## 9 Next steps
+## 9 Commit and CI
+
+- The main commit `dac8a33` (`feat: raise the agent executable binding cap to 256 MiB (P113)`, 67 items +3807/-14) is pushed to `origin/main` (SSH, `b95b4be..dac8a33`; not to gitee).
+- CI run `47497447057` (head `dac8a33`, attempt 1): conclusion `success`; `Go ubuntu-latest` => success, `Go windows-latest` => success; the three dispatch-only jobs skipped as usual.
+- The `Gates` step on both legs: `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=67`, `TOTAL_FAIL=0`.
+- Package `ok`: ubuntu `Test` 15 ok + `Race` 6 ok; windows `Test` 15 ok; `FAIL` 0 (the target packages `internal/adapters` and `internal/guard` actually ran and passed on both legs).
+
+## 10 Next steps
 
 - Re-run P112 from C1: the a–e ruling, one blind sample, 8 paid runs / 190 premium are carried forward.
 - Secondary block = the admin-only read-only install directory, to be prepared by the user as needed.
 - The §7.5 revision duty (triggered by OB-157) still awaits user scheduling.
 
-## 10 Change list (artifacts)
+## 11 Change list (artifacts)
 
 ```artifacts
 docs/t027/REMAINING_SLICES.md	repo
