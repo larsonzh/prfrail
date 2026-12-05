@@ -2939,6 +2939,52 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-04）：契约四处改写（`docs/CONTRACTS.md:230`、`:251`，`docs/CONTRACTS_EN.md:224`、`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；实现落 `internal/adapters/agent_runner_launch_receipt.go`、`agent_runner_pinned_cli.go`、`agent_runner_replay_dispatcher.go`、`agent_runner_run_args.go`、`internal/chain/agent_runner_launcher.go` 与 `internal/console/cli.go`（`schemas/**` 与 `testdata/contracts/**` 零改动）；审查链 ⑤ 2 轮（r1 1 Medium → r2 PASS）、⑥ 3 轮（r1 1 High 与 3 Medium → r2 1 Medium → r3 PASS）、⑦ 5 读（r1 6 Medium → r2 4 Medium → r3 2 Medium → r4 2 Medium → r5 收窄 PASS；第 5 读为 OB-157）；准则升 v1.95（§0.3 行 + §12.4 的 OB-157）；报告对 `docs/validation/s2-argv-evidence{,_EN}.md`；证据包 `docs/validation/evidence/P111-S2-ARGV-EVIDENCE/`；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）；主提交 `cb78927`（run `47349349524`，windows 腿 success、ubuntu 腿红）+ 修复提交 `131ebf1`（run `47370542581` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）。
 
+### P112 — `S2-SG8-VALIDATION`（受监督路径端到端验证 · 真实候选 · 验证 / 执行）· 🔄 执行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-SG8-VALIDATION`（台账编号 = P112；来源 = P108 §4.3 七项验收口径 + v95 快照 §四 验证片提示 + 用户 2026-12-05 点名） |
+| 状态 | ⏸ 执行中（2026-12-05 起跑；停点 1 已裁定；② 首派 VM BLOCKED（无 pin/凭据）→ 裁定 b 改 Windows 本机 → ② 重派 BLOCKED：C1 实测暴露生产缺陷（`copilotCLIExecutableMaxBytes = 64 MiB` 绑定上限 < pinned CLI 144,796,448 B，三处常量 + `ai_test.go:486` 断言，P83/P85 安全整改引入），付费 0/8；升级用户裁定解锁路径；R = 0、D = 1） |
+| 目标 | 在 Windows 本机以真实 pinned Copilot CLI 候选执行 S-G8 判据的受监督路径端到端（P108 §4.3 七项验收口径：host-auth / BYOK / 端到端终态 / 三态注入 / 计量 / 矩阵对照 / 负例），产出 S-G8 重评所需证据（2026-12-05 裁定 b：Ubuntu VM 退役本片角色） |
+| 依赖 | P109 装配闭环 + P111 `:230` 义务闭环；P108 报告 §4（harness / 环境 / 七项验收口径）；P75 A2 / ADR-045 / ADR-049；v95 快照 |
+| 规模 | M（中高风险 · 真实候选 / 机器状态 / 计量；P108 §5 路线图口径） |
+| 步骤 | 0 → ① 验证方案书（七项验收口径 → 执行矩阵 + 探针额度估算）→ 停点 1（探针额度与口径裁定）→ ② 执行（VM 实测 + 证据采集）→ ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 七项验收口径未执行；S-G8 保持 blocked（本片不改门表、不改判据本体，状态更新留 S2 前重评片） |
+| 交付物 | ① 方案书；② VM 实测证据（含原始读数）；③ 台账 P112 段与完成记录；④ 报告对 `docs/validation/s2-sg8-validation{,_EN}.md`；⑤ 证据包 `docs/validation/evidence/P112-S2-SG8-VALIDATION/` |
+| 验收证据 | ① 三作用域全绿 + SELFTEST 820/820；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 七项验收逐项证据锚点（命令原文 + 读数 + 工件路径 + 六事实摘要） |
+| 边界 | 只做七项验收的执行与证据；不改生产代码（除非停点 1 裁定的缺陷修复）；S2 前重评不执行；不 commit/push；不做 gitee；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 停点 1 裁定：8 次付费调用（C1–C8）+ 上界 181 + 冗余 9 = 190 premium credits（裁 C8 ⇒ 151）；§7.6 额度用尽即停、重试计入 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P112-S2-SG8-VALIDATION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 1（② 执行载体偏离登记，§13.3.18；② 附独立影响评估；本片主控漂移计数 1） |
+| 临时件落点声明 | `tmp/P112-S2-SG8-VALIDATION/`（⑧c 前只增不删） |
+| 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)`（UI Max）1 读；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3（满额足量使用）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` 深度档 Max 主读 + `Gemini 4 Neon (copilot)` Extra High 交叉复核，高风险 1+3（额度出处 §7.5；深度档选型 §5.2；Sol Max 取档 = 起跑消息同轮授权）；⑧ = `prfrail-documenter` + Flash；GLM 可选不设下限；盲审 = 抽 1 次（⑦ 前、不附清单、另计 +1 不占 1+3；§2.2 ⑦ 载体 + 常规档 `GPT-5.3-Codex (copilot)`）；主控 = `DeepSeek V4 Pro (deepseek)` Max（§13.1.8 同轮授权升级）；预算控制 = 档位 × 轮次硬上限、不得加轮 |
+| 起跑条件 | 用户点名（2026-12-05）；四要素留痕；v95 快照闭环 |
+
+### P113 — `FIX-AGENT-CLI-EXEC-BOUND`（64 MiB 可执行体绑定上限修复 · 修复 / 实现）· 🔄 执行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `FIX-AGENT-CLI-EXEC-BOUND`（台账编号 = P113；来源 = P112 二次 BLOCKED 根因 + 用户 2026-12-05 点名） |
+| 状态 | 🔄 执行中（2026-12-05 起跑；停点 1 已裁定；⑦ 停点裁定后 ⑥ r3 合规重发 PASS + Neon 授权例外 1 读 CROSS-CHECK PASS；⑧a 报告对 + ⑨ 三作用域 0 + SELFTEST 820/820 + ⑧b 完成；停于 ⑩ 待授权；R = 0、D = 0） |
+| 目标 | 修复 64 MiB 可执行体绑定上限对真实 pinned Copilot CLI（144,796,448 B，2.16× 超限）的结构性阻断（`copilotCLIExecutableMaxBytes` / `managedExecutableMaxBytes` 两常量 + `ai_test.go:486` 断言），保留 fail-closed 拒绝与防 DoS 语义；修复后 P112 从 C1 复跑 |
+| 依赖 | P112 二次 BLOCKED 根因核验（三处常量 + 一处断言，CONTRACTS 无该上限措辞）；P83 安全整改起源设计（`remediation-plan.md` A.3）；v95 快照 |
+| 规模 | M（中高风险 · 安全语义 executable binding 守卫 / 机器状态 / 探测路径） |
+| 步骤 | 0 → ① 修复方案书（上限取值或参数化 + 契约先行判定 + 回归测试设计）→ 停点 1（真实停点）→ ② 实现 → ③ 核对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 已闭合：两常量提至 `256 << 20`（导出改名 + 注释同步）、`ai_test.go` 断言引用导出常量 +1、两包双向回归 + 字面量哨兵落地；S-G1/S-G8 探针路径阻断解除 |
+| 交付物 | ① 方案书；② 实现 + §13.1.2 回归测试（超限拒绝 + 正常绑定两向）；③ 台账 P113 段与完成记录；④ 报告对 `docs/validation/fix-agent-cli-exec-bound{,_EN}.md`；⑤ 证据包 `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/` |
+| 验收证据 | ① 三作用域全绿 + SELFTEST 新值 + `go build/vet/test ./...` 全绿；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 超限拒绝（fail-closed 保留）与正常绑定两向回归绿 |
+| 边界 | 只修上限与断言；不顺手改其他；不改 CONTRACTS / schemas（① 论证留痕）；P112 挂起件 27 件与台账 P112 段不动；S2 前重评不执行；不 commit/push；不做 gitee；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0（无真实候选调用） |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P113-FIX-AGENT-CLI-EXEC-BOUND/`（⑧c 前只增不删） |
+| 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)`（UI Max）1 读；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` 深度档 Max 主读 + `Gemini 4 Neon (copilot)` Extra High 交叉复核，高风险 1+3（Sol Max 取档 = 起跑消息同轮授权）；⑧ = `prfrail-documenter` + Flash；GLM 可选不设下限；盲审 = 不抽（理由：P112 已裁定抽 1 次未执行、将随 P112 复跑履行 §7.7 必抽与按比例窗口义务；本片为修复片、⑦ 已配双模型交叉；若 ① 判本片命中 §7.7 必抽触发词 ⇒ 停点 1 交用户裁定）；主控 = `DeepSeek V4 Pro (deepseek)` Max（§13.1.8 同轮授权升级）；预算控制 = 档位 × 轮次硬上限、不得加轮 |
+| 起跑条件 | 用户点名（2026-12-05）；四要素留痕；P112 二次 BLOCKED 裁定落地 |
+
+完成记录（2026-12-05）：两常量 `64 << 20` → `256 << 20`（`internal/adapters/ai_probe_copilot_executor.go` 导出 + `internal/guard/executable_binding.go` 未导出；`ai_install_proof.go` / `p83_fixround5/6` / `ai_test.go` 引用同步）；新增 `internal/adapters/p113_exec_bound_tester_test.go` 与 `internal/guard/p113_exec_bound_tester_test.go`（cap±1 两向 + 恰处边界 + 字面量哨兵 + 打开期拒绝文案 + Windows rename 句柄释放控制）；审查链 ③ 7 项 PASS、⑤ 1 读 PASS、⑥ 3 读（r1 FINDINGS → r2 PASS → r3 合规重发 PASS）、⑦ Sol 四读（r1 3 Medium → r2 PARTIAL → r3 PARTIAL → r4 M3.2）+ 用户裁定（⑥ r3 + Neon 授权例外 +1 `CROSS-CHECK: PASS`）；报告对 `docs/validation/fix-agent-cli-exec-bound{,_EN}.md`；证据包 `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`（MANIFEST + SHA256SUMS 自洽）；P112 挂起包以冻结清单（MANIFEST/SHA256SUMS）入库（27 件正文未动）；Neon 例外的正式 OB 编号补登挂入 §7.5 修订片义务（同类第 4 例、§1.7.4 ⑤ 阈值已触发）；⑩ 停于暂存（未提交，授权请求见 ⑩ 回执）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

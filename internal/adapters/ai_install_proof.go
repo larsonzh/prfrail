@@ -428,7 +428,7 @@ func openInstallSourceLeaf(path string) (*evidence.BoundFile, error) {
 		return nil, fmt.Errorf("%w: bind the directory of %q: %v", ErrAIInstallSourceProof, path, err)
 	}
 	defer func() { _ = boundDirectory.Close() }()
-	file, err := evidence.OpenBoundDirFile(boundDirectory, leaf, copilotCLIExecutableMaxBytes)
+	file, err := evidence.OpenBoundDirFile(boundDirectory, leaf, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		return nil, fmt.Errorf("%w: open the executable %q inside its bound directory (object %s): %v", ErrAIInstallSourceProof, path, directoryID, err)
 	}

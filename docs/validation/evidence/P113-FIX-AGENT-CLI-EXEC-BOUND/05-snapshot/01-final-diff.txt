@@ -1,0 +1,438 @@
+CAPTURE: 2026-12-05T06:11:20.035Z | HEAD=b95b4be
+
+diff --git a/internal/adapters/ai_install_proof.go b/internal/adapters/ai_install_proof.go
+index f300630..92f79d9 100644
+--- a/internal/adapters/ai_install_proof.go
++++ b/internal/adapters/ai_install_proof.go
+@@ -428,7 +428,7 @@ func openInstallSourceLeaf(path string) (*evidence.BoundFile, error) {
+ 		return nil, fmt.Errorf("%w: bind the directory of %q: %v", ErrAIInstallSourceProof, path, err)
+ 	}
+ 	defer func() { _ = boundDirectory.Close() }()
+-	file, err := evidence.OpenBoundDirFile(boundDirectory, leaf, copilotCLIExecutableMaxBytes)
++	file, err := evidence.OpenBoundDirFile(boundDirectory, leaf, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("%w: open the executable %q inside its bound directory (object %s): %v", ErrAIInstallSourceProof, path, directoryID, err)
+ 	}
+diff --git a/internal/adapters/ai_probe_copilot_executor.go b/internal/adapters/ai_probe_copilot_executor.go
+index d5448cd..bc98531 100644
+--- a/internal/adapters/ai_probe_copilot_executor.go
++++ b/internal/adapters/ai_probe_copilot_executor.go
+@@ -25,8 +25,13 @@ import (
+ const (
+ 	defaultCopilotCLIProbeTimeout = 45 * time.Second
+ 	defaultCopilotCLIOutputBytes  = int64(1024 * 1024)
+-	// copilotCLIExecutableMaxBytes bounds the executable the probe binds.
+-	copilotCLIExecutableMaxBytes = int64(64 << 20)
++	// CopilotCLIExecutableMaxBytes bounds the executable the probe binds. The
++	// pinned Copilot CLI image is 144,796,448 bytes, so 256 MiB leaves 1.85x of
++	// headroom while the defence it was introduced for stays intact: a larger
++	// image is still refused at open time and never degraded to a digest over a
++	// prefix (allowTruncation stays false), so the digest keeps describing the
++	// whole object the child is created from.
++	CopilotCLIExecutableMaxBytes = int64(256 << 20)
+ 	// copilotCLIExecutableDomain separates the executable digest from every other
+ 	// probe digest.
+ 	copilotCLIExecutableDomain = "proofrail:ai-probe-executable:1\n"
+@@ -38,7 +43,7 @@ const (
+ // before any credential is resolved. A missing or oversized file is an error, not
+ // a zero digest.
+ func CopilotCLIExecutableHash(path string) (string, error) {
+-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
++	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		return "", err
+ 	}
+@@ -63,7 +68,7 @@ func requireSameExecutableFile(path, approvedFileID, approvedHash string) error
+ 	if approvedFileID == "" || approvedHash == "" {
+ 		return fmt.Errorf("%w: the approved executable carries no object identity", ErrCopilotCLIExecutableBinding)
+ 	}
+-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
++	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		return fmt.Errorf("%w: reopen the approved executable: %v", ErrCopilotCLIExecutableBinding, err)
+ 	}
+@@ -719,7 +724,7 @@ func (executor ManagedCopilotCLIProbeExecutor) Execute(ctx context.Context, invo
+ 		}
+ 		approvedFileID, approvedExecutableHash = carrier.FileID, carrier.ExecutableHash
+ 	case executor.ExpectedExecutableHash != "":
+-		file, openErr := evidence.OpenBoundFile(invocation.Executable, copilotCLIExecutableMaxBytes)
++		file, openErr := evidence.OpenBoundFile(invocation.Executable, CopilotCLIExecutableMaxBytes)
+ 		if openErr != nil {
+ 			return CopilotCLIProbeExecution{Outcome: "start-failed", Evidence: []string{copilotCLIExecutorEvidence("executable-unreadable")}}
+ 		}
+diff --git a/internal/adapters/p83_fixround5_tester_test.go b/internal/adapters/p83_fixround5_tester_test.go
+index 93c4387..f6f140e 100644
+--- a/internal/adapters/p83_fixround5_tester_test.go
++++ b/internal/adapters/p83_fixround5_tester_test.go
+@@ -90,7 +90,7 @@ func TestP83T3cBoundIdentityRecheckRefusesReplacedFile(t *testing.T) {
+ 	if err := os.WriteFile(executable, []byte("p83-fix5-approved-image"), 0o700); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	file, err := evidence.OpenBoundFile(executable, copilotCLIExecutableMaxBytes)
++	file, err := evidence.OpenBoundFile(executable, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -120,7 +120,7 @@ func TestP83T3cBoundIdentityRecheckRefusesReplacedFile(t *testing.T) {
+ 	if err := os.WriteFile(original, []byte("p83-fix5-approved-image"), 0o700); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	originalFile, err := evidence.OpenBoundFile(original, copilotCLIExecutableMaxBytes)
++	originalFile, err := evidence.OpenBoundFile(original, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/adapters/p83_fixround6_tester_test.go b/internal/adapters/p83_fixround6_tester_test.go
+index c85a88a..07af17e 100644
+--- a/internal/adapters/p83_fixround6_tester_test.go
++++ b/internal/adapters/p83_fixround6_tester_test.go
+@@ -26,7 +26,7 @@ import (
+ // file at path, taken from ONE bound open.
+ func p83Fix6FileTruth(t *testing.T, path string) (string, string) {
+ 	t.Helper()
+-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
++	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
+ 	if err != nil {
+ 		t.Fatalf("open %s: %v", path, err)
+ 	}
+diff --git a/internal/console/ai_test.go b/internal/console/ai_test.go
+index 3152160..0ea9bbd 100644
+--- a/internal/console/ai_test.go
++++ b/internal/console/ai_test.go
+@@ -483,14 +483,16 @@ func TestAICheckRefusesReceiverMismatchWithoutReadingStore(t *testing.T) {
+ 		root := t.TempDir()
+ 		configPath := writeAIProbeTestChain(t, root)
+ 		// The executable exists and is readable, so its digest is computable; it is
+-		// one byte past the 64 MiB cap the receiver binding admits, so the binding
+-		// itself is what refuses it, not a missing path.
++		// one byte past the cap the receiver binding admits, so the binding itself
++		// is what refuses it, not a missing path. The size follows the exported
++		// cap constant on purpose: raising the cap without following it here turns
++		// this subtest red instead of silently testing a stale bound.
+ 		executablePath := filepath.Join(root, "copilot.exe")
+ 		oversized, err := os.Create(executablePath)
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if err := oversized.Truncate(64<<20 + 1); err != nil {
++		if err := oversized.Truncate(adapters.CopilotCLIExecutableMaxBytes + 1); err != nil {
+ 			_ = oversized.Close()
+ 			t.Fatal(err)
+ 		}
+diff --git a/internal/guard/executable_binding.go b/internal/guard/executable_binding.go
+index b672edd..9ac0b6f 100644
+--- a/internal/guard/executable_binding.go
++++ b/internal/guard/executable_binding.go
+@@ -31,8 +31,11 @@ import (
+ 
+ // managedExecutableMaxBytes bounds the approved executable the guard digests. A
+ // larger image is refused instead of digested: the digest has to describe the
+-// whole object the child is created from.
+-const managedExecutableMaxBytes = int64(64 << 20)
++// whole object the child is created from. The bound is 256 MiB because the pinned
++// Copilot CLI image is 144,796,448 bytes; raising the number only widens which
++// objects may participate in identity proof - the refusal of anything larger and
++// the deny-truncation semantics are unchanged.
++const managedExecutableMaxBytes = int64(256 << 20)
+ 
+ // ErrExecutableBinding lives in executable_binding_error.go so the unsupported
+ // platform can refuse with it without this helper being compiled.
+
+===== NEW FILE: internal/adapters/p113_exec_bound_tester_test.go =====
+package adapters
+
+// P113 FIX-AGENT-CLI-EXEC-BOUND counterexamples (§13.1.2): the executable the
+// probe binds is admitted right below the byte cap and refused one byte past it.
+// The tests extend the files with Truncate and do not require sparse allocation.
+//
+// Mutation contracts. The admitting direction goes through CopilotCLIExecutableHash,
+// the production entry the probe uses, so the bound under test is the bound the
+// probe actually applies: reverting the bound handed to evidence.OpenBoundFile
+// inside that function turns the admits test red, which a test-side
+// evidence.OpenBoundFile call could never do. The refuses test keeps exercising
+// the evidence layer directly: deleting the `info.Size() > bound` refusal in
+// evidence.NewBoundFile turns it red (an oversized image would bind instead of
+// refusing).
+//
+// The admits test does NOT catch a tightened CopilotCLIExecutableMaxBytes on its
+// own: the image sizes and the bound both derive from the constant, so they move
+// together and the +/-1 boundary stays green. What catches a drifted constant is
+// TestP113ExecBoundConstantsArePinned, which names the value as a literal.
+//
+// Boundary: the refusal test sits one byte past the cap, so the exact cap is
+// exercised as an admitting size - the refusal is `size > bound`, not `>=`.
+//
+// Cost: the admitting subtests stream roughly 512 MiB through SHA-256 in total
+// (one digest pass per image). Truncate makes an image sparse only on file
+// systems that support it - on Windows NTFS a truncated file may still be
+// allocated at its full length - so the disk cost is up to the image sizes, not
+// zero.
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/larsonzh/prfrail/internal/evidence"
+)
+
+// p113ExecBoundSparseImage writes one executable image of size bytes, sparsely.
+func p113ExecBoundSparseImage(t *testing.T, size int64) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "copilot.exe")
+	image, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := image.Truncate(size); err != nil {
+		_ = image.Close()
+		t.Fatal(err)
+	}
+	if err := image.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// TestP113ExecBoundConstantsArePinned is the constant-drift sentinel. The
+// expected value is written as a literal on purpose: asserting against the
+// constant itself would be tautological and would stay green after a drift.
+func TestP113ExecBoundConstantsArePinned(t *testing.T) {
+	const pinned = int64(256 << 20) // 268435456 bytes
+	if CopilotCLIExecutableMaxBytes != pinned {
+		t.Fatalf("CopilotCLIExecutableMaxBytes must stay pinned at %d bytes (256 MiB), got %d", pinned, CopilotCLIExecutableMaxBytes)
+	}
+}
+
+// TestP113ExecBoundAdmitsAtCap is the admitting direction: an image one byte
+// below the cap and an image exactly at the cap are both admitted by the probe's
+// production entry, which binds the executable once and hashes that same handle.
+func TestP113ExecBoundAdmitsAtCap(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		size int64
+	}{
+		{name: "one byte below the cap", size: CopilotCLIExecutableMaxBytes - 1},
+		{name: "exactly at the cap", size: CopilotCLIExecutableMaxBytes},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := p113ExecBoundSparseImage(t, tc.size)
+			// The admission goes through the production entry, so a bound
+			// regression inside CopilotCLIExecutableHash is what this test sees;
+			// binding here directly would keep it green while the pinned CLI is
+			// refused again.
+			digest, err := CopilotCLIExecutableHash(path)
+			if err != nil {
+				t.Fatalf("an image of %d bytes at the %d byte cap must be admitted by the probe entry, got %v", tc.size, CopilotCLIExecutableMaxBytes, err)
+			}
+			if !evidence.ValidHash(digest) {
+				t.Fatalf("the admitted image must yield a well-formed digest, got %q", digest)
+			}
+		})
+	}
+}
+
+// TestP113ExecBoundRefusesOverCap is the refusing direction: an image one byte
+// past the cap is refused at open time with the bound error and yields no handle,
+// so nothing is ever digested over a prefix.
+func TestP113ExecBoundRefusesOverCap(t *testing.T) {
+	path := p113ExecBoundSparseImage(t, CopilotCLIExecutableMaxBytes+1)
+	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
+	if !errors.Is(err, evidence.ErrBoundArtifactExceedsBound) {
+		t.Fatalf("an image one byte past the cap must refuse with the bound error, got %v", err)
+	}
+	if file != nil {
+		_ = file.Close()
+		t.Fatal("a refused image must yield no handle")
+	}
+}
+
+
+===== NEW FILE: internal/guard/p113_exec_bound_tester_test.go =====
+//go:build windows || linux
+
+package guard
+
+// P113 FIX-AGENT-CLI-EXEC-BOUND counterexamples (§13.1.2) on the guard side: the
+// approved executable the guard digests is admitted right below the byte cap and
+// refused one byte past it. The tests extend the files with Truncate and do not
+// require sparse allocation.
+//
+// Mutation contracts. The admits test does NOT catch a tightened
+// managedExecutableMaxBytes: the image sizes and the bound both derive from the
+// constant, so they move together and the +/-1 boundary stays green. What catches
+// a drifted constant is TestP113GuardExecBoundConstantIsPinned, which names the
+// value as a literal.
+//
+// What the refuses test catches is the guard's own opening policy. The asserted
+// text is the open-phase refusal "is <size> bytes at the <bound> byte bound" that
+// only NewBoundFile emits when allowTruncation is false. Passing true at the
+// guard's NewBoundFile call, or deleting the `info.Size() > bound` refusal, lets
+// the oversized image bind and Hash then refuses with "digest refused for <name>"
+// - the same ErrBoundArtifactExceedsBound sentinel, the same outer
+// ErrExecutableBinding, a closed handle, but NOT the open-phase wording, so the
+// assertion turns red. The refused handle is asserted nil for the same reason: a
+// refusal must not hand back the object it refused.
+//
+// Boundary: the refusal test sits one byte past the cap, so the exact cap is
+// exercised as an admitting size - the refusal is `size > bound`, not `>=`.
+//
+// Cost: the admitting subtests stream roughly 1 GiB through SHA-256 in total (two
+// images, each digested once to build the expected value and once inside the
+// verification). Truncate makes the images sparse only on file systems that
+// support it - on Windows NTFS a truncated file may still be allocated at its
+// full length - so the disk cost is up to the image sizes, not zero.
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/larsonzh/prfrail/internal/evidence"
+)
+
+// p113GuardSparseImage writes one approved image of size bytes, sparsely.
+func p113GuardSparseImage(t *testing.T, size int64) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "agent-runner.exe")
+	image, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := image.Truncate(size); err != nil {
+		_ = image.Close()
+		t.Fatal(err)
+	}
+	if err := image.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// p113GuardBoundDigest returns the digest verifyApprovedExecutable will recompute,
+// taken from ONE bounded open of the same image (the sparse image cannot be
+// buffered in memory to use evidence.Digest).
+func p113GuardBoundDigest(t *testing.T, path string) string {
+	t.Helper()
+	file, err := evidence.OpenBoundFile(path, managedExecutableMaxBytes)
+	if err != nil {
+		t.Fatalf("bind the image to take its expected digest: %v", err)
+	}
+	defer func() { _ = file.Close() }()
+	digest, err := file.Hash(p83Fix7ExecutableDomain)
+	if err != nil {
+		t.Fatalf("digest the image to take its expected digest: %v", err)
+	}
+	return digest
+}
+
+// TestP113GuardExecBoundConstantIsPinned is the constant-drift sentinel. The
+// expected value is written as a literal on purpose: asserting against the
+// constant itself would be tautological and would stay green after a drift.
+func TestP113GuardExecBoundConstantIsPinned(t *testing.T) {
+	const pinned = int64(256 << 20) // 268435456 bytes
+	if managedExecutableMaxBytes != pinned {
+		t.Fatalf("managedExecutableMaxBytes must stay pinned at %d bytes (256 MiB), got %d", pinned, managedExecutableMaxBytes)
+	}
+}
+
+// TestP113GuardAdmitsAtCap is the admitting direction: an image one byte below
+// the cap and an image exactly at the cap both verify, and the returned handle is
+// the verified object.
+func TestP113GuardAdmitsAtCap(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		size int64
+	}{
+		{name: "one byte below the cap", size: managedExecutableMaxBytes - 1},
+		{name: "exactly at the cap", size: managedExecutableMaxBytes},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := p113GuardSparseImage(t, tc.size)
+			approved, err := verifyApprovedExecutable(path, &ProcessSpec{
+				ExecutableDigest:       p113GuardBoundDigest(t, path),
+				ExecutableDigestDomain: p83Fix7ExecutableDomain,
+			})
+			if err != nil {
+				t.Fatalf("an image of %d bytes at the %d byte cap must verify, got %v", tc.size, managedExecutableMaxBytes, err)
+			}
+			if approved == nil {
+				t.Fatal("an admitted image must yield the verified handle")
+			}
+			if err := approved.Close(); err != nil {
+				t.Fatalf("closing the verified handle: %v", err)
+			}
+		})
+	}
+}
+
+// TestP113GuardRefusesOverCap is the refusing direction: an image one byte past
+// the cap refuses with the binding error AT THE OPEN, in the wording the opening
+// check alone produces, and without a verified handle. The refusal also releases
+// the handle it opened (the rename control below fails while the deny-delete share
+// is held - Windows only).
+//
+// The open-phase wording is what separates this refusal from the digest refusal,
+// which carries the same sentinel: asserting the sentinel alone would stay green
+// if the size check disappeared and the truncating digest path took over. The
+// control below pins that specificity - the same approval against a small image
+// refuses for the digest, without the bound wording.
+func TestP113GuardRefusesOverCap(t *testing.T) {
+	// The refusal happens at the bound check, before any digest comparison, so the
+	// expected digest only has to be present.
+	approval := &ProcessSpec{
+		ExecutableDigest:       evidence.Digest(p83Fix7ExecutableDomain, []byte("an image the guard refuses for its size")),
+		ExecutableDigestDomain: p83Fix7ExecutableDomain,
+	}
+
+	oversized := managedExecutableMaxBytes + 1
+	path := p113GuardSparseImage(t, oversized)
+	approved, err := verifyApprovedExecutable(path, approval)
+	if !errors.Is(err, ErrExecutableBinding) {
+		t.Fatalf("an image one byte past the cap must refuse with the binding error, got %v", err)
+	}
+	if approved != nil {
+		_ = approved.Close()
+		t.Fatal("a refused image must not yield the verified handle")
+	}
+	refusal := fmt.Sprintf("is %d bytes at the %d byte bound", oversized, managedExecutableMaxBytes)
+	if !strings.Contains(err.Error(), refusal) {
+		t.Fatalf("an image one byte past the cap must refuse at the open with %q, got %v", refusal, err)
+	}
+
+	// The refusal must not retain the opened handle. The rename control only has
+	// falsifying force on Windows, from the deny-delete share: once the handle is
+	// released the rename succeeds.
+	if runtime.GOOS == "windows" {
+		if renameErr := os.Rename(path, path+".moved"); renameErr != nil {
+			t.Fatalf("a refused verification must not keep the executable handle open, got %v", renameErr)
+		}
+	}
+	// Linux has no os-observable release surface to assert: a still-open
+	// descriptor never blocks a rename, so a rename control would pass whether or
+	// not the refusal leaked a handle - a false positive. Release correctness
+	// there rests on the code paths instead: NewBoundFile closes a refused handle
+	// before returning, the approved handle is consumed by descriptor-exec, and a
+	// replacement is caught by the digest and object-identity comparison.
+
+	// Control: the very same approval against a small image refuses too, but for
+	// the digest - so the bound wording above is specific to the oversized image.
+	small := p113GuardSparseImage(t, 32)
+	approved, err = verifyApprovedExecutable(small, approval)
+	if !errors.Is(err, ErrExecutableBinding) {
+		t.Fatalf("a mismatching approval must refuse with the binding error, got %v", err)
+	}
+	if approved != nil {
+		_ = approved.Close()
+		t.Fatal("a mismatching approval must not yield the verified handle")
+	}
+	if strings.Contains(err.Error(), "byte bound") {
+		t.Fatalf("a small image must not be refused for its size, got %v", err)
+	}
+}
+

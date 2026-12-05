@@ -1,0 +1,7 @@
+COMMAND: "D:\LZProjects\prfrail\tmp\prfrail-p112.exe" ai check --chain D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\chain-host.json --channel agent-runner-cli --copilot C:\Users\妙妙呜\AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe --max-requests 1 --out D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1\availability.json --workspace D:\LZProjects\prfrail\docs\validation\evidence\P112-S2-SG8-VALIDATION\02-win\c1\ws --json
+EXIT: 1
+STARTED: 2026-12-05T10:49:18.4822357+08:00
+FINISHED: 2026-12-05T10:49:18.6482507+08:00
+DURATION_MS: 146
+CWD: D:\LZProjects\prfrail
+--- stderr ---

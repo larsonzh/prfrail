@@ -1,0 +1,18 @@
+COMMAND: go run .\tmp\p112-verify "<npm copilot.exe>" "<winget copilot.exe>" "C:\Windows\System32\cmd.exe"
+NOTE: .\tmp\p112-verify is a throwaway main() that calls adapters.VerifyAIInstallSource only;
+      its source is reproduced verbatim in 02-win/replay.md section 3.
+
+--- stdout ---
+PATH=C:\Users\濡欏鍛淺AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe
+  FILEID=
+  HASH=
+  ERR=AI install source is not proven immutable: open the executable "C:\\Users\\濡欏鍛淺\AppData\\Roaming\\npm\\node_modules\\@github\\copilot\\node_modules\\@github\\copilot-win32-x64\\copilot.exe" inside its bound directory (object win32:1825482194:1835008:849795): bound artifact exceeds its byte bound: copilot.exe is 144796448 bytes at the 67108864 byte bound
+PATH=C:\Users\濡欏鍛淺AppData\Local\Microsoft\WinGet\Packages\GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe\copilot.exe
+  FILEID=
+  HASH=
+  ERR=AI install source is not proven immutable: open the executable "C:\\Users\\濡欏鍛淺\AppData\\Local\\Microsoft\\WinGet\\Packages\\GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe\\copilot.exe" inside its bound directory (object win32:1825482194:1638400:849595): bound artifact exceeds its byte bound: copilot.exe is 144796448 bytes at the 67108864 byte bound
+PATH=C:\Windows\System32\cmd.exe
+  FILEID=win32:1825482194:1376256:1399695
+  HASH=sha256:1338794fe2e50039212c279e4b7648c22f7da1182bed916f7664c455195701e1
+  WINDOWS_DENIES=true ACLHASH=sha256:a0207e07cf11430d7bf262bfc993f534918917eb99a590f44fd1c7d275123753
+  OK

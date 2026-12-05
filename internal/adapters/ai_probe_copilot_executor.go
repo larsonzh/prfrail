@@ -25,8 +25,13 @@ import (
 const (
 	defaultCopilotCLIProbeTimeout = 45 * time.Second
 	defaultCopilotCLIOutputBytes  = int64(1024 * 1024)
-	// copilotCLIExecutableMaxBytes bounds the executable the probe binds.
-	copilotCLIExecutableMaxBytes = int64(64 << 20)
+	// CopilotCLIExecutableMaxBytes bounds the executable the probe binds. The
+	// pinned Copilot CLI image is 144,796,448 bytes, so 256 MiB leaves 1.85x of
+	// headroom while the defence it was introduced for stays intact: a larger
+	// image is still refused at open time and never degraded to a digest over a
+	// prefix (allowTruncation stays false), so the digest keeps describing the
+	// whole object the child is created from.
+	CopilotCLIExecutableMaxBytes = int64(256 << 20)
 	// copilotCLIExecutableDomain separates the executable digest from every other
 	// probe digest.
 	copilotCLIExecutableDomain = "proofrail:ai-probe-executable:1\n"
@@ -38,7 +43,7 @@ const (
 // before any credential is resolved. A missing or oversized file is an error, not
 // a zero digest.
 func CopilotCLIExecutableHash(path string) (string, error) {
-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
+	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		return "", err
 	}
@@ -63,7 +68,7 @@ func requireSameExecutableFile(path, approvedFileID, approvedHash string) error 
 	if approvedFileID == "" || approvedHash == "" {
 		return fmt.Errorf("%w: the approved executable carries no object identity", ErrCopilotCLIExecutableBinding)
 	}
-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
+	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		return fmt.Errorf("%w: reopen the approved executable: %v", ErrCopilotCLIExecutableBinding, err)
 	}
@@ -719,7 +724,7 @@ func (executor ManagedCopilotCLIProbeExecutor) Execute(ctx context.Context, invo
 		}
 		approvedFileID, approvedExecutableHash = carrier.FileID, carrier.ExecutableHash
 	case executor.ExpectedExecutableHash != "":
-		file, openErr := evidence.OpenBoundFile(invocation.Executable, copilotCLIExecutableMaxBytes)
+		file, openErr := evidence.OpenBoundFile(invocation.Executable, CopilotCLIExecutableMaxBytes)
 		if openErr != nil {
 			return CopilotCLIProbeExecution{Outcome: "start-failed", Evidence: []string{copilotCLIExecutorEvidence("executable-unreadable")}}
 		}

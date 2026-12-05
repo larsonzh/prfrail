@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0.0",
+  "chain": {
+    "id": "p112-sg8-host",
+    "profile": "minimal"
+  },
+  "tasks": [
+    {
+      "id": "verify-p112-sg8-scope",
+      "review": "manual",
+      "steps": [
+        {
+          "id": "record-p112-sg8-scope",
+          "kind": "noop",
+          "reason": "P112 S2-SG8-VALIDATION chain configuration input for the ai check availability probe (host auth)"
+        }
+      ]
+    }
+  ],
+  "workspace": {
+    "components": [
+      {
+        "id": "p112-sg8-evidence",
+        "root": ".",
+        "languageScopes": [
+          {
+            "id": "p112-sg8-main",
+            "language": "generic",
+            "harness": "generic-standard",
+            "toolchain": "shell-basic",
+            "targets": ["source"]
+          }
+        ]
+      }
+    ]
+  },
+  "ai": {
+    "profiles": [
+      {
+        "profileId": "copilot-cli-host",
+        "providerType": "github",
+        "model": "gpt-6-luna",
+        "authMode": "host"
+      }
+    ],
+    "channels": [
+      {
+        "channel": "agent-runner-cli",
+        "profileId": "copilot-cli-host"
+      }
+    ]
+  }
+}

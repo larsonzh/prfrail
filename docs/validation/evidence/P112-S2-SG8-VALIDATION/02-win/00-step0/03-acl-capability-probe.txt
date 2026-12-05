@@ -1,0 +1,26 @@
+COMMAND: New-Item C:\p112-acl-probe; Copy-Item payload.exe; icacls /inheritance:r /grant:r SYSTEM:F Administrators:F Users:RX; go run .\tmp\p112-aclprobe C:\p112-acl-probe
+NOTE: the probe opens the directory and the leaf once per mutation right with CreateFile
+      (the same question internal/adapters/ai_install_proof_windows.go asks).
+
+--- icacls after restriction ---
+已处理的文件: C:\p112-acl-probe
+已成功处理 1 个文件; 处理 0 个文件时失败
+
+--- capability probe ---
+C:\p112-acl-probe                                            0x00000002 DENIED
+C:\p112-acl-probe                                            0x00000004 DENIED
+C:\p112-acl-probe                                            0x00000010 DENIED
+C:\p112-acl-probe                                            0x00000040 DENIED
+C:\p112-acl-probe                                            0x00000100 DENIED
+C:\p112-acl-probe                                            0x00010000 DENIED
+C:\p112-acl-probe                                            0x00040000 GRANTED
+C:\p112-acl-probe                                            0x00080000 DENIED
+C:\p112-acl-probe\payload.exe                                0x00000002 DENIED
+C:\p112-acl-probe\payload.exe                                0x00000004 DENIED
+C:\p112-acl-probe\payload.exe                                0x00000010 DENIED
+C:\p112-acl-probe\payload.exe                                0x00000040 DENIED
+C:\p112-acl-probe\payload.exe                                0x00000100 DENIED
+C:\p112-acl-probe\payload.exe                                0x00010000 DENIED
+C:\p112-acl-probe\payload.exe                                0x00040000 GRANTED
+C:\p112-acl-probe\payload.exe                                0x00080000 DENIED
+

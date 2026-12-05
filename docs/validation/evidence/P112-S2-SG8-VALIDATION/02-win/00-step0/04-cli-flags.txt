@@ -1,0 +1,83 @@
+COMMAND: prfrail.exe ai check --help
+EXIT: 2
+--- stdout+stderr ---
+ai check: Usage of ai check:
+  -authorization-ledger string
+    	path to the authorization ledger that must carry the probe receiver grant
+  -chain string
+    	path to chain config file
+  -channel string
+    	configured AI channel
+  -copilot string
+    	path to the pinned Copilot CLI executable
+  -json
+    	output as JSON
+  -max-requests int
+    	maximum provider requests
+  -out string
+    	write the immutable availability record
+  -workspace string
+    	probe working directory
+usage: prfrail ai check --channel agent-runner-cli --copilot <path> --max-requests 1 --out <path> [--chain <path>] [--authorization-ledger <path>] [--workspace <path>] [--json]
+
+
+COMMAND: prfrail.exe run --help
+EXIT: 2
+--- stdout+stderr ---
+run: Usage of run:
+  -agent-cli string
+    	path to the pinned agent CLI executable
+  -agent-env-allow value
+    	one environment variable name the pinned agent CLI may inherit (repeatable)
+  -agent-run-args value
+    	one token of the pinned agent CLI run argv (repeatable; must carry -p or --prompt)
+  -agent-version string
+    	pinned agent CLI version
+  -authorization-ledger string
+    	path to an authorization ledger
+  -availability-record string
+    	path to a declared AI availability record
+  -capability-record string
+    	path to a declared AgentRunner capability record
+  -chain string
+    	path to chain config file
+  -cost-ledger string
+    	path to a cost ledger
+  -enforcement-record string
+    	path to a declared AgentRunner enforcement record
+  -json
+    	output as JSON
+  -probe-permit string
+    	path to the one-shot probe permit marker (required for the AgentRunner and supervised assembly routes)
+  -progress
+    	stream per-task and per-step progress to stderr
+  -request-record string
+    	path to a declared AgentRunner request record (enables the AgentRunner assembly)
+  -request-records value
+    	path to a declared AgentRunner request record (repeatable; one per task/step)
+  -run-dir string
+    	run directory
+  -run-id string
+    	run identifier
+usage: prfrail run [--chain <path>] [--run-id <id>] [--run-dir <path>] [--json] [--progress] (--request-record <path> | --request-records <path>)... --capability-record <path> --enforcement-record <path> --availability-record <path> --agent-cli <path> --agent-version <version> [--agent-run-args <token>]... [--agent-env-allow <name>]... --probe-permit <path> [--authorization-ledger <path>] [--cost-ledger <path>]
+
+
+COMMAND: prfrail.exe ai verify --help
+EXIT: 2
+--- stdout+stderr ---
+ai verify: Usage of ai verify:
+  -chain string
+    	path to chain config file
+  -channel string
+    	configured AI channel
+  -json
+    	output as JSON
+  -max-age duration
+    	maximum record age
+  -max-requests int
+    	maximum provider requests
+  -prior-record value
+    	path to a prior AI availability record; repeatable
+  -record string
+    	path to an AI availability record
+usage: prfrail ai verify --record <path> --channel <channel> --max-age <duration> --max-requests 1 [--prior-record <path>]... [--chain <path>] [--json]

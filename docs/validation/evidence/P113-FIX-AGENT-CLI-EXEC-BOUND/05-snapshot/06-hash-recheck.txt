@@ -1,0 +1,20 @@
+INDEPENDENT HASH RECHECK via Get-FileHash -Algorithm SHA256 (PowerShell native toolchain, independent of the node generator):
+ed6aec0fe21832afb0ab6f90553af2fc3ea7cfdaadc304b913b2b372b5d63ca2  internal/adapters/ai_probe_copilot_executor.go
+d54bdd1db9c4b6ef2ee19912a1d35da7a330a998a7b58262ac810f379c8513bd  internal/adapters/ai_install_proof.go
+2b9311194a65718814c96218e1f83d04f86156e1a818d2ea255b770c40c66dc5  internal/adapters/p83_fixround5_tester_test.go
+4752b4f38071d2fb0810e51526cec3b55dab3ebe99fb9297029ba51a9ed3f721  internal/adapters/p83_fixround6_tester_test.go
+9b145b14938ad077e08749e7c0c795ba635ca5738da2263bd35011790fca2685  internal/console/ai_test.go
+bf2658fd0b47f3d24340380b743b2c97d3afd56f27868bd257ba88b3b535f49e  internal/guard/executable_binding.go
+f1063bcc5499e85674d29363d84a8079dd960f98dfca98b276bee90c2d75af9d  internal/adapters/p113_exec_bound_tester_test.go
+b61993d75c8dae4e1df8490731760ee57ff3a892907d1d6a117ea59aa2348ca2  internal/guard/p113_exec_bound_tester_test.go
+
+CROSS-CHECK against 02-mech-readings.txt (node crypto values, path-verified):
+MATCH   internal/adapters/ai_probe_copilot_executor.go
+MATCH   internal/adapters/ai_install_proof.go
+MATCH   internal/adapters/p83_fixround5_tester_test.go
+MATCH   internal/adapters/p83_fixround6_tester_test.go
+MATCH   internal/console/ai_test.go
+MATCH   internal/guard/executable_binding.go
+MATCH   internal/adapters/p113_exec_bound_tester_test.go
+MATCH   internal/guard/p113_exec_bound_tester_test.go
+mismatch_total=0

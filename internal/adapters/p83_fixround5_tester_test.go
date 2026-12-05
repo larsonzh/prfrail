@@ -90,7 +90,7 @@ func TestP83T3cBoundIdentityRecheckRefusesReplacedFile(t *testing.T) {
 	if err := os.WriteFile(executable, []byte("p83-fix5-approved-image"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	file, err := evidence.OpenBoundFile(executable, copilotCLIExecutableMaxBytes)
+	file, err := evidence.OpenBoundFile(executable, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestP83T3cBoundIdentityRecheckRefusesReplacedFile(t *testing.T) {
 	if err := os.WriteFile(original, []byte("p83-fix5-approved-image"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	originalFile, err := evidence.OpenBoundFile(original, copilotCLIExecutableMaxBytes)
+	originalFile, err := evidence.OpenBoundFile(original, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		t.Fatal(err)
 	}

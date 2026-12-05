@@ -483,14 +483,16 @@ func TestAICheckRefusesReceiverMismatchWithoutReadingStore(t *testing.T) {
 		root := t.TempDir()
 		configPath := writeAIProbeTestChain(t, root)
 		// The executable exists and is readable, so its digest is computable; it is
-		// one byte past the 64 MiB cap the receiver binding admits, so the binding
-		// itself is what refuses it, not a missing path.
+		// one byte past the cap the receiver binding admits, so the binding itself
+		// is what refuses it, not a missing path. The size follows the exported
+		// cap constant on purpose: raising the cap without following it here turns
+		// this subtest red instead of silently testing a stale bound.
 		executablePath := filepath.Join(root, "copilot.exe")
 		oversized, err := os.Create(executablePath)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := oversized.Truncate(64<<20 + 1); err != nil {
+		if err := oversized.Truncate(adapters.CopilotCLIExecutableMaxBytes + 1); err != nil {
 			_ = oversized.Close()
 			t.Fatal(err)
 		}

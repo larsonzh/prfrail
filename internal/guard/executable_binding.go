@@ -31,8 +31,11 @@ import (
 
 // managedExecutableMaxBytes bounds the approved executable the guard digests. A
 // larger image is refused instead of digested: the digest has to describe the
-// whole object the child is created from.
-const managedExecutableMaxBytes = int64(64 << 20)
+// whole object the child is created from. The bound is 256 MiB because the pinned
+// Copilot CLI image is 144,796,448 bytes; raising the number only widens which
+// objects may participate in identity proof - the refusal of anything larger and
+// the deny-truncation semantics are unchanged.
+const managedExecutableMaxBytes = int64(256 << 20)
 
 // ErrExecutableBinding lives in executable_binding_error.go so the unsupported
 // platform can refuse with it without this helper being compiled.

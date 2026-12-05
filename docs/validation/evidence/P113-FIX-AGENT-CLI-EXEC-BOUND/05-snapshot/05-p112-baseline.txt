@@ -1,0 +1,34 @@
+CAPTURE: 2026-12-05T06:11:20.035Z | HEAD=b95b4be
+
+P112 suspended paths at capture: count=27 modified=0
+
+SHA-256 of the 27 P112 paths (raw bytes, captured now for P112-resume comparison):
+a22e13708ff0de049afbb6f2e83363a06c09d02f7acda342b79e22c5ed61cab5  docs/validation/evidence/P112-S2-SG8-VALIDATION/00-briefing.md
+32f6f785bae42240f8b4feca9eaefa2b81fb4e2cb224a3f126c2113077f5abf0  docs/validation/evidence/P112-S2-SG8-VALIDATION/01-arch/01-arch-design.md
+484baf4c58a6cc92625ef767356f89a1f0a17b53a95b396ae7f0a6eb4ef1e182  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-stop1-candidates.md
+3c02757a3cf37523e1f4c8deacee888f59fd228aadcd29d50d6b4093915af012  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/00-step0/00-step0-transcript.md
+af933195cbaf56f849635a997a32c8dec0d4a70b8e5d11d22e0c3abaee0f7b94  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/00-step0/01-probe-scripts.md
+c633220ee8291be20d41c922d2609377b68b157cb401742b5742e1e80e3d00f6  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/02-execution-notes.md
+41a6bf31880e9e8f10e1c3cef5f2f671a150bacdd3fa71d49edd9ca63fd3dda0  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/02-probe-ledger.md
+ec85c9af06d7509990fb0fbd7ecb11d4c4da68af7febbc85f743fb9ba4714730  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/03-carrier-drift-impact.md
+2d7279b6e815a1b7d97a6872728a79de48b027ddcdc585cbb8a4bfe5616acddb  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/04-blocked-2-adjudication.md
+26ae2d33dc2378a23b71d7c1eee3bf47239b0d6c3f7f6b5ccb04082bc957c170  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/replay.md
+3ba8ff847102d4d9a03ac357126d0db43c457bcf84f659a79a7738f0e20b5200  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/00-step0.md
+9683480dd7db73845eac843090eb99a8820fd6d600c4457629555b1a55b2dc08  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/01-pinned-cli-identity.txt
+2d4af622672b4446b6e4f20b6c21fcf0dd1c26aeed1bb79df61c248c9d108a6f  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/02-install-source-verifier.txt
+4115f99a8eaaee55c55d39526c9563258e88e2df36de05b79002584f2e8ef86d  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/03-acl-capability-probe.txt
+64c39eae22afb01adfe87409c9c6b363d63da83faaaf90bc649c4f315c7180e4  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/04-cli-flags.txt
+1ba601f2dd51ae7f46d22966b9b91d1927a4e43acf5889a4c2186e3183aa131c  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/02-execution-notes.md
+c20fad9dadabefb0615caa09e2abcbe11c39ea260e3e276a1bbdc09cefaf7436  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/02-probe-ledger.md
+854195087e9c76d0fd1364c530a5d3fd9350a524107db9d51a32d24ac50766f0  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/01-stdout.txt
+1a30c35e88a999cbdd28b615aef0f7f69db7df7e9cddce3949171e89078382c2  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/02-stderr.txt
+be13f85d6647f78885193ea2cbc165f0268a98ad209828dc49133eabd65f7a33  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/03-out-record-absent.txt
+8604c5947cdd4ef9c7204de2c8c392f1c4fcce1b7eb7895e799a205fafe69216  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c2/00-credential-probe.txt
+d2c271d31328befff11ea14118b9d1b4ffe4450d6e0a12280d1131552929f363  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/chain-host.json
+bea8fb1dca1ecdc5144b2ec401a5fdcc4f36be8ba1d38b27399d8bb878335cdf  docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/replay.md
+f664a7477a7826a2ba661a48582a2ed05f57466b8dc334b8bc41ce690cb3bc4c  docs/validation/evidence/P112-S2-SG8-VALIDATION/03-ruling.md
+2e636a1dd208a3eb02e5258588585cb1de5ff836f3e708ba20c201df26075c20  docs/validation/evidence/P112-S2-SG8-VALIDATION/04-ruling-blocked.md
+8c124e4583b89b49ef4d31064a928173bb0d583bd2ebf756e450e4070cc00339  docs/validation/evidence/P112-S2-SG8-VALIDATION/freedom-list.md
+309237420f9fe3fd72071cdc6234eadc733f4a4630c53b18326de1022c8721b5  docs/validation/evidence/P112-S2-SG8-VALIDATION/input-list.md
+
+LIMITATION (honest): no kickoff-time digest baseline of the P112 pack was captured before P113 started; content-immutability is therefore attested by (a) the operational record that no P113 edit touched any P112 path and (b) this now-captured digest list for comparison when P112 resumes.

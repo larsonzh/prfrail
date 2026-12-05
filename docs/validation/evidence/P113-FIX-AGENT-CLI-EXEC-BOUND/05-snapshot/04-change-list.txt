@@ -1,0 +1,64 @@
+CAPTURE: 2026-12-05T06:11:20.035Z | HEAD=b95b4be
+BOUNDARY: pristine `git status --porcelain -uall` output at capture time (no trimming, two-column XY status preserved).
+
+ M docs/t027/REMAINING_SLICES.md
+ M docs/t027/REMAINING_SLICES_EN.md
+ M internal/adapters/ai_install_proof.go
+ M internal/adapters/ai_probe_copilot_executor.go
+ M internal/adapters/p83_fixround5_tester_test.go
+ M internal/adapters/p83_fixround6_tester_test.go
+ M internal/console/ai_test.go
+ M internal/guard/executable_binding.go
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/00-briefing.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/01-arch/01-arch-design.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-stop1-candidates.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/00-step0/00-step0-transcript.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/00-step0/01-probe-scripts.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/02-execution-notes.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/02-probe-ledger.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/03-carrier-drift-impact.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/04-blocked-2-adjudication.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-vm/replay.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/00-step0.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/01-pinned-cli-identity.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/02-install-source-verifier.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/03-acl-capability-probe.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/00-step0/04-cli-flags.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/02-execution-notes.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/02-probe-ledger.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/01-stdout.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/02-stderr.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c1/03-out-record-absent.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c2/00-credential-probe.txt
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/chain-host.json
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/replay.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/03-ruling.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/04-ruling-blocked.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/freedom-list.md
+?? docs/validation/evidence/P112-S2-SG8-VALIDATION/input-list.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/00-briefing.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/01-arch/01-arch-design.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/02-impl/02-implementer-receipt.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/02-stop1-candidates.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/03-checks/03-tester-receipt.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/03-ruling.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/04-reviews/05-pre-review-r1.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/04-reviews/06-independent-scan-r1.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/04-reviews/06-independent-scan-r2.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/04-reviews/07-final-review-r1.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/01-final-diff.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/02-mech-readings.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/03-tests.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/04-change-list.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/05-p112-baseline.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/freedom-list.md
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/input-list.md
+?? internal/adapters/p113_exec_bound_tester_test.go
+?? internal/guard/p113_exec_bound_tester_test.go
+
+SNAPSHOT MEMBERS (re-listed for convenience only; status shown as of capture, NOT part of the pristine porcelain above):
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/01-final-diff.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/02-mech-readings.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/03-tests.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/04-change-list.txt
+?? docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/05-snapshot/05-p112-baseline.txt

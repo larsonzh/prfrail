@@ -1,0 +1,32 @@
+CAPTURE: 2026-12-05T06:11:20.035Z | HEAD=b95b4be
+
+FOCUSED (-run TestP113 -v):
+=== RUN   TestP113ExecBoundConstantsArePinned
+--- PASS: TestP113ExecBoundConstantsArePinned (0.00s)
+=== RUN   TestP113ExecBoundAdmitsAtCap
+=== RUN   TestP113ExecBoundAdmitsAtCap/one_byte_below_the_cap
+=== RUN   TestP113ExecBoundAdmitsAtCap/exactly_at_the_cap
+--- PASS: TestP113ExecBoundAdmitsAtCap (1.30s)
+    --- PASS: TestP113ExecBoundAdmitsAtCap/one_byte_below_the_cap (0.65s)
+    --- PASS: TestP113ExecBoundAdmitsAtCap/exactly_at_the_cap (0.65s)
+=== RUN   TestP113ExecBoundRefusesOverCap
+--- PASS: TestP113ExecBoundRefusesOverCap (0.00s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	3.542s
+=== RUN   TestP113GuardExecBoundConstantIsPinned
+--- PASS: TestP113GuardExecBoundConstantIsPinned (0.00s)
+=== RUN   TestP113GuardAdmitsAtCap
+=== RUN   TestP113GuardAdmitsAtCap/one_byte_below_the_cap
+=== RUN   TestP113GuardAdmitsAtCap/exactly_at_the_cap
+--- PASS: TestP113GuardAdmitsAtCap (2.46s)
+    --- PASS: TestP113GuardAdmitsAtCap/one_byte_below_the_cap (1.20s)
+    --- PASS: TestP113GuardAdmitsAtCap/exactly_at_the_cap (1.26s)
+=== RUN   TestP113GuardRefusesOverCap
+--- PASS: TestP113GuardRefusesOverCap (0.01s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/guard	3.895s
+
+PACKAGES (3):
+ok  	github.com/larsonzh/prfrail/internal/adapters	54.863s
+ok  	github.com/larsonzh/prfrail/internal/guard	10.630s
+ok  	github.com/larsonzh/prfrail/internal/console	29.607s

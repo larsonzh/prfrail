@@ -1,0 +1,11 @@
+COMMAND: Get-FileHash -Algorithm SHA256 <pinned copilot.exe>; Get-Item <pinned copilot.exe>
+PATH=C:\Users\妙妙呜\AppData\Roaming\npm\node_modules\@github\copilot\node_modules\@github\copilot-win32-x64\copilot.exe
+  SIZE=144796448
+  SHA256=D3F3BB7B8BBF68357AD29F514A179D09F76135483D8BFB643131B8600F671EE2
+  FILEVERSION=1.0.83
+  MTIME=2026-09-10T10:12:22.9955681Z
+PATH=C:\Users\妙妙呜\AppData\Local\Microsoft\WinGet\Packages\GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe\copilot.exe
+  SIZE=144796448
+  SHA256=D3F3BB7B8BBF68357AD29F514A179D09F76135483D8BFB643131B8600F671EE2
+  FILEVERSION=1.0.83
+  MTIME=2026-09-04T07:25:46.0000000Z

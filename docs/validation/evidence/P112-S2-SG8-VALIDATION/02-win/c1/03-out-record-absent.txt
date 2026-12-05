@@ -1,0 +1,7 @@
+COMMAND: Test-Path <P112>/02-win/c1/availability.json
+RESULT=False
+
+NOTE: the C1 refusal happens in validateAIProbeBinding (internal/console/ai.go:60),
+      BEFORE the availability record is created, so no --out artifact exists.
+      The authoritative C1 reading is therefore c1/01-stdout.txt (exit 1,
+      errorClass=cli_unavailable, error text carries the 64 MiB byte bound).

@@ -26,7 +26,7 @@ import (
 // file at path, taken from ONE bound open.
 func p83Fix6FileTruth(t *testing.T, path string) (string, string) {
 	t.Helper()
-	file, err := evidence.OpenBoundFile(path, copilotCLIExecutableMaxBytes)
+	file, err := evidence.OpenBoundFile(path, CopilotCLIExecutableMaxBytes)
 	if err != nil {
 		t.Fatalf("open %s: %v", path, err)
 	}
