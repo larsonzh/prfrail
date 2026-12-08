@@ -91,8 +91,9 @@
 - `SELFTEST`：`PASS 820/820`（本片不改 `tools/gates/**`）。
 - 三作用域（`--all --skip-base`）：`tree` / `index` / `ci` 均 `TOTAL_FAIL=0`；本地 `ci` 读数作用于上一提交，真实 ci 范围待推送后产生。
 - 双语六形状：报告对由生成器逐行配对写入，行数、标题行号序列、粗体数、管道数、空行数、反引号数逐项相等。
-- numstat 对称：台账对逐对相等、报告对 `123/0` 对 `123/0`；`G4b` 报 `newCjk=403`、`unknown=[]`。
+- numstat 对称：台账对逐对相等、主提交变更集内报告对 `123/0` 对 `123/0`；`G4b` 报 `newCjk=403`、`unknown=[]`。
 - ⑧c 全树编码：`tracked=5878`、`text=5779`、`binary=90`、`violations=48`（全部位于冻结证据包；非冻结主树与 P114 新增件均为 0）。
+- 提交与 CI：主提交 `5bd493e`，CI run `48040465765` 双腿 success；两腿 `SELFTEST: PASS 820/820`、`GATE REPORT scope=ci changed=16`、`TOTAL_FAIL=0`；包级 ok：ubuntu 21（Test 15 + Race 6）、windows 15；`FAIL` 0。
 - 边界零触：改动路径集限定为台账一对、本报告对与 P114 证据包；`internal/**`、`docs/DELIVERY_DIRECTIVE{,_EN}.md`、`docs/CONTRACTS{,_EN}.md`、`schemas/`、`tools/gates/**`、`docs/validation/s1-exit{,_EN}.md`、`docs/ADR_REGISTER{,_EN}.md`、`docs/t027/CHECKLIST_v96.md` 零出现。
 
 ## 9 结论

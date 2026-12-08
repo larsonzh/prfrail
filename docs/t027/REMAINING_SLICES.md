@@ -2992,7 +2992,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 字段 | 内容 |
 |---|---|
 | 标识 | `S2-STARTUP-RULING`（台账编号 = P114；来源 = P112 方向 2 裁定的方向 1 移交 + v96 快照 §四 队列 + 用户 2026-12-06 点名） |
-| 状态 | ✅ 完成（2026-12-06 起跑并收口；停点 1 裁定 a–e 整批采纳并附加 BYOK 先行；③ 至 ⑩ 全链完成；停于 ⑩ 待授权；R = 0、D = 0） |
+| 状态 | ✅ 完成（2026-12-06 起跑并收口；停点 1 裁定 a–e 整批采纳并附加 BYOK 先行；③ 至 ⑩ 全链完成；主提交 `5bd493e` 已推送并回填；R = 0、D = 0） |
 | 目标 | 为 enforcement 真实接入产出三方向方案选型（独立托管身份 / 受限令牌 per-run / S2 隔离宿主）、S-G8 解锁可证伪断言与 S2 实现子片路线图，交付停点 1 裁定材料；只设计不实现 |
 | 依赖 | P106 六项前置复核；P108 §5 路线图与 ADR-049；P112 方向 2 收口与方向 1 移交；ADR-044 / ADR-045 / ADR-047 / ADR-051；B2 定案（外部 OS 强制）与 P79 / P85 基础设施 |
 | 规模 | M（评估 / 规划 · docs-only；低风险，不触代码 / 机器状态 / 协议） |
@@ -3009,7 +3009,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = 跳过（§7.2 三条件成立，经 ⑦ 确认）；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+2（M 档）；⑧ = `prfrail-documenter` + Flash；盲审不抽（docs-only，不触所有权 / 停机 / 身份三触发词）；GLM 可选；主控 = `DeepSeek V4.1 Flash (deepseek)` High（§13.1.8 四触发均不成立）；预算控制 = 档位 × 轮次硬上限，不得加轮 |
 | 起跑条件 | 用户点名（2026-12-06）；四要素留痕；v96 快照闭环 |
 
-完成记录（2026-12-06）：停点 1 由用户裁定 a–e 整批采纳——A 为主（A1 专用本地账户优先、A2 AppContainer 备选）+ B1 承担 host-auth 腿 + C 仅作 Linux 对照验证宿主，附加 BYOK secret 腿先行；② 裁定写入方案书 §8 并修正子片 3 的「§7.4」笔误为 `docs/DELIVERY_DIRECTIVE.md` §5.2/§7.5；③ 锚点校准四件（`runtime_agent.go:1488` → `:1502/:1505`、`CONTRACTS:229` → `:228`、`observeDomain :775` → `:768`、拒绝链 `:326` → `:325-:327`），以校准值记录、不记 D；审查链 ⑤ 1+1（r1 `PASS WITH FIXES` 1 Medium + 2 Low + 2 Info → r2 `RE-PREVIEW: PASS`）、⑥ 经 ⑦ 确认跳过、⑦ 1+1（r1 `PASS WITH FIXES` 1 Low + 1 Info → r2 `RE-REVIEW: PASS`），0 Medium+；报告对 `docs/validation/s2-startup-ruling{,_EN}.md`（行数 123，六形状全等）；证据包 `docs/validation/evidence/P114-S2-STARTUP-RULING/`（MANIFEST + SHA256SUMS，十载荷）；⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`、`G4b newCjk=403 unknown=[]`、numstat 台账对与报告对均对称；R = 0、D = 0；探针 0；停在 ⑩ 待授权，未提交、未推送。
+完成记录（2026-12-06）：停点 1 由用户裁定 a–e 整批采纳——A 为主（A1 专用本地账户优先、A2 AppContainer 备选）+ B1 承担 host-auth 腿 + C 仅作 Linux 对照验证宿主，附加 BYOK secret 腿先行；② 裁定写入方案书 §8 并修正子片 3 的「§7.4」笔误为 `docs/DELIVERY_DIRECTIVE.md` §5.2/§7.5；③ 锚点校准四件（`runtime_agent.go:1488` → `:1502/:1505`、`CONTRACTS:229` → `:228`、`observeDomain :775` → `:768`、拒绝链 `:326` → `:325-:327`），以校准值记录、不记 D；审查链 ⑤ 1+1（r1 `PASS WITH FIXES` 1 Medium + 2 Low + 2 Info → r2 `RE-PREVIEW: PASS`）、⑥ 经 ⑦ 确认跳过、⑦ 1+1（r1 `PASS WITH FIXES` 1 Low + 1 Info → r2 `RE-REVIEW: PASS`），0 Medium+；报告对 `docs/validation/s2-startup-ruling{,_EN}.md`（主提交行数 123、回填后 124，六形状全等）；证据包 `docs/validation/evidence/P114-S2-STARTUP-RULING/`（MANIFEST + SHA256SUMS，十载荷）；⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`、`G4b newCjk=403 unknown=[]`、numstat 台账对与报告对均对称；R = 0、D = 0；探针 0；主提交 `5bd493e`（run `48040465765` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`，包级 ok ubuntu 21 / windows 15，`FAIL` 0）已推 origin/main（SSH，未推 gitee）；回填提交见报告对 §8。
 
 ## 已知缺陷（后续切片前处理）
 

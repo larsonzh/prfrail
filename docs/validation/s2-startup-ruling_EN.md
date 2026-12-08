@@ -91,8 +91,9 @@
 - `SELFTEST`: `PASS 820/820` (this slice does not touch `tools/gates/**`).
 - Three scopes (`--all --skip-base`): `tree` / `index` / `ci` all `TOTAL_FAIL=0`; the local `ci` reading applies to the previous commit and the real ci range appears after the push.
 - Six-shape bilingual parity: the report pair is written by a generator with paired lines, so line count, heading line numbers, bold count, pipe count, blank count and backtick count all match.
-- numstat symmetry: the ledger pair matches per file and the report pair is `123/0` vs `123/0`; `G4b` reports `newCjk=403` and `unknown=[]`.
+- numstat symmetry: the ledger pair matches per file and the main-commit change set had the report pair at `123/0` vs `123/0`; `G4b` reports `newCjk=403` and `unknown=[]`.
 - 8c whole-tree encoding: `tracked=5878`, `text=5779`, `binary=90`, `violations=48` (all inside frozen evidence packs; the non-frozen main tree and the P114 additions are both 0).
+- Commit and CI: the main commit `5bd493e` with CI run `48040465765` is green on both legs; both legs `SELFTEST: PASS 820/820`, `GATE REPORT scope=ci changed=16`, `TOTAL_FAIL=0`; package ok: ubuntu 21 (15 Test + 6 Race), windows 15; `FAIL` 0.
 - Boundary zero-touch: the changed path set is limited to the ledger pair, this report pair and the P114 evidence pack; `internal/**`, `docs/DELIVERY_DIRECTIVE{,_EN}.md`, `docs/CONTRACTS{,_EN}.md`, `schemas/`, `tools/gates/**`, `docs/validation/s1-exit{,_EN}.md`, `docs/ADR_REGISTER{,_EN}.md` and `docs/t027/CHECKLIST_v96.md` never appear.
 
 ## 9 Conclusion
