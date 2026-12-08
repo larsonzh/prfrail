@@ -1,0 +1,33 @@
+﻿# P115 `S2-MANAGED-IDENTITY` · 04-reviews/07-final-review-r2（⑦ Sol r2 逐字归档）
+
+> 载体 = ⑦ 独立终审员主读 `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max。以下为 Sol r2 输出逐字转录。
+
+RE-REVIEW: FINDINGS
+
+| Round-1 item | FIX-3 closure and assertion anchor |
+|---|---|
+| G-2: Dirty thread after failed revert | **Fixed in code, not pinned.** A dedicated goroutine locks its OS thread and unlocks only when clean. `TestManagedPolicyProofRefusesWhenRevertFailsWindows` asserts the refusal sentinel, empty digest, and revert error text. Its mock installs no thread token, so unconditional unlock would still pass. `TestManagedPolicyProofRefusesWhenImpersonationFailsWindows` pins empty digest and impersonation error text. |
+| G-1: Pass-2 SID union widens access | **Pinned.** `TestDeriveManagedIdentityTokenRestrictedInvalidSIDWindows` requires zero token and `ErrSpawnOwnership` with `outside the closed set` for an extra SID. `TestDeriveManagedIdentityTokenRestrictedCustomSIDsWindows` checks the mandatory trio and additive deny-only SIDs. |
+| G-3: Secret clearing, embedded NUL, alignment | **Partially pinned.** Source clears the blob before `CredFree` and the UTF-16 copy on exit; decoding uses little-endian bytes, not an aligned cast. `TestManagedCredentialPasswordWindows` checks valid decoding and refuses odd length and embedded NUL. No assertion pins either clear or exercises an intentionally unaligned buffer. |
+| G-4: Dedicated child DACL defeats PID reopen | **Fixed in code, not pinned for A1.** Startup attach and creation-time capture use the owned handle. `TestStartManagedRestrictedIdentityWindows` asserts start, exit 0, and stdout, but does not force reopen to fail. The dedicated success test derives a token; it does not launch a child. |
+| G-5: Observation API and unregistered deviation | **Partial.** The Windows export exists; production still uses current identity. `TestManagedPolicyProofIdentityAndTokenMustAgreeWindows` asserts refusal and empty digest for current-plus-token, restricted-without-token, and AppContainer. This pins presence, not subject identity. The raw-handle API replaces the approved spec-plus-probe design; no registration was found in the supplied [freedom list](tmp/P115-S2-MANAGED-IDENTITY/freedom-list.md). |
+| T-1: Restricted launch privilege gate | **Removed.** `TestStartManagedRestrictedIdentityWindows` has no privilege gate or skip and requires `Started`, exit 0, and `restricted-ok` on stdout. FIX-3 PASS is unverified. |
+| T-2: A1 account length and batch-logon right | **Source fix confirmed.** Both fixtures use 19-character names and enforce the 20-character limit. They grant `SeBatchLogonRight` through LSA to the probe SID, not via privilege lookup. `TestDeriveManagedIdentityTokenDedicatedSuccessWindows` requires a nonzero token and `derivedSID == accountSID`. The observation fixture uses elevation/LSA checks, not `SeImpersonatePrivilege`. |
+| T-3: Conservation counterexamples | **Partial.** `TestManagedPolicyProofRefusedForRestrictedSubjectWindows` and `TestManagedPolicyProofRefusedForDedicatedSubjectWindows` seal three levels, require ACCEPT with `ValidHash`, then add one policy-directory write ACE and require refusal with a digest. B1 matches production's flags and SID lists; the parent is not `ProgramData`. The slot assertion is ineffective; see below. `TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows` also requires refusal when the same domain is judged as the operator. |
+| T-4: Silent fixture cleanup, including `CredDeleteW` | **Partial.** A1 cleanup fails the test on LSA removal or account deletion errors; credential cleanup fails except for not-found. These are cleanup checks, not fault-injection tests. The probe tree still discards ACL reset errors and [the `RemoveAll` error](internal/adapters/agent_runner_policy_write_guard_identity_windows_test.go#L284). |
+| G-6: Ignored current options and qualified names | **Partial.** `TestDeriveManagedIdentityTokenCurrentRejectsOptionsWindows` requires zero token and `ErrSpawnOwnership`; `TestDeriveManagedIdentityTokenDedicatedRejectsQualifiedAccountWindows` also requires `local short name`. Linux still ignores options on current, and the name check covers the spec pin, not the stored username. |
+| G-7: Impersonation downgrade | **Pinned at the failure path.** `TestManagedPolicyProofRefusesWhenImpersonationLevelDowngradedWindows` injects `SecurityIdentification` and requires refusal, empty digest, and impersonation error text. |
+| G-8 / T-5: DLL, SID attributes, TokenUser | **Confirmed.** `CreateProcessAsUserW` resolves from `advapi32`; disable entries pass zero attributes. `TestDeriveManagedIdentityTokenRestrictedShapeWindows` asserts a primary token and the deny-only bit on both the Administrators group and `TokenUser`. The DLL and input attributes are source checks. |
+| Linux gaps | `TestStartRejectsManagedIdentityKindsLinux` asserts no command and `ErrSpawnOwnership` for all non-current kinds. `TestStartManagedNonCurrentRefusesBeforeOnSpawnLinux` also asserts no process and no hook call. No Linux execution evidence for FIX-3. |
+
+**New Findings**
+- **Medium:** [Conservation assertion](internal/adapters/agent_runner_policy_write_guard_identity_windows_test.go#L357): `if !strings.Contains(err.Error(), "policy directory") {` matches the generic sentinel itself. The [A1 assertion](internal/adapters/agent_runner_policy_write_guard_identity_windows_test.go#L414) has the same problem. A refusal with a digest from another slot or a probe error can pass. Assert the mutation-right grant diagnostic for the policy-directory slot.
+- **Medium:** [Identity validation](internal/adapters/agent_runner_policy_write_guard_windows.go#L117): `return token, nil` accepts any nonzero token for either derived kind. A valid but unrelated read-only token can return ACCEPT for a different declared subject. Enforce the binding or obtain approval for a caller-verified-token contract before wiring the API.
+
+**Closed Set**
+Porcelain contains exactly eight modified implementation files, four untracked tests, and the bilingual roadmap pair. No contract, gate, charter, or schema changes.
+
+**Section E**
+[§7.3](docs/DELIVERY_DIRECTIVE.md#L836) requires role 7 to read captured gate output. The [tester record](tmp/P115-S2-MANAGED-IDENTITY/03b-tester-retest.md#L31) predates FIX-3. Current `gofmt`, vet, test, and named `-v` results are unverified. The A1 skip predicates now identify the real blockers: `the operator token is not an elevated local administrator` or `the LSA policy cannot be opened`; these are source strings, not observed SKIPs. Sol needs the focused gate output and verbose PASS/SKIP lines from the tester.
+
+END OF RE-REVIEW

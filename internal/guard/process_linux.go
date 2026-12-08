@@ -54,6 +54,20 @@ func preparePlatformProcess() (*platformProcess, error) {
 // start creates the process in its own process group. Linux has no suspend step,
 // so the group is the ownership anchor and the child runs from the first instant.
 func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
+	// S2 keeps the managed-identity derivation Windows-only: any request for
+	// another identity is refused here instead of silently running as the operator.
+	// G-6 (R2-5) applies on this platform too: the current identity carries no
+	// identity options, so a spec that names an account or a SID list is refused
+	// instead of having its options silently ignored. The SAME helper the Windows
+	// derivation uses is called here, so the two platforms cannot drift apart.
+	switch spec.Identity.Kind {
+	case "", IdentityCurrent:
+		if err := managedCurrentIdentityOptionsRefused(&spec.Identity); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, fmt.Errorf("%w: managed identity kind %q is unsupported on this platform", ErrSpawnOwnership, spec.Identity.Kind)
+	}
 	// T3 (P83 fix round 7): when an approved digest exists the child is created
 	// from the very descriptor that was hashed, not from the name that was hashed.
 	// The name is resolved exactly once - by the open below - and the spawn resolves
@@ -140,6 +154,13 @@ func (process *platformProcess) attach(pid int) error {
 	}
 	process.pgid = pgid
 	return nil
+}
+
+// identity captures the identity of the process attach verified. Linux has no
+// dedicated-token DACL that could refuse a reopen, so the platform query stays by
+// pid; the method exists so the shared startup order names one platform step.
+func (process *platformProcess) identity(pid int) (ProcessIdentity, error) {
+	return platformIdentity(pid)
 }
 
 // openApprovedExecutable opens the approved executable read-only without

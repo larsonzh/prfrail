@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -43,6 +44,55 @@ var (
 	errStopCommandExpired = errors.New("stop command outlived its synchronous bound")
 )
 
+// IdentityKind names the OS identity a managed process is created under.
+type IdentityKind string
+
+const (
+	// IdentityCurrent runs the child under the operator's own token.
+	IdentityCurrent IdentityKind = "current"
+	// IdentityDedicated runs the child under a credential stored for the managed runner.
+	IdentityDedicated IdentityKind = "dedicated"
+	// IdentityRestricted runs the child under a least-privilege token derived from
+	// the operator's own token.
+	IdentityRestricted IdentityKind = "restricted"
+	// IdentityAppContainer names the appcontainer shape; S2 keeps it fail-closed.
+	IdentityAppContainer IdentityKind = "appcontainer"
+)
+
+// ProcessIdentitySpec describes, as a pure value, the identity a managed process is
+// created under. It carries no handle and no credential: the SID lists are text
+// SIDs, and a dedicated account is only a name. The zero value means the operator's
+// current identity ("current").
+type ProcessIdentitySpec struct {
+	// Kind selects the identity shape; the zero value is IdentityCurrent.
+	Kind IdentityKind
+	// Account, when set, pins the account a dedicated credential must name; a
+	// credential that names another account is refused.
+	Account string
+	// DenyOnlySIDs ADDS deny-only SIDs to a restricted token (M-6.2 union). The
+	// mandatory Administrators entry and the operator's own SID are always present,
+	// so a spec can narrow the token but can never remove those entries.
+	DenyOnlySIDs []string
+	// RestrictedSIDs names restricting SIDs of a restricted token. It is a CLOSED
+	// SET (G-1): the restricting list is the allow list of Windows' second access
+	// check, so an extra SID would widen what the derived process may reach. Only
+	// Everyone, Users and LOCAL are accepted; the mandatory trio is always present
+	// and any other entry refuses the derivation.
+	RestrictedSIDs []string
+}
+
+// managedCurrentIdentityOptionsRefused refuses a "current" spec that carries any
+// identity option (G-6). The zero value is the operator's own identity, and an
+// option that cannot apply to it must not be ignored silently: the caller asked for
+// something the spawn would not do. It lives in the platform-neutral file so every
+// platform refuses with the SAME rule instead of drifting apart.
+func managedCurrentIdentityOptionsRefused(spec *ProcessIdentitySpec) error {
+	if strings.TrimSpace(spec.Account) != "" || len(spec.DenyOnlySIDs) > 0 || len(spec.RestrictedSIDs) > 0 {
+		return fmt.Errorf("%w: the %q identity must not carry an account or SID options", ErrSpawnOwnership, spec.Kind)
+	}
+	return nil
+}
+
 type ProcessSpec struct {
 	Command string
 	Args    []string
@@ -79,6 +129,11 @@ type ProcessSpec struct {
 	// fails; the guard never touches the caller's namespace. A nil hook keeps the
 	// previous behaviour exactly.
 	OnSpawn func(ctx context.Context, identity ProcessIdentity) error
+	// Identity describes the OS identity the child is created under. The zero value
+	// means the operator's current identity, so every existing caller is unchanged.
+	// A platform that cannot derive the requested identity refuses the spawn with
+	// ErrSpawnOwnership; it never falls back to the operator's token.
+	Identity ProcessIdentitySpec
 }
 
 // managedProcessHandle is the OS process handle guard owns. It exposes the small
@@ -236,7 +291,7 @@ func StartManaged(ctx context.Context, spec ProcessSpec) (*ManagedProcess, error
 		_ = command.Process.Kill()
 		return nil, process.abortStartup(fmt.Errorf("%w: attach managed process tree: %w", ErrSpawnOwnership, err))
 	}
-	identity, err := platformIdentity(pid)
+	identity, err := platform.identity(pid)
 	if err != nil {
 		_ = platform.terminate()
 		return nil, process.abortStartup(fmt.Errorf("%w: capture managed process identity: %w", ErrSpawnOwnership, err))

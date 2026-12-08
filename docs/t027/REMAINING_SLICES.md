@@ -3011,6 +3011,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-06）：停点 1 由用户裁定 a–e 整批采纳——A 为主（A1 专用本地账户优先、A2 AppContainer 备选）+ B1 承担 host-auth 腿 + C 仅作 Linux 对照验证宿主，附加 BYOK secret 腿先行；② 裁定写入方案书 §8 并修正子片 3 的「§7.4」笔误为 `docs/DELIVERY_DIRECTIVE.md` §5.2/§7.5；③ 锚点校准四件（`runtime_agent.go:1488` → `:1502/:1505`、`CONTRACTS:229` → `:228`、`observeDomain :775` → `:768`、拒绝链 `:326` → `:325-:327`），以校准值记录、不记 D；审查链 ⑤ 1+1（r1 `PASS WITH FIXES` 1 Medium + 2 Low + 2 Info → r2 `RE-PREVIEW: PASS`）、⑥ 经 ⑦ 确认跳过、⑦ 1+1（r1 `PASS WITH FIXES` 1 Low + 1 Info → r2 `RE-REVIEW: PASS`），0 Medium+；报告对 `docs/validation/s2-startup-ruling{,_EN}.md`（主提交行数 123、回填后 124，六形状全等）；证据包 `docs/validation/evidence/P114-S2-STARTUP-RULING/`（MANIFEST + SHA256SUMS，十载荷）；⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`、`G4b newCjk=403 unknown=[]`、numstat 台账对与报告对均对称；R = 0、D = 0；探针 0；主提交 `5bd493e`（run `48040465765` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`，包级 ok ubuntu 21 / windows 15，`FAIL` 0）已推 origin/main（SSH，未推 gitee）；回填提交见报告对 §8。
 
+### P115 — `S2-MANAGED-IDENTITY`（S2 受管身份落地 · guard 令牌派生与观测受管身份化 · 实现 / 行为变更）· 🔄 执行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-MANAGED-IDENTITY`（台账编号 = P115；来源 = P114 路线图子片 1 + v97 快照 §四 队列 + 用户 2026-12-08 点名） |
+| 状态 | ✅ 完成（2026-12-08 起跑并收口；停点 1 裁定 a–e 与 R1–R4 整批采纳；② 实现 + 五轮整改；③ 初测 FINDINGS → 复验 PASS；⑤ 1+1、⑥ 2/3、盲审 1、⑦ Sol 1+3 + Neon 交叉 1；R = 0、D = 0；⑩ 停点已到达、暂存不提交） |
+| 目标 | 落地受管身份 / 令牌形态：`ProcessSpec` 身份描述字段（闭集 `current/dedicated/appcontainer/restricted`）+ Windows 令牌派生（A1 专用本地账户 / B1 受限令牌）+ guard 观测按受管身份判定；双平台测试绿；本片不解锁 S-G1 / S-G8（ADR-044 附条件 (c) 延续，实施报告明写） |
+| 依赖 | P114 停点 1 裁定（A 为主 + B1 承担 host-auth 腿 + C 仅对照 + BYOK 先行）与 ADR-049；P112 同身份恒拒实证与 C1-r2 环境；ADR-044 / ADR-045；`CONTRACTS.md:228` VM 等价句 |
+| 规模 | M（实现 / 行为变更；中高风险——安全语义 guard / 机器状态 / 底层 spawn 与句柄传递 = §13.1.8 第 1 类） |
+| 步骤 | 0 → ① 实现方案书（令牌派生选型 + guard API 形态 + 观测切换 + 测试夹具纪律 + §12.1 试点逐条评估）→ 停点 1（方案裁定）→ ② 实现 → ③ → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | 受管身份 / 令牌机制未落地；S-G1 / S-G8 保持 blocked（本片不改门表、不改准则 v1.95、零契约 / schema 改动——契约修订留子片 3） |
+| 交付物 | ① 实现方案书；② 实现 + §13.1.2 回归测试（派生成功 / 派生失败 fail-closed / 回落禁止 / 观测受管身份判定 / 双平台守恒）；③ 台账 P115 段与完成记录；④ 报告对 `docs/validation/s2-managed-identity{,_EN}.md`；⑤ 证据包 `docs/validation/evidence/P115-S2-MANAGED-IDENTITY/` |
+| 验收证据 | ① 三作用域全绿 + SELFTEST 820/820；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 守恒反例（给受管主体任一 mutation right ⇒ REFUSED）单测落地；⑤ go build/vet/test ./... 全绿 |
+| 边界 | 不做 ACL 供给（子片 2）、不做契约修订（子片 3）、不装配真实候选 run（子片 4）；不 commit/push；不做 gitee；探针 0；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0（无真实候选调用；不开 Ubuntu VM、不开网络代理） |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P115-S2-MANAGED-IDENTITY/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P115-S2-MANAGED-IDENTITY/`（⑧c 前只增不删） |
+| 额度口径披露 | 主控 = `DeepSeek V4 Pro (deepseek)` Max（§13.1.8 第 1 类同轮授权升档，全程一档）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)`；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3（代码片，§7.2 三条件不成立）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 主读 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 读（§5.2 适用域排除句 ⇒ 深度档必选；组合双腿同环排期）；盲审 = `GPT-5.3-Codex (copilot)` 常规档必抽 1 次（§7.7 身份触发词，另计 +1）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ≥2 次；探针 0 |
+| 起跑条件 | 用户点名（2026-12-08）；四要素留痕；v97 快照闭环 |
+
+完成记录（2026-12-08）：停点 1 由用户裁定 a–e 整批采纳并附 R1–R4 缓解执行——A1 = LogonUserW(BATCH) + Credential Manager 凭据（target `proofrail/agent-runner`，轮换责任 operator）、B1 受限令牌、A2 仅枚举 fail-closed；`ProcessSpec.Identity` 嵌套字段（闭集四 kind、零值 current）；派生失败 wrap `ErrSpawnOwnership` 绝不回落；Windows 换 CreateProcessAsUserW（Job 锚 / 挂起纪律不变）；观测 = 真实令牌 impersonate 逐项探测（专用 goroutine + LockOSThread 纪律、revert 失败不解锁、级别降级拒绝、令牌绑定校验）；② 实现 + 五轮整改（含 ⑦ 双腿发现）；③ `TEST: PASS WITH FINDINGS`（F-1..F-5）→ 复验 `TEST: PASS`；审查链 ⑤ 1+1（`PRE-REVIEW: PASS` → `RE-PREVIEW: PASS`）、⑥ 2/3（4 Medium → `PASS`）、盲审 1（⑦ r1 判定 = 裁定边界内 + 本片无并发写面）、⑦ 主读 Sol 1+3（r4 `RE-REVIEW: PASS`）+ 交叉 Neon 1；B1 全链本机实跑（含 CreateProcessAsUserW 实跑）、A1 双腿本机 skip 如实登记（非提升令牌，待用户裁定是否提升补跑）；本片不解锁 S-G1/S-G8（ADR-044 附条件 (c)）；三作用域 TOTAL_FAIL=0、SELFTEST 820/820、G4b unknown=[]、numstat 逐对相等（以 git diff 实读为准）；报告对 `docs/validation/s2-managed-identity{,_EN}.md`；证据包 `docs/validation/evidence/P115-S2-MANAGED-IDENTITY/`（25 件载荷 + 元数据 2 件）；R = 0、D = 0；探针 0；⑩ 停点已到达、暂存不提交。2026-12-09 补记：A1 提升补跑两腿 1326 → 夹具修复轮（NetUserAdd 替代 net.exe 管道、密码单一来源、批登录闸收紧、卫生删除）+ 收窄评审链（⑤ 额度例外 +1、⑥ r3、⑦ 额度例外 +1 均闭环，同类计数挂 §7.5 修订片）已落盘；A1 双腿提升复跑待用户执行，双绿后并入证据包再提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

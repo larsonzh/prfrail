@@ -4,6 +4,7 @@ package guard
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
@@ -41,8 +42,43 @@ const (
 	errorInvalidParameter             = syscall.Errno(87)
 )
 
+// S2 managed-identity constants: a batch logon (no interactive session) and a
+// generic Credential Manager entry are the two shapes the launcher supports.
+const (
+	logon32LogonBatch      = 4
+	logon32ProviderDefault = 0
+	credTypeGeneric        = 1
+	disableMaxPrivilege    = 0x00000001
+	// managedRestrictedDenyAdministrators is the deny-only SID every restricted
+	// token carries: the derived token must not act as an administrator.
+	managedRestrictedDenyAdministrators = "S-1-5-32-544"
+	// managedRestrictedEveryone, managedRestrictedUsers and managedRestrictedLocal
+	// are the default restricting SIDs: the derived process may reach exactly what
+	// Everyone, Users and LOCAL may reach.
+	managedRestrictedEveryone = "S-1-1-0"
+	managedRestrictedUsers    = "S-1-5-32-545"
+	managedRestrictedLocal    = "S-1-2-0"
+)
+
+// managedCredentialTarget names the Credential Manager entry that carries the
+// dedicated logon credential. It is a variable rather than a constant for one
+// reason only: a test can point the derivation at a probe entry it created and
+// deletes again, so the logon-failure face is exercised without touching the
+// operator's real credential. Production never writes it and always reads the
+// single entry named here.
+// test seam; production value unchanged; documented at slice closeout
+var managedCredentialTarget = "proofrail/agent-runner"
+
+// managedCredentialWipeHook observes the credential buffer AFTER it has been
+// zeroed and BEFORE CredFree releases it (R2-4). Production keeps it nil; a test
+// installs a capture so the wiped bytes are mechanically provable instead of
+// merely asserted by reading the source.
+// test seam; production nil; documented at slice closeout
+var managedCredentialWipeHook func(blob []byte)
+
 var (
 	kernel32                      = syscall.NewLazyDLL("kernel32.dll")
+	advapi32                      = syscall.NewLazyDLL("advapi32.dll")
 	procCreateJobObjectW          = kernel32.NewProc("CreateJobObjectW")
 	procSetInformationJobObject   = kernel32.NewProc("SetInformationJobObject")
 	procTerminateJobObject        = kernel32.NewProc("TerminateJobObject")
@@ -54,9 +90,49 @@ var (
 	procUpdateProcThreadAttribute = kernel32.NewProc("UpdateProcThreadAttribute")
 	procDeleteProcThreadAttrs     = kernel32.NewProc("DeleteProcThreadAttributeList")
 	procCreateProcessW            = kernel32.NewProc("CreateProcessW")
-	ntdll                         = syscall.NewLazyDLL("ntdll.dll")
-	procNtResumeProcess           = ntdll.NewProc("NtResumeProcess")
+	// CreateProcessAsUserW takes the derived identity token as its first argument
+	// and is otherwise identical to CreateProcessW; the Job list attribute, the
+	// suspended flag and the environment/handle discipline are unchanged. G-8: the
+	// function is exported by advapi32.dll, so it is bound there instead of relying
+	// on the kernel32 forwarder.
+	procCreateProcessAsUserW = advapi32.NewProc("CreateProcessAsUserW")
+	ntdll                    = syscall.NewLazyDLL("ntdll.dll")
+	procNtResumeProcess      = ntdll.NewProc("NtResumeProcess")
+
+	// The managed-identity derivation primitives (S2). LogonUserW produces a batch
+	// logon primary token from a Credential Manager secret; CreateRestrictedToken
+	// produces a least-privilege primary token; CredReadW/CredFree own the stored
+	// credential. The observation half (DuplicateTokenEx/ImpersonateLoggedOnUser/
+	// RevertToSelf) is not declared here: it lives in the adapters package, which
+	// owns the impersonated policy probe, so this package never impersonates.
+	procLogonUserW            = advapi32.NewProc("LogonUserW")
+	procCreateRestrictedToken = advapi32.NewProc("CreateRestrictedToken")
+	procCredReadW             = advapi32.NewProc("CredReadW")
+	procCredFree              = advapi32.NewProc("CredFree")
 )
+
+// sidAndAttributes mirrors SID_AND_ATTRIBUTES for CreateRestrictedToken.
+type sidAndAttributes struct {
+	Sid        *syscall.SID
+	Attributes uint32
+}
+
+// credentialRecord mirrors CREDENTIAL for CredReadW. The layout matches the
+// Windows SDK definition on amd64, where Go's field alignment is identical.
+type credentialRecord struct {
+	Flags              uint32
+	Type               uint32
+	TargetName         *uint16
+	Comment            *uint16
+	LastWritten        syscall.Filetime
+	CredentialBlobSize uint32
+	CredentialBlob     *byte
+	Persist            uint32
+	AttributeCount     uint32
+	Attributes         uintptr
+	TargetAlias        *uint16
+	UserName           *uint16
+}
 
 type basicLimitInformation struct {
 	PerProcessUserTimeLimit int64
@@ -207,12 +283,378 @@ func buildCreationAttributes(job syscall.Handle, inherited []syscall.Handle) (ui
 	return list, buffer, nil
 }
 
+// deriveManagedIdentityToken turns the identity description of one spawn into a
+// primary token, or into 0 meaning "the operator's own identity". Every failure is
+// wrapped in ErrSpawnOwnership and NONE of them falls back to the operator's token:
+// a managed process the caller asked to run as another identity must never silently
+// run as the operator.
+func deriveManagedIdentityToken(spec *ProcessSpec) (syscall.Token, error) {
+	switch spec.Identity.Kind {
+	case "", IdentityCurrent:
+		// G-6: the operator identity carries no identity options. A spec that names
+		// an account or a SID list while asking for the operator's own token is
+		// malformed and is refused instead of silently running as the operator with
+		// the options ignored.
+		if err := managedCurrentIdentityOptionsRefused(&spec.Identity); err != nil {
+			return 0, err
+		}
+		return 0, nil
+	case IdentityRestricted:
+		return deriveRestrictedToken(spec)
+	case IdentityDedicated:
+		return deriveDedicatedToken(spec)
+	case IdentityAppContainer:
+		return 0, fmt.Errorf("%w: appcontainer identity is unsupported in S2", ErrSpawnOwnership)
+	default:
+		return 0, fmt.Errorf("%w: unknown managed identity kind %q", ErrSpawnOwnership, spec.Identity.Kind)
+	}
+}
+
+// deriveRestrictedToken builds a least-privilege primary token from the operator's
+// own token. CreateRestrictedToken derives a token of the SAME type as its input,
+// so the process primary token yields a primary token that CreateProcessAsUser can
+// use directly.
+//
+// M-6.2 (fail-closed union, deny-only half): a caller-supplied deny-only SID ADDS
+// to the mandatory ones and can never remove them. The deny-only list ALWAYS
+// carries Administrators and the operator's own SID, and every entry there NARROWS
+// the rights of the derived token.
+//
+// G-1 (closed set, restricting half): the restricting SIDs are the ALLOW list of
+// Windows' second access check, so adding one WIDENS what the derived process may
+// reach. A spec may therefore only name SIDs from the default trio (Everyone,
+// Users, LOCAL); the trio is always present and any other SID refuses the
+// derivation instead of weakening the least-privilege token.
+func deriveRestrictedToken(spec *ProcessSpec) (syscall.Token, error) {
+	process, err := syscall.GetCurrentProcess()
+	if err != nil {
+		return 0, fmt.Errorf("%w: obtain the process handle: %v", ErrSpawnOwnership, err)
+	}
+	var base syscall.Token
+	if err := syscall.OpenProcessToken(process, syscall.TOKEN_QUERY|syscall.TOKEN_DUPLICATE|syscall.TOKEN_ASSIGN_PRIMARY, &base); err != nil {
+		return 0, fmt.Errorf("%w: open the operator token: %v", ErrSpawnOwnership, err)
+	}
+	defer func() { _ = base.Close() }()
+	// The operator's own SID is deny-only as well, so an ACE that grants the
+	// operator directly cannot re-grant the derived process that access.
+	caller, callerErr := managedTokenUserSIDText(base)
+	if callerErr != nil {
+		return 0, callerErr
+	}
+	denyTexts, restrictedTexts, err := managedRestrictedSIDLists(spec, caller)
+	if err != nil {
+		return 0, err
+	}
+	// G-8: CreateRestrictedToken marks every SidsToDisable entry deny-only itself,
+	// so the SID_AND_ATTRIBUTES attributes of that array are zero.
+	deny, err := managedSidAndAttributes(denyTexts, 0)
+	if err != nil {
+		return 0, err
+	}
+	restrict, err := managedSidAndAttributes(restrictedTexts, 0)
+	if err != nil {
+		return 0, err
+	}
+	var derived syscall.Handle
+	created, _, callErr := procCreateRestrictedToken.Call(
+		uintptr(base),
+		uintptr(disableMaxPrivilege),
+		uintptr(len(deny)),
+		uintptr(unsafe.Pointer(&deny[0])),
+		0,
+		0,
+		uintptr(len(restrict)),
+		uintptr(unsafe.Pointer(&restrict[0])),
+		uintptr(unsafe.Pointer(&derived)),
+	)
+	// The SID arrays only have to stay alive across the call.
+	runtime.KeepAlive(deny)
+	runtime.KeepAlive(restrict)
+	if created == 0 {
+		return 0, fmt.Errorf("%w: create the restricted identity token: %v", ErrSpawnOwnership, callErr)
+	}
+	return syscall.Token(derived), nil
+}
+
+// managedRestrictedSIDLists resolves the two SID text lists CreateRestrictedToken
+// is called with.
+//
+// The deny-only list keeps the M-6.2 UNION semantics: the mandatory entries come
+// FIRST and the spec can only add further deny-only SIDs, each of which narrows the
+// derived token.
+//
+// The restricting list is a CLOSED SET (G-1): its entries are the allow list of the
+// second access check, so a caller-supplied SID would WEAKEN the restriction. A
+// spec may name only SIDs already in the default trio; anything else refuses. The
+// trio is always present, and duplicates are dropped later by canonical rendering.
+func managedRestrictedSIDLists(spec *ProcessSpec, caller string) (deny []string, restricted []string, err error) {
+	deny = append([]string{managedRestrictedDenyAdministrators, caller}, spec.Identity.DenyOnlySIDs...)
+	restricted = []string{managedRestrictedEveryone, managedRestrictedUsers, managedRestrictedLocal}
+	allowed := make(map[string]bool, len(restricted))
+	for _, text := range restricted {
+		canonical, canonicalErr := managedCanonicalSIDText(text)
+		if canonicalErr != nil {
+			return nil, nil, canonicalErr
+		}
+		allowed[canonical] = true
+	}
+	for _, text := range spec.Identity.RestrictedSIDs {
+		canonical, canonicalErr := managedCanonicalSIDText(text)
+		if canonicalErr != nil {
+			return nil, nil, canonicalErr
+		}
+		if !allowed[canonical] {
+			return nil, nil, fmt.Errorf("%w: the restricting SID %q is outside the closed set (Everyone, Users, LOCAL); a restricting SID is an allow-list entry, so adding one would widen the derived token", ErrSpawnOwnership, text)
+		}
+		restricted = append(restricted, canonical)
+	}
+	return deny, restricted, nil
+}
+
+// managedCanonicalSIDText parses and re-renders one SID text so comparisons use
+// the canonical form rather than the caller's spelling.
+func managedCanonicalSIDText(text string) (string, error) {
+	sid, err := syscall.StringToSid(text)
+	if err != nil {
+		return "", fmt.Errorf("%w: parse the SID %q: %v", ErrSpawnOwnership, text, err)
+	}
+	canonical, err := sid.String()
+	if err != nil {
+		return "", fmt.Errorf("%w: render the SID %q: %v", ErrSpawnOwnership, text, err)
+	}
+	return canonical, nil
+}
+
+// deriveDedicatedToken reads the operator's stored credential and logs the account
+// on with a batch logon, which yields a primary token. The secret never leaves this
+// function: the copied UTF-16 password is zeroed on every exit path and the
+// credential buffer is released by CredFree.
+func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
+	// G-6: a dedicated credential names a LOCAL account by its short name. A name
+	// carrying a domain separator or a UPN suffix asks for another authority, which
+	// this slice does not support, so it is refused instead of being reinterpreted.
+	pinned := strings.TrimSpace(spec.Identity.Account)
+	if strings.ContainsAny(pinned, `\@`) {
+		return 0, fmt.Errorf("%w: the dedicated account %q must be a local short name", ErrSpawnOwnership, pinned)
+	}
+	target, err := syscall.UTF16PtrFromString(managedCredentialTarget)
+	if err != nil {
+		return 0, fmt.Errorf("%w: encode the credential target: %v", ErrSpawnOwnership, err)
+	}
+	var record *credentialRecord
+	read, _, callErr := procCredReadW.Call(
+		uintptr(unsafe.Pointer(target)),
+		uintptr(credTypeGeneric),
+		0,
+		uintptr(unsafe.Pointer(&record)),
+	)
+	if read == 0 || record == nil {
+		return 0, fmt.Errorf("%w: read the dedicated logon credential: %v", ErrSpawnOwnership, callErr)
+	}
+	// G-3: CredFree releases the buffer but does not clear it, and the blob is the
+	// password itself. The buffer is zeroed byte by byte BEFORE it is released, so
+	// the secret does not survive in freed heap memory.
+	defer func() {
+		if record.CredentialBlob != nil && record.CredentialBlobSize > 0 {
+			blob := unsafe.Slice(record.CredentialBlob, int(record.CredentialBlobSize))
+			clear(blob)
+			if managedCredentialWipeHook != nil {
+				managedCredentialWipeHook(blob)
+			}
+		}
+		procCredFree.Call(uintptr(unsafe.Pointer(record)))
+	}()
+	account := ""
+	if record.UserName != nil {
+		name, err := managedUTF16PtrToString(record.UserName)
+		if err != nil {
+			return 0, err
+		}
+		account = name
+	}
+	if strings.TrimSpace(account) == "" {
+		return 0, fmt.Errorf("%w: the dedicated logon credential carries no account name", ErrSpawnOwnership)
+	}
+	if pinned != "" && !strings.EqualFold(pinned, account) {
+		return 0, fmt.Errorf("%w: the stored dedicated credential names a different account", ErrSpawnOwnership)
+	}
+	blobSize := int(record.CredentialBlobSize)
+	if blobSize <= 0 || record.CredentialBlob == nil {
+		return 0, fmt.Errorf("%w: the dedicated logon credential carries no usable secret", ErrSpawnOwnership)
+	}
+	// G-3: the UTF-16 units are decoded from BYTES in little-endian order. A
+	// (*uint16)(unsafe.Pointer(blob)) cast would hand the race detector/checkptr an
+	// unaligned uint16 slice, and the credential buffer promises no alignment.
+	password, err := managedCredentialPassword(unsafe.Slice(record.CredentialBlob, blobSize))
+	if err != nil {
+		return 0, err
+	}
+	// The copy is NUL-terminated for LogonUserW and zeroed when this function
+	// returns; KeepAlive pins it until after the clear.
+	defer func() {
+		clear(password)
+		runtime.KeepAlive(password)
+	}()
+	user, err := syscall.UTF16PtrFromString(account)
+	if err != nil {
+		return 0, fmt.Errorf("%w: encode the dedicated account: %v", ErrSpawnOwnership, err)
+	}
+	// "." is the local machine: the credential names a local account, never a
+	// domain account, so the logon can never be redirected to another authority.
+	domain, err := syscall.UTF16PtrFromString(".")
+	if err != nil {
+		return 0, fmt.Errorf("%w: encode the logon domain: %v", ErrSpawnOwnership, err)
+	}
+	var token syscall.Handle
+	loggedOn, _, logonErr := procLogonUserW.Call(
+		uintptr(unsafe.Pointer(user)),
+		uintptr(unsafe.Pointer(domain)),
+		uintptr(unsafe.Pointer(&password[0])),
+		uintptr(logon32LogonBatch),
+		uintptr(logon32ProviderDefault),
+		uintptr(unsafe.Pointer(&token)),
+	)
+	if loggedOn == 0 {
+		return 0, fmt.Errorf("%w: log on the dedicated account: %v", ErrSpawnOwnership, logonErr)
+	}
+	return syscall.Token(token), nil
+}
+
+// managedCredentialPassword decodes the Credential Manager blob into the UTF-16
+// password LogonUserW takes (G-3). The blob must be a whole number of UTF-16 units
+// and must not contain a NUL unit: a NUL would truncate the C string LogonUserW
+// reads, so the logon would silently run with a PREFIX of the stored secret. Both
+// faces refuse with ErrSpawnOwnership. The returned slice has one trailing NUL and
+// is owned (and cleared) by the caller.
+func managedCredentialPassword(blob []byte) ([]uint16, error) {
+	if len(blob) == 0 || len(blob)%2 != 0 {
+		return nil, fmt.Errorf("%w: the dedicated logon credential carries no usable secret", ErrSpawnOwnership)
+	}
+	password := make([]uint16, len(blob)/2+1)
+	for index := 0; index < len(blob)/2; index++ {
+		unit := binary.LittleEndian.Uint16(blob[index*2:])
+		if unit == 0 {
+			clear(password)
+			return nil, fmt.Errorf("%w: the dedicated logon credential carries no usable secret (an embedded NUL would truncate it)", ErrSpawnOwnership)
+		}
+		password[index] = unit
+	}
+	return password, nil
+}
+
+// managedSidAndAttributes converts text SIDs into the SID_AND_ATTRIBUTES array
+// CreateRestrictedToken takes. Duplicates are dropped by the CANONICAL rendering of
+// the parsed SID, so two spellings of one SID reach the token once (the deny-only
+// union and the restricting closed set both deliberately overlap with the mandatory
+// entries), and a text that is not a SID refuses the derivation instead of being
+// skipped.
+func managedSidAndAttributes(texts []string, attributes uint32) ([]sidAndAttributes, error) {
+	entries := make([]sidAndAttributes, 0, len(texts))
+	seen := make(map[string]bool, len(texts))
+	for _, text := range texts {
+		sid, err := syscall.StringToSid(text)
+		if err != nil {
+			return nil, fmt.Errorf("%w: parse the SID %q: %v", ErrSpawnOwnership, text, err)
+		}
+		canonical, err := sid.String()
+		if err != nil {
+			return nil, fmt.Errorf("%w: render the SID %q: %v", ErrSpawnOwnership, text, err)
+		}
+		if seen[canonical] {
+			continue
+		}
+		seen[canonical] = true
+		entries = append(entries, sidAndAttributes{Sid: sid, Attributes: attributes})
+	}
+	return entries, nil
+}
+
+// managedTokenUserSIDText renders the user SID of one token.
+func managedTokenUserSIDText(token syscall.Token) (string, error) {
+	user, err := token.GetTokenUser()
+	if err != nil || user == nil || user.User.Sid == nil {
+		return "", fmt.Errorf("%w: read the token user: %v", ErrSpawnOwnership, err)
+	}
+	text, err := user.User.Sid.String()
+	if err != nil {
+		return "", fmt.Errorf("%w: render the token user SID: %v", ErrSpawnOwnership, err)
+	}
+	return text, nil
+}
+
+// managedCredentialAccountMaxUnits bounds the account-name scan. A Windows
+// account name is far shorter than this (a UPN is capped at 1024 UTF-16 units),
+// so the bound never truncates a real credential; it exists because the
+// credential buffer reports no length, and a corrupt blob without a NUL would
+// otherwise run the scan past the end of the allocation.
+const managedCredentialAccountMaxUnits = 1024
+
+// managedUTF16PtrToString renders a NUL-terminated UTF-16 string. The standard
+// library offers only the slice form in this package's syscall surface, and the
+// credential buffer reports no length for its account name, so the scan is
+// bounded and an unbounded run is a refusal rather than a silent truncation: a
+// shortened name could be compared against the pinned account and let a
+// different credential pass the pin check.
+func managedUTF16PtrToString(pointer *uint16) (string, error) {
+	if pointer == nil {
+		return "", nil
+	}
+	length := 0
+	for length < managedCredentialAccountMaxUnits {
+		if *(*uint16)(unsafe.Add(unsafe.Pointer(pointer), uintptr(length)*2)) == 0 {
+			return syscall.UTF16ToString(unsafe.Slice(pointer, length)), nil
+		}
+		length++
+	}
+	return "", fmt.Errorf("%w: the credential account name is not NUL-terminated within %d UTF-16 units", ErrSpawnOwnership, managedCredentialAccountMaxUnits)
+}
+
+// managedIdentitySpawnPlan decides whether one spawn is created with the operator's
+// own token (CreateProcessW) or with a derived one (CreateProcessAsUserW).
+//
+// M-6.1: the decision is taken on the DECLARED identity kind, never on the value of
+// the derived handle. Branching on the handle would treat a non-current kind whose
+// derivation returned an empty handle as "current", which is exactly the silent
+// fallback to the operator's token the identity description forbids; such a
+// combination is a refusal instead. The empty kind is IdentityCurrent by contract,
+// so it keeps the plain CreateProcessW path verbatim.
+func managedIdentitySpawnPlan(kind IdentityKind, token syscall.Token) (bool, error) {
+	switch kind {
+	case "", IdentityCurrent:
+		return true, nil
+	}
+	if token == 0 {
+		return false, fmt.Errorf("%w: the %q identity derivation returned no token, so the spawn is refused instead of falling back to the operator's identity", ErrSpawnOwnership, kind)
+	}
+	return false, nil
+}
+
 // start creates the process suspended and already inside the managed job, with
 // its standard streams wired to the spec writers.
 func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
 	job, ok := process.jobHandle()
 	if !ok {
 		return nil, errors.New("managed process job handle is closed")
+	}
+	// S2: the identity is derived BEFORE anything else so a refused identity never
+	// leaves a partially built spawn behind. deriveManagedIdentityToken already
+	// wraps every failure in ErrSpawnOwnership, and it never falls back to the
+	// operator's token.
+	identityToken, err := deriveManagedIdentityToken(spec)
+	if err != nil {
+		return nil, err
+	}
+	// M-6.1: the branch below is chosen by the declared kind, not by the handle
+	// value; a non-current kind that produced no token is refused here.
+	usesOperatorToken, planErr := managedIdentitySpawnPlan(spec.Identity.Kind, identityToken)
+	if planErr != nil {
+		return nil, planErr
+	}
+	if identityToken != 0 {
+		// The token handle is only needed until CreateProcessAsUser returns: the
+		// child receives its own reference, so this one is closed on every exit path.
+		// This is a LIFECYCLE defer only - it decides nothing about the branch above.
+		defer func() { _ = identityToken.Close() }()
 	}
 	// T3 (P83 fix round 7): an approved digest names ONE object, and an approved
 	// object is only addressable by a path. A bare command name would be resolved
@@ -303,18 +745,40 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
 	startup.StartupInfo.StdErr = handles.stderr
 	startup.AttributeList = attributeList
 	var procInfo processInformation
-	created, _, callErr := procCreateProcessW.Call(
-		uintptr(unsafe.Pointer(executablePtr)),
-		uintptr(unsafe.Pointer(commandLine)),
-		0,
-		0,
-		1,
-		uintptr(uint32(createSuspended|createUnicodeEnvironment|createExtendedStartupInfoPresent)),
-		uintptr(unsafe.Pointer(environmentPtr)),
-		uintptr(unsafe.Pointer(currentDirectory)),
-		uintptr(unsafe.Pointer(&startup)),
-		uintptr(unsafe.Pointer(&procInfo)),
-	)
+	var created uintptr
+	var callErr error
+	if usesOperatorToken {
+		created, _, callErr = procCreateProcessW.Call(
+			uintptr(unsafe.Pointer(executablePtr)),
+			uintptr(unsafe.Pointer(commandLine)),
+			0,
+			0,
+			1,
+			uintptr(uint32(createSuspended|createUnicodeEnvironment|createExtendedStartupInfoPresent)),
+			uintptr(unsafe.Pointer(environmentPtr)),
+			uintptr(unsafe.Pointer(currentDirectory)),
+			uintptr(unsafe.Pointer(&startup)),
+			uintptr(unsafe.Pointer(&procInfo)),
+		)
+	} else {
+		// The only difference from CreateProcessW is the leading token: everything
+		// else - the same command line, environment block, current directory,
+		// STARTUPINFOEX with the job list and the handle list, and the same flags -
+		// keeps the ownership anchor structural.
+		created, _, callErr = procCreateProcessAsUserW.Call(
+			uintptr(identityToken),
+			uintptr(unsafe.Pointer(executablePtr)),
+			uintptr(unsafe.Pointer(commandLine)),
+			0,
+			0,
+			1,
+			uintptr(uint32(createSuspended|createUnicodeEnvironment|createExtendedStartupInfoPresent)),
+			uintptr(unsafe.Pointer(environmentPtr)),
+			uintptr(unsafe.Pointer(currentDirectory)),
+			uintptr(unsafe.Pointer(&startup)),
+			uintptr(unsafe.Pointer(&procInfo)),
+		)
+	}
 	if created == 0 {
 		return nil, callErr
 	}
@@ -665,16 +1129,20 @@ func optionalUTF16(value string) (*uint16, error) {
 // attach verifies the ownership anchor instead of establishing it: the child was
 // created inside the job, so a process outside it means the creation did not
 // honour the attribute list and the spawn must not proceed.
+//
+// G-4: the check runs on the process handle CreateProcess returned, not on a fresh
+// OpenProcess by pid. A dedicated identity's child carries the dedicated token's
+// default DACL, which may deny this process the QUERY right a reopen needs, so a
+// reopen-by-pid could refuse a perfectly owned child.
 func (process *platformProcess) attach(pid int) error {
 	job, ok := process.jobHandle()
 	if !ok {
 		return errors.New("managed process job handle is closed")
 	}
-	handle, err := syscall.OpenProcess(processQueryLimitedInformation, false, uint32(pid))
-	if err != nil {
-		return err
+	handle, ok := process.processHandle()
+	if !ok {
+		return errors.New("managed process handle is closed")
 	}
-	defer syscall.CloseHandle(handle)
 	var inJob int32
 	verified, _, callErr := procIsProcessInJob.Call(uintptr(handle), uintptr(job), uintptr(unsafe.Pointer(&inJob)))
 	if verified == 0 {
@@ -684,6 +1152,24 @@ func (process *platformProcess) attach(pid int) error {
 		return fmt.Errorf("managed process %d was created outside its job", pid)
 	}
 	return nil
+}
+
+// identity captures the creation-time token of the spawned process through the
+// process handle the platform already owns (G-4), for the same reason attach does:
+// reopening a dedicated-identity child by pid can be denied by the child's default
+// DACL.
+func (process *platformProcess) identity(pid int) (ProcessIdentity, error) {
+	handle, ok := process.processHandle()
+	if !ok {
+		return ProcessIdentity{}, ErrInvalidProcess
+	}
+	var creation, exit, kernel, user syscall.Filetime
+	queried, _, callErr := procGetProcessTimes.Call(uintptr(handle), uintptr(unsafe.Pointer(&creation)), uintptr(unsafe.Pointer(&exit)), uintptr(unsafe.Pointer(&kernel)), uintptr(unsafe.Pointer(&user)))
+	if queried == 0 {
+		return ProcessIdentity{}, callErr
+	}
+	token := uint64(creation.HighDateTime)<<32 | uint64(creation.LowDateTime)
+	return ProcessIdentity{PID: pid, StartToken: fmt.Sprintf("%016x", token)}, nil
 }
 
 // resume lets the process run for the first time. It is the last step of the

@@ -27,7 +27,14 @@ package adapters
 //
 //   - Windows (agent_runner_policy_write_guard_windows.go): one access check per
 //     mutation right against the directory with this process token, reusing the
-//     T3 primitive family (installSourceMutationAccess and its right tables);
+//     T3 primitive family (installSourceMutationAccess and its right tables). The
+//     Windows half also carries a subject seam (a token to impersonate while the
+//     probes run) that is reserved for observing a managed identity; the production
+//     assembly still judges this process's own identity, so the seam stays zero.
+//     The IDENTITY-AWARE entry
+//     (VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity) takes the
+//     verified managed identity's primary token directly; this slice's production
+//     assembly still calls the current-identity form below.
 //   - Linux (agent_runner_policy_write_guard_unix.go): mode bits, ownership and
 //     the POSIX access-ACL rule (a named grant cannot be excluded), reusing the
 //     F08 verdict of the install-source proof;
@@ -41,6 +48,7 @@ import (
 	"strings"
 
 	"github.com/larsonzh/prfrail/internal/evidence"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 // ErrManagedAgentPolicyWriteProof reports a frozen-policy directory the managed
@@ -115,12 +123,18 @@ func VerifyManagedAgentCannotWritePolicyDomain(directory string, existing []stri
 // four-slot shape, so a missing file is the canonical empty slot - and each file
 // goes to the slot its ROLE names (P85 R6), never to the slot a path sort would
 // give it.
+//
+// This wrapper is the CURRENT-identity form: it delegates to the identity-aware
+// entry (VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity on Windows)
+// with kind "current" and no subject token. The production assembly still calls
+// this form in this slice; the identity form is how a caller proves the observation
+// follows the managed identity the agent actually runs under.
 func VerifyManagedAgentCannotWritePolicyDomainHandles(directory *evidence.BoundDir, directoryID evidence.FileID, parent *evidence.BoundDir, parentID evidence.FileID, files []ManagedPolicyDomainBoundFile) (string, error) {
 	slots, err := managedAgentPolicyDomainHandleSlots(directory, directoryID, parent, parentID, files)
 	if err != nil {
 		return "", err
 	}
-	return managedAgentPolicyDomainWriteProofSlots(slots)
+	return managedAgentPolicyDomainWriteProofSlotsForIdentity(slots, guard.ProcessIdentitySpec{Kind: guard.IdentityCurrent}, 0)
 }
 
 // managedAgentPolicyDomainSlot is one slot of the fixed four-slot vector. A slot

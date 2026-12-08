@@ -1,0 +1,4 @@
+=== RUN   TestDeriveManagedIdentityTokenDedicatedSuccessWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedSuccessWindows (0.09s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/guard	0.779s

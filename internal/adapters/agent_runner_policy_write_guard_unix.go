@@ -25,7 +25,19 @@ import (
 	"syscall"
 
 	"github.com/larsonzh/prfrail/internal/evidence"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
+
+// managedAgentPolicyDomainWriteProofSlotsForIdentity is the identity-aware entry
+// of the shared observation. Linux judges the executing user, so only the current
+// identity can be observed; any other spec (or a subject token) refuses instead of
+// being judged as the wrong subject.
+func managedAgentPolicyDomainWriteProofSlotsForIdentity(slots []managedAgentPolicyDomainSlot, spec guard.ProcessIdentitySpec, token uintptr) (string, error) {
+	if token != 0 || (spec.Kind != "" && spec.Kind != guard.IdentityCurrent) {
+		return "", fmt.Errorf("%w: the %q identity cannot be observed on this platform", ErrManagedAgentPolicyWriteProof, spec.Kind)
+	}
+	return managedAgentPolicyDomainWriteProofSlots(slots)
+}
 
 // managedAgentPolicyDomainWriteProofSlots is the Linux half of F01 (design rev 3
 // section 1) with the fixed four-slot vector of design rev 4 section 2. Every
