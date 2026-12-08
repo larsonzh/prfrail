@@ -105,9 +105,10 @@ INDEPENDENT SCAN: PASS
 
 ## 9 Write-back check
 
-- Ledger: pending ⑧b write-back (P115 section status and completion record).
+- Ledger: written back (the P115 section status + bilingual completion record, with the 2026-12-09 addendum).
 - Report: this file.
 - ADR: not applicable (no new ADR); DEV_PLAN: not applicable (S2 slices are not written back).
+- Commit and CI: the main commit `b05167f` (`feat: land the S2 managed identity token derivation and subject-aware observation`, change set 50 files) is pushed to origin/main (SSH, not gitee); CI run `48168826657` green on both legs (both legs `SELFTEST: PASS 820/820`, `TOTAL_FAIL=0`, `GATE REPORT scope=ci changed=50`; package ok: ubuntu Test adapters / console / guard + Race three packages, windows Test three packages, `FAIL` 0). The backfill commit's own run is observation-only with no further commit (§11.2).
 
 ## 10 artifacts
 

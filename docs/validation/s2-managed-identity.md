@@ -105,9 +105,10 @@ INDEPENDENT SCAN: PASS
 
 ## 9 回写核对
 
-- 台账：⑧b 待回写（P115 段状态与完成记录）。
+- 台账：已回写（P115 段状态 + 双语完成记录，含 2026-12-09 补记）。
 - 报告：本件。
 - ADR：不适用（本片无新 ADR）；DEV_PLAN：不适用（S2 片不回写）。
+- 提交与 CI：主提交 `b05167f`（`feat: land the S2 managed identity token derivation and subject-aware observation`，变更集 50 件）已推 origin/main（SSH，未推 gitee）；CI run `48168826657` 双腿 success（两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`、`GATE REPORT scope=ci changed=50`；包级 ok：ubuntu Test adapters / console / guard + Race 三包、windows Test 三包，`FAIL` 0）。回填提交自身 run 仅观察、不新增提交（§11.2）。
 
 ## 10 artifacts
 
