@@ -2987,6 +2987,30 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-05）：两常量 `64 << 20` → `256 << 20`（`internal/adapters/ai_probe_copilot_executor.go` 导出 + `internal/guard/executable_binding.go` 未导出；`ai_install_proof.go` / `p83_fixround5/6` / `ai_test.go` 引用同步）；新增 `internal/adapters/p113_exec_bound_tester_test.go` 与 `internal/guard/p113_exec_bound_tester_test.go`（cap±1 两向 + 恰处边界 + 字面量哨兵 + 打开期拒绝文案 + Windows rename 句柄释放控制）；审查链 ③ 7 项 PASS、⑤ 1 读 PASS、⑥ 3 读（r1 FINDINGS → r2 PASS → r3 合规重发 PASS）、⑦ Sol 四读（r1 3 Medium → r2 PARTIAL → r3 PARTIAL → r4 M3.2）+ 用户裁定（⑥ r3 + Neon 授权例外 +1 `CROSS-CHECK: PASS`）；报告对 `docs/validation/fix-agent-cli-exec-bound{,_EN}.md`；证据包 `docs/validation/evidence/P113-FIX-AGENT-CLI-EXEC-BOUND/`（MANIFEST + SHA256SUMS 自洽）；P112 挂起包以冻结清单（MANIFEST/SHA256SUMS）入库（27 件正文未动）；Neon 例外的正式 OB 编号补登挂入 §7.5 修订片义务（同类第 4 例、§1.7.4 ⑤ 阈值已触发）；主提交 `dac8a33`（run `47497447057` 双腿 success，两腿 `SELFTEST: PASS 820/820`、`changed=67`、`TOTAL_FAIL=0`）已推 origin/main（SSH，未推 gitee）；回填见 §11.2。
 
+### P114 — `S2-STARTUP-RULING`（S2 启动裁定 · enforcement 真实接入方案选型 · 评估 / 规划）· 🔄 起跑
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-STARTUP-RULING`（台账编号 = P114；来源 = P112 方向 2 裁定的方向 1 移交 + v96 快照 §四 队列 + 用户 2026-12-06 点名） |
+| 状态 | ✅ 完成（2026-12-06 起跑并收口；停点 1 裁定 a–e 整批采纳并附加 BYOK 先行；③ 至 ⑩ 全链完成；停于 ⑩ 待授权；R = 0、D = 0） |
+| 目标 | 为 enforcement 真实接入产出三方向方案选型（独立托管身份 / 受限令牌 per-run / S2 隔离宿主）、S-G8 解锁可证伪断言与 S2 实现子片路线图，交付停点 1 裁定材料；只设计不实现 |
+| 依赖 | P106 六项前置复核；P108 §5 路线图与 ADR-049；P112 方向 2 收口与方向 1 移交；ADR-044 / ADR-045 / ADR-047 / ADR-051；B2 定案（外部 OS 强制）与 P79 / P85 基础设施 |
+| 规模 | M（评估 / 规划 · docs-only；低风险，不触代码 / 机器状态 / 协议） |
+| 步骤 | 0 → ① 启动方案书 → 停点 1（方案选型裁定）→ ②（方案书修订 / 落盘）→ ③ → ④ → ⑤ → ⑥（§7.2 三条件成立，经 ⑦ 确认跳过）→ ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | enforcement 真实接入方案未选型；S-G1 / S-G8 保持 blocked（本片不改门表、不改准则 v1.95、不改 CONTRACTS / schemas） |
+| 交付物 | ① 启动方案书（三方向对比 + 推荐 + 可证伪断言 + 路线图）；② 台账 P114 段与完成记录；③ 报告对 `docs/validation/s2-startup-ruling{,_EN}.md`；④ 证据包 `docs/validation/evidence/P114-S2-STARTUP-RULING/` |
+| 验收证据 | ① 三作用域全绿 + SELFTEST 820/820；② 双语六形状全等 + numstat 对称；③ G4b 新字预检；④ 停点 1 五项候选与用户裁定原文留痕 |
+| 边界 | 不做 enforcement 实现、不做 S2 前重评、不改门表 / 准则 / 契约 / schema；不 commit/push；不做 gitee；全档不得加轮 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0（无真实候选调用、无机器状态改动） |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P114-S2-STARTUP-RULING/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P114-S2-STARTUP-RULING/`（⑧c 前只增不删） |
+| 额度口径披露 | ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑤ = 同① 1+1；⑥ = 跳过（§7.2 三条件成立，经 ⑦ 确认）；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+2（M 档）；⑧ = `prfrail-documenter` + Flash；盲审不抽（docs-only，不触所有权 / 停机 / 身份三触发词）；GLM 可选；主控 = `DeepSeek V4.1 Flash (deepseek)` High（§13.1.8 四触发均不成立）；预算控制 = 档位 × 轮次硬上限，不得加轮 |
+| 起跑条件 | 用户点名（2026-12-06）；四要素留痕；v96 快照闭环 |
+
+完成记录（2026-12-06）：停点 1 由用户裁定 a–e 整批采纳——A 为主（A1 专用本地账户优先、A2 AppContainer 备选）+ B1 承担 host-auth 腿 + C 仅作 Linux 对照验证宿主，附加 BYOK secret 腿先行；② 裁定写入方案书 §8 并修正子片 3 的「§7.4」笔误为 `docs/DELIVERY_DIRECTIVE.md` §5.2/§7.5；③ 锚点校准四件（`runtime_agent.go:1488` → `:1502/:1505`、`CONTRACTS:229` → `:228`、`observeDomain :775` → `:768`、拒绝链 `:326` → `:325-:327`），以校准值记录、不记 D；审查链 ⑤ 1+1（r1 `PASS WITH FIXES` 1 Medium + 2 Low + 2 Info → r2 `RE-PREVIEW: PASS`）、⑥ 经 ⑦ 确认跳过、⑦ 1+1（r1 `PASS WITH FIXES` 1 Low + 1 Info → r2 `RE-REVIEW: PASS`），0 Medium+；报告对 `docs/validation/s2-startup-ruling{,_EN}.md`（行数 123，六形状全等）；证据包 `docs/validation/evidence/P114-S2-STARTUP-RULING/`（MANIFEST + SHA256SUMS，十载荷）；⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`、`G4b newCjk=403 unknown=[]`、numstat 台账对与报告对均对称；R = 0、D = 0；探针 0；停在 ⑩ 待授权，未提交、未推送。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
