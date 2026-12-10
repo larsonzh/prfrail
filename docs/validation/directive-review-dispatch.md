@@ -219,3 +219,11 @@ docs/validation/evidence/P119-DIRECTIVE-REVIEW-DISPATCH/SHA256SUMS.txt	repo
 tools/gates/lib/criteria/g7.js	repo
 tools/gates/selftest.js	repo
 ```
+
+## 18 §11.2 回填（docs-only 提交，CI 证据补全）
+
+- 主提交 commit：`f134e3078a042bc4c017068fd23647f7a04e22f7`（`feat: P119 DIRECTIVE-REVIEW-DISPATCH v1.96 (G7-g + dispatch disciplines + OB-158)`）。
+- CI run：`48527607747`（push → `main`；双腿 `Go ubuntu-latest` / `Go windows-latest` 均 success）。
+- 双腿门禁读数：`GATE REPORT scope=ci changed=23` → `TOTAL_FAIL=0`；`SELFTEST: PASS 849/849`（双腿一致）。
+- 包级 `ok` 证据：ubuntu 腿 21 条（Test 15 条 + Race 6 条）、windows 腿 15 条（仅 Test，无 Race 步）；两腿 `ok` 包集为 `examples/whois-shadow`、`internal/{adapters,applier,chain,console,evidence,gates,guard,release,repair,snapshot,taskdef,tickets}`、`tools/agent-probe/enforcement-proxy`、`tools/agent-stub`。
+- 本回填提交自身的 CI run 只作观察记录、不再追加提交（§11.2 台账完成行口径）。

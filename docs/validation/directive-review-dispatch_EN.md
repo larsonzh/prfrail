@@ -219,3 +219,11 @@ docs/validation/evidence/P119-DIRECTIVE-REVIEW-DISPATCH/SHA256SUMS.txt	repo
 tools/gates/lib/criteria/g7.js	repo
 tools/gates/selftest.js	repo
 ```
+
+## 18 11.2 backfill (docs-only commit, CI evidence completion)
+
+- Main commit: `f134e3078a042bc4c017068fd23647f7a04e22f7` (`feat: P119 DIRECTIVE-REVIEW-DISPATCH v1.96 (G7-g + dispatch disciplines + OB-158)`).
+- CI run: `48527607747` (push to `main`; both legs `Go ubuntu-latest` / `Go windows-latest` succeeded).
+- Both legs' gate readings: `GATE REPORT scope=ci changed=23` → `TOTAL_FAIL=0`; `SELFTEST: PASS 849/849` (identical on both legs).
+- Package-level `ok` evidence: ubuntu leg 21 entries (Test 15 + Race 6), windows leg 15 entries (Test only, no Race step); the `ok` package set across both legs is `examples/whois-shadow`, `internal/{adapters,applier,chain,console,evidence,gates,guard,release,repair,snapshot,taskdef,tickets}`, `tools/agent-probe/enforcement-proxy`, `tools/agent-stub`.
+- This backfill commit's own CI run is observation-only; no further commit is added (the §11.2 ledger completion-row caliber).
