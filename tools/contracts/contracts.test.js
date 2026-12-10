@@ -84,7 +84,9 @@ test("all schemas compile and every catalog matches its independent expectation"
       fixtureCount += 1;
     }
   }
-  assert.equal(fixtureCount, 146);
+  // P120 S2-IDENTITY-EVIDENCE: 146 pre-existing fixtures + 4 accepted + 7
+  // rejected identity-write-guard scenarios = 157 fixtures in the two catalogs.
+  assert.equal(fixtureCount, 157);
   assert.deepEqual([...acceptedSchemas].sort(), schemaFiles);
   assert.deepEqual([...rejectedSchemas].sort(), schemaFiles);
 });

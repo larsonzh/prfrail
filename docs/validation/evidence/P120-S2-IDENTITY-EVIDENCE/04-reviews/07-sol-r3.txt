@@ -1,0 +1,22 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑦ 终审主读 r3（RE-REVIEW: FINDINGS）
+
+（主控逐字落盘：⑦ independent-reviewer r3 最终消息正文，2026-12-10。额度 1+3 第 3 读。）
+
+## 结论行
+
+RE-REVIEW: FINDINGS
+
+## 发现清单表
+
+| 编号 | 严重度 | 发现与建议 |
+|---|---|---|
+| LOW | Low | identity_domain_unix_test.go#L7 注释仍称其他平台沿用「The same rule」，易把 Linux 的 current 可观测性也推广过去；建议注明两者仅共享拒绝非 current 请求的前置判断；其他平台没有观测实现。测试断言本身无误 |
+
+无 Medium 或更高严重度发现。
+
+- M3：CLOSED（中英契约均明确 P115 已完成观测的拒绝摘要来自四槽域 :2，本片只声明身份域 :1，不产出该域摘要）。
+- LOW：PARTIAL（中英契约与 Go 域常量注释三处均已纠正，仅剩测试注释歧义）。
+
+本轮只读，未改文件或复跑测试。已回读门禁日志：changed=12、TOTAL_FAIL=0、G4b unknown=[]。
+
+SOL: DONE

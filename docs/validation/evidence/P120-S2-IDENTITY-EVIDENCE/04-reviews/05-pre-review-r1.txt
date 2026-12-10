@@ -1,0 +1,31 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑤ 预审 r1（PRE-REVIEW: PASS）
+
+（主控逐字落盘：⑤ deep-reasoner 最终消息正文，2026-12-10。）
+
+## 结论行
+
+`PRE-REVIEW: PASS`
+
+## 八要点逐条判定
+
+1. 冻结守恒 — PASS：`git show HEAD:docs/CONTRACTS{,_EN}.md` 与磁盘逐字节对比：四槽域段 CN:233/EN:227 逐字未动；VM 等价段 CN:228/EN:222 逐字未动；「跨版本摘要不得比较为相等」句原封保留；域版本仍 :2。全文除 3 处加法式改动外零差异。
+2. 新域段语义完备性 — PASS：CN:235 与裁定 a 逐项对照全命中（闭集四值、dedicated/restricted 定义、kind/令牌一致绑定 fail-closed、不回落操作员令牌、平台半面独立判定、无跨平台继承、二者摘要永不比较为相等、A-neg 守恒句）。
+3. 加法式引用句 — PASS：Shape 段前缀守恒 + 后缀逐字匹配；C6 段纯插入（startsWith/endsWith 验证），插入点恰在「激活语义」子句句末、前后文逐字节未动。
+4. 双语镜像 — PASS：CN/EN 三处改动逐句等价；appcontainer 措辞双侧一致。
+5. Go 侧 — PASS：新常量逐字节正确（含尾 \n）；四槽 :2 常量未动；三个钉住测试可证伪（变异推理各自判 FAIL）；Windows 腿实跑 2/2 绿；linux 腿 GOOS=linux vet 通过。四槽三半面/锚 DTO/guard/console 零改动。
+6. 语义层 — PASS：checkIdentityWriteGuard 与裁定 c 一致；错误串闭集恰四条；既有 fixtures 不受影响；fixtures 尾部纯追加；fixtureCount 151 机械实算。
+7. ③ 五条发现复核：F4 不构成契约语义缺陷（本人 severity = Low）；F2/F3 不触发整改。
+8. G4b/G6-4 与编码纪律 — PASS：G4b unknown=[] 佐证；无「数字+行」句式；12 文件编码全合规。
+
+## 发现清单表（无 Medium+；全部 Low/Info）
+
+| SEVERITY | file:line | 描述 |
+|---|---|---|
+| Low | CONTRACTS.md:235 / _EN:229 | F4 复核：闭集含 appcontainer 而实现 fail-closed 的读者误读风险（可选澄清） |
+| Low | identity_domain_windows_test.go:32 | F3 复核：Windows 半面未钉 appcontainer+token:0 拒绝路径及 dedicated 正例 |
+| Low | identity_domain_unix_test.go:5 | F2 复核：unix 半面仅编译验证，执行面待 CI ubuntu 腿 |
+| Info | REMAINING_SLICES 对 | 台账两文件未列入 05-impl.diff（7 文件），属步骤 0 台账登记授权范围 |
+| Info | semantic.js:404 | 错误闭集指错误串集合非条数；无 fixture 钉多错并发场景 |
+| Info | Go/JS 域字面量 | 双钉无跨语言互校验，漂移依赖评审与门禁（可选后续片） |
+
+REVIEWER: DONE

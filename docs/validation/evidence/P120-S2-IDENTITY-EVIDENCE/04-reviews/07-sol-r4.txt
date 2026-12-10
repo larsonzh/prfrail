@@ -1,0 +1,15 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑦ 终审主读 r4（RE-REVIEW: PASS）
+
+（主控逐字落盘：⑦ independent-reviewer r4 最终消息正文，2026-12-10。额度 1+3 第 4 读（收窄读，只审 r3 唯一 Low 整改）。）
+
+## 结论行
+
+RE-REVIEW: PASS
+
+## 发现清单
+
+NONE
+
+两处已对照：Linux 构建标签限定了头注释的前半段；other 平台即使收到无令牌的 current 请求，也会返回拒绝。这个结果足以判定 r3 的措辞整改。测试文件头注释将 current 可观测性明确限定在 Linux；其余平台的实现对带令牌或显式非 current 的请求直接拒绝，无令牌的 current 或空 Kind 请求也会进入无条件拒绝分支。整改与实现一致，r3 指出的歧义已消除。
+
+SOL: DONE

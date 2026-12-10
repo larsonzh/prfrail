@@ -425,5 +425,373 @@
         "now": "2026-09-07T12:30:00.000Z"
       }
     }
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-accepted",
+    "schema": "chain.schema.json",
+    "expected": "accept",
+    "rejectionLayer": "semantic",
+    "reason": "Identity write guard domain, restricted kind, no inheritance and no granted mutation right",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "restricted",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    }
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-accepted-current",
+    "schema": "chain.schema.json",
+    "expected": "accept",
+    "rejectionLayer": "semantic",
+    "reason": "The current identity is a named valid kind in the identity closed set",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "current",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    }
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-accepted-dedicated",
+    "schema": "chain.schema.json",
+    "expected": "accept",
+    "rejectionLayer": "semantic",
+    "reason": "The dedicated identity is a named valid kind in the identity closed set",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "dedicated",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    }
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-accepted-appcontainer",
+    "schema": "chain.schema.json",
+    "expected": "accept",
+    "rejectionLayer": "semantic",
+    "reason": "Appcontainer is a named valid kind in the identity closed set that S2 keeps fail-closed",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "appcontainer",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    }
   }
 ]

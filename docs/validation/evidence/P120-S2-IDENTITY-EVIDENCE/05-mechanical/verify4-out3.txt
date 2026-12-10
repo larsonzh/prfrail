@@ -1,0 +1,87 @@
+{
+ "frozen": {
+  "cn4slotHead": true,
+  "cn4slotWork": true,
+  "cnVmHead": true,
+  "cnVmWork": true,
+  "en4slotHead": true,
+  "en4slotWork": true
+ },
+ "newDomain": {
+  "cnPara": true,
+  "enPara": true,
+  "cnShapeAdd": true,
+  "enShapeAdd": true,
+  "cnC6Add": true,
+  "enC6Add": true
+ },
+ "encoding": {
+  "contractsCN": {
+   "bom": true,
+   "cr": false,
+   "wantBom": true
+  },
+  "contractsEN": {
+   "bom": true,
+   "cr": false,
+   "wantBom": true
+  },
+  "domainGo": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "semanticJs": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "contractsTestJs": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "validFixtures": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "invalidFixtures": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "testCommon": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "testWin": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  },
+  "testUnix": {
+   "bom": false,
+   "cr": false,
+   "wantBom": false
+  }
+ },
+ "goPin": {
+  "newConst": true,
+  "oldConst": true
+ },
+ "semanticPin": {
+  "fn": true,
+  "domainConst": false,
+  "errors": true
+ },
+ "fixtures": {
+  "positive": true,
+  "negDomain": true,
+  "negKind": true,
+  "negInherit": true,
+  "negAneg": true
+ },
+ "fixtureCount": "157"
+}

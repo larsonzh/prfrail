@@ -1,0 +1,32 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑥ 独立扫描 r3（INDEPENDENT SCAN: PASS）
+
+（主控逐字落盘：⑥ independent-reviewer r3 最终消息正文，2026-12-10。）
+
+## Section A
+
+`INDEPENDENT SCAN: PASS`
+
+## Section B
+
+NONE
+
+## Section C
+
+- LOW-1 已闭环：缺键走 hasOwnProperty 分支并返回；null、数组及其他非对象走单一 domain-mismatch 后返回（semantic.js#L419）。
+- null 负例已落地，预期严格为 ["identity-write-guard.domain-mismatch"]（semantic-rules.json#L6469）。
+- npm test：4 个测试全部通过，0 失败；fixture 总数断言为 154。
+- 全目录深对比：基线 146/工作态 154；既有 146 个缺键 fixture 对象逐项守恒。
+- Go 包测试通过；P120 additive-domain 与 Windows mismatch 聚焦测试通过；gofmt 无输出；gates tree TOTAL_FAIL=0、G4b unknown=[]。
+- 三件磁盘测试锚点已核对。
+
+## Section D
+
+- 已做变异推理：若以 observation === undefined || observation === null 替代缺键判断，实际 null 负例在内存变异下返回空错误，无法满足期望。
+- 当前实现下，null 负例直接返回 domain-mismatch；缺键路径不产生错误。
+- 反例条件：null fixture 获得零错误或额外错误、任一既有 fixture 变化、缺键 fixture 出现语义错误、domain 常量漂移。
+
+## Section E
+
+无法在本 Windows 主机真实执行 build-tag 为 linux 的 Unix 测试；该文件仅完成磁盘直读与文案断言复核。Windows 和共享 P120 测试已实际执行。
+
+SCANNER: DONE

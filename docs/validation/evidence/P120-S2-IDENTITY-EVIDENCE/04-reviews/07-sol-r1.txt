@@ -1,0 +1,30 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑦ 终审主读 r1（FINAL REVIEW: FINDINGS）
+
+（主控逐字落盘：⑦ independent-reviewer r1 最终消息正文，2026-12-10。主读 = GPT-6.2 Sol Max 深度档，额度 1+3 第 1 读。）
+
+## 结论行
+
+FINAL REVIEW: FINDINGS
+
+## 发现清单表
+
+| SEVERITY | file:line | 描述 | 最小修复 |
+|---|---|---|---|
+| Medium | CONTRACTS.md:235 / _EN:229 | 阻断。新段只保留「授予突变权仍须拒绝」，没纳入裁定选定的 ACL 供给与恢复证据（P116 成对 apply/revert、P118 零差异判据）无等价表述 | 双语补写或规范性引用显式 DACL、deny 供给、成对恢复及逐槽判据；不立第三域、不改四槽段 |
+| Medium | CONTRACTS.md:231/:243 | 阻断。「并存」和「槽激活不豁免任一观测」没区分契约声明与已接线生产观测；新 :1 仅由测试引用，生产锚装配和复验仍只用 :2 | 双语明确 :1 尚未接入冻结锚装配或复验；槽激活不改变各域判据和生效边界 |
+| Medium | semantic-rules.json:6179 | 阻断。负例用 restricted 且只断言拒绝；P115 A-neg(A1) 是 dedicated 且要求 REFUSED + 非空观测摘要 | 双语补齐拒绝仍保留观测摘要语义；语义样例恢复 A1 主体；非空摘要由既有 P115 Go 断言对证 |
+| Medium | identity_domain_windows_test.go:38 | 阻断。Windows 测试只断言同族错误和空摘要，删除 dedicated 缺令牌检查后空账户仍被下游拒绝，测试继续绿 | 逐用例断言绑定阶段特定错误，区分「需要令牌」「不得携带令牌」和下游主体校验错误 |
+| Low | semantic-scenarios.json:526 | current 正例称每个平台都可观测，但其余平台实现连 current 也拒绝 | 正例表述为闭集校验，不宣称平台能力；双语明确 appcontainer 是已命名但仍拒绝的 kind |
+| Low | identity_domain_test.go:16 | 新增三个 Test 入口，裁定写「1–2 钉住测试」未写按平台计数 | 合并为两个测试入口，或由主控确认并记录计数口径 |
+
+## Section C（盲审裁定判定）
+
+B-HIGH 不成立为缺陷，同意主控裁定：validator.js#L154 只对 schema 已通过的语义 fixture 调用 checkBundle；整块缺席表示该 fixture 未声明身份观测，不产生身份凭据，也不参与生产放行。显式 null、字段不全、继承键和突变授权仍拒绝。无需强制旧 bundle 补键。此判定不依赖「生产已接入 :1」的假设。B-MEDIUM 的四种闭集正例和 B-LOW 的计数算式已核实整改。
+
+## 独立核验
+
+- 对 HEAD 04a0661 逐字节复算：双语四槽段、跨版本不等式及 VM 等价段均不变；Shape 追加、C6 插入，两处双语同义；Go :20 不变，新常量字节及末尾 LF 正确。
+- 旧 146 条 fixture 不变，只尾部追加；逐条核对五种错误串；常量测试能检出域漂移；Linux 测试能区分身份拒绝与普通槽位拒绝。
+- 台账对 +17/+17 均为进行中；12 个变更文件编码合规；tree 门禁 changed=12、TOTAL_FAIL=0、G4b unknown=[]。
+
+SOL: DONE

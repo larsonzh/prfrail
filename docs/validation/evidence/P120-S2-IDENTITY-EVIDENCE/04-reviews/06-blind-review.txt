@@ -1,0 +1,39 @@
+# P120 `S2-IDENTITY-EVIDENCE` · 盲审（BLIND: FINDINGS）
+
+（主控逐字落盘：盲审 independent-reviewer 最终消息正文，2026-12-10。§7.7 触发词 = 「身份」；⑦ 前、不附清单、常规档 GPT-5.3-Codex。）
+
+## 结论行
+
+BLIND: FINDINGS
+
+## 独立识别到的新语义
+
+1. 机器契约新增「身份观测域」语义：将受管身份观测与四槽观测域拆分，两个摘要域不可比较为相等，并强化跨平台不继承与守恒约束（CONTRACTS.md#L235 / _EN#L229）。
+2. 语义检查器新增顶层 identityWriteGuard 规则集（域匹配、kind 闭集、跨平台继承禁令、守恒、证据完整性），入口 semantic.js#L415、挂载 semantic.js#L664。
+3. 合同夹具新增身份观测正例与反例（domain mismatch / kind unknown / cross-platform inheritance / conservation violated / evidence incomplete / alias unknown / null block）。
+4. Go 侧新增平台语义回归测试文件，覆盖域常量可比性隔离与平台拒绝路径。
+
+## 发现清单
+
+| SEVERITY | file:line | 描述 |
+|---|---|---|
+| HIGH | semantic.js#L419 | 存在 fail-open 面：identityWriteGuard 缺失时直接返回，不报错（机械复现：删除正例的 identityWriteGuard 后 checkBundle 仍返回空错误） |
+| MEDIUM | semantic.js#L65 | 测试可证伪性不足：正例仅覆盖 restricted，其余合法 kind 缺「应通过」样本 |
+| LOW | contracts.test.js#L87 | 注释算式不守恒（写成 146 + 1 + 1 + 7 = 154），会误导审计追溯 |
+
+## 独立验证过的机械事实
+
+1. 工作区改动面为 9 个已修改文件 + 3 个未跟踪文件，均在审查主题相关路径（git status / git diff name-only）。
+2. 合同测试 4/4 通过，退出码 0（node --test tools/contracts/contracts.test.js）。
+3. adapters 包测试通过（go test ./internal/adapters -count=1）。
+4. 全仓 Go 测试通过（go test ./... -count=1）。
+5. 身份观测夹具统计为 1 正例 + 7 反例。
+6. fail-open 复现实验成立：同一正例删除 identityWriteGuard 前后 checkBundle 均为 []。
+
+## 无法验证的部分
+
+1. Linux 专属新测试本机未执行（build tag 限制，no tests to run）。
+2. 非 Windows 且非 Linux 分支（other 平台）未在真实目标平台执行。
+3. 未做真实 AgentRunner 端到端身份观测记录回放。
+
+BLIND: DONE

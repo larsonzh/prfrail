@@ -3116,6 +3116,25 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-10）：② 双语修订 v1.96 九项（§1.7.5 停点代裁禁令 / §1.8.2 口径句 / §6.3 G7-g / §7.5 修订触发段 / §11.3 四处 / §12.4 OB-158 与例外处置块与抽查判定行 / §13 三处指针 / 附录 C.0bh / §0.3 表尾条目）+ G7-g 判据实现（四态 + 五列 + 围栏感知 + 双语豁免别名）+ DEV_PLAN P1.9 与 §3 十二行 + 台账本段；③ 实派 2 次（G7-g 首判自证）；⑤ 1+1（r2 RE-PREVIEW: PASS）、⑥ 3 读（r3 INDEPENDENT SCAN: PASS）、⑦ Codex 1+1（r2 RE-REVIEW: PASS，额度余 2）；SELFTEST 820→849；报告对 `docs/validation/directive-review-dispatch{,_EN}.md`（双语逐行同位）；证据包 12 件自洽；D = 1（00-briefing 补落）、R = 0；⑩ 停点报授权未提交。
 
+### P120 — `S2-IDENTITY-EVIDENCE`（S2 实现子片 3 · 受管身份进冻结锚 · 契约先行）· 🔄 进行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-IDENTITY-EVIDENCE`（台账编号 = P120；来源 = P114 路线图子片 3 + v100 快照 §四队列点名；S-G1/S-G8 解锁路径第三步，子片 1 P115 / 子片 2 P116–P118 已收束） |
+| 状态 | 🔄 进行中（2026-12-10 起跑；停点 1 已裁定 a–e；②–⑨ 完成；停于 ⑩ 报授权，未提交） |
+| 类型 / 规模 / 风险 | 契约修订 + 条件实现；M；中高（触契约 / 协议语义 = 子片 1/3 同类，P114 裁定 d 明言） |
+| 目标 | 对 `docs/CONTRACTS{,_EN}.md`「受管身份写保护观测摘要域」段（四槽域 `policy-write-guard:2`，CN :233 / EN :227）与「C6 判定路径」段（CN :241 / EN :235）做域 / 向量扩法，把 P115 的 IdentityKind / 令牌观测证据与 P116–P118 的 ACL 写保护证据域纳入机器契约；协议先行（CONTRACTS 双语 → schema / 合同 fixtures → 实现）；本片不解锁 S-G1 / S-G8（ADR-044 附条件 (c) 延续） |
+| 授权来源（四要素） | 用户 2026-12-10 点名（本起跑消息）；目标 = 受管身份事实进冻结锚（契约先行 + 条件实现）；范围 = `docs/CONTRACTS{,_EN}.md` + schemas / 合同 fixtures（若波及）+ Go 实现（若停点 1 确认）+ 本台账 + 报告 / 证据；代价 = ⑦ GPT-6.2 Sol Max 深度档 1+3 + Gemini 4 Neon Extra High 交叉 1 + ⑥ MAI ≤3 + ①⑤ V4 Pro + GLM ×4 + ③ 实派；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、探针 0 |
+| 停点 1 | ① 方案书完成后报用户五项候选（a 域 / 向量扩法草案、b 实现波及面、c schema / fixtures 波及面、d 试点确认、e 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 契约修订方案书 → 停点 1（方案裁定）→ ② 实现（若裁定含）→ ③ → ④ → ⑤ 1+1 → ⑥ ≤3 → ⑦ 1+3 + 交叉 1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P120 段；`docs/CONTRACTS{,_EN}.md`（核心，域 / 向量扩法双语镜像）；schemas / 合同 fixtures（若波及）；Go 实现（若确认）；`docs/DEV_PLAN{,_EN}.md`（P1.9 段落登记 P120 条目）；报告对 `docs/validation/s2-identity-evidence{,_EN}.md` + 自由度清单；证据包（MANIFEST + SHA256SUMS 同轮） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.go` / `.js` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 契约扩法不得弱化守恒语义（给受管主体任一 mutation right ⇒ 仍 REFUSED 的表述保持 fail-closed，A-neg 守恒反例在契约与 fixtures 中保真）；回归覆盖（契约 fixtures 双侧 + 若含实现则 Go 回归：派生成功 / 失败 fail-closed / 不回落操作员令牌 / 观测按受管身份判定）；改动范围声明附固化 hunk + SHA256 形态；零门表、零准则（v1.96 不动）、零 S-G 断言改写 |
+| 额度口径披露 | 主控 = `DeepSeek V4 Pro (deepseek)` Max（全程一档，2026-12-03 档位策略中高风险片 + 本起跑消息同轮授权）；①⑤ = `deep-reasoner` + V4 Pro 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash（实派 ≥1，G7-g 判据自本片适用）；⑧ = `prfrail-documenter` + Flash（实派，避免 P119 零派单注记重演）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1（§5.2 组合触发，本起跑消息同轮授权）；盲审 = 抽 1（触「身份」语义，⑦ 前、不附清单，常规档 GPT-5.3-Codex）；GLM = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×4；探针 0 |
+| 起跑条件 | 用户点名（2026-12-10，本起跑消息）；四要素留痕；v100 快照闭环 |
+
+完成记录（2026-12-10）：停点 1 裁定 a–e 全采（选项 A identity 变体新域 + ACL 证据并入叙述 + 最小实现面 + 不立新 schema + 非试点）。② 契约四处加法式修订（新域段 / ACL 叙述段 / Shape 加法句 / C6 加法句，双语镜像）+ Go 域常量 + 3 个钉住测试（计数口径：按测试函数计 3，⑦ r2 确认）+ 语义层规则（错误串闭集五条）+ fixtures 11 条（4 正例 7 负例，fixtureCount 146→157）。③ 实派（TEST: PASS WITH FINDINGS，5 条 Info/Low）；⑤ r1 PRE-REVIEW: PASS（额度用 1/2）；⑥ 三读 r3 INDEPENDENT SCAN: PASS（3/3）；盲审 1（BLIND: FINDINGS，High 经 ⑦ 判不成立、Medium/Low 已整改）；⑦ Sol Max 四读 r4 RE-REVIEW: PASS（1+3 用满）+ Neon 交叉 1（CROSS-REVIEW: FINDINGS，3 Low 已整改）；GLM ×4；死代码 `identityTestSealDirectory`（P115 件）列入子片 4 `S2-SG8-REVALIDATION` 必改清单（用户 2026-12-11 裁定，本片不处理）；R = 0、D = 0；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；⑩ 停点报授权未提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

@@ -53,6 +53,22 @@ const agentRunnerEffectMapping = Object.freeze({
   "workspace-write": "local-discardable",
 });
 
+// P120 S2-IDENTITY-EVIDENCE: the managed-identity write-protection observation
+// carries its own domain, independent of the four-slot write-guard domain. The two
+// digests are never compared as equal, so the domain literal is pinned here as
+// well as in the Go constant.
+const agentRunnerPolicyWriteGuardIdentityDomain =
+  "proofrail:agent-runner-policy-write-guard-identity:1\n";
+
+// The IdentityKind closed set. Any other value (including a missing one) is
+// unknown and therefore refused.
+const agentRunnerPolicyWriteGuardIdentityKinds = Object.freeze([
+  "current",
+  "dedicated",
+  "restricted",
+  "appcontainer",
+]);
+
 function checkUnique(items, label, errors) {
   const seen = new Set();
   for (const item of items) {
@@ -384,6 +400,77 @@ function checkAgentRunnerBindings(bundle, errors) {
   }
 }
 
+// checkIdentityWriteGuard validates the OPTIONAL top-level `identityWriteGuard`
+// block of a semantic bundle (P120 S2-IDENTITY-EVIDENCE). The block is additive:
+// a bundle without it raises no error, so every pre-existing fixture stays green.
+// The schema layer only validates `instance.documents`, so this block is free-form
+// at the top level and its whole contract lives here.
+//
+// The error strings are a closed set of exactly five:
+//   - identity-write-guard.domain-mismatch
+//   - identity-write-guard.kind-unknown
+//   - identity-write-guard.cross-platform-inheritance
+//   - identity-write-guard.conservation-violated
+//   - identity-write-guard.evidence-incomplete
+function checkIdentityWriteGuard(bundle, errors) {
+  // The key is optional, but a present key is governed: an absent block raises
+  // nothing (every pre-existing fixture stays green), while a present-but-null
+  // or non-object block is a malformed observation and fails closed.
+  if (!Object.prototype.hasOwnProperty.call(bundle, "identityWriteGuard")) {
+    return;
+  }
+  const observation = bundle.identityWriteGuard;
+  // A non-object block cannot carry the pinned domain, so it collapses into the
+  // domain-mismatch classification instead of adding another error string.
+  if (
+    observation === null ||
+    typeof observation !== "object" ||
+    Array.isArray(observation)
+  ) {
+    errors.push("identity-write-guard.domain-mismatch");
+    return;
+  }
+  const block = observation;
+  const allowedKeys = new Set([
+    "domain",
+    "kind",
+    "inheritedFromPlatform",
+    "mutationRightsGrantedToManagedSubject",
+  ]);
+  // An alias key would let a malformed block slip past the named checks, so any
+  // key outside the block shape is incomplete evidence and fails closed. The
+  // flag merges the alias and the missing-rights checks into a single
+  // attribution, so one malformed block yields the error string once.
+  let evidenceIncomplete = false;
+  if (Object.keys(block).some((key) => !allowedKeys.has(key))) {
+    evidenceIncomplete = true;
+  }
+  if (block.domain !== agentRunnerPolicyWriteGuardIdentityDomain) {
+    errors.push("identity-write-guard.domain-mismatch");
+  }
+  if (!agentRunnerPolicyWriteGuardIdentityKinds.includes(block.kind)) {
+    errors.push("identity-write-guard.kind-unknown");
+  }
+  // Cross-platform inheritance is forbidden: a verdict of one platform half is
+  // never inherited by another.
+  if (Object.prototype.hasOwnProperty.call(block, "inheritedFromPlatform")) {
+    errors.push("identity-write-guard.cross-platform-inheritance");
+  }
+  // Conservation: granting the managed subject any mutation right must still end
+  // in REFUSED. The rights declaration is mandatory evidence, so a missing or
+  // non-array declaration is incomplete evidence and a non-empty list is a
+  // conservation violation.
+  const rights = block.mutationRightsGrantedToManagedSubject;
+  if (rights === undefined || !Array.isArray(rights)) {
+    evidenceIncomplete = true;
+  } else if (rights.length > 0) {
+    errors.push("identity-write-guard.conservation-violated");
+  }
+  if (evidenceIncomplete) {
+    errors.push("identity-write-guard.evidence-incomplete");
+  }
+}
+
 function checkBundle(bundle) {
   const errors = [];
   const documents = bundle.documents;
@@ -580,6 +667,7 @@ function checkBundle(bundle) {
       errors.push(`review.waiver-expired:${receipt.receipt.receiptId}`);
     }
   }
+  checkIdentityWriteGuard(bundle, errors);
   checkAgentRunnerBindings(bundle, errors);
   return errors;
 }
@@ -589,8 +677,11 @@ module.exports = {
   agentRunnerEffectMappingDomain,
   agentRunnerEffectMappingHash,
   agentRunnerEffectMappingVersion,
+  agentRunnerPolicyWriteGuardIdentityDomain,
+  agentRunnerPolicyWriteGuardIdentityKinds,
   agentRunnerRequestHashDomain,
   checkAgentRunnerEffectAuthorization,
   checkBundle,
+  checkIdentityWriteGuard,
   digest,
 };

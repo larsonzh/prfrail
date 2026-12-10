@@ -1,0 +1,34 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑥ 独立扫描 r1（INDEPENDENT SCAN: FINDINGS）
+
+（主控逐字落盘：⑥ independent-reviewer r1 最终消息正文，2026-12-10。）
+
+## Section A：总体结论行
+
+INDEPENDENT SCAN: FINDINGS
+
+## Section B：发现清单表
+
+| SEVERITY | file:line | 被违反的句子 | 最小修复 |
+|---|---|---|---|
+| LOW | tools/contracts/semantic.js:414 | 「Linux 与其余平台半面只可观测 current」及「A-neg 必须 fail-closed」 | block 出现时要求完整 platform 与 rights 数组；拒绝未知继承/rights 别名字段 |
+| LOW | agent_runner_policy_write_guard_identity_domain_unix_test.go:22 | Unix/其他平台不得把非 current 请求观测为当前身份 | 附加拒绝原因断言或真实 slot probe，避免 root 上层通用拒绝掩盖身份守卫缺失 |
+
+## Section C：逐条证据与推理
+
+1. checkIdentityWriteGuard 允许 identityWriteGuard 存在但缺少 mutationRightsGrantedToManagedSubject，直接变异结果为零错误；未知继承字段别名和 rights 别名也可绕过。正例必须有 []，因此缺字段应属于不完整证据，不能在 fail-closed 语义下静默接受。
+2. Unix P120 测试只检查 ErrManagedAgentPolicyWriteProof 与空 digest，未要求错误原因为「此平台不可观测该身份」。root 环境下，即使身份守卫代码被删除，底层 root 拒绝也可能让测试全绿。
+
+## Section D：可证伪性审计
+
+- 冻结锚 Shape 源行与 C6 分界处前后缀逐字等于 HEAD；四槽域与 VM 等价句逐字 SHA 与 HEAD 相同。
+- 146 个既有 fixture 对象逐项等于 HEAD；工作区总数 146 -> 151。
+- 负例变异（wrong domain / unknown kind / inheritance property / nonempty rights）分别只返回对应单一语义错误；missing rights / rights alias / inheritance alias / missing platform mutation 可直接返回零错误。
+- 三件 Go 钉住测试未触碰 anchor DTO、guard、console 和四槽 slot 路径，符合最小实现面。
+
+## Section E：我无法验证的部分 + 什么会推翻 PASS
+
+- 未独立执行 Go/npm 测试或实际 Windows token/ACL/Linux root probe。
+- 审查包未包含 ③/⑤ 的逐条原文，无法逐条重评其 11 条 Low/Info。
+- 实际修复 missing rights/platform 闭集并加 root/nonroot 双向测试后，若两项 negative mutations 均转红且冻结段重算仍为 additive，本结论可转为 PASS。
+
+SCANNER: DONE

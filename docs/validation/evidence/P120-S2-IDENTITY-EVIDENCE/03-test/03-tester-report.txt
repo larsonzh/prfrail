@@ -1,0 +1,43 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ③ 实测报告（TEST: PASS WITH FINDINGS）
+
+（主控逐字落盘：③ prfrail-tester 最终消息正文，2026-12-10。）
+
+## 结论
+
+```
+TEST: PASS WITH FINDINGS
+```
+
+判定依据：本片（② 的契约 + 钉住测试）在磁盘字节上实测全绿（build / vet / go test / npm test 4-4 / 契约 CLI 151-151），且负例断言经 8 组变异全部可证伪；无 Medium+ 缺陷。发现项 5 条（最高 Low），不阻塞。
+
+未修改任何已跟踪文件；未做任何 git 写操作；临时产物已清理（%TEMP% 下 p120* 计数 = 0）。
+
+## 分步证据摘录
+
+1. 格式与编译门禁：gofmt 空输出、gofmt-exit=0、build-exit=0、vet-exit=0。
+2. 包测试：`ok github.com/larsonzh/prfrail/internal/adapters 60.671s exit=0`；定点摘录 `TestManagedPolicyIdentityWriteProofDomainIsAdditive --- PASS (0.00s)`、`TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows --- PASS (0.00s)`（本机无提升权限导致 skip 的身份测试未影响本片三条新测试，三者均实际执行并通过）。
+3. 非 Windows 半面（编译面）：`GOOS=linux go vet ./internal/adapters/...` exit=0；`go test -c` 生成 11.15 MB 测试二进制 exit=0。
+4. 契约工具链：npm tests 4 / pass 4 / fail 0；CLI 逐文件列举 `schemas=38 fixtures=151 passed=151 failed=0`。
+5. 变异抽检（fixture 侧）：M1 期望串换成另一闭集成员 → RED；M2 删去唯一期望串 → RED（validator threw）；M3 保留期望、去掉实例违规条件 → RED；M4 正例改用四槽域 → RED。规则侧 R1 域串 typo → RED、R2 删守恒检查 → RED、R3 关 kind 检查 → RED。Go 侧 overlay 变异 G1/G2/G4/G5/G3 → RED；G6/G7 行为等价变异绿属正确（下层 subject 校验仍拒绝）。
+6. 闭集逐字核对：rule pushes 与 expected set 集合相等；go/js 域字面量相等且与四槽域不同；`schema-layer` 未触（contracts.test.js 仅 fixtureCount 146→151 + 两行注释）。
+6b. 文档加法性：CONTRACTS CN/EN 各 removed=2 added=4，两处删除行 = Shape 句 + C6 句，均为纯插入/追加；四槽域段（CN:233）与 VM 等价句段未被删除或改写。
+6c. 编码/行尾：4 个 .md BOM+LF、其余无 BOM+LF，全部合规。
+
+## 覆盖矩阵
+
+| # | 测试点 | 测试 / 证据 | 结论 |
+|---|---|---|---|
+| 1 | (a) 域常量存在、字节精确、与四槽域不等、四槽域仍 :2 | TestManagedPolicyIdentityWriteProofDomainIsAdditive | PASS（变异全红） |
+| 2 | (b) Windows：kind 与令牌不一致 ⇒ ErrManagedAgentPolicyWriteProof 且无摘要 | TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows | PASS |
+| 3 | (c) 非 Windows：非 current 身份一律拒绝 | TestManagedPolicyIdentityDomainRejectsNonCurrentIdentityUnix（linux） | 编译 PASS；执行面待 CI ubuntu 腿 |
+| 4 | (d) 契约层：1 正例 + 4 负例，错误串闭集逐字 | npm test 4/4 + CLI 151/151 | PASS（变异全红） |
+
+## 发现清单
+
+- F1 Info（工具环境）：会话早期 read_file 对未跟踪文件返回陈旧视图，磁盘字节始终一致，本报告全部判定以磁盘字节为准。
+- F2 Low（覆盖）：unix 半面仅编译验证，执行面待 CI ubuntu 腿。
+- F3 Low（覆盖缺口，建议后续补）：Windows 层未覆盖 appcontainer、dedicated+有效令牌正例、Go 层未知 kind（guard 层已有覆盖，分层不齐）。
+- F4 Info（文档措辞）：CONTRACTS:235 闭集含 appcontainer 而实现 fail-closed，建议补澄清句防误读（已由 ⑦ r1 整改闭环）。
+- F5 Info（变异解释）：G6/G7 为行为等价变异，测试为行为断言，绿属正确。
+
+TESTER: DONE

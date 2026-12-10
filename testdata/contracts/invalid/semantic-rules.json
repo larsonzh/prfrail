@@ -5888,5 +5888,671 @@
     "expectedSemanticErrors": [
       "step.scope-empty:code-step"
     ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-domain-mismatch",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "The identity observation must use its own domain, never the four-slot write-guard domain",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard:2\n",
+        "kind": "restricted",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.domain-mismatch"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-kind-unknown",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "The identity kind must belong to the closed set current, dedicated, restricted or appcontainer",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "root",
+        "mutationRightsGrantedToManagedSubject": []
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.kind-unknown"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-cross-platform-inheritance",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "Identity evidence is judged per platform half and may never be inherited across platforms",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "restricted",
+        "mutationRightsGrantedToManagedSubject": [],
+        "inheritedFromPlatform": "windows"
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.cross-platform-inheritance"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-conservation-violated",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "A mutation right granted to the managed subject must still be refused, so the observation cannot record one",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "dedicated",
+        "mutationRightsGrantedToManagedSubject": [
+          "FILE_ADD_FILE"
+        ]
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.conservation-violated"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-evidence-incomplete",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "A semantic identity block must carry the mutation-rights declaration",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "dedicated"
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.evidence-incomplete"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-alias-unknown",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "An alias key in the identity block is incomplete evidence",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": {
+        "domain": "proofrail:agent-runner-policy-write-guard-identity:1\n",
+        "kind": "restricted",
+        "mutationRightsGrantedToManagedSubject": [],
+        "rights": [
+          "FILE_ADD_FILE"
+        ]
+      }
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.evidence-incomplete"
+    ]
+  },
+  {
+    "fixtureId": "semantic-identity-write-guard-null-block",
+    "schema": "chain.schema.json",
+    "expected": "reject",
+    "rejectionLayer": "semantic",
+    "reason": "A present but null identity block is a malformed observation and fails closed",
+    "instance": {
+      "documents": {
+        "chain.schema.json": {
+          "schemaVersion": "1.0.0",
+          "chain": {
+            "id": "identity-write-guard-chain",
+            "profile": "minimal"
+          },
+          "tasks": [
+            {
+              "id": "guard-task",
+              "review": "policy",
+              "steps": [
+                {
+                  "id": "record-noop",
+                  "kind": "noop",
+                  "reason": "Coverage record only"
+                }
+              ]
+            }
+          ],
+          "workspace": {
+            "components": [
+              {
+                "id": "core",
+                "root": ".",
+                "languageScopes": [
+                  {
+                    "id": "go-main",
+                    "language": "go",
+                    "harness": "go-standard",
+                    "targets": [
+                      "source"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "target.schema.json": {
+          "schemaVersion": "1.0.0",
+          "targets": [
+            {
+              "id": "source",
+              "class": "source",
+              "access": "read-write",
+              "paths": [
+                "src/**/*.go"
+              ]
+            }
+          ]
+        },
+        "hook.schema.json": {
+          "schemaVersion": "1.0.0",
+          "hooks": [
+            {
+              "id": "check",
+              "kind": "verify",
+              "runner": {
+                "type": "process",
+                "executable": "go"
+              },
+              "onFail": {
+                "action": "fail-stop"
+              },
+              "timeoutMs": 1000,
+              "resourceLimits": {
+                "memoryBytes": 1,
+                "outputBytes": 1,
+                "processCount": 1
+              },
+              "networkPolicy": {
+                "mode": "deny"
+              }
+            }
+          ]
+        }
+      },
+      "identityWriteGuard": null
+    },
+    "expectedSemanticErrors": [
+      "identity-write-guard.domain-mismatch"
+    ]
   }
 ]

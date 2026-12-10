@@ -1,0 +1,34 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑦ 交叉复核腿（CROSS-REVIEW: FINDINGS）
+
+（主控逐字落盘：⑦ Neon 交叉复核最终消息正文，2026-12-10。Gemini 4 Neon Extra High，与主读同环、计数按两轮。）
+
+## 结论行
+
+CROSS-REVIEW: FINDINGS
+
+（汇总：0 Critical / 0 High / 0 Medium / 3 Low；契约核心语义、fail-closed 守恒、摘要域隔离、双语结构对称与最小实现面均成立，无阻断级缺陷，仅余 3 项低级别代码/译文/格式瑕疵。）
+
+## 发现清单
+
+| SEVERITY | file:line | 描述 | 最小修复 |
+|---|---|---|---|
+| LOW | semantic.js#L441-L462 | 未知别名键与缺失 rights 同时触发时重复推入两次 evidence-incomplete（实测复现长度 2 重复数组）；仍 fail-closed，但违背同错误码单次归因 | 局部布尔标志合并两处判定，统一 push 一次 |
+| LOW | 两 fixtures 尾段 | 后追加的 6 条身份 fixtures 丢顶层 2 空格缩进、孤立逗号行、] 前残留空行 | 重排新增条目标准 2 空格缩进、去孤立逗号与尾空行（既有 146 条逐字节不动） |
+| LOW | CONTRACTS_EN.md:231 | `complete-SDDL differences are recorded as degraded` 易被误读为恢复终局被标降级态 | 改为 downgraded to informational recording |
+
+## 五维独立核查摘要
+
+1. 契约语义与裁定对应性：新域 :1 已落双语；四槽 :2 段与 HEAD 逐字相等；Shape 与 C6 均纯加法插入（removed == ""）；平台三态边界、A-neg 守恒（REFUSED + 非空摘要并指明 P115 实证属四槽域）、appcontainer S2 fail-closed、ACL 供给纪律均已明确成句，与 apply/revert 脚本实现核对一致。
+2. 语义层规则与 fixtures：错误码严格落在闭集五条内；缺键直接返回，既有 146 条深相等未改动；7 条负例单点修复反演验证均归零；16 组对抗输入均 fail-closed（仅别名替代 rights 时复现重复错误串 LOW）。
+3. Go 钉住测试与最小实现面：仅 1 处域常量 + 3 个单函数测试文件，未触 schemas/ 或 S-G1/S-G8 断言；nil slots + sentinel + 阶段措辞 + 空摘要断言具备强可证伪性。
+4. 安全与守恒面：无 fail-open、无守恒弱化、全仓 proofrail:* 摘要域扫描无碰撞、G3(a)/G4a/G4b 全通过。
+5. 额外观察：05-impl.diff 覆盖 7 实现文件，与磁盘 9 跟踪文件 + 3 未跟踪的差额为台账对（收口证据包应显式说明 7 vs 9+3 口径）；:1 常量本片仅为未导出常量且仅由 _test.go 引用；other 平台仅 GOOS=darwin vet 静态覆盖而无 CI 运行腿。
+
+## 独立验证的机械事实
+
+1. 7 实现文件实时 git diff 与 05-impl.diff 逐字节相等（88886 === 88886）；四槽 :2 段落与 HEAD 逐字相等；Shape/C6 removed == ""；git diff --cached 为空、schemas/ 干净。
+2. gofmt/build/vet + GOOS=linux/darwin vet 全 exit=0；全量 go test 14 包 ok；两个 P120 聚焦测试 PASS。
+3. npm 契约测试 4/4 PASS（fixtureCount 157，38 schema 全编译）；既有 146 fixtures 与 HEAD deepStrictEqual == true；7 条身份负例单点修复后 checkBundle 均 []；对抗输入复现双份 evidence-incomplete。
+4. gates tree changed=12、TOTAL_FAIL=0、G3(a) 双语 +6/-2 与 +17/-0 对称、G4a 12/12、G4b unknown=[]；4 个 .md BOM+LF、8 个 .go/.js/.json 无 BOM+LF 零 CR。
+
+NEON: DONE

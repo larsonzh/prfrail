@@ -1,0 +1,29 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑦ 终审主读 r2（RE-REVIEW: FINDINGS）
+
+（主控逐字落盘：⑦ independent-reviewer r2 最终消息正文，2026-12-10。额度 1+3 第 2 读。）
+
+## 结论行
+
+RE-REVIEW: FINDINGS
+
+## 发现清单表
+
+| SEVERITY | file:line | 描述 | 最小修复 |
+|---|---|---|---|
+| MEDIUM · M3 未闭合 | CONTRACTS.md:235 / _EN:229 | :1 定义段写「拒绝时观测摘要仍产生（非空）」，但未区分未来 :1 契约与现有 :2 证据；P115 的拒绝摘要实际由 :2 计算路径产生 | 双语明确：已完成观测且因 mutation right 判 REFUSED 时须保留非空摘要；P115 实证属于 :2，本片只声明 :1，不产出其摘要。无需新增接线 |
+| LOW · 新发现 | domain.go:32 及双语段 | 将 Linux 与其余平台并称为「只可观测 current」，易读成其余平台已有 current 观测能力；回退实现连 current 也拒绝 | 拆开表述：Linux 仅观测 current；非 Windows 非 Linux 平台尚无观测实现，所有请求均拒绝 |
+
+## r1 项判定
+
+| r1 项 | 判定 |
+|---|---|
+| M1 | CLOSED（双语 ACL 段覆盖 deny/workspace Modify/成对恢复/逐槽判据，证据不入摘要域） |
+| M2 | CLOSED（Shape 明确生产封存和复验仍只走四槽域；C6 明确槽激活不豁免、不改变生效边界） |
+| M3 | PARTIAL（A-neg fixture 已改 dedicated 并精确断言；仅剩摘要归属措辞） |
+| M4 | CLOSED（Windows 测试四用例核验绑定阶段特定错误和空摘要） |
+| L5 | CLOSED（正例接受闭集形状，不是运行能力） |
+| L6 | CLOSED（按函数计为 3；报告与 ⑩ 应如实登记 3 对原口径 1–2 的超量） |
+
+只读核对刷新 diff 与门禁日志：changed=12、双语 +6/-2、unknown=[]、TOTAL_FAIL=0。仍有 1 条 Medium，不能收口；不涉及 S-G1/S-G8 解锁。
+
+SOL: DONE

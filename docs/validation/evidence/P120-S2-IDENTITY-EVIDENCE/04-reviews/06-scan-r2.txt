@@ -1,0 +1,35 @@
+# P120 `S2-IDENTITY-EVIDENCE` · ⑥ 独立扫描 r2（INDEPENDENT SCAN: FINDINGS）
+
+（主控逐字落盘：⑥ independent-reviewer r2 最终消息正文，2026-12-10。）
+
+## Section A
+
+`INDEPENDENT SCAN: FINDINGS`
+
+## Section B
+
+| ID | Severity | Status | Location | Finding |
+|---|---|---|---|---|
+| LOW-1 | Low | OPEN | tools/contracts/semantic.js#L415 | 显式 `null` 顶层块被提前视为「不存在」，绕过 domain-mismatch；与非对象块 fail-closed 要求不一致 |
+
+## Section C
+
+- 直接复核：identityWriteGuard:null 返回 []；数组或缺 rights 分别折叠为 domain-mismatch / evidence-incomplete。
+- 缺 rights fixture 与 alias fixture 已落盘并通过 npm；契约套件 4/4 pass、0 fail、fixtureCount 153。
+- Unix 测试已新增平台文案断言（..._unix_test.go#L41）。
+- gofmt 无输出；Windows/shared adapters go test pass；Gate changed=12、TOTAL_FAIL=0、G3(a) +4/-2、G4b unknown=[]。
+- 最小实现面：未改四槽实现、锚 DTO、guard 主路径或 console。
+
+## Section D
+
+- 删除 rights 前置检查：缺 rights fixture 会得到空错误串，测试变红。
+- 删除 unknown-key 闭集检查：alias fixture 会绕过，测试变红。
+- 删除 Unix 平台文案断言：守卫缺失会被掩盖。
+- LOW-1 可证伪点：为显式 null 新增 fixture，预期单一 domain-mismatch；当前实现会接受该坏块，必红。
+
+## Section E
+
+- 本机未能执行 Linux build-tag leg（WSL 不可用）。
+- 推翻条件：若设计裁定明确允许 null 等同于块缺失，则 LOW-1 不是缺陷；若按「块出现即受控」，LOW-1 成立。
+
+SCANNER: DONE

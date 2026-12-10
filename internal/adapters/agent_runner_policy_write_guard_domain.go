@@ -18,3 +18,18 @@ package adapters
 // unused in the darwin IDE view. This relocation fixes that diagnostic only; it is
 // not a precedent for keeping code that is otherwise dead.
 const managedAgentPolicyWriteProofDomain = "proofrail:agent-runner-policy-write-guard:2\n"
+
+// managedAgentPolicyIdentityWriteProofDomain is the digest domain of the
+// managed-identity half of the same write-protection observation (P120). It is
+// ADDITIVE: the four-slot domain above keeps its bytes and version :2 unchanged,
+// and the two domains are never compared as equal, so an identity digest can never
+// be mistaken for a four-slot digest.
+//
+// Domain version :1 is the first version of this domain. Its evidence is judged
+// independently per platform half with NO cross-platform inheritance: the Windows
+// half observes the managed identity itself (kind/token binding, fail-closed, no
+// fallback to the operator token); the Linux half can only observe the current
+// identity and refuses every non-current request; the non-Windows, non-Linux
+// platforms have no observation implementation yet and refuse every request. A
+// Windows verdict therefore never decides a Linux half, and vice versa.
+const managedAgentPolicyIdentityWriteProofDomain = "proofrail:agent-runner-policy-write-guard-identity:1\n"

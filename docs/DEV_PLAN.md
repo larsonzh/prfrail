@@ -223,7 +223,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 
 - [x] S2-MANAGED-IDENTITY（P115）[Plan:P1.9]：受管身份 / 令牌派生与 guard 观测受管身份化；闭环（2026-12-08）；报告 `docs/validation/s2-managed-identity{,_EN}.md`；S-G1/S-G8 仍 blocked（ADR-044 附条件 (c)）。
 - [x] S2-ACL-PROVISION（P116）[Plan:P1.9]：ACL 供给机器纪律（四槽 deny 矩阵 + 成对 apply/revert）；⛔ 终止（2026-12-09，第六读硬上限），收尾由 P117/P118 闭环；报告 `docs/validation/validation-report-P117{,_EN}.md` 与 `docs/validation/p117-fix-revert-restoral{,_EN}.md`。
-- [ ] S2-IDENTITY-EVIDENCE（子片 3，待点名）[Plan:P1.9]：契约修订（触契约语义，⑦ 保留 `gpt-5.3-codex`）；依赖子片 2。
+- [ ] S2-IDENTITY-EVIDENCE（P120，主提交已获同轮授权；闭环事实见台账 P120 完成记录）[Plan:P1.9]：契约修订（身份观测域 :1 加法式 + ACL 供给叙述 + Shape/C6 加法句 + 最小实现面 + 语义层 fixtures）；依赖子片 2；报告 `docs/validation/s2-identity-evidence{,_EN}.md`。
 - [ ] S2-SG8-REVALIDATION（子片 4，待点名）[Plan:P1.9]：S-G8 解锁判定式落地验证；依赖子片 1+2+3。
 - [ ] S2-PRE-REASSESSMENT（子片 5，待点名）[Plan:P1.9]：评估类，不可作试点；依赖子片 4。
 

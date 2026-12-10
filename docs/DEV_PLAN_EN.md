@@ -224,7 +224,7 @@ Slice registration of the S2 main line (a product-task section; registration cal
 
 - [x] S2-MANAGED-IDENTITY (P115) [Plan:P1.9]: managed identity / token derivation and the identity-aware guard observation; closed (2026-12-08); report `docs/validation/s2-managed-identity{,_EN}.md`; S-G1/S-G8 stay blocked (ADR-044 condition (c)).
 - [x] S2-ACL-PROVISION (P116) [Plan:P1.9]: the ACL provisioning machine discipline (four-slot deny matrix + paired apply/revert); ⛔ terminated (2026-12-09, sixth-read hard cap), closeout completed by P117/P118; reports `docs/validation/validation-report-P117{,_EN}.md` and `docs/validation/p117-fix-revert-restoral{,_EN}.md`.
-- [ ] S2-IDENTITY-EVIDENCE (sub-slice 3, to be named) [Plan:P1.9]: contract revision (touches contract semantics, ⑦ keeps `gpt-5.3-codex`); depends on sub-slice 2.
+- [ ] S2-IDENTITY-EVIDENCE (P120, the main commit authorized in the same turn; the closure facts live in the ledger P120 completion record) [Plan:P1.9]: contract revision (the additive identity-observation domain :1 + the ACL provisioning narrative + the Shape/C6 additive sentences + the minimal implementation surface + the semantic-layer fixtures); depends on sub-slice 2; report `docs/validation/s2-identity-evidence{,_EN}.md`.
 - [ ] S2-SG8-REVALIDATION (sub-slice 4, to be named) [Plan:P1.9]: landing verification of the S-G8 unlock predicate; depends on sub-slices 1+2+3.
 - [ ] S2-PRE-REASSESSMENT (sub-slice 5, to be named) [Plan:P1.9]: assessment class, may not be a pilot; depends on sub-slice 4.
 
