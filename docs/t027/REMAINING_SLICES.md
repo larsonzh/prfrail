@@ -3082,7 +3082,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 字段 | 内容 |
 |---|---|
 | 标识 | `P117-FIX-REVERT-RESTORAL`（台账编号 = P118；来源 = 第三次提升 revert 零差异失败 + 用户 2026-12-09 点名） |
-| 状态 | ✅ 完成（2026-12-10；第四次提升双绿、⑨ 三作用域全绿；⑩ 报授权待用户裁定提交；⛔ 终止与 ⏸ 停轮记录均保留） |
+| 状态 | ✅ 完成（2026-12-10；第四次提升双绿、⑨ 三作用域全绿；⑩ 报授权经用户裁定后提交 `8c915e3` 并推送 origin（CI run `48471583481` 双腿 success）；⛔ 终止与 ⏸ 停轮记录均保留） |
 | 类型 / 规模 / 风险 | 修复 / 小修；S；中（机器状态改动仅第四次提升，成对纪律不变） |
 | 目标 | 定案并修复 revert 零差异失败（第三次提升实测 `artifact` / `anchor` / `workspace` `sddl-changed`），第四次提升全绿（PASS 无 SKIP + 残留 0），完成 ⑨ 后停于 ⑩ |
 | 授权来源（四要素） | 用户 2026-12-09 点名；目标 = revert 恢复逻辑修复 + 验收承接；范围 = `tools/agent-probe/s2-acl/revert-policy-acl.ps1`（必要时 `p116-acl-lib.ps1` 恢复 helper）+ 台账 / 报告 / 证据；代价 = 第四次提升需用户本机执行一次；边界 = 不重开 P116 / P117 已闭面、不改 ACL 矩阵 / 主体闸 / 供给语义、零契约、不 commit / push、探针 0 |
@@ -3094,7 +3094,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（全程一档）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑧ = `prfrail-documenter` + Flash；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规 1+1；盲审 = 不抽（理由入 ⑩）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ≥2；探针 0 |
 | 起跑条件 | 用户点名（2026-12-09）；四要素留痕；v98 快照闭环 |
 
-完成记录（2026-12-10）：① 定案 = 基线快照含 seal 前陈旧继承（ID）ACE + 旧判定用完整 SDDL；② 修法 = 判定改为「存在性 + DACL 存在性对等（`RawSecurityDescriptor.DiscretionaryAcl`）+ 显式 DACL（含 `P` / `D:`）」，完整 SDDL 差异降级 `rawDiffLines`，差异行带 `path` 与 `inherited-aces`；空白/非法 SDDL 一律 throw（fail-closed）。③ 五态全对、Parser 零错误、非提升 exit 1、`go build/vet/test` 全绿。⑤ 1+1 = ACCEPT×2；⑥ 四读（3 + 1 收窄）在原位整改后闭合 null/empty/空白三维；⑦ 1+1 = ACCEPT×2。第四次提升双绿：`ok=true`、`guardExit=0`、`passFound=true`、`skipFound=false`、Leg S/N 均 `explicitMismatches=0` 且 `restoral: zero-difference`、残留 0。⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`。偏离：D-2（1 词修法未经 ⑥ 复扫、由 ⑦ 覆盖）；OB-37 突破硬上限（不得作先例）。残余风险：同路径对象替换不可检出（守卫腿与 ancestor 检查兜底）。停于 ⑩，未提交。
+完成记录（2026-12-10）：① 定案 = 基线快照含 seal 前陈旧继承（ID）ACE + 旧判定用完整 SDDL；② 修法 = 判定改为「存在性 + DACL 存在性对等（`RawSecurityDescriptor.DiscretionaryAcl`）+ 显式 DACL（含 `P` / `D:`）」，完整 SDDL 差异降级 `rawDiffLines`，差异行带 `path` 与 `inherited-aces`；空白/非法 SDDL 一律 throw（fail-closed）。③ 五态全对、Parser 零错误、非提升 exit 1、`go build/vet/test` 全绿。⑤ 1+1 = ACCEPT×2；⑥ 四读（3 + 1 收窄）在原位整改后闭合 null/empty/空白三维；⑦ 1+1 = ACCEPT×2。第四次提升双绿：`ok=true`、`guardExit=0`、`passFound=true`、`skipFound=false`、Leg S/N 均 `explicitMismatches=0` 且 `restoral: zero-difference`、残留 0。⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`。偏离：D-2（1 词修法未经 ⑥ 复扫、由 ⑦ 覆盖）；OB-37 突破硬上限（不得作先例）。残余风险：同路径对象替换不可检出（守卫腿与 ancestor 检查兜底）。⑩ 报授权后由用户裁定提交并推送 origin：主提交 `8c915e3`，CI run `48471583481` 双腿 `success`（windows Test 与 ubuntu Test + Race 均 `ok  github.com/larsonzh/prfrail/internal/adapters`，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）；本段回填以独立提交完成。
 
 ## 已知缺陷（后续切片前处理）
 

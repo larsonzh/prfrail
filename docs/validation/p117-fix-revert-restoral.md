@@ -4,6 +4,7 @@ Verdict: PASS
 
 - 切片：P118（`P117-FIX-REVERT-RESTORAL`）；日期：2026-12-09 至 2026-12-10；类型：修复 / 小修；规模 S；风险：中。
 - 主控：`DeepSeek V4.1 Flash (deepseek)` High（全程一档）。
+- 交付：主提交 `8c915e3`（`feat: land the S2 ACL provisioning assets and the P117/P118 revert fix chain`）；CI run `48471583481` 双腿 `success`（windows / ubuntu 均 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`，`internal/adapters` 包级 `ok` 两腿齐全）。
 
 ## 1 目标与根因
 

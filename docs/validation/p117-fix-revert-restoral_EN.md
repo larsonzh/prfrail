@@ -4,6 +4,7 @@ Verdict: PASS
 
 - Slice: P118 (`P117-FIX-REVERT-RESTORAL`); dates: 2026-12-09 to 2026-12-10; type: fix / small fix; size S; risk: medium.
 - Controller: `DeepSeek V4.1 Flash (deepseek)` High (one tier for the whole slice).
+- Delivery: main commit `8c915e3` (`feat: land the S2 ACL provisioning assets and the P117/P118 revert fix chain`); CI run `48471583481` is `success` on both legs (windows and ubuntu both `SELFTEST: PASS 820/820` and `TOTAL_FAIL=0`, with a package-level `ok` line for `internal/adapters` on each leg).
 
 ## 1 Goal and root cause
 
