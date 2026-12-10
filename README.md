@@ -18,7 +18,7 @@ ProofRail 让 AI 在无人值守下安全地改代码、跑验证、出证据：
 
 ### 状态
 
-**S1 Exit 收口期（P76–P86；安全整改 F1–F8 收尾）**（核对时点 2026-11-22；各项以 [docs/DEV_PLAN.md](docs/DEV_PLAN.md) 的任务状态为准）
+**S2 主线推进期（P114–P118 已完成；受管身份与 ACL 供给已交付）**（核对时点 2026-12-10；各项以 [docs/DEV_PLAN.md](docs/DEV_PLAN.md) 的任务状态为准）
 
 | 能力 | 状态 |
 |---|---|
@@ -27,7 +27,8 @@ ProofRail 让 AI 在无人值守下安全地改代码、跑验证、出证据：
 | `export`、`effects` / `diagnostics` | 部分可用（库级实现已具备，CLI 入口待后续切片） |
 | 受监督黑箱模式（supervised black-box） | 部分可用（AT-24 条件闭合、S-G2 通过；显式风险确认 + 隔离 workspace + 人工监督 + 归还后全量扇描；只保证归还后产物，不保证工具、网络、费用或外部副作用） |
 | `run` 执行 `code` / `build` / `verify` 任务链 | 未交付（当前只执行 noop-only 链，遇到可执行步骤 fail-close 并返回非零；T027 装配链已有可跑拒绝路径，持久预算已落盘） |
-| 正式 AI 执行（AgentRunner 真实候选腿） | 未交付（AT-23 未通过、S-G1 不通过；安全整改 F2/F5/F7 已修复，F1/F4 已由 P84 / P86 全闭合，F3/F6/F8 待 P85） |
+| 正式 AI 执行（AgentRunner 真实候选腿） | 未交付（AT-23 未通过、S-G1 不通过；安全整改 F1–F8 已全闭合；S2 主线已启动，S-G1/S-G8 解锁路径推进中） |
+| S2 平台与语言扩展（S-G1/S-G8 解锁路径） | 推进中（受管身份与 ACL 供给已交付；契约证据、S-G8 复验与 S2 前重评待后续子片） |
 | 完整统一 TUI / `serve` | 未交付 |
 | 正式发行包与安装 | 部分可用（GitHub Release `v0.1.0` 已绑定最终 ZIP 并复验、S-G3 通过；安装与分发方案仍见 INSTALLATION_PLAN） |
 
@@ -72,7 +73,7 @@ go test ./...
 |---|---|---|
 | S0 规格化 | 领域模型与协议定稿 | 文档包、JSON Schema、威胁模型、ADR |
 | S1 核心任务链 | 可运行的 MVP | Chain Engine、checker、gate runner、adapter、快照/评审/恢复、TUI |
-| S2 平台与语言扩展 | 走向通用 | 多 harness、Linux 支持、Web 控制台、模型策略 |
+| S2 平台与语言扩展 | 走向通用 | 多 harness、Linux 支持、Web 控制台、模型策略（推进中：受管身份 / ACL 供给已交付） |
 | S3 高级能力 | 产品化完整闭环 | 生成钩子场景 B、多编辑器、多语言文档 |
 
 ### 命名
@@ -101,7 +102,7 @@ ProofRail enables AI to safely modify code, run validations, and produce evidenc
 
 ### Status
 
-**S1 exit close-out period (P76–P86; security remediation F1–F8 closing out)** (checked 2026-11-22; each row follows the task state in [docs/DEV_PLAN_EN.md](docs/DEV_PLAN_EN.md))
+**S2 mainline underway (P114–P118 done; managed identity and ACL provisioning landed)** (checked 2026-12-10; each row follows the task state in [docs/DEV_PLAN_EN.md](docs/DEV_PLAN_EN.md))
 
 | Capability | State |
 |---|---|
@@ -110,7 +111,8 @@ ProofRail enables AI to safely modify code, run validations, and produce evidenc
 | `export`, `effects` / `diagnostics` | partial (library level shipped; CLI entrypoints in later slices) |
 | Supervised black-box mode | partial (AT-24 conditionally closed, S-G2 passed; explicit risk acknowledgement + isolated workspace + human supervision + full post-return scan; warrants post-return artifacts only, not tools, network, cost or external effects) |
 | `run` executing `code` / `build` / `verify` chains | not delivered (noop-only today; executable steps fail closed with a non-zero exit; the T027 assembly chain already has a runnable refusal path and the durable budget has landed) |
-| Formal AI execution (real AgentRunner candidate leg) | not delivered (AT-23 not passed, S-G1 not passed; security remediation F2/F5/F7 fixed and F1/F4 fully closed by P84 / P86, with F3/F6/F8 awaiting P85) |
+| Formal AI execution (real AgentRunner candidate leg) | not delivered (AT-23 not passed, S-G1 not passed; security remediation F1–F8 fully closed; the S2 mainline has started and the S-G1/S-G8 unlock path is underway) |
+| S2 platform & language extension (S-G1/S-G8 unlock path) | underway (managed identity and ACL provisioning landed; contract evidence, S-G8 re-verification and pre-S2 reassessment remain in later sub-slices) |
 | Complete unified TUI / `serve` | not delivered |
 | Production release package and installation | partial (GitHub Release `v0.1.0` binds the final ZIP and has been re-verified, S-G3 passed; installation and distribution decisions still in INSTALLATION_PLAN) |
 
@@ -155,7 +157,7 @@ go test ./...
 |---|---|---|
 | S0 Spec | Finalize domain model and protocols | Docs package, JSON Schema, threat model, ADR |
 | S1 Core chain | Runnable MVP | Chain Engine, checker, gate runner, adapter, snapshot/review/recover, TUI |
-| S2 Platform & language extension | Go general | Multiple harnesses, Linux support, web console, model policies |
+| S2 Platform & language extension | Go general | Multiple harnesses, Linux support, web console, model policies (underway: managed identity / ACL provisioning landed) |
 | S3 Advanced capabilities | Full productized loop | Generated hook scenario B, multiple editors, multilingual docs |
 
 ### Naming
