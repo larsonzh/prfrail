@@ -14,7 +14,7 @@
 
 | 路径 | 字节 | sha256 | 说明 |
 |---|---|---|---|
-| `00-briefing.md` | 1547 | `985bf32b75c0ce5bd3ffd99977fefb078a64147ff0707cceeeac676cafa9f88b` | 步骤 0 起跑简报（链 / 基线 / 停点 1 五项候选 / 停止条件） |
+| `00-briefing.md` | 9965 | `358b65bad690e8c4f0da0dabd5378a8677feffb98b43c3ca3c2951989ac755c5` | P120 起跑消息原文存档（用户 2026-12-10 点名，逐字） |
 | `01-proposal/01-proposal.md` | 22407 | `23f951eda0b4e614faaeaf12bfe78bec1472d7b9b743d0f0acf8fd11d08eb015` | ① 前置设计方案书（域与向量扩法推荐、实现波及面、fixtures 波及面、试点与模型确认） |
 | `02-stop1-ruling.md` | 2543 | `d91417c4ed38980bbc2159b18fc2f8b74a577cb1dc2e6779d1bb5d9ef10174cc` | 停点 1 裁定转录（用户 2026-12-10 对 a–e 的裁定逐字 + 纪律重申） |
 | `03-test/03-tester-report.txt` | 3680 | `e2902949c4cae1c6cfaac533ecc245cb4a63685c564ed87f06031f5b13455aac` | ③ 实测报告全文（TEST: PASS WITH FINDINGS，5 条 Info/Low） |

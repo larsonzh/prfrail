@@ -1,4 +1,4 @@
-985bf32b75c0ce5bd3ffd99977fefb078a64147ff0707cceeeac676cafa9f88b  00-briefing.md
+358b65bad690e8c4f0da0dabd5378a8677feffb98b43c3ca3c2951989ac755c5  00-briefing.md
 23f951eda0b4e614faaeaf12bfe78bec1472d7b9b743d0f0acf8fd11d08eb015  01-proposal/01-proposal.md
 d91417c4ed38980bbc2159b18fc2f8b74a577cb1dc2e6779d1bb5d9ef10174cc  02-stop1-ruling.md
 e2902949c4cae1c6cfaac533ecc245cb4a63685c564ed87f06031f5b13455aac  03-test/03-tester-report.txt
