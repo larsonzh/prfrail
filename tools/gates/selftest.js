@@ -16,6 +16,9 @@
  *     group against an EMPTY reference and pins extractor parity on the brace-free path).
  *   + T132a-T132c (the three gemini-4-* members P87 appended to the section 2.2 modelId
  *     closed set, plus the load-bearing mutation of the `gemini-4-carbon` member).
+ *   + T180-T189 (G7-g ③ dispatch existence, P119 DIRECTIVE-REVIEW-DISPATCH; the four
+ *     absence states, the exemption / historical channels, shape anchoring, the
+ *     five-column, fence and fenced-heading guards and five load-bearing mutations).
  * T3 (defect A1 against commit b738e6b) and T12 (defect C1 against commit 1b01115)
  * need real git ranges and are therefore executed as recorded evidence:
  *   node tools/gates/gate.js --check=G6 --scope=range:b738e6b^..b738e6b
@@ -658,6 +661,26 @@ function g7fProbe(text, mod, opts) {
   };
 }
 
+/**
+ * G7-g probe (P119 DIRECTIVE-REVIEW-DISPATCH): like `g7fProbe`, it reports the
+ * sub-check's own record verdict (`INFO` / `PASS` / `FAIL`) because the absence rule
+ * distinguishes "no premise" (INFO) from "contract honoured" (PASS). The third
+ * argument is the mutated module for the load-bearing proof (T186).
+ */
+function g7gProbe(text, opts, mod) {
+  const out = createReport();
+  const M = mod || G7;
+  const sub = M.subchecks.find((s) => s.id === 'G7-g');
+  const res = sub.run(g7ProbeCtx(text, opts), out);
+  const rec = out.records[0] || { verdict: 'ABSENT', detail: '' };
+  return {
+    verdict: rec.verdict,
+    findings: res.findings.length,
+    why: res.findings.length ? res.findings[0].detail : '',
+    detail: String(rec.detail),
+  };
+}
+
 /* ---------------------------------------------------------------------------
  * G6-5 (section-reference resolution) and G6-6 (ledger status closed set) probes
  * (slice DIRECTIVE-REVIEW-SATURATION, v1.13). Both sub-checks landed in g6.js, so
@@ -693,6 +716,12 @@ const G5D_SOURCE = path.join(__dirname, 'lib', 'criteria', 'g5d.js');
 const G5C_MEMBERSHIP = '          if (allowed.has(norm(m[1]))) continue;\n';
 /** Mutation target (T72): the G7-e closed-set membership test (OB-42). */
 const G7E_MEMBERSHIP = '      if (v && VERDICT_PREFIXES[prefix].indexOf(v) >= 0) return null;\n';
+/** Mutation targets (T186-T188): the G7-g carrier equality, the exemption branch, the five-cell guard and the fence skip (P119). */
+const G7G_CARRIER_EQ = "  return stripCellMarkers(r.cells[0]).indexOf('③') >= 0 && stripCellMarkers(r.cells[1]) === DISPATCH_CARRIER;\n";
+const G7G_SKIP_BRANCH = '      if (skip) {\n        skipped++;\n        continue;\n      }\n';
+const G7G_FIVE_CELLS = '    if (cells.length >= 5) rows.push({ line: k + 1, cells });\n';
+const G7G_FENCE_SKIP = '    if (/^```/.test(s.trim())) {\n      inFence = !inFence;\n      continue;\n    }\n    if (inFence) continue;\n';
+const G7G_HEAD_FENCE = '    if (/^```/.test(s0.trim())) {\n      fenceForHead = !fenceForHead;\n      continue;\n    }\n    if (fenceForHead) continue;\n';
 /** Mutation target (T28c): the sixth mirror shape added by OB-73. */
 const G3A_BACKTICK_SHAPE = '        backticks: count(CL, /`/g) === count(EL, /`/g),\n';
 /** Mutation targets (T74 / OB-90, v1.34): the whole either-side pairing guard, and the mirror-existence guard inside it. */
@@ -8518,6 +8547,220 @@ async function runTests() {
         rInline.length === 1 && rInline[0].verdict === 'FAIL' && rInline[0].detail.indexOf('expected 2 cells, got 3') >= 0 &&
         rNbsp.length === 1 && rNbsp[0].verdict === 'FAIL' && rNbsp[0].detail.indexOf('line 8') >= 0 && rNbsp[0].detail.indexOf('line 5') < 0,
       JSON.stringify([r, rIndent, rTextClose, rInline, rNbsp])
+    );
+  }
+
+  // ---- T180-T186: G7-g (③ dispatch existence, P119 DIRECTIVE-REVIEW-DISPATCH).
+  // A changed validation report must carry a dispatch-table subsection with a ③ row
+  // dispatched to `prfrail-tester`, or a non-empty-reason exemption declaration. The
+  // four absence states mirror G7-f: ③ row => PASS; exemption => PASS; the historical
+  // channel => PASS only for EXISTING reports; a table-without-row or a newly-added
+  // bare report => FAIL; an existing bare report => INFO.
+  {
+    const rows = (rs) =>
+      ['### 派单表', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|']
+        .concat(rs)
+        .join('\n');
+    const T = '| ③ | `prfrail-tester` | `DeepSeek V4.1 Flash (deepseek)` | TEST: PASS | t-1 |';
+    const V = '| ③ | `quick-verifier` | `DeepSeek V4.1 Flash (deepseek)` | TEST: PASS | t-1 |';
+
+    const p1 = g7gProbe(['# probe report', '', rows([T]), ''].join('\n'));
+    check(
+      'T180 G7-g positive: a ③ row dispatched to prfrail-tester passes',
+      p1.verdict === 'PASS' && p1.findings === 0,
+      'verdict=' + p1.verdict + ' :: ' + p1.detail
+    );
+
+    const p2 = g7gProbe(['# probe report', '', rows([V]), ''].join('\n'));
+    check(
+      'T180 G7-g negative: a ③ row with a different carrier fails (shape-anchored count)',
+      p2.verdict === 'FAIL' && /carries no ③ row/.test(p2.why),
+      'verdict=' + p2.verdict + ' :: ' + p2.why
+    );
+
+    const p3 = g7gProbe(['# probe report', '', '- ③ 豁免：纯证据补证类切片，用户同轮明示（§13.1.9 例外）', ''].join('\n'));
+    check(
+      'T181 G7-g positive: a fixed-form non-empty ③ exemption declaration passes',
+      p3.verdict === 'PASS' && p3.findings === 0,
+      'verdict=' + p3.verdict + ' :: ' + p3.detail
+    );
+
+    const p4 = g7gProbe(['# probe report', '', '- ③ 豁免：', ''].join('\n'));
+    check(
+      'T181 G7-g negative: a blank-reason ③ exemption is void and the newly added report fails',
+      p4.verdict === 'FAIL' && /newly added report must carry/.test(p4.why),
+      'verdict=' + p4.verdict + ' :: ' + p4.why
+    );
+
+    const p5 = g7gProbe(['# probe report', '', rows([V]), ''].join('\n'));
+    check(
+      'T182 G7-g negative: a dispatch-table subsection without a ③ row and without a declaration fails',
+      p5.verdict === 'FAIL' && /carries no ③ row/.test(p5.why),
+      'verdict=' + p5.verdict + ' :: ' + p5.why
+    );
+
+    const p6 = g7gProbe(['# probe report', '', 'plain prose only', ''].join('\n'), {
+      record: { status: 'M', untracked: false },
+    });
+    check(
+      'T182 G7-g premise: an EXISTING report with no dispatch table and no declaration is INFO, never FAIL',
+      p6.verdict === 'INFO' && p6.findings === 0,
+      'verdict=' + p6.verdict + ' :: ' + p6.detail
+    );
+
+    const p7 = g7gProbe(['# probe report', '', 'plain prose only', ''].join('\n'));
+    check(
+      'T183 G7-g negative: a newly added report with no dispatch table and no declaration fails',
+      p7.verdict === 'FAIL' && /newly added report must carry/.test(p7.why),
+      'verdict=' + p7.verdict + ' :: ' + p7.why
+    );
+
+    const hist = '- ③ 历史豁免：既有报告无派单表可复原';
+    const p8 = g7gProbe(['# probe report', '', hist, ''].join('\n'), {
+      record: { status: 'M', untracked: false },
+    });
+    const p9 = g7gProbe(['# probe report', '', hist, ''].join('\n'));
+    check(
+      'T184 G7-g historical channel: PASS for an existing report, FAIL for a newly added one',
+      p8.verdict === 'PASS' && p9.verdict === 'FAIL' && /must not use/.test(p9.why),
+      'p8=' + p8.verdict + ' p9=' + p9.verdict + ' :: ' + p9.why
+    );
+
+    const p10 = g7gProbe(
+      ['# probe report', '', '### 派单表（五列，G7-g）', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|', T, ''].join('\n')
+    );
+    check(
+      'T185 G7-g positive: a heading with a trailing description still locates the subsection',
+      p10.verdict === 'PASS' && p10.findings === 0,
+      'verdict=' + p10.verdict + ' :: ' + p10.detail
+    );
+
+    const p11 = g7gProbe(['# probe report', '', '③ 由 `prfrail-tester` 承担（散文形态，不计数）', ''].join('\n'));
+    check(
+      'T186 G7-g negative: a prose ③ mention outside the dispatch table does not count',
+      p11.verdict === 'FAIL' && /newly added report must carry/.test(p11.why),
+      'verdict=' + p11.verdict + ' :: ' + p11.why
+    );
+
+    const mCarrier = loadMutatedModule(G7_SOURCE, G7G_CARRIER_EQ, "  return stripCellMarkers(r.cells[0]).indexOf('③') >= 0;\n", 'g7g-carrier');
+    check(
+      'T186 G7-g mutation applied: the carrier equality line matched g7.js',
+      mCarrier.applied === true,
+      'applied=' + mCarrier.applied
+    );
+    const blind1 = g7gProbe(['# probe report', '', rows([V]), ''].join('\n'), null, mCarrier.exports);
+    check(
+      'T186 G7-g load-bearing proof: dropping the carrier equality makes the wrong-carrier row pass',
+      blind1.verdict === 'PASS',
+      'verdict=' + blind1.verdict + ' :: ' + blind1.detail
+    );
+    check(
+      'T186 restore: g7.js is byte-identical after the carrier mutation window',
+      mCarrier.identical === true,
+      'identical=' + mCarrier.identical
+    );
+
+    const mSkip = loadMutatedModule(G7_SOURCE, G7G_SKIP_BRANCH, '', 'g7g-skip');
+    check(
+      'T186 G7-g mutation applied: the exemption branch matched g7.js',
+      mSkip.applied === true,
+      'applied=' + mSkip.applied
+    );
+    const blind2 = g7gProbe(['# probe report', '', '- ③ 豁免：纯证据补证类切片，用户同轮明示（§13.1.9 例外）', ''].join('\n'), null, mSkip.exports);
+    check(
+      'T186 G7-g load-bearing proof: dropping the exemption branch makes the declared waiver fail',
+      blind2.verdict === 'FAIL',
+      'verdict=' + blind2.verdict + ' :: ' + blind2.why
+    );
+    check(
+      'T186 restore: g7.js is byte-identical after the skip-branch mutation window',
+      mSkip.identical === true,
+      'identical=' + mSkip.identical
+    );
+
+    // T187: the five-column guard - a two-cell ③ row must not count.
+    const p12 = g7gProbe(['# probe report', '', '### 派单表', '| 环节 | agentName |', '| ③ | `prfrail-tester` |', ''].join('\n'));
+    check(
+      'T187 G7-g negative: a two-cell ③ row fails (the five-column requirement)',
+      p12.verdict === 'FAIL' && /carries no ③ row/.test(p12.why),
+      'verdict=' + p12.verdict + ' :: ' + p12.why
+    );
+    const mFive = loadMutatedModule(G7_SOURCE, G7G_FIVE_CELLS, '    if (cells.length >= 2) rows.push({ line: k + 1, cells });\n', 'g7g-five-cells');
+    check(
+      'T187 G7-g mutation applied: the five-cell guard matched g7.js',
+      mFive.applied === true,
+      'applied=' + mFive.applied
+    );
+    const blind3 = g7gProbe(['# probe report', '', '### 派单表', '| 环节 | agentName |', '| ③ | `prfrail-tester` |', ''].join('\n'), null, mFive.exports);
+    check(
+      'T187 G7-g load-bearing proof: dropping the five-cell guard makes the two-cell row pass',
+      blind3.verdict === 'PASS',
+      'verdict=' + blind3.verdict + ' :: ' + blind3.detail
+    );
+    check(
+      'T187 restore: g7.js is byte-identical after the five-cell mutation window',
+      mFive.identical === true,
+      'identical=' + mFive.identical
+    );
+
+    // T188: a dispatch table quoted inside a triple-backtick fence must not count.
+    const fencedOnly = ['# probe report', '', '### 派单表', '```', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|', T, '```', ''].join('\n');
+    const p13 = g7gProbe(fencedOnly);
+    check(
+      'T188 G7-g negative: a fenced example dispatch table does not count and the new report fails',
+      p13.verdict === 'FAIL' && /carries no ③ row/.test(p13.why),
+      'verdict=' + p13.verdict + ' :: ' + p13.why
+    );
+    const fencedThenReal = ['# probe report', '', '### 派单表', '```', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|', T, '```', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|', T, ''].join('\n');
+    const p14 = g7gProbe(fencedThenReal);
+    check(
+      'T188 G7-g positive: the real dispatch table after a fenced example still counts',
+      p14.verdict === 'PASS' && p14.findings === 0,
+      'verdict=' + p14.verdict + ' :: ' + p14.detail
+    );
+    const mFence = loadMutatedModule(G7_SOURCE, G7G_FENCE_SKIP, '', 'g7g-fence-skip');
+    check(
+      'T188 G7-g mutation applied: the fence-skip block matched g7.js',
+      mFence.applied === true,
+      'applied=' + mFence.applied
+    );
+    const blind4 = g7gProbe(fencedOnly, null, mFence.exports);
+    check(
+      'T188 G7-g load-bearing proof: dropping the fence skip makes the fenced example pass',
+      blind4.verdict === 'PASS',
+      'verdict=' + blind4.verdict + ' :: ' + blind4.detail
+    );
+    check(
+      'T188 restore: g7.js is byte-identical after the fence-skip mutation window',
+      mFence.identical === true,
+      'identical=' + mFence.identical
+    );
+
+    // T189: a dispatch-table heading quoted inside a fence must not locate the
+    // subsection (the heading scan is fence-aware, like the row scan).
+    const fencedHead = ['# probe report', '', '```', '### 派单表', '| 环节 | agentName | 限定名 | 结论 | transcript 偏移 |', '|---|---|---|---|---|', T, '```', ''].join('\n');
+    const p15 = g7gProbe(fencedHead);
+    check(
+      'T189 G7-g negative: a fenced dispatch-table heading plus its fenced table do not count and the new report fails',
+      p15.verdict === 'FAIL' && /newly added report must carry/.test(p15.why),
+      'verdict=' + p15.verdict + ' :: ' + p15.why
+    );
+    const mHead = loadMutatedModule(G7_SOURCE, G7G_HEAD_FENCE, '', 'g7g-head-fence');
+    check(
+      'T189 G7-g mutation applied: the heading-scan fence block matched g7.js',
+      mHead.applied === true,
+      'applied=' + mHead.applied
+    );
+    const blind5 = g7gProbe(fencedHead, null, mHead.exports);
+    check(
+      'T189 G7-g load-bearing proof: dropping the heading-scan fence skip makes the fenced heading pass',
+      blind5.verdict === 'PASS',
+      'verdict=' + blind5.verdict + ' :: ' + blind5.detail
+    );
+    check(
+      'T189 restore: g7.js is byte-identical after the heading-fence mutation window',
+      mHead.identical === true,
+      'identical=' + mHead.identical
     );
   }
 

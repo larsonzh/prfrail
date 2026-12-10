@@ -1017,12 +1017,205 @@ const G7_F = {
   },
 };
 
+/**
+ * G7-g (③ dispatch existence, v1.96, slice P119 DIRECTIVE-REVIEW-DISPATCH): a changed
+ * validation report must carry a "dispatch table" subsection whose rows include a ③ row
+ * dispatched to the `prfrail-tester` carrier (the §13.1.9 mandatory ③ dispatch, made
+ * mechanically checkable). The judgement reads the FULL report text (the ABSENCE branch
+ * caliber of G7-f: existence is a document property, not a changed-line property). Four
+ * states, mirroring G7-f:
+ *   - a ③ row (stage cell contains the `③` token AND the agentName cell equals
+ *     `prfrail-tester` verbatim) => PASS;
+ *   - the fixed exemption declaration `- ③ 豁免：<non-empty reason>` (the reason must
+ *     carry the §13.1.9 exception basis) => PASS;
+ *   - the historical channel `- ③ 历史豁免：<non-empty reason>` => PASS for an EXISTING
+ *     report; a report ADDED by this change set may not use it (FAIL);
+ *   - the dispatch-table subsection exists with no ③ row and no valid declaration => FAIL;
+ *   - no subsection and no declaration => FAIL for a newly added report, INFO otherwise.
+ * A blank reason voids a declaration (the C-1 precondition shared with G7-f); the
+ * five-word exclusion marker is the G7-e constant.
+ */
+const DISPATCH_HEAD_RE = /^#{2,4}\s*(?:派单表|Dispatch table)(?:\s|[（(]|$)/;
+const DISPATCH_SKIP_RE = /^-\s*③\s*(?:豁免|exempt)\s*[：:]\s*\S/;
+const DISPATCH_HIST_RE = /^-\s*③\s*(?:历史豁免|historical exemption)\s*[：:]\s*\S/;
+const DISPATCH_CARRIER = 'prfrail-tester';
+
+/** Strip surrounding blanks, backticks and emphasis from one table cell. */
+function stripCellMarkers(s) {
+  let t = String(s).trim();
+  while (t.startsWith('`') || t.startsWith('*')) t = t.slice(1).trim();
+  while (t.endsWith('`') || t.endsWith('*')) t = t.slice(0, -1).trim();
+  return t;
+}
+
+/**
+ * The first `### 派单表` / `### Dispatch table` subsection, as `{ start, rows }`; the
+ * subsection ends at the next level 2-4 heading. `start` is 1-based. A trailing
+ * description after the heading name is allowed (`### 派单表（五列）`). Lines inside
+ * a triple-backtick fence are skipped during BOTH the heading scan and the row scan
+ * (an example table or heading quoted in a fence must not count), and only rows with
+ * at least the five dispatch columns enter `rows`.
+ */
+function dispatchSection(L) {
+  let start = -1;
+  let fenceForHead = false;
+  for (let i = 0; i < L.length; i++) {
+    const s0 = String(L[i]);
+    if (/^```/.test(s0.trim())) {
+      fenceForHead = !fenceForHead;
+      continue;
+    }
+    if (fenceForHead) continue;
+    if (DISPATCH_HEAD_RE.test(s0.trim())) {
+      start = i;
+      break;
+    }
+  }
+  if (start < 0) return null;
+  let end = L.length;
+  for (let j = start + 1; j < L.length; j++) {
+    if (/^#{2,4}\s/.test(L[j])) {
+      end = j;
+      break;
+    }
+  }
+  const rows = [];
+  let inFence = false;
+  for (let k = start + 1; k < end; k++) {
+    const s = String(L[k]);
+    if (/^```/.test(s.trim())) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (!/^\s*\|/.test(s)) continue;
+    const cells = rowCells(s);
+    if (cells.length >= 5) rows.push({ line: k + 1, cells });
+  }
+  return { start: start + 1, rows };
+}
+
+/** A ③ row: stage cell carries the `③` token and the agentName cell equals the carrier. */
+function isDispatchRow(r) {
+  return stripCellMarkers(r.cells[0]).indexOf('③') >= 0 && stripCellMarkers(r.cells[1]) === DISPATCH_CARRIER;
+}
+
+const G7_G = {
+  id: 'G7-g',
+  label: '③ dispatch existence',
+  run(ctx, out) {
+    const findings = [];
+    const tgts = targets(ctx);
+    let checked = 0;
+    let passed = 0;
+    let skipped = 0;
+    let exempt = 0;
+    let infos = 0;
+    for (const f of tgts) {
+      const L = ctx.readLineArray(f);
+      if (!L || !L.length) continue;
+      checked++;
+      const sec = dispatchSection(L);
+      const hasRow = sec !== null && sec.rows.some(isDispatchRow);
+      if (hasRow) {
+        passed++;
+        continue;
+      }
+      let skip = false;
+      let hist = false;
+      for (let k = 0; k < L.length; k++) {
+        const s = String(L[k]);
+        if (G7E_EXCLUDE_MARKERS.some((x) => s.includes(x))) continue;
+        if (DISPATCH_SKIP_RE.test(s)) skip = true;
+        if (DISPATCH_HIST_RE.test(s)) hist = true;
+      }
+      if (skip) {
+        skipped++;
+        continue;
+      }
+      if (hist) {
+        if (addedInChangeSet(ctx, f)) {
+          findings.push({
+            file: f,
+            line: 0,
+            text: 'new report may not use the ③ HISTORICAL EXEMPTION channel',
+            detail:
+              f +
+              ':0 a newly added report must not use `- ③ 历史豁免：` / `- ③ historical exemption: ` ' +
+              '(新增报告不得使用 ③ 历史豁免通道，须给出含 ③ 行的派单表或带理由的 ③ 豁免声明)',
+          });
+        } else {
+          exempt++;
+        }
+        continue;
+      }
+      if (sec !== null) {
+        findings.push({
+          file: f,
+          line: sec.start,
+          text: 'dispatch-table subsection carries no ③ row for `prfrail-tester` and no valid exemption',
+          detail:
+            f +
+            ':' +
+            sec.start +
+            ' the dispatch-table subsection carries no ③ row (agentName cell equals `prfrail-tester`) ' +
+            'and no valid `- ③ 豁免：` declaration (派单表小节存在而无 ③ 行且无有效豁免声明 ⇒ FAIL)',
+        });
+        continue;
+      }
+      if (addedInChangeSet(ctx, f)) {
+        findings.push({
+          file: f,
+          line: 0,
+          text: 'no dispatch table on a newly added report',
+          detail:
+            f +
+            ':0 a newly added report must carry a dispatch-table subsection with a ③ row ' +
+            '(`prfrail-tester`) or an explicit, non-empty ③ exemption declaration ' +
+            '(新增报告必须自带含 ③ 行的派单表小节，或给出带非空理由的 ③ 豁免声明)',
+        });
+      } else {
+        infos++;
+      }
+    }
+    if (!tgts.length) {
+      out.rec('G7-g', 'INFO', '③ dispatch existence', 'no changed report in scope');
+      return { findings };
+    }
+    if (findings.length) {
+      out.rec('G7-g', 'FAIL', '③ dispatch existence', findings.map((x) => x.detail).join(' | '));
+      return { findings };
+    }
+    if (passed || skipped || exempt) {
+      const parts = [];
+      if (passed) parts.push(passed + ' changed report(s) carry a ③ dispatch row (`prfrail-tester`)');
+      if (skipped) parts.push(skipped + ' changed report(s) waived ③ by declaration (`- ③ 豁免：` / `- ③ exempt: `)');
+      if (exempt) {
+        parts.push(
+          exempt +
+            ' changed report(s) via the ③ HISTORICAL EXEMPTION channel (`- ③ 历史豁免：` / `- ③ historical exemption: `)'
+        );
+      }
+      out.rec('G7-g', 'PASS', '③ dispatch existence', parts.join('; '));
+      return { findings };
+    }
+    out.rec(
+      'G7-g',
+      'INFO',
+      '③ dispatch existence',
+      checked +
+        ' changed report(s) without a dispatch-table subsection and without a ③ declaration (INFO for existing reports)'
+    );
+    return { findings };
+  },
+};
+
 module.exports = {
   id: 'G7',
   label: 'review-bundle completeness',
   title: '审查包完整性',
   scripted: true,
-  subchecks: [G7_A, G7_B, G7_C, G7_D, G7_E, G7_F],
+  subchecks: [G7_A, G7_B, G7_C, G7_D, G7_E, G7_F, G7_G],
   internals: {
     targets,
     artifactBlock,
@@ -1052,6 +1245,14 @@ module.exports = {
     sixstageBlocks,
     sixstageConclusion,
     sixstageSeverityRow,
+    // G7-g (③ dispatch existence): the heading / declaration / carrier shapes.
+    DISPATCH_HEAD_RE,
+    DISPATCH_SKIP_RE,
+    DISPATCH_HIST_RE,
+    DISPATCH_CARRIER,
+    dispatchSection,
+    isDispatchRow,
+    stripCellMarkers,
   },
   run(ctx, out) {
     for (const s of this.subchecks) s.run(ctx, out);

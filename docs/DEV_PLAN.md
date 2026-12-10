@@ -217,6 +217,16 @@ T027 前置状态更新（2026-11-24，P85 SECURITY-PROOF-SUBSYSTEM）：在上�
 - P74 SANDBOX-INTERFACE：`Sandbox` 检查层落地（`internal/guard/sandbox{,_windows,_unsupported}.go`）+ 两条派发路径的装配检查点（均在 permit 之前）+ 触发源 `PRFRAIL_SANDBOX_CHECK`（S1 默认 `off`，零行为变化）；`CONTRACTS` §7.2 契约段已落；真实 enforcement 边界仍留 S2；报告对 `docs/validation/sandbox-interface{,_EN}.md`。
 
 - T027-B 收口裁定（P75 `R3-REAL-CLI-ASSESSMENT`，2026-11-15）：T027-B 宣告「**完成（部分不适用）**」——主线 C1–C7 / N1–N4 / R-1 / R-2 已全部落地；R-3 部分不适用（真实 CLI 端到端需 S2 enforcement 前提，S1 内不做）。**R-3 已由 P75 裁定 = 暂不可起跑**；真实 CLI 端到端待 S2 enforcement 接入。报告 `docs/validation/r3-real-cli-assessment{,_EN}.md`、ADR-045。
+### P1.9 S2 受管执行主线（REQ-006/007/008/009/016/021/023/024/025/026/027/028）
+
+S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRECTIVE.md` §1.8.2；子片路线见 `docs/validation/s2-startup-ruling.md` §5）。切片段在 `docs/t027/REMAINING_SLICES{,_EN}.md` 指回本任务编号（P1.9；§1.8.2 元规则对**新加**切片生效——P114–P118 先于 P1.9 登记，按 §11.1 不追溯补加，自下一子片起执行）。
+
+- [x] S2-MANAGED-IDENTITY（P115）[Plan:P1.9]：受管身份 / 令牌派生与 guard 观测受管身份化；闭环（2026-12-08）；报告 `docs/validation/s2-managed-identity{,_EN}.md`；S-G1/S-G8 仍 blocked（ADR-044 附条件 (c)）。
+- [x] S2-ACL-PROVISION（P116）[Plan:P1.9]：ACL 供给机器纪律（四槽 deny 矩阵 + 成对 apply/revert）；⛔ 终止（2026-12-09，第六读硬上限），收尾由 P117/P118 闭环；报告 `docs/validation/validation-report-P117{,_EN}.md` 与 `docs/validation/p117-fix-revert-restoral{,_EN}.md`。
+- [ ] S2-IDENTITY-EVIDENCE（子片 3，待点名）[Plan:P1.9]：契约修订（触契约语义，⑦ 保留 `gpt-5.3-codex`）；依赖子片 2。
+- [ ] S2-SG8-REVALIDATION（子片 4，待点名）[Plan:P1.9]：S-G8 解锁判定式落地验证；依赖子片 1+2+3。
+- [ ] S2-PRE-REASSESSMENT（子片 5，待点名）[Plan:P1.9]：评估类，不可作试点；依赖子片 4。
+
 ## 3. 需求映射
 
 除明确标记完成的任务外，Implementation evidence 是计划证据，不代表实现。
@@ -228,29 +238,29 @@ T027 前置状态更新（2026-11-24，P85 SECURITY-PROOF-SUBSYSTEM）：在上�
 | REQ-003 | P1.2 | T009 | AT-03；有序调度 |
 | REQ-004 | P0.2,P1.1,P1.2 | T002,T006,T008 | AT-02/04；snapshot/applier |
 | REQ-005 | P0.2,P1.3 | T002,T011 | AT-05；review/publish |
-| REQ-006 | P0.3,P1.4,P1.6,P1.8 | T004,T013,T017,T026,T027 | AT-08/14/23；adapter/能力/CI |
-| REQ-007 | P0.2,P0.3,P1.4,P1.8 | T002,T004,T013,T025,T026,T027,T028 | AT-08/22/23/24；执行与辅助通道 |
-| REQ-008 | P0.2,P1.4,P1.8 | T002,T013,T025,T026,T027 | AT-08/22/23；context/session 恢复 |
-| REQ-009 | P0.3,P1.5,P1.8 | T004,T016,T025,T027,T028 | AT-12/22/23/24；CLI/TUI 交互 |
+| REQ-006 | P0.3,P1.4,P1.6,P1.8,P1.9 | T004,T013,T017,T026,T027 | AT-08/14/23；adapter/能力/CI |
+| REQ-007 | P0.2,P0.3,P1.4,P1.8,P1.9 | T002,T004,T013,T025,T026,T027,T028 | AT-08/22/23/24；执行与辅助通道 |
+| REQ-008 | P0.2,P1.4,P1.8,P1.9 | T002,T013,T025,T026,T027 | AT-08/22/23；context/session 恢复 |
+| REQ-009 | P0.3,P1.5,P1.8,P1.9 | T004,T016,T025,T027,T028 | AT-12/22/23/24；CLI/TUI 交互 |
 | REQ-010 | P0.2,P1.5 | T002,T016 | AT-01/12；配置解释 |
 | REQ-011 | P1.5,P1.6 | T015,T018 | AT-11/15；三 harness |
 | REQ-012 | P0.2,P1.2 | T002,T007,T010 | AT-06；gate runner |
 | REQ-013 | P0.2,P1.5 | T002,T015 | AT-11；模板生成 |
 | REQ-014 | P0.1,P1.3,P1.6 | T001,T012,T018 | AT-07/15；阶段报告 |
 | REQ-015 | P0.3,P1.5,P1.6 | T004,T016,T017 | AT-12/13/14；构建/TUI |
-| REQ-016 | P1.4,P1.5,P1.8 | T013,T016,T025,T026,T027 | AT-08/12/22/23；无 IDE CLI Agent |
+| REQ-016 | P1.4,P1.5,P1.8,P1.9 | T013,T016,T025,T026,T027 | AT-08/12/22/23；无 IDE CLI Agent |
 | REQ-017 | P0.1,P0.2,P0.3 | T001,T002,T003,T004 | AT-01；readiness |
 | REQ-018 | P0.2,P1.2,P1.5 | T003,T009,T016 | AT-01/03；四 kind |
 | REQ-019 | P1.6 | T017 | AT-13/14；两代自托管 |
 | REQ-020 | P0.2,P1.5 | T003,T015 | AT-01/11；组件/双语言 |
-| REQ-021 | P0.2,P0.3,P1.4,P1.8 | T003,T004,T014,T025,T028 | AT-09/10/22/24；handoff/黑箱归还 |
+| REQ-021 | P0.2,P0.3,P1.4,P1.8,P1.9 | T003,T004,T014,T025,T028 | AT-09/10/22/24；handoff/黑箱归还 |
 | REQ-022 | P0.2,P1.3,P1.5 | T003,T011,T015 | AT-01/05/11；文档协同 |
-| REQ-023 | P0.1,P0.3,P1.1,P1.2,P1.3,P1.4,P1.8 | T001,T004,T005,T007,T010,T011,T012,T014,T025,T026,T027,T028 | AT-05/06/07/09/22/23/24；安全 |
-| REQ-024 | P0.2,P0.3,P1.1,P1.2,P1.3,P1.4,P1.6,P1.8 | T002,T004,T005,T006,T008,T009,T011,T014,T017,T025,T026,T027,T028 | AT-02/03/04/09/13/22/23/24；恢复 |
-| REQ-025 | P0.2,P1.1,P1.3,P1.4,P1.6,P1.8 | T002,T005,T011,T013,T014,T017,T025,T026,T027,T028 | AT-04/06/10/14/22/23/24；执行证据 |
-| REQ-026 | P0.1,P1.2,P1.3,P1.4,P1.8 | T001,T009,T010,T012,T013,T026,T027,T028 | AT-03/06/07/23/24；预算/unknown |
-| REQ-027 | P0.3,P1.5,P1.8 | T004,T016,T025,T028 | AT-12/22/24；终端/风险提示 |
-| REQ-028 | P0.1,P0.2,P1.1,P1.6 | T001,T002,T003,T005,T017 | AT-01/04/14；兼容 |
+| REQ-023 | P0.1,P0.3,P1.1,P1.2,P1.3,P1.4,P1.8,P1.9 | T001,T004,T005,T007,T010,T011,T012,T014,T025,T026,T027,T028 | AT-05/06/07/09/22/23/24；安全 |
+| REQ-024 | P0.2,P0.3,P1.1,P1.2,P1.3,P1.4,P1.6,P1.8,P1.9 | T002,T004,T005,T006,T008,T009,T011,T014,T017,T025,T026,T027,T028 | AT-02/03/04/09/13/22/23/24；恢复 |
+| REQ-025 | P0.2,P1.1,P1.3,P1.4,P1.6,P1.8,P1.9 | T002,T005,T011,T013,T014,T017,T025,T026,T027,T028 | AT-04/06/10/14/22/23/24；执行证据 |
+| REQ-026 | P0.1,P1.2,P1.3,P1.4,P1.8,P1.9 | T001,T009,T010,T012,T013,T026,T027,T028 | AT-03/06/07/23/24；预算/unknown |
+| REQ-027 | P0.3,P1.5,P1.8,P1.9 | T004,T016,T025,T028 | AT-12/22/24；终端/风险提示 |
+| REQ-028 | P0.1,P0.2,P1.1,P1.6,P1.9 | T001,T002,T003,T005,T017 | AT-01/04/14；兼容 |
 
 ## 4. 测试策略与完成定义
 

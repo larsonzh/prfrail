@@ -218,6 +218,16 @@ T027 prerequisite status update (2026-11-24, P85 SECURITY-PROOF-SUBSYSTEM): on t
 - P74 SANDBOX-INTERFACE: the `Sandbox` check layer has landed (`internal/guard/sandbox{,_windows,_unsupported}.go`) with an assembly check point on both dispatch paths (both ahead of the permit) and the `PRFRAIL_SANDBOX_CHECK` trigger (S1 default `off`, zero behaviour change); the `CONTRACTS` §7.2 contract section has landed; the real enforcement boundary stays in S2; report pair `docs/validation/sandbox-interface{,_EN}.md`.
 
 - T027-B closeout ruling (P75 `R3-REAL-CLI-ASSESSMENT`, 2026-11-15): T027-B is declared "**complete (partly not applicable)**" - the main line (C1-C7 / N1-N4 / R-1 / R-2) has fully landed; R-3 is partly not applicable (real CLI end-to-end needs the S2 enforcement premise and is not done inside S1). **R-3 is ruled by P75 = cannot start for now**; real CLI end-to-end waits for S2 enforcement. Reports `docs/validation/r3-real-cli-assessment{,_EN}.md`, ADR-045.
+### P1.9 S2 managed execution main line (REQ-006/007/008/009/016/021/023/024/025/026/027/028)
+
+Slice registration of the S2 main line (a product-task section; registration caliber in `docs/DELIVERY_DIRECTIVE.md` §1.8.2; sub-slice roadmap in `docs/validation/s2-startup-ruling.md` §5). The slice entries in `docs/t027/REMAINING_SLICES{,_EN}.md` point back to this task id (P1.9; the §1.8.2 meta-rule applies to **newly added** slices - P114-P118 were registered before P1.9 and are not retrofitted per §11.1; it applies from the next sub-slice onward).
+
+- [x] S2-MANAGED-IDENTITY (P115) [Plan:P1.9]: managed identity / token derivation and the identity-aware guard observation; closed (2026-12-08); report `docs/validation/s2-managed-identity{,_EN}.md`; S-G1/S-G8 stay blocked (ADR-044 condition (c)).
+- [x] S2-ACL-PROVISION (P116) [Plan:P1.9]: the ACL provisioning machine discipline (four-slot deny matrix + paired apply/revert); ⛔ terminated (2026-12-09, sixth-read hard cap), closeout completed by P117/P118; reports `docs/validation/validation-report-P117{,_EN}.md` and `docs/validation/p117-fix-revert-restoral{,_EN}.md`.
+- [ ] S2-IDENTITY-EVIDENCE (sub-slice 3, to be named) [Plan:P1.9]: contract revision (touches contract semantics, ⑦ keeps `gpt-5.3-codex`); depends on sub-slice 2.
+- [ ] S2-SG8-REVALIDATION (sub-slice 4, to be named) [Plan:P1.9]: landing verification of the S-G8 unlock predicate; depends on sub-slices 1+2+3.
+- [ ] S2-PRE-REASSESSMENT (sub-slice 5, to be named) [Plan:P1.9]: assessment class, may not be a pilot; depends on sub-slice 4.
+
 ## 3. Requirement Mapping
 
 Unless a task is explicitly marked complete, implementation evidence is planned and does not represent implementation.
@@ -229,29 +239,29 @@ Unless a task is explicitly marked complete, implementation evidence is planned 
 | REQ-003 | P1.2 | T009 | AT-03; ordered scheduling |
 | REQ-004 | P0.2,P1.1,P1.2 | T002,T006,T008 | AT-02/04; snapshot/applier |
 | REQ-005 | P0.2,P1.3 | T002,T011 | AT-05; review/publish |
-| REQ-006 | P0.3,P1.4,P1.6,P1.8 | T004,T013,T017,T026,T027 | AT-08/14/23; adapters/capability/CI |
-| REQ-007 | P0.2,P0.3,P1.4,P1.8 | T002,T004,T013,T025,T026,T027,T028 | AT-08/22/23/24; execution/auxiliary channels |
-| REQ-008 | P0.2,P1.4,P1.8 | T002,T013,T025,T026,T027 | AT-08/22/23; context/session recovery |
-| REQ-009 | P0.3,P1.5,P1.8 | T004,T016,T025,T027,T028 | AT-12/22/23/24; CLI/TUI interaction |
+| REQ-006 | P0.3,P1.4,P1.6,P1.8,P1.9 | T004,T013,T017,T026,T027 | AT-08/14/23; adapters/capability/CI |
+| REQ-007 | P0.2,P0.3,P1.4,P1.8,P1.9 | T002,T004,T013,T025,T026,T027,T028 | AT-08/22/23/24; execution/auxiliary channels |
+| REQ-008 | P0.2,P1.4,P1.8,P1.9 | T002,T013,T025,T026,T027 | AT-08/22/23; context/session recovery |
+| REQ-009 | P0.3,P1.5,P1.8,P1.9 | T004,T016,T025,T027,T028 | AT-12/22/23/24; CLI/TUI interaction |
 | REQ-010 | P0.2,P1.5 | T002,T016 | AT-01/12; config explanation |
 | REQ-011 | P1.5,P1.6 | T015,T018 | AT-11/15; three harnesses |
 | REQ-012 | P0.2,P1.2 | T002,T007,T010 | AT-06; gate runner |
 | REQ-013 | P0.2,P1.5 | T002,T015 | AT-11; template generation |
 | REQ-014 | P0.1,P1.3,P1.6 | T001,T012,T018 | AT-07/15; stage report |
 | REQ-015 | P0.3,P1.5,P1.6 | T004,T016,T017 | AT-12/13/14; build/TUI |
-| REQ-016 | P1.4,P1.5,P1.8 | T013,T016,T025,T026,T027 | AT-08/12/22/23; no-IDE CLI Agent |
+| REQ-016 | P1.4,P1.5,P1.8,P1.9 | T013,T016,T025,T026,T027 | AT-08/12/22/23; no-IDE CLI Agent |
 | REQ-017 | P0.1,P0.2,P0.3 | T001,T002,T003,T004 | AT-01; readiness |
 | REQ-018 | P0.2,P1.2,P1.5 | T003,T009,T016 | AT-01/03; four kinds |
 | REQ-019 | P1.6 | T017 | AT-13/14; two generations |
 | REQ-020 | P0.2,P1.5 | T003,T015 | AT-01/11; components/dual language |
-| REQ-021 | P0.2,P0.3,P1.4,P1.8 | T003,T004,T014,T025,T028 | AT-09/10/22/24; handoff/black-box return |
+| REQ-021 | P0.2,P0.3,P1.4,P1.8,P1.9 | T003,T004,T014,T025,T028 | AT-09/10/22/24; handoff/black-box return |
 | REQ-022 | P0.2,P1.3,P1.5 | T003,T011,T015 | AT-01/05/11; coordinated docs |
-| REQ-023 | P0.1,P0.3,P1.1,P1.2,P1.3,P1.4,P1.8 | T001,T004,T005,T007,T010,T011,T012,T014,T025,T026,T027,T028 | AT-05/06/07/09/22/23/24; security |
-| REQ-024 | P0.2,P0.3,P1.1,P1.2,P1.3,P1.4,P1.6,P1.8 | T002,T004,T005,T006,T008,T009,T011,T014,T017,T025,T026,T027,T028 | AT-02/03/04/09/13/22/23/24; recovery |
-| REQ-025 | P0.2,P1.1,P1.3,P1.4,P1.6,P1.8 | T002,T005,T011,T013,T014,T017,T025,T026,T027,T028 | AT-04/06/10/14/22/23/24; execution evidence |
-| REQ-026 | P0.1,P1.2,P1.3,P1.4,P1.8 | T001,T009,T010,T012,T013,T026,T027,T028 | AT-03/06/07/23/24; budgets/unknowns |
-| REQ-027 | P0.3,P1.5,P1.8 | T004,T016,T025,T028 | AT-12/22/24; terminal/risk notice |
-| REQ-028 | P0.1,P0.2,P1.1,P1.6 | T001,T002,T003,T005,T017 | AT-01/04/14; compatibility |
+| REQ-023 | P0.1,P0.3,P1.1,P1.2,P1.3,P1.4,P1.8,P1.9 | T001,T004,T005,T007,T010,T011,T012,T014,T025,T026,T027,T028 | AT-05/06/07/09/22/23/24; security |
+| REQ-024 | P0.2,P0.3,P1.1,P1.2,P1.3,P1.4,P1.6,P1.8,P1.9 | T002,T004,T005,T006,T008,T009,T011,T014,T017,T025,T026,T027,T028 | AT-02/03/04/09/13/22/23/24; recovery |
+| REQ-025 | P0.2,P1.1,P1.3,P1.4,P1.6,P1.8,P1.9 | T002,T005,T011,T013,T014,T017,T025,T026,T027,T028 | AT-04/06/10/14/22/23/24; execution evidence |
+| REQ-026 | P0.1,P1.2,P1.3,P1.4,P1.8,P1.9 | T001,T009,T010,T012,T013,T026,T027,T028 | AT-03/06/07/23/24; budgets/unknowns |
+| REQ-027 | P0.3,P1.5,P1.8,P1.9 | T004,T016,T025,T028 | AT-12/22/24; terminal/risk notice |
+| REQ-028 | P0.1,P0.2,P1.1,P1.6,P1.9 | T001,T002,T003,T005,T017 | AT-01/04/14; compatibility |
 
 ## 4. Testing and Definition of Done
 

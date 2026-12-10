@@ -3096,6 +3096,26 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-10）：① 定案 = 基线快照含 seal 前陈旧继承（ID）ACE + 旧判定用完整 SDDL；② 修法 = 判定改为「存在性 + DACL 存在性对等（`RawSecurityDescriptor.DiscretionaryAcl`）+ 显式 DACL（含 `P` / `D:`）」，完整 SDDL 差异降级 `rawDiffLines`，差异行带 `path` 与 `inherited-aces`；空白/非法 SDDL 一律 throw（fail-closed）。③ 五态全对、Parser 零错误、非提升 exit 1、`go build/vet/test` 全绿。⑤ 1+1 = ACCEPT×2；⑥ 四读（3 + 1 收窄）在原位整改后闭合 null/empty/空白三维；⑦ 1+1 = ACCEPT×2。第四次提升双绿：`ok=true`、`guardExit=0`、`passFound=true`、`skipFound=false`、Leg S/N 均 `explicitMismatches=0` 且 `restoral: zero-difference`、残留 0。⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`。偏离：D-2（1 词修法未经 ⑥ 复扫、由 ⑦ 覆盖）；OB-37 突破硬上限（不得作先例）。残余风险：同路径对象替换不可检出（守卫腿与 ancestor 检查兜底）。⑩ 报授权后由用户裁定提交并推送 origin：主提交 `8c915e3`，CI run `48471583481` 双腿 `success`（windows Test 与 ubuntu Test + Race 均 `ok  github.com/larsonzh/prfrail/internal/adapters`，两腿 `SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）；本段回填以独立提交完成。
 
+### P119 — `DIRECTIVE-REVIEW-DISPATCH`（§7.5 审查与派单纪律修订 · 治理片）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `DIRECTIVE-REVIEW-DISPATCH`（台账编号 = P119；来源 = v99 快照 §二附段 A 既有义务①–④ + 用户 2026-12-10 裁定⑤⑥⑦；治理队列第一优先，用户已裁） |
+| 状态 | ✅ 完成（2026-12-10；停点 1 十二项裁定已采；② 双语修订 + G7-g 判据落地 + ③ 实派自证 + ⑤⑥⑦ 全收口；⑨ 三作用域全绿；⑩ 停点报授权未提交） |
+| 类型 / 规模 / 风险 | 治理片；M-L；低-中（改准则规则语义 + tools/gates 判据本体；不触产品代码 / 契约 / 门表） |
+| 目标 | 修订 §7.5（同类例外达阈即修路径成文，收编 OB-157 触发链）+ 三条派单纪律（⑩ 派单表必附 / ③ 强制派单判据 G7-g / 子代理结果正文落盘）+ §1.7.5 停点代裁禁令 + 审计形态证据规则 + DEV_PLAN 产品任务口径与 P1.9 补登 + OB-158 与 P115–P118 例外处置 |
+| 授权来源（四要素） | 用户 2026-12-10 点名；目标 = §7.5 修订 + 派单纪律成文；范围 = `docs/DELIVERY_DIRECTIVE{,_EN}.md` + `tools/gates/`（g7.js/selftest.js）+ `docs/DEV_PLAN{,_EN}.md` + 本台账 + 报告对与证据包；代价 = ⑦ Codex 常规档 1+3、①⑤ V4 Pro、⑥ MAI ≤3、GLM ×4、③ 实派自证 |
+| 停点 1 | ① 方案书完成后报用户（条款落点 / 判据设计 / DEV_PLAN 补登形态 / OB 处置去向）；已裁定（2026-12-10 十二项一次性） |
+| 步骤与产出 | 0 → ① 方案书 → 停点 1 → ② 双语修订 + G7-g 实现 → ③（实派 prfrail-tester）→ ④ → ⑤ 1+1 → ⑥ ≤3 → ⑦ 1+3 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 报授权不提交 |
+| 文档同步 | 本台账 P119 段；`docs/DELIVERY_DIRECTIVE{,_EN}.md`（v1.96 + §0.3 行 + C.0bh + OB-158 + 例外处置块）；`docs/DEV_PLAN{,_EN}.md`（P1.9 + §3 映射）；报告对 `docs/validation/directive-review-dispatch{,_EN}.md`；证据包 `docs/validation/evidence/P119-DIRECTIVE-REVIEW-DISPATCH/` |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.js` = without BOM + LF；G4b 新字预检 + G6-4 计数形态规避 |
+| 执行要点 | 新条款必须成对配判据或显式声明记录态；⑥ 在 ⑦ 前；③ 产出进 ⑥/⑦ 输入包；⑩ 派单表五列新形态 + transcript 偏移机械读取；全程不代裁 |
+| 偏离登记 | D-1：步骤 0 遗漏 00-briefing 落盘（§13.1.10 硬义务，用户 2026-12-10 点名），⑨ 前自愈补落并如实登记（参照 G8-a 中态先例：补齐 + 不虚报）；R = 0 |
+| 额度口径披露 | 主控 = `DeepSeek V4 Pro (deepseek)` High（全程一档，用户裁定定死）；① = `deep-reasoner` + V4 Pro 1；⑤ = 同① 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash（实派 ≥1，G7-g 自证）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` Extra High 常规档 1+3（治理片行）；GLM = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×4；盲审 = 不抽（判定已登记 §12.4）；探针 0 |
+| 起跑条件 | 用户点名（2026-12-10）；四要素留痕；v99 快照闭环 |
+
+完成记录（2026-12-10）：② 双语修订 v1.96 九项（§1.7.5 停点代裁禁令 / §1.8.2 口径句 / §6.3 G7-g / §7.5 修订触发段 / §11.3 四处 / §12.4 OB-158 与例外处置块与抽查判定行 / §13 三处指针 / 附录 C.0bh / §0.3 表尾条目）+ G7-g 判据实现（四态 + 五列 + 围栏感知 + 双语豁免别名）+ DEV_PLAN P1.9 与 §3 十二行 + 台账本段；③ 实派 2 次（G7-g 首判自证）；⑤ 1+1（r2 RE-PREVIEW: PASS）、⑥ 3 读（r3 INDEPENDENT SCAN: PASS）、⑦ Codex 1+1（r2 RE-REVIEW: PASS，额度余 2）；SELFTEST 820→849；报告对 `docs/validation/directive-review-dispatch{,_EN}.md`（双语逐行同位）；证据包 12 件自洽；D = 1（00-briefing 补落）、R = 0；⑩ 停点报授权未提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
