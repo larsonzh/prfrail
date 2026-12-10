@@ -1,0 +1,4 @@
+operator-user=True
+iis-group-user=False
+everyone-user=False
+phantom-user=False

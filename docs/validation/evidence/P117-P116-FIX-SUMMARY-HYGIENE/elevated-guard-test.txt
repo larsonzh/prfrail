@@ -1,0 +1,8 @@
+=== RUN   TestP116AclRehearsalWindows
+    p116_acl_rehearsal_windows_test.go:285: competing write grants must not defeat the deny, got the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 4 mutation right(s) on the policy directory "C:\\pfrail-policy-probe-1938307631\\run-root\\agent-runner-policy"
+        the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the artifact "C:\\pfrail-policy-probe-1938307631\\run-root\\agent-runner-policy\\t.s.1.policy.json"
+        the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the anchor "C:\\pfrail-policy-probe-1938307631\\run-root\\agent-runner-policy\\t.s.1.anchor.json"
+--- FAIL: TestP116AclRehearsalWindows (34.35s)
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/adapters	35.889s
+FAIL

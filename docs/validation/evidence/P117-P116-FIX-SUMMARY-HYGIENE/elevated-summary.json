@@ -1,0 +1,21 @@
+{
+    "ok":  false,
+    "atUtc":  "2026-12-09T08:29:35.9152779Z",
+    "guardExit":  1,
+    "skipFound":  false,
+    "passFound":  false,
+    "guardFile":  "D:\\LZProjects\\prfrail\\tmp\\P117-P116-FIX-SUMMARY-HYGIENE\\elevated-guard-test.txt",
+    "readErrorExit":  1,
+    "readErrorJsonLine":  true,
+    "readErrorFailLine":  true,
+    "readErrorMarkerText":  true,
+    "readErrorNoWrite":  true,
+    "readErrorOk":  true,
+    "readErrorJsonOk":  true,
+    "readErrorJsonIndex":  0,
+    "readErrorFailIndex":  16,
+    "readErrorSubjectSid":  "S-1-5-21-1534623497-3210060989-2537542992-501",
+    "readErrorSubjectRefused":  false,
+    "readErrorFile":  "D:\\LZProjects\\prfrail\\tmp\\P117-P116-FIX-SUMMARY-HYGIENE\\elevated-marker-read-error.txt",
+    "elevated":  true
+}

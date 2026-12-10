@@ -1,0 +1,1 @@
+apply-failed: P116 requires an elevated administrator token (TokenElevation); run this script from an elevated session

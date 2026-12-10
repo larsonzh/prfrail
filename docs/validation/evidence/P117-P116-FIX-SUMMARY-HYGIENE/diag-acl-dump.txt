@@ -1,0 +1,312 @@
+diag: subject SID = S-1-5-21-1534623497-3210060989-2537542992-501
+diag: tree = C:\pfrail-diag-8628
+
+===== PHASE 1 baseline (before apply) =====
+--- C:\pfrail-diag-8628\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                              NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                              BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                                                  NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                                                  BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- child[apply]: powershell -NoProfile -ExecutionPolicy Bypass -File "D:\LZProjects\prfrail\tools\agent-probe\s2-acl\apply-policy-acl.ps1" "-RunRoot" "C:\pfrail-diag-8628\run-root" "-SubjectSid" "S-1-5-21-1534623497-3210060989-2537542992-501" "-BaseDir" "D:\LZProjects\prfrail\tmp\P117-P116-FIX-SUMMARY-HYGIENE\diag-state"
+apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-501 actions=6
+apply-result: D:\LZProjects\prfrail\tmp\P117-P116-FIX-SUMMARY-HYGIENE\diag-state\apply-result.json
+--- child[apply] exit=0
+
+===== PHASE 2 post-apply (this is the decisive dump) =====
+--- C:\pfrail-diag-8628\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCDTCRSDWDWO;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root LZHPSX360\Guest:(DENY)(DE,WDAC,WO,WD,AD,DC,WA)
+  icacls|                              BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                              NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                              BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;OICI;DCLCDTCRSDWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=ObjectInherit prop=InheritOnly inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy LZHPSX360\Guest:(OI)(CI)(DENY)(DE,WDAC,WO,WD,AD,DC,WA)
+  icacls|                                                  LZHPSX360\Guest:(OI)(IO)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                  BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                                                  NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                                                  BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCRPCRSDWDWO;;;LG)(D;ID;DCLCDTCRSDWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json LZHPSX360\Guest:(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,DC,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCRPCRSDWDWO;;;LG)(D;ID;DCLCDTCRSDWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json LZHPSX360\Guest:(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,DC,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- grant: icacls "C:\pfrail-diag-8628\run-root" /grant "*S-1-5-21-1534623497-3210060989-2537542992-501:(OI)(CI)M"
+已处理的文件: C:\pfrail-diag-8628\run-root
+已成功处理 1 个文件; 处理 0 个文件时失败
+--- grant exit=0
+--- grant: icacls "C:\pfrail-diag-8628\run-root\agent-runner-policy" /grant "*S-1-5-21-1534623497-3210060989-2537542992-501:(OI)(CI)M"
+已处理的文件: C:\pfrail-diag-8628\run-root\agent-runner-policy
+已成功处理 1 个文件; 处理 0 个文件时失败
+--- grant exit=0
+--- grant: icacls "C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json" /grant "*S-1-5-21-1534623497-3210060989-2537542992-501:M"
+已处理的文件: C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json
+已成功处理 1 个文件; 处理 0 个文件时失败
+--- grant exit=0
+--- grant: icacls "C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json" /grant "*S-1-5-21-1534623497-3210060989-2537542992-501:M"
+已处理的文件: C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json
+已成功处理 1 个文件; 处理 0 个文件时失败
+--- grant exit=0
+
+===== PHASE 3 post-grant (the 3b state) =====
+--- C:\pfrail-diag-8628\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCDTCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root LZHPSX360\Guest:(DENY)(DE,WDAC,WO,WD,AD,DC,WA)
+  icacls|                              LZHPSX360\Guest:(OI)(CI)(M)
+  icacls|                              BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                              NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                              BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;OICI;DTWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)(A;OICIID;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=ObjectInherit prop=InheritOnly inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy LZHPSX360\Guest:(OI)(CI)(DENY)(WDAC,WO,DC)
+  icacls|                                                  LZHPSX360\Guest:(OI)(IO)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                  LZHPSX360\Guest:(OI)(CI)(M)
+  icacls|                                                  LZHPSX360\Guest:(I)(OI)(CI)(M)
+  icacls|                                                  BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                                                  NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                                                  BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)(D;ID;DTWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;0x1301bf;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0000 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json LZHPSX360\Guest:(DENY)(WDAC,WO)
+  icacls|                                                                    LZHPSX360\Guest:(M)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(WDAC,WO,DC)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(M)
+  icacls|                                                                    BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)(D;ID;DTWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;0x1301bf;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0000 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json LZHPSX360\Guest:(DENY)(WDAC,WO)
+  icacls|                                                                    LZHPSX360\Guest:(M)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(WDAC,WO,DC)
+  icacls|                                                                    LZHPSX360\Guest:(I)(DENY)(DE,WDAC,WO,WD,AD,WEA,WA)
+  icacls|                                                                    LZHPSX360\Guest:(I)(M)
+  icacls|                                                                    BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- child[revert]: powershell -NoProfile -ExecutionPolicy Bypass -File "D:\LZProjects\prfrail\tools\agent-probe\s2-acl\revert-policy-acl.ps1" "-RunRoot" "C:\pfrail-diag-8628\run-root" "-SubjectSid" "S-1-5-21-1534623497-3210060989-2537542992-501" "-BaseDir" "D:\LZProjects\prfrail\tmp\P117-P116-FIX-SUMMARY-HYGIENE\diag-state"
+revert-diff: restoral: zero-difference
+revert-result: D:\LZProjects\prfrail\tmp\P117-P116-FIX-SUMMARY-HYGIENE\diag-state\revert-result.json
+--- child[revert] exit=0
+
+===== PHASE 4 post-revert =====
+--- C:\pfrail-diag-8628\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                              NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                              BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                              NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy BUILTIN\Administrators:(I)(OI)(CI)(F)
+  icacls|                                                  NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+  icacls|                                                  BUILTIN\Users:(I)(OI)(CI)(RX)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls|                                                  NT AUTHORITY\Authenticated Users:(I)(OI)(CI)(IO)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.policy.json BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+--- C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  owner: BUILTIN\Administrators | daclProtected: False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  icacls| C:\pfrail-diag-8628\run-root\agent-runner-policy\t.s.1.anchor.json BUILTIN\Administrators:(I)(F)
+  icacls|                                                                    NT AUTHORITY\SYSTEM:(I)(F)
+  icacls|                                                                    BUILTIN\Users:(I)(RX)
+  icacls|                                                                    NT AUTHORITY\Authenticated Users:(I)(M)
+  icacls| 
+  icacls| 已成功处理 1 个文件; 处理 0 个文件时失败
+
+diag-residue: tree=C:\pfrail-diag-8628 exists=False removed=True
+diag-residue: baseDir=D:\LZProjects\prfrail\tmp\P117-P116-FIX-SUMMARY-HYGIENE\diag-state exists=True
+diag: done

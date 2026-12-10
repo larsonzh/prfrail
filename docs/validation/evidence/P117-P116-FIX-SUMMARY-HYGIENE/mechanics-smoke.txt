@@ -1,0 +1,31 @@
+True  :: marker/match -> owned=true reason=match
+True  :: marker/mismatch -> owned=false reason=mismatch
+True  :: marker/absent -> owned=false reason=absent
+True  :: marker/directory -> owned=false reason=read-error (fail-closed, no throw)
+True  :: marker/junction -> owned=false reason=read-error: reparse point
+True  :: fallback/strict -> stdout line starts with "summary-json: "
+True  :: fallback/strict -> JSON parses with ok=false
+True  :: fallback/strict -> error carries [summary-not-written: ...]
+True  :: fallback/strict -> refused write leaves no file
+True  :: count/no-force = 6 (measured 6)
+True  :: count/force = 7 (measured 7)
+True  :: count/force-recurse = 7 (measured 7)
+True  :: state/unexpected -> hidden file detected as unexpected
+True  :: reject/no-marker -> non-zero exit (measured 1)
+True  :: reject/no-marker -> summary-json: line present
+True  :: reject/no-marker -> rehearsal-failed: line present
+True  :: reject/no-marker -> summary-json: precedes rehearsal-failed:
+True  :: reject/no-marker -> JSON parses with ok=false
+True  :: reject/no-marker -> no summary.json written
+True  :: reject/marker-as-directory -> non-zero exit (measured 1)
+True  :: reject/marker-as-directory -> summary-json: line present (no fallback blackout)
+True  :: reject/marker-as-directory -> no summary.json written
+True  :: static/baseDir enumerations = 2 (measured 2)
+True  :: static/baseDir enumerations with -Force = 2 (measured 2)
+True  :: static/no bare marker ReadAllText remains
+True  :: static/read-error handling sites = 2 (measured 2)
+True  :: static/marker read failed suffix = 1 (measured 1)
+True  :: static/refusal string site = 1 (measured 1)
+True  :: residue -> smoke tree deleted
+restoral: zero-difference
+SMOKE_OK

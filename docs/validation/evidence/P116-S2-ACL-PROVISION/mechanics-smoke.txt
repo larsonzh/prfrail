@@ -1,0 +1,15 @@
+run-root=applied
+policy-directory=applied
+policy-directory-files=applied
+artifact=applied
+anchor=applied
+workspace=applied
+second-run-root=unchanged
+second-policy=unchanged
+second-artifact=unchanged
+run-root-deny=True
+policy-deny=True
+artifact-deny=True
+anchor-deny=True
+workspace-allow=True
+restoral: zero-difference

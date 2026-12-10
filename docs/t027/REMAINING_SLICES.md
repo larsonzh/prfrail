@@ -3035,6 +3035,67 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-08）：停点 1 由用户裁定 a–e 整批采纳并附 R1–R4 缓解执行——A1 = LogonUserW(BATCH) + Credential Manager 凭据（target `proofrail/agent-runner`，轮换责任 operator）、B1 受限令牌、A2 仅枚举 fail-closed；`ProcessSpec.Identity` 嵌套字段（闭集四 kind、零值 current）；派生失败 wrap `ErrSpawnOwnership` 绝不回落；Windows 换 CreateProcessAsUserW（Job 锚 / 挂起纪律不变）；观测 = 真实令牌 impersonate 逐项探测（专用 goroutine + LockOSThread 纪律、revert 失败不解锁、级别降级拒绝、令牌绑定校验）；② 实现 + 五轮整改（含 ⑦ 双腿发现）；③ `TEST: PASS WITH FINDINGS`（F-1..F-5）→ 复验 `TEST: PASS`；审查链 ⑤ 1+1（`PRE-REVIEW: PASS` → `RE-PREVIEW: PASS`）、⑥ 2/3（4 Medium → `PASS`）、盲审 1（⑦ r1 判定 = 裁定边界内 + 本片无并发写面）、⑦ 主读 Sol 1+3（r4 `RE-REVIEW: PASS`）+ 交叉 Neon 1；B1 全链本机实跑（含 CreateProcessAsUserW 实跑）、A1 双腿本机 skip 如实登记（非提升令牌，待用户裁定是否提升补跑）；本片不解锁 S-G1/S-G8（ADR-044 附条件 (c)）；三作用域 TOTAL_FAIL=0、SELFTEST 820/820、G4b unknown=[]、numstat 逐对相等（以 git diff 实读为准）；报告对 `docs/validation/s2-managed-identity{,_EN}.md`；证据包 `docs/validation/evidence/P115-S2-MANAGED-IDENTITY/`（25 件载荷 + 元数据 2 件）；R = 0、D = 0；探针 0；⑩ 停点已到达、暂存不提交。2026-12-09 补记：A1 提升补跑两腿 1326 → 夹具修复轮（NetUserAdd 替代 net.exe 管道、密码单一来源、批登录闸收紧、卫生删除）+ 收窄评审链（⑤ 额度例外 +1、⑥ r3、⑦ 额度例外 +1 均闭环，同类计数挂 §7.5 修订片）已落盘；A1 双腿提升复跑待用户执行，双绿后并入证据包再提交。
 
+### P116 — `S2-ACL-PROVISION`（S2 ACL 供给片 · policy 目录与 run root 对受管主体 deny、run-workspace 授权读写 · 供给 / 工具）· 🔄 起跑
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-ACL-PROVISION`（台账编号 = P116；来源 = P114 路线图子片 2 + v98 快照 §四 队列 + 用户 2026-12-09 点名） |
+| 状态 | ⛔ 终止（2026-12-09；第七轮第六读硬上限终止，残留 1 Medium + 1 Low，收尾移交 P117） |
+| 目标 | 落地 ACL 供给机器纪律：policy 目录、父目录、制品与锚四槽对受管主体 deny 全突变权，run-workspace 显式授权读写；成对 apply/revert + 基线快照比对 + 排练 + 供给错误注入 ⇒ guard 拒（复用 B2 机器纪律模式与 P115 A-neg 口径）；本片不解锁 S-G1 / S-G8（ADR-044 附条件 (c) 延续） |
+| 依赖 | P114 停点 1 裁定与 ADR-049；P115 受管身份机制（IdentityKind 闭集 + 观测入口）；B2 成对纪律与 `tools/agent-probe/appcontainer-b2/` 范本；`CONTRACTS.md:228-:233` 与 SECURITY.md §2 写权限矩阵 |
+| 规模 | S/M（供给 / 工具；中高风险——机器状态 / ACL 安全语义；停点 1 确认） |
+| 步骤 | 0 → ① 供给方案书（ACL 矩阵逐槽 + 供给执行形态 + 成对纪律 + 排练计划）→ 停点 1（方案裁定）→ ② 实现供给脚本 → ③ 排练与基线比对 → ④ → ⑤ → ⑥ 必做 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存，不提交） |
+| 现状缺口 | policy 目录对受管主体的写保护尚无供给手段；S-G1 / S-G8 保持 blocked；契约修订留子片 3、真实候选 run 装配留子片 4 |
+| 交付物 | ① 供给方案书；② 供给脚本（apply / revert / 排练，`tools/agent-probe/` 新文件）；③ 排练与基线 diff 零差异证据、供给错误注入 ⇒ REFUSED 证据；④ 台账 P116 段与完成记录；⑤ 报告对 `docs/validation/s2-acl-provision{,_EN}.md`；⑥ 证据包 `docs/validation/evidence/P116-S2-ACL-PROVISION/` |
+| 验收证据 | ① 排练通过（apply → 基线比对 → revert → 零差异 → 残留 0 断言）；② 供给错误注入 ⇒ guard REFUSED；③ 三作用域 `TOTAL_FAIL=0` + SELFTEST 820/820；④ 双语六形状全等 + numstat 对称 + G4b 新字预检；⑤ `.ps1` 落盘 UTF-8 with BOM + LF |
+| 边界 | 不做契约修订（子片 3）、不装配真实候选 run（子片 4）、不改门表 / 准则 v1.95 / `CONTRACTS` / `schemas`；不 commit/push；不做 gitee；探针 0；机器状态改动仅在停点 1 裁定后以成对纪律执行 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0（无真实候选调用；不开 Ubuntu VM、不开网络代理） |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P116-S2-ACL-PROVISION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P116-S2-ACL-PROVISION/`（⑧c 前只增不删） |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（§13.1.8 四触发均不成立，全程一档）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)`；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 主读 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 读（§5.2 深度档必选；组合双腿同环排期）；盲审 = `GPT-5.3-Codex (copilot)` 常规档必抽 1 次（§7.7 身份触发词，另计 +1）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ≥2 次；探针 0 |
+| 起跑条件 | 用户点名（2026-12-09）；四要素留痕；v98 快照闭环 |
+
+完成记录（停点 1 裁定后第 1 轮 → 第 7 轮硬上限终止，2026-12-09）：② 落地 `tools/agent-probe/s2-acl/` 四脚本（`p116-acl-lib.ps1` / `apply-policy-acl.ps1` / `revert-policy-acl.ps1` / `Invoke-P116AclRehearsal.ps1`）+ test-only `internal/adapters/p116_acl_rehearsal_windows_test.go`；③ 非提升证据齐（fail-closed 三入口 + 分类 skip + 机械 smoke 5 项 True + `restoral: zero-difference`）；④ `SELFTEST PASS 820/820`，tree / ci 两作用域 `TOTAL_FAIL=0`（index 因 P116 遗留未暂存报 `G5(f)`，属工作区中态）；⑤ 三读（第 3 读为额度例外）、⑥ 三读、盲审 1 次（High 已修）、Neon 交叉 1 次（H 全并入）；⑦ r1–r4 修完后收窄第五读，第六读按硬上限终止：r4-1 最终分量保护 / r4-2 卷根比较 / r4-3 步级退出码判定均 CLOSED，残留 1 Medium（排练无 marker 拒写分支缺 `summary-json:` 兜底、marker 二次读取未保护）+ 1 Low（state 递归计数未用 `-Force`）。提升双腿未执行，脚本与方案书 §14 / §15 全量保留；收尾修复与验收承接移交 P117 `P116-FIX-SUMMARY-HYGIENE`。
+
+### P117 — `P116-FIX-SUMMARY-HYGIENE`（P116 收尾修复片：拒写分支结构化兜底 + marker 读取保护 + 计数 `-Force` + 承接提升双腿）
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `P116-FIX-SUMMARY-HYGIENE`（台账编号 = P117；来源 = P116 第七轮终止残留 + 用户 2026-12-09 点名） |
+| 状态 | ⛔ 终局（2026-12-09：第三次提升 guard 腿全过、revert 零差异遗留移交 P118；⛔ 终止与 🔁 收束记录均保留） |
+| 类型 / 规模 / 风险 | 修复 / 小修；S；中（机器状态改动仅提升双腿，成对纪律不变） |
+| 授权来源（四要素） | 用户 2026-12-09 点名「修复 P116 两条残留并补齐提升双腿复跑」；目标 = 清零 1 Medium + 1 Low；范围 = `tools/agent-probe/s2-acl/` 四脚本 + 台账 / 报告 / 证据；代价 = 提升双腿需用户本机执行一次（数分钟）；边界 = 不重开 P116 已 CLOSED 面、不改 ACL 矩阵 / 主体闸 / 供给语义、不 commit / push、不做 gitee、探针 0 |
+| 停点 1 | 修复方案 + 提升承接方式五项候选（a 两处修复方案 / b 提升承接方式 / c 台账衔接 / d ⑦ 档位确认 / e 模型与轮次），裁定后方转无人值守 |
+| 步骤与产出 | 0 锚点 + 简报 + 输入 / 自由度 → ① 修复方案书 → 停点 1 → ② 两处修复 + 计数 `-Force` → ③ 复测（fail-closed 复核 + 重放 + 兜底路径实测）→ ④ → ⑤ 1+1 → ⑥ ≤3 → ⑦ 1+1 → 用户执行提升双腿 → 证据并入 → ⑨ 三作用域 → ⑧a / ⑧b / ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | `docs/t027/REMAINING_SLICES{,_EN}.md`（P116 终止记录 + 本片段）；`docs/validation/validation-report-P117.md` + `_EN.md`；`docs/validation/evidence/P117-P116-FIX-SUMMARY-HYGIENE/`（MANIFEST + SHA256SUMS） |
+| 编码纪律 | `tools/agent-probe/s2-acl/*.ps1` = UTF-8 with BOM + LF；`.md` = with BOM + LF；JSON 证据 = without BOM + LF |
+| 执行要点 | 1) 拒写分支（apply / revert / 排练）一律先过写入前置校验并始终输出 `summary-json:` / `result-json:` 兜底；2) 排练 catch 内 marker 读取包进 try，读取失败仍走兜底；3) 成功态递归计数加 `-Force`；4) 提升 runner 复用 P116 形态（TokenElevation 门 + `cmd /c` 字节级落盘 + PASS 行锚定），输出落本片 tmp；5) 门禁全档不加轮 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（§13.1.8 四触发均不成立，全程一档）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)`；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规 1+1（本片不抽盲审，理由记入 ⑩ 回执）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ≥2 次；探针 0 |
+| 起跑条件 | 用户点名（2026-12-09）；四要素留痕；v98 快照闭环 |
+
+终局记录（2026-12-09）：第三次提升实测 guard 腿全过（3b 三槽 REFUSED，含新增 `artifact` / `anchor` 断言；3c 收窄探针；注入 1 REFUSED），唯一失败为步骤 5 首次 revert 零差异（`artifact` / `anchor` / `workspace` `sddl-changed`）；`ok=false`、`guardExit=1`、无 PASS 无 SKIP。P117 交付（2 行修法、diag 决定性证据、Path-2 审计证据、OB-37 收束授权）全部保留；revert 恢复逻辑遗留移交 P118 `P117-FIX-REVERT-RESTORAL`。
+
+### P118 — `P117-FIX-REVERT-RESTORAL`（P117 revert 零差异修复片：诊断 + 修复 + 承接第四次提升验收）
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `P117-FIX-REVERT-RESTORAL`（台账编号 = P118；来源 = 第三次提升 revert 零差异失败 + 用户 2026-12-09 点名） |
+| 状态 | ✅ 完成（2026-12-10；第四次提升双绿、⑨ 三作用域全绿；⑩ 报授权待用户裁定提交；⛔ 终止与 ⏸ 停轮记录均保留） |
+| 类型 / 规模 / 风险 | 修复 / 小修；S；中（机器状态改动仅第四次提升，成对纪律不变） |
+| 目标 | 定案并修复 revert 零差异失败（第三次提升实测 `artifact` / `anchor` / `workspace` `sddl-changed`），第四次提升全绿（PASS 无 SKIP + 残留 0），完成 ⑨ 后停于 ⑩ |
+| 授权来源（四要素） | 用户 2026-12-09 点名；目标 = revert 恢复逻辑修复 + 验收承接；范围 = `tools/agent-probe/s2-acl/revert-policy-acl.ps1`（必要时 `p116-acl-lib.ps1` 恢复 helper）+ 台账 / 报告 / 证据；代价 = 第四次提升需用户本机执行一次；边界 = 不重开 P116 / P117 已闭面、不改 ACL 矩阵 / 主体闸 / 供给语义、零契约、不 commit / push、探针 0 |
+| 停点 1 | 根因定案与修法（候选：继承刷新 / 回写语义 / 快照口径 / 恢复顺序）+ 提升承接 + 台账衔接 + ⑦ 档位 + 模型与轮次 |
+| 步骤与产出 | 0 → ① 方案书（根因 + diag 证据方案）→ 停点 1 → ② 修复 → ③ 复测 → ④ → ⑤ 1+1 → ⑥ ≤3 → ⑦ 1+1 → 用户第四次提升 → 证据并入 → ⑨ → ⑧a / ⑧b / ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 台账 P118 段 + P117 段终局记录（双语）；`docs/validation/p117-fix-revert-restoral{,_EN}.md`；`docs/validation/evidence/P118-P117-FIX-REVERT-RESTORAL/`（MANIFEST + SHA256SUMS） |
+| 编码纪律 | revert 脚本 `.ps1` = UTF-8 with BOM + LF；`.md` 同；JSON 产物 = without BOM + LF |
+| 执行要点 | 只修 revert 恢复逻辑；G4b 新字预检；第四次提升必须全绿 + 残留 0；零契约 / schema / 门表 / 准则 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（全程一档）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash；⑧ = `prfrail-documenter` + Flash；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规 1+1；盲审 = 不抽（理由入 ⑩）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ≥2；探针 0 |
+| 起跑条件 | 用户点名（2026-12-09）；四要素留痕；v98 快照闭环 |
+
+完成记录（2026-12-10）：① 定案 = 基线快照含 seal 前陈旧继承（ID）ACE + 旧判定用完整 SDDL；② 修法 = 判定改为「存在性 + DACL 存在性对等（`RawSecurityDescriptor.DiscretionaryAcl`）+ 显式 DACL（含 `P` / `D:`）」，完整 SDDL 差异降级 `rawDiffLines`，差异行带 `path` 与 `inherited-aces`；空白/非法 SDDL 一律 throw（fail-closed）。③ 五态全对、Parser 零错误、非提升 exit 1、`go build/vet/test` 全绿。⑤ 1+1 = ACCEPT×2；⑥ 四读（3 + 1 收窄）在原位整改后闭合 null/empty/空白三维；⑦ 1+1 = ACCEPT×2。第四次提升双绿：`ok=true`、`guardExit=0`、`passFound=true`、`skipFound=false`、Leg S/N 均 `explicitMismatches=0` 且 `restoral: zero-difference`、残留 0。⑨ 三作用域 `TOTAL_FAIL=0`、`SELFTEST 820/820`。偏离：D-2（1 词修法未经 ⑥ 复扫、由 ⑦ 覆盖）；OB-37 突破硬上限（不得作先例）。残余风险：同路径对象替换不可检出（守卫腿与 ancestor 检查兜底）。停于 ⑩，未提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

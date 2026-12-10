@@ -1,0 +1,4 @@
+=== RUN   TestP116AclRehearsalWindows
+--- PASS: TestP116AclRehearsalWindows (46.75s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	48.269s

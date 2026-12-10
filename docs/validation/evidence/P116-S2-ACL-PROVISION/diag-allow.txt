@@ -1,0 +1,3 @@
+mask=197055 modify=197055
+rights=1245631 inh=ContainerInherit, ObjectInherit prop=None type=Allow
+allowPresent=True

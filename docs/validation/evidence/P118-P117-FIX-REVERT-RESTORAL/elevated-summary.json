@@ -1,0 +1,35 @@
+{
+    "ok":  true,
+    "atUtc":  "2026-12-10T03:41:03.3048467Z",
+    "guardExit":  0,
+    "skipFound":  false,
+    "passFound":  true,
+    "guardFile":  "D:\\LZProjects\\prfrail\\tmp\\P118-P117-FIX-REVERT-RESTORAL\\elevated-guard-test.txt",
+    "subjectSid":  "S-1-5-21-1534623497-3210060989-2537542992-501",
+    "legS":  {
+                 "tag":  "S",
+                 "sealed":  true,
+                 "applyExit":  0,
+                 "revertExit":  0,
+                 "revertOk":  true,
+                 "diff":  "restoral: zero-difference",
+                 "explicitMismatches":  0,
+                 "treeRemoved":  true,
+                 "ok":  true
+             },
+    "legN":  {
+                 "tag":  "N",
+                 "sealed":  false,
+                 "applyExit":  0,
+                 "revertExit":  0,
+                 "revertOk":  true,
+                 "diff":  "restoral: zero-difference",
+                 "explicitMismatches":  0,
+                 "treeRemoved":  true,
+                 "ok":  true
+             },
+    "residue":  [
+
+                ],
+    "elevated":  true
+}

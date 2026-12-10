@@ -1,0 +1,2 @@
+revert-diff: restoral: zero-difference
+revert-result: C:\pfrail-p118-10760-N\state\revert-result.json

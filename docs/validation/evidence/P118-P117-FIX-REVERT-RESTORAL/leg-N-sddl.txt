@@ -1,0 +1,207 @@
+===== PHASE A apply (N, sealed=False) =====
+--- C:\pfrail-p118-10760-N\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCDTCRSDWDWO;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(D;;DCLCDTCRSDWDWO;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;OICI;DCLCDTCRSDWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(D;OICI;DCLCDTCRSDWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=ObjectInherit prop=InheritOnly inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCRPCRSDWDWO;;;LG)(D;ID;DCLCDTCRSDWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:(D;;DCLCRPCRSDWDWO;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCRPCRSDWDWO;;;LG)(D;ID;DCLCDTCRSDWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:(D;;DCLCRPCRSDWDWO;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\workspace
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICI;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(A;OICI;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-replay
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+===== PHASE B inject (N) =====
+--- C:\pfrail-p118-10760-N\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCDTCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(D;;DCLCDTCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0146 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;OICI;DTWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)(A;OICIID;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(D;OICI;DTWDWO;;;LG)(D;OIIO;DCLCRPCRSDWDWO;;;LG)(A;OICI;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=ObjectInherit prop=InheritOnly inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)(D;ID;DTWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;0x1301bf;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0000 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)(D;ID;DTWDWO;;;LG)(D;ID;DCLCRPCRSDWDWO;;;LG)(A;ID;0x1301bf;;;LG)(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:(D;;WDWO;;;LG)(A;;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0000 inh=None prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=False
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000C0040 inh=None prop=None inherited=True
+  ace type=Deny sid=LZHPSX360\Guest mask=0x000D0116 inh=None prop=None inherited=True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\workspace
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICI;0x1301bf;;;LG)(A;OICIID;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:(A;OICI;0x1301bf;;;LG)
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=False
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-replay
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;0x1301bf;;;LG)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=LZHPSX360\Guest mask=0x001301BF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+===== PHASE C revert (N) =====
+--- C:\pfrail-p118-10760-N\run-root
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.policy.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-policy\t.s.1.anchor.json
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=None prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+--- C:\pfrail-p118-10760-N\run-root\workspace
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+--- C:\pfrail-p118-10760-N\run-root\agent-runner-replay
+  sddl: O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)
+  explicit: D:
+  protected: False
+  dacl-present: True
+  ace type=Allow sid=BUILTIN\Administrators mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\SYSTEM mask=0x001F01FF inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=BUILTIN\Users mask=0x001200A9 inh=ContainerInherit, ObjectInherit prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0x001301BF inh=None prop=None inherited=True
+  ace type=Allow sid=NT AUTHORITY\Authenticated Users mask=0xE0010000 inh=ContainerInherit, ObjectInherit prop=InheritOnly inherited=True
+PHASE D verdict (N): applyExit=0 revertExit=0 revertOk=True diff=restoral: zero-difference explicitMismatches=0
