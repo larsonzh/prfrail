@@ -3121,7 +3121,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 字段 | 内容 |
 |---|---|
 | 标识 | `S2-IDENTITY-EVIDENCE`（台账编号 = P120；来源 = P114 路线图子片 3 + v100 快照 §四队列点名；S-G1/S-G8 解锁路径第三步，子片 1 P115 / 子片 2 P116–P118 已收束） |
-| 状态 | 🔄 进行中（2026-12-10 起跑；停点 1 已裁定 a–e；②–⑨ 完成；停于 ⑩ 报授权，未提交） |
+| 状态 | ✅ 完成（2026-12-11；主提交 `7b9038c` 已推 origin，CI run `48627799775` attempt 2 双腿 success；停点 1 已裁定 a–e；②–⑨ 完成；⑩ 已获同轮授权） |
 | 类型 / 规模 / 风险 | 契约修订 + 条件实现；M；中高（触契约 / 协议语义 = 子片 1/3 同类，P114 裁定 d 明言） |
 | 目标 | 对 `docs/CONTRACTS{,_EN}.md`「受管身份写保护观测摘要域」段（四槽域 `policy-write-guard:2`，CN :233 / EN :227）与「C6 判定路径」段（CN :241 / EN :235）做域 / 向量扩法，把 P115 的 IdentityKind / 令牌观测证据与 P116–P118 的 ACL 写保护证据域纳入机器契约；协议先行（CONTRACTS 双语 → schema / 合同 fixtures → 实现）；本片不解锁 S-G1 / S-G8（ADR-044 附条件 (c) 延续） |
 | 授权来源（四要素） | 用户 2026-12-10 点名（本起跑消息）；目标 = 受管身份事实进冻结锚（契约先行 + 条件实现）；范围 = `docs/CONTRACTS{,_EN}.md` + schemas / 合同 fixtures（若波及）+ Go 实现（若停点 1 确认）+ 本台账 + 报告 / 证据；代价 = ⑦ GPT-6.2 Sol Max 深度档 1+3 + Gemini 4 Neon Extra High 交叉 1 + ⑥ MAI ≤3 + ①⑤ V4 Pro + GLM ×4 + ③ 实派；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、探针 0 |
@@ -3133,7 +3133,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | 额度口径披露 | 主控 = `DeepSeek V4 Pro (deepseek)` Max（全程一档，2026-12-03 档位策略中高风险片 + 本起跑消息同轮授权）；①⑤ = `deep-reasoner` + V4 Pro 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash（实派 ≥1，G7-g 判据自本片适用）；⑧ = `prfrail-documenter` + Flash（实派，避免 P119 零派单注记重演）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1（§5.2 组合触发，本起跑消息同轮授权）；盲审 = 抽 1（触「身份」语义，⑦ 前、不附清单，常规档 GPT-5.3-Codex）；GLM = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×4；探针 0 |
 | 起跑条件 | 用户点名（2026-12-10，本起跑消息）；四要素留痕；v100 快照闭环 |
 
-完成记录（2026-12-10）：停点 1 裁定 a–e 全采（选项 A identity 变体新域 + ACL 证据并入叙述 + 最小实现面 + 不立新 schema + 非试点）。② 契约四处加法式修订（新域段 / ACL 叙述段 / Shape 加法句 / C6 加法句，双语镜像）+ Go 域常量 + 3 个钉住测试（计数口径：按测试函数计 3，⑦ r2 确认）+ 语义层规则（错误串闭集五条）+ fixtures 11 条（4 正例 7 负例，fixtureCount 146→157）。③ 实派（TEST: PASS WITH FINDINGS，5 条 Info/Low）；⑤ r1 PRE-REVIEW: PASS（额度用 1/2）；⑥ 三读 r3 INDEPENDENT SCAN: PASS（3/3）；盲审 1（BLIND: FINDINGS，High 经 ⑦ 判不成立、Medium/Low 已整改）；⑦ Sol Max 四读 r4 RE-REVIEW: PASS（1+3 用满）+ Neon 交叉 1（CROSS-REVIEW: FINDINGS，3 Low 已整改）；GLM ×4；死代码 `identityTestSealDirectory`（P115 件）列入子片 4 `S2-SG8-REVALIDATION` 必改清单（用户 2026-12-11 裁定，本片不处理）；R = 0、D = 0；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；⑩ 停点报授权未提交。
+完成记录（2026-12-10）：停点 1 裁定 a–e 全采（选项 A identity 变体新域 + ACL 证据并入叙述 + 最小实现面 + 不立新 schema + 非试点）。② 契约四处加法式修订（新域段 / ACL 叙述段 / Shape 加法句 / C6 加法句，双语镜像）+ Go 域常量 + 3 个钉住测试（计数口径：按测试函数计 3，⑦ r2 确认）+ 语义层规则（错误串闭集五条）+ fixtures 11 条（4 正例 7 负例，fixtureCount 146→157）。③ 实派（TEST: PASS WITH FINDINGS，5 条 Info/Low）；⑤ r1 PRE-REVIEW: PASS（额度用 1/2）；⑥ 三读 r3 INDEPENDENT SCAN: PASS（3/3）；盲审 1（BLIND: FINDINGS，High 经 ⑦ 判不成立、Medium/Low 已整改）；⑦ Sol Max 四读 r4 RE-REVIEW: PASS（1+3 用满）+ Neon 交叉 1（CROSS-REVIEW: FINDINGS，3 Low 已整改）；GLM ×4；死代码 `identityTestSealDirectory`（P115 件）列入子片 4 `S2-SG8-REVALIDATION` 必改清单（用户 2026-12-11 裁定，本片不处理）；R = 0、D = 0；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；⑩ 停点报授权已获用户同轮授权（2026-12-11）。主提交 `7b9038c`（feat，39 件）已推 origin（04a0661..7b9038c，SSH）；CI run `48627799775` attempt 1 ubuntu 腿 Test 红（`TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` TempDir 清理 flake，DR-22 登记）→ attempt 2 双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=39`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0）。
 
 ## 已知缺陷（后续切片前处理）
 
@@ -3159,6 +3159,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | **DR-19** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree`（docs-only 提交触发，非本片引入） | `agent_runner_run_test.go:280: unparseable pid "": EOF`（0.88s 快速失败）；同提交 ubuntu 腿 Test 与 Gates 均绿 ⇒ 疑为时序抖动（同 DR-7 / DR-13 口径） | run `46180843607`（head `8c7663a`）attempt 1 windows 腿 `Test` 红、attempt 2（`gh run rerun --failed`）双腿绿且该测试未再现、终态 `success` | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 v83 快照闭环；**观察中**：若再现同一断言串即重开 / 升格为独立修复片 |
 | **DR-20** | 测试：`tools/agent-probe/Test-CandidateProbe.ps1` 的 reparse 断言（本片 P103 本地首跑） | `the refusal names the reparse rule` 断言**失败一次**（junction 创建/属性探测的环境性 flake）；同一进程内立即复跑 `checks=52 failures=0` 全绿 | 无 CI run（本机单次观测，两次运行间隔数秒） | 按 DR 边界① 登记（新测试名 ⇒ 单独登记）；不阻断 P103；**观察中**：再现同一断言串即重开 / 升格修复片 |
 | **DR-21** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted`（**本片 P111 新增**） | 首跑红：CI run `47349349524`（head `cb78927`）ubuntu 腿 `Test` 步——`agent_runner_pinned_cli_test.go:812: errors.As must return the original path error, got ".../adapters.test"`。根因 = Linux `fork/exec` 的 `*os.PathError.Path` 指向可执行文件而非缺失工作目录，测试断言假定了后者；Windows 腿该分支未触发（底层错误不是 `*os.PathError`）⇒ 平台差异，非 flake | run `47349349524`：windows 腿 success（`SELFTEST: PASS 820/820`、`TOTAL_FAIL=0`）、ubuntu 腿 red；本机（Windows）底层错误为 `syscall.Errno`（非 `*os.PathError`）、不进入该分支故为绿 | 按 DR 处置口径边界①登记（新测试名 ⇒ 单独登记）；**本片修复**：断言改为「固定分类句精确相等 + `Unwrap` 非空 + `errors.As(*syscall.Errno)` 非零」，不再假定 `Path` 取值；`errors.Is`/`errors.As` 链的保留由哨兵用例 `TestRedactedLaunchFailureKeepsTheOriginalChain` 证伪，生产代码零改动；交叉复核第 2 读后整改经用户 2026-12-04 裁定豁免第 3 读确认（不得作先例）；修复提交与修复后 run 见报告 §9 与 ⑩ 回执 |
+| **DR-22** | 测试：`internal/adapters` 的 `TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir`（非本片引入；P120 未触碰该测试与运行链） | 首跑红：CI run `48627799775`（head `7b9038c`）attempt 1 ubuntu 腿 `Test` 步——`TempDir RemoveAll cleanup: unlinkat …/agent-runner-replay/runs/request-one: directory not empty`（测试本体 0.02s 通过、失败在收尾清理 ⇒ 疑为 Linux 清理时序抖动）；windows 腿 success；`gh run rerun --failed` attempt 2 双腿绿且该测试未再现、终态 `success` | run `48627799775`（head `7b9038c`）：attempt 1 ubuntu 腿 `Test` 红、attempt 2 双腿绿 | 按 DR 处置口径边界①登记（新测试名 ⇒ 单独登记）；不阻断 P120 闭环；**观察中**：若再现同一断言串即重开 / 升格为独立修复片 |
 
 > 本表只登记**已观测到证据**的缺陷；DR-1 见 `DEV_PLAN.md` 的 B1 段与 `docs/validation/t027-b1-candidate-live-discovery.md`（产品缺陷，属生产行为变更，需独立切片）。
 
@@ -3179,6 +3180,7 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 | DR-19 | `TestAgentRunnerPinnedCLIRunTimeoutStopsTheWholeTree` | `46180843607`（`8c7663a`）attempt 1 | attempt 2 双腿绿 | v83 快照 |
 | DR-20 | `Test-CandidateProbe.ps1` reparse 断言（junction 环境性 flake） | 无（本机单次观测） | 立即复跑全绿（`checks=52 failures=0`） | P103 GATES-AGENTPROBE-HYGIENE |
 | DR-21 | `TestAgentRunnerPinnedCLILauncherSpawnFailureIsRedacted` | `47349349524`（`cb78927`） | 修复后 `47370542581`（`131ebf1`）双腿绿 | P111 S2-ARGV-EVIDENCE |
+| DR-22 | `TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` | `48627799775`（`7b9038c`）attempt 1 | attempt 2 双腿绿 | P120 S2-IDENTITY-EVIDENCE |
 
 > **修复后延续口径（2026-09-22）**：本表**只登记“首跑红”事件**；DR-FIX 切片后三次连续 push **首跑双腿绿**（逐条包级证据见 `docs/validation/dr-fix-enforcement-proxy.md` §5.2）⇒ **未新增行**。**边界③即时生效**：此后同包任何 flake **不再计入本表**，而是“**修复失败**”的证据，**必须单独登记**。
 

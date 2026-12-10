@@ -195,7 +195,9 @@ tmp/P120-S2-IDENTITY-EVIDENCE/	local-only
 
 ## 12 Commit and CI
 
-- Stopped at ⑩: this slice commits and pushes nothing (39 files precisely staged, no untracked residue).
-- The main commit hash and the CI run (the windows / ubuntu legs SELFTEST / TOTAL_FAIL / changed / per-package ok): backfilled with the user-authorized main commit; the backfill commit and its observation run follow the §11.2 convention.
+- The main commit `7b9038c` (feat, 39 files) is pushed to origin (04a0661..7b9038c, SSH, never gitee).
+- CI run `48627799775`: attempt 1 red on the ubuntu `Test` leg (`TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` TempDir cleanup flake, registered as DR-22) with the windows leg green; `gh run rerun --failed` made attempt 2 green on both legs.
+- attempt 2 hard evidence on both legs: `SELFTEST: PASS 849/849` on both, `GATE REPORT scope=ci changed=39`, `TOTAL_FAIL=0`; package ok: ubuntu Test 15 + Race 6, windows Test 15, FAIL 0 (the windows readings come from attempt 1, whose Test/Gates passed first-run and were not re-run).
+- The backfill commit (these 4 docs-only files) is observed per §11.2 without a further commit; the backfill change set (4 files) gates: tree/index `changed=4`, `TOTAL_FAIL=0`, G4b `newCjk=185 unknown=[]`, and the G3(a) two pairs symmetric at +4/-2.
 
 SLICE: READY_FOR_REVIEW

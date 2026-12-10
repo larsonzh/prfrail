@@ -195,7 +195,9 @@ tmp/P120-S2-IDENTITY-EVIDENCE/	local-only
 
 ## 12 提交与 CI
 
-- 停于 ⑩：本片未提交、未推送（39 件已精确暂存，无未跟踪残留）。
-- 主提交 hash 与 CI run（windows / ubuntu 双腿 SELFTEST / TOTAL_FAIL / changed / 包级 ok）：由用户授权后的主提交回填；回填提交与观察 run 按 §11.2 惯例。
+- 主提交 `7b9038c`（feat，39 件）已推 origin（04a0661..7b9038c，SSH，未推 gitee）。
+- CI run `48627799775`：attempt 1 ubuntu 腿 `Test` 红（`TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` 的 TempDir 清理 flake，登记 DR-22）、windows 腿 success；`gh run rerun --failed` attempt 2 双腿 success。
+- attempt 2 双腿硬证据：两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=39`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0（windows 腿读数取自 attempt 1：其 Test/Gates 首跑即绿、复跑未重跑该腿）。
+- 回填提交（本 4 件 docs-only）自身 run 仅观察（§11.2），不再新增提交；回填变更集（4 件）门禁：tree/index `changed=4`、`TOTAL_FAIL=0`、G4b `newCjk=185 unknown=[]`、G3(a) 两对 +4/-2 对称。
 
 SLICE: READY_FOR_REVIEW
