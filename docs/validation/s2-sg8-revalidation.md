@@ -182,7 +182,9 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI
 
-- ⑩ 授权后回填：主提交 hash + CI run + 两腿读数 + 包级证据（本片止于 ⑩，未提交、未推送）。
+- 主提交 `ea0a7f0`（chore，62 件，+2414/-21）已推 origin（9ee38b7..ea0a7f0，SSH，未推 gitee）；范围 = 死代码删除 1 件 + 报告对 + 证据包 + 台账对 + DEV_PLAN 对。
+- CI run `48698015374`（head `ea0a7f0`，attempt 1）双腿 success：两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=62`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0（windows 腿 Race / Contract fixtures 按 runner.os 常态跳过）；首跑双绿、未触发 §6.4。
+- 回填提交 = 本提交（4 件 docs-only：报告对 §12 + 台账对完成记录）；其自身 CI run 按 §11.2 仅观察、不新增提交。
 
 ## 13 变更清单（artifacts）
 

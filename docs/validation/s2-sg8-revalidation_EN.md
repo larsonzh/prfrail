@@ -182,7 +182,9 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI
 
-- Filled after the ⑩ authorization: main commit hash + CI run + both-leg readings + package-level evidence (this slice halts at ⑩, uncommitted and unpushed).
+- Main commit `ea0a7f0` (chore, 62 files, +2414/-21) pushed to origin (9ee38b7..ea0a7f0, SSH, no gitee); scope = the dead-code removal (1 file) + the report pair + the evidence pack + the ledger pair + the DEV_PLAN pair.
+- CI run `48698015374` (head `ea0a7f0`, attempt 1) success on both legs: both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=62`, `TOTAL_FAIL=0`; package-level ok: ubuntu Test 15 + Race 6, windows Test 15, FAIL 0 (the windows Race / Contract fixtures are skipped per runner.os as usual); first run green on both legs, §6.4 not triggered.
+- The backfill commit is this commit (4 docs-only files: the report pair §12 + the ledger-pair completion records); its own CI run is observed only per §11.2, with no further commit.
 
 ## 13 Change list (artifacts)
 
