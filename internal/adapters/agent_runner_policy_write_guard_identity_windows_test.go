@@ -224,25 +224,6 @@ func identityTestBoundDomain(t *testing.T, directory string) (*evidence.BoundDir
 	return policy, policyID, parent, parentID
 }
 
-// identityTestSealDirectory removes inheritance and leaves only Administrators and
-// SYSTEM full control plus a read-only grant for the OPERATOR SID. The operator has
-// to keep read access because the observation opens every component of the name
-// chain, but it must not hold ONE mutation right on the object.
-func identityTestSealDirectory(t *testing.T, path, callerSID string) {
-	t.Helper()
-	identityTestRunICACLS(t, path,
-		"/inheritance:r",
-		"/grant:r",
-		"*"+identityTestBuiltinAdministratorsSS+":(OI)(CI)F",
-		"*"+identityTestBuiltinSystemSID+":(OI)(CI)F",
-		"*"+callerSID+":(OI)(CI)RX",
-	)
-	// The inheritance state is restored before t.TempDir's own cleanup runs (LIFO),
-	// so the temporary directory stays removable. T-4: a failed reset is reported,
-	// never swallowed - a swallowed failure leaves an unremovable tree behind.
-	t.Cleanup(func() { identityTestCleanupResetACL(t, path) })
-}
-
 // identityTestSealDirectoryForDedicatedSubject seals one level of a probe tree so a
 // DEDICATED account can read but not write it: Administrators and SYSTEM keep full
 // control, Everyone keeps read, and the OPERATOR keeps full control by name (it

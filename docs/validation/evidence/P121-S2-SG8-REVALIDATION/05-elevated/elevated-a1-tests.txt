@@ -1,0 +1,8 @@
+=== RUN   TestDeriveManagedIdentityTokenDedicatedSuccessWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedSuccessWindows (0.30s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/guard	0.970s
+=== RUN   TestManagedPolicyProofRefusedForDedicatedSubjectWindows
+--- PASS: TestManagedPolicyProofRefusedForDedicatedSubjectWindows (0.40s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	2.757s

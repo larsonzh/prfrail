@@ -1,0 +1,14 @@
+ICACLS_DIR=C:\Program Files\prfrail-copilot
+  C:\Program Files\prfrail-copilot BUILTIN\Users:(OI)(CI)(RX)
+                                   BUILTIN\Administrators:(OI)(CI)(F)
+                                   NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+  
+  Successfully processed 1 files; Failed processing 0 files
+ICACLS_EXE=C:\Program Files\prfrail-copilot\copilot.exe
+  C:\Program Files\prfrail-copilot\copilot.exe BUILTIN\Users:(I)(RX)
+                                               BUILTIN\Administrators:(I)(F)
+                                               NT AUTHORITY\SYSTEM:(I)(F)
+  
+  Successfully processed 1 files; Failed processing 0 files
+OWNER_DIR=BUILTIN\Administrators
+OWNER_EXE=BUILTIN\Administrators

@@ -1,0 +1,30 @@
+# ce3-01 digest comparison (P121 S2-SG8-REVALIDATION, role 3)
+
+P112_FROZEN_DIGEST=sha256:3bc7b850699ea4ac4d933070e38e37e0b103aa6231b0b0b27103ec42d67fe5eb
+  source: docs/validation/evidence/P112-S2-SG8-VALIDATION/02-win/c3/00-guard-precheck.txt (name and handle forms both carry this value)
+P121_MEASURED_DIGEST=sha256:fa9d96f1906948e296b44c6ebb8c8e437af860450ac9603f3cf5c8508fe41f72
+  source: tmp/P121-S2-SG8-REVALIDATION/03-ce/ce3/ce3-00-guard-precheck.txt (name and handle forms both carry this value)
+NAME_HANDLE_EQUAL=True
+VERDICT=DRIFT (not byte-identical to the P112 frozen value) - recorded as a FINDING, not rewritten.
+
+ROOT_CAUSE (read from the implementation, then checked empirically):
+- The digest is evidence.Digest over the joined per-slot observation lines
+  (internal/adapters/agent_runner_policy_write_guard_windows.go:654).
+- Each observation line begins with strings.ToLower(slot.path)
+  (same file, :872). The policy-directory path and the parent path are therefore
+  digest inputs by construction.
+- The P112 probe ran on ...\tmp\P112-S2-SG8-VALIDATION\guardprobe-run\agent-runner-policy;
+  this slice runs on ...\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe-run\agent-runner-policy.
+  A different path necessarily changes the digest.
+- Empirical checks (zero cost, same binary):
+  * rerun on the SAME path: sha256:fa9d96f1906948e296b44c6ebb8c8e437af860450ac9603f3cf5c8508fe41f72
+    (identical; raw: ce3-00b-guard-precheck-rerun.raw) => deterministic within the slice.
+  * run on an ALTERNATE sibling path (guardprobe-run-alt):
+    sha256:69dd86646417a43cf91cabe5c6a7e48effe8550f0d2fe607562d1faee8eb76b0
+    (raw: ce3-00c-guard-precheck-altpath.raw) => path alone moves the digest.
+- Consequently the drift does NOT by itself indicate a frozen-anchor fact problem;
+  it is the structural consequence of the path-bound digest. The behavioural
+  comparison still matches P112 exactly: both forms REFUSED, both report
+  "5 mutation right(s)" on the policy directory and on its parent directory.
+- Per the slice instruction, drift is recorded verbatim and flagged for the
+  downstream review roles; the test role does not re-interpret it as a pass.

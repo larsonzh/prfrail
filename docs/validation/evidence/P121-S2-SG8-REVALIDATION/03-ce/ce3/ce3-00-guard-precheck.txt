@@ -1,0 +1,24 @@
+COMMAND: New-Item -ItemType Directory -Path "tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe-run\agent-runner-policy" -Force
+COMMAND: go build -o tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe.exe .\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe
+COMMAND: D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe.exe D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe-run\agent-runner-policy
+CAPTURE (pwsh): cmd /c D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe.exe D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe-run\agent-runner-policy > D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\ce3-00-guard-precheck.raw 2>&1
+SOURCE: tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe\main.go (verbatim replay of P112 c3/01-guard-probe-source.go.txt; identical calls, only the probe location comment changed)
+
+NOTE
+  The probe mirrors the exact directory layout the AgentRunner assembly creates:
+  <run-root>\agent-runner-policy (internal/console/agent_runner_policy.go:47-49).
+  The directory was created by the same operator user that runs the assembly.
+  Exit code is the probe's own status; the verdict is the printed FORM line.
+  No provider request, no probe permit, no run state was created.
+
+--- STDOUT (raw) ---
+DIR=D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-ce\ce3\guardprobe-run\agent-runner-policy
+  NAME_FORM=REFUSED digest=sha256:fa9d96f1906948e296b44c6ebb8c8e437af860450ac9603f3cf5c8508fe41f72
+  NAME_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\03-ce\\ce3\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\03-ce\\ce3\\guardprobe-run"
+  HANDLE_FORM=REFUSED digest=sha256:fa9d96f1906948e296b44c6ebb8c8e437af860450ac9603f3cf5c8508fe41f72
+  HANDLE_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\03-ce\\ce3\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\03-ce\\ce3\\guardprobe-run"
+
+--- STDERR (raw) ---
+(empty)

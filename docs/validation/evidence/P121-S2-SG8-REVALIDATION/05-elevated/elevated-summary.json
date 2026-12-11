@@ -1,0 +1,34 @@
+{
+    "ok":  true,
+    "atUtc":  "2026-12-11T00:59:05.9301032Z",
+    "guardExit":  0,
+    "a1Exit":  0,
+    "passFound":  true,
+    "skipFound":  false,
+    "guardPassFound":  true,
+    "a1DerivePassFound":  true,
+    "a1RefusalPassFound":  true,
+    "legs":  [
+                 {
+                     "id":  "guard",
+                     "command":  "go test -count=1 -run TestP116AclRehearsal -v ./internal/adapters",
+                     "file":  "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\05-elevated\\elevated-guard-test.txt",
+                     "exit":  0,
+                     "passFound":  true,
+                     "skipFound":  false
+                 },
+                 {
+                     "id":  "a1",
+                     "command":  "go test -count=1 -run \"TestDeriveManagedIdentityTokenDedicatedSuccessWindows|TestManagedPolicyProofRefusedForDedicatedSubjectWindows\" -v ./internal/guard ./internal/adapters",
+                     "file":  "D:\\LZProjects\\prfrail\\tmp\\P121-S2-SG8-REVALIDATION\\05-elevated\\elevated-a1-tests.txt",
+                     "exit":  0,
+                     "derivePassFound":  true,
+                     "refusalPassFound":  true,
+                     "skipFound":  false
+                 }
+             ],
+    "residue":  [
+
+                ],
+    "elevated":  true
+}

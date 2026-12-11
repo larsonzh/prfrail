@@ -1,0 +1,53 @@
+# ce2 non-elevated identity regression (P121 S2-SG8-REVALIDATION, role 3)
+
+Leg A: guard package
+COMMAND: go test -count=1 -run "TestStartManagedDedicatedNeverFallsBackWindows|TestManagedIdentitySpawnPlanKindBasedWindows|TestDeriveManagedIdentityToken" -v ./internal/guard/
+CAPTURE: cmd /c go test -count=1 -run "<same pattern>" -v ./internal/guard/ > tmp\P121-S2-SG8-REVALIDATION\03-ce\ce2\ce2-guard-leg.raw 2>&1
+EXIT=0
+
+PASS (14):
+- TestDeriveManagedIdentityTokenRestrictedCustomSIDsWindows
+- TestDeriveManagedIdentityTokenRestrictedInvalidSIDWindows
+- TestDeriveManagedIdentityTokenCurrentRejectsOptionsWindows
+- TestDeriveManagedIdentityTokenDedicatedRejectsQualifiedAccountWindows
+- TestManagedIdentitySpawnPlanKindBasedWindows
+- TestDeriveManagedIdentityTokenRestrictedWindows
+- TestDeriveManagedIdentityTokenRefusesUnsupportedKindsWindows
+- TestDeriveManagedIdentityTokenDedicatedWithoutCredentialWindows
+- TestStartManagedDedicatedNeverFallsBackWindows
+- TestDeriveManagedIdentityTokenRestrictedShapeWindows
+- TestDeriveManagedIdentityTokenDedicatedLogonFailureWindows
+- TestDeriveManagedIdentityTokenWipesCredentialBlobWindows
+- TestDeriveManagedIdentityTokenDedicatedAccountPinMismatchWindows
+- TestDeriveManagedIdentityTokenDedicatedUnusableSecretWindows
+
+SKIP (1):
+- TestDeriveManagedIdentityTokenDedicatedSuccessWindows
+  reason (verbatim): process_identity_windows_test.go:1029: the operator token is not an elevated local administrator (or the LSA is unavailable), so the dedicated success face cannot be produced on this host
+  classification: elevation-only skip -> moved to the elevated package (05-elevated), expectation: dedicated derivation succeeds and the token is never the operator token.
+
+Leg B: adapters package (policy write guard identity / seam)
+COMMAND: go test -list 'TestAgentRunnerPolicyWriteGuardIdentity.*' ./internal/adapters/
+RESULT: no tests matched (the command printed only "ok github.com/larsonzh/prfrail/internal/guard" from the previous leg; this package listed zero names).
+FINDING: the literal test name "TestAgentRunnerPolicyWriteGuardIdentity" does not exist at this revision. Per the slice instruction ("实查为准"), the actual seam/kind/token identity tests were discovered and run below.
+
+COMMAND: go test -count=1 -run "TestManagedPolicyProofIdentityAndTokenMustAgreeWindows|TestManagedPolicyProofRefusesUnboundSubjectTokensWindows|TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows|TestManagedPolicyIdentityWriteProofDomainIsAdditive|TestManagedPolicyProofRefusedForRestrictedSubjectWindows|TestManagedPolicyProofRefusedForDedicatedSubjectWindows" -v ./internal/adapters/
+CAPTURE: cmd /c go test -count=1 -run "<same pattern>" -v ./internal/adapters/ > tmp\P121-S2-SG8-REVALIDATION\03-ce\ce2\ce2-adapters-leg.raw 2>&1
+EXIT=0
+
+PASS (5):
+- TestManagedPolicyIdentityWriteProofDomainIsAdditive
+- TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows
+- TestManagedPolicyProofIdentityAndTokenMustAgreeWindows
+- TestManagedPolicyProofRefusesUnboundSubjectTokensWindows
+- TestManagedPolicyProofRefusedForRestrictedSubjectWindows
+
+SKIP (1):
+- TestManagedPolicyProofRefusedForDedicatedSubjectWindows
+  reason (verbatim): agent_runner_policy_write_guard_identity_windows_test.go:515: a local probe account cannot be created on this host: the operator token is not an elevated local administrator
+  classification: elevation-only skip -> moved to the elevated package (05-elevated), expectation: derivation failure => refusal (ErrManagedAgentPolicyWriteProof) and no fallback.
+
+SUMMARY:
+- Non-elevated PASS = 19, SKIP = 2 (both elevation-only, both recorded above; neither is reported as a pass).
+- No fallback evidence appeared in the non-elevated legs; the never-falls-back and kind/token mismatch tests passed.
+- The elevated package carries exactly the two skipped tests plus the required TestP116AclRehearsalWindows guard leg.

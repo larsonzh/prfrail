@@ -3135,6 +3135,25 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-10）：停点 1 裁定 a–e 全采（选项 A identity 变体新域 + ACL 证据并入叙述 + 最小实现面 + 不立新 schema + 非试点）。② 契约四处加法式修订（新域段 / ACL 叙述段 / Shape 加法句 / C6 加法句，双语镜像）+ Go 域常量 + 3 个钉住测试（计数口径：按测试函数计 3，⑦ r2 确认）+ 语义层规则（错误串闭集五条）+ fixtures 11 条（4 正例 7 负例，fixtureCount 146→157）。③ 实派（TEST: PASS WITH FINDINGS，5 条 Info/Low）；⑤ r1 PRE-REVIEW: PASS（额度用 1/2）；⑥ 三读 r3 INDEPENDENT SCAN: PASS（3/3）；盲审 1（BLIND: FINDINGS，High 经 ⑦ 判不成立、Medium/Low 已整改）；⑦ Sol Max 四读 r4 RE-REVIEW: PASS（1+3 用满）+ Neon 交叉 1（CROSS-REVIEW: FINDINGS，3 Low 已整改）；GLM ×4；死代码 `identityTestSealDirectory`（P115 件）列入子片 4 `S2-SG8-REVALIDATION` 必改清单（用户 2026-12-11 裁定，本片不处理）；R = 0、D = 0；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；⑩ 停点报授权已获用户同轮授权（2026-12-11）。主提交 `7b9038c`（feat，39 件）已推 origin（04a0661..7b9038c，SSH）；CI run `48627799775` attempt 1 ubuntu 腿 Test 红（`TestAgentRunnerPinnedCLIChildEnvKeepsTheEvidenceDir` TempDir 清理 flake，DR-22 登记）→ attempt 2 双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=39`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0）。
 
+### P121 — `S2-SG8-REVALIDATION`（S2 实现子片 4 · S-G8 复验 · 验证 + 条件实现）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-SG8-REVALIDATION`（台账编号 = P121；来源 = P114 路线图子片 4 + v101 快照 §四队列点名；S-G1/S-G8 解锁路径第四步，子片 1 P115 / 子片 2 P116–P118 / 子片 3 P120 已收束） |
+| 状态 | ✅ 完成（2026-12-11；停点 1 五项候选全采 + 四项问题裁定；②–⑧b 完成；⑨ 三作用域全绿；停于 ⑩ 报授权未提交；R = 0、D = 0） |
+| 类型 / 规模 / 风险 | 验证复验 + 条件实现（死代码删除必改）；M；中高（触 S-G8 门禁判据验证语义 + 真实候选类） |
+| 目标 | 按 P114 停点 1 裁定 b 的判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` 与四反例，复验 P108 §4.3 七项验收口径 + §4 四反例，交付证据包与重评建议交子片 5；删除死代码 `identityTestSealDirectory`（P115 件 :231，全包零调用）；本片不宣称 S-G8 解锁 |
+| 授权来源（四要素） | 用户 2026-12-11 点名（本起跑消息）；目标 = S-G8 复验 + 死代码删除；范围 = 本台账 + 报告对 `docs/validation/s2-sg8-revalidation{,_EN}.md` + 证据包 + `internal/adapters` 死代码删除 1 件 + `docs/DEV_PLAN{,_EN}.md` P1.9（若波及）；代价 = ⑦ Codex 常规档 1+2 + ①⑤ V4 Pro + ⑥ MAI ≤3 + GLM ×3 + ③ 实派 + 探针 20；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、不开 VM、不开网络代理 |
+| 停点 1 | ① 复验执行计划书完成后报用户五项候选（a 七项口径逐项执行计划、b 四反例计划与口径确认、c 探针预算分配、d 环境与波及面、e 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 复验执行计划书 → 停点 1（计划裁定）→ ② 执行（实跑 + 死代码删除）→ ③ → ④ → ⑤ 1+1 → ⑥ 必做 ≤3 → ⑦ 1+2 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P121 段；死代码删除（internal/adapters 1 件）；报告对 `docs/validation/s2-sg8-revalidation{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9（若波及）；`tools/gates/cjk-newwords.txt`（按需） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 七项口径每项落「环境 + 命令形态 + 实测读数 + 判定」四列证据行，未执行项写明结构性归因（fail-closed 引用），不得以「未执行」冒充「通过」；四反例全量执行，每反例 REFUSED / 摘要证据固化（hunk + SHA256，§11.3 审计证据形态）；死代码删除后 go test ./... 全绿 + 改动范围声明附固化 hunk + SHA256；零门表、零准则（v1.96 不动）、零 S-G 断言改写、零 CONTRACTS 改动；不宣称 S-G8 解锁；探针逐次记账（消耗数 / 剩额），用尽仍有项未跑 ⇒ 停下报用户追加 |
+| 额度口径披露 | 主控 = `DeepSeek V4 Pro (deepseek)` Max（全程一档，2026-12-03 档位策略中高风险片 + 本起跑消息同轮授权）；①⑤ = `deep-reasoner` + V4 Pro 1+1；② = `prfrail-implementer` + Flash；③ = `prfrail-tester` + Flash（实派 ≥1，G7-g）；⑧ = `prfrail-documenter` + Flash（实派，P119 注记不重演）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3（触 §7.2.1 ③ 门禁判据语义）；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+2（§7.5 M 档行）；盲审 = 抽 1（触「身份」观测语义，⑦ 前、不附清单、另计 +1，常规档 Codex）；GLM = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3；探针 20（用户 2026-12-11 裁定） |
+| 起跑条件 | 用户点名（2026-12-11，本起跑消息）；四要素留痕；v101 快照闭环 |
+
+完成记录（2026-12-11）：停点 1 五项候选全采（A 分支 / 预检先行 / BYOK 不供给 / 提升腿用户执行 / 死代码删除面照准）。② 死代码删除计 19 条（改前 SHA256 `281DDD24B8…` / 改后 `9B41DF1C99…`；gofmt/build/vet/test 全绿 + GOOS=linux vet 绿）；③ 实跑（预检五件全绿、探针① exit=0/status=available/requestsUsed=1 ⇒ 付费 1 剩 19、BYOK R-1、反例② 19 PASS/2 SKIP、反例③ 两形态 REFUSED + 摘要跨实例不恒等根因 ce3-03（FileID 绑定原实例）、反例④ 平台面）；提升腿用户执行三腿全绿（guard + A1 派生/拒回落，skipFound=false、residue=[]）；审查链 ⑤ 1+1（r2 RE-REVIEW: PASS）、⑥ 1 读（INDEPENDENT SCAN: PASS）、盲审 1（BLIND: PASS WITH FIXES，Low 由 ⑦ r2 覆盖）、⑦ 1+1（r2 RE-REVIEW: PASS）；GLM ×3；判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false、S-G8 维持 blocked、不宣称解锁、证据包交子片 5 重评建议（含三项候选议题）；补充纪律三分类口径本片生效（⑤ r1 F1–F3 主控亲修不追记 D）；⑨ 三作用域 TOTAL_FAIL=0 + SELFTEST 849/849 + npm pass 4；R = 0、D = 0；⑩ 停点报授权未提交。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

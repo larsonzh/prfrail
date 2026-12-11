@@ -1,0 +1,11 @@
+COMMAND: Get-Item -LiteralPath 'C:\Program Files\prfrail-copilot\copilot.exe' (FullName)
+COMMAND: Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Program Files\prfrail-copilot\copilot.exe'
+COMMAND: (Get-Item -LiteralPath 'C:\Program Files\prfrail-copilot\copilot.exe') | Length / VersionInfo.FileVersion / LastWriteTimeUtc
+CAPTURE: cmd /c powershell -NoProfile -ExecutionPolicy Bypass -File "tmp\P121-S2-SG8-REVALIDATION\03-precheck\precheck.ps1" -Section pinned > "tmp\P121-S2-SG8-REVALIDATION\03-precheck\01-pinned-cli-recheck.raw" 2>&1
+EXPECTED: SHA256=D3F3BB7B...0F671EE2 (DR-1 pin), SIZE=144796448
+---
+PATH=C:\Program Files\prfrail-copilot\copilot.exe
+SHA256=D3F3BB7B8BBF68357AD29F514A179D09F76135483D8BFB643131B8600F671EE2
+SIZE=144796448
+VERSION=1.0.83
+MTIME=2026-09-10T10:12:22.9955681Z

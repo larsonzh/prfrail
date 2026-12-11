@@ -1,0 +1,33 @@
+COMMAND: curl.exe -sI -m 12 https://api.github.com
+CAPTURE: cmd /c powershell -NoProfile -ExecutionPolicy Bypass -File "tmp\P121-S2-SG8-REVALIDATION\03-precheck\precheck.ps1" -Section connectivity > "tmp\P121-S2-SG8-REVALIDATION\03-precheck\05-connectivity-precheck.raw" 2>&1
+EXPECTED: CURL_EXIT=0 and an HTTP status line; a non-reachable endpoint blocks the paid probe with zero consumption.
+---
+CURL_HEAD=https://api.github.com
+  HTTP/1.1 200 OK
+  Date: Thu, 10 Dec 2026 21:52:27 GMT
+  Cache-Control: public, max-age=60, s-maxage=60
+  Vary: Accept,Accept-Encoding, Accept, X-Requested-With
+  x-github-api-version-selected: 2022-11-28
+  Access-Control-Expose-Headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+  Access-Control-Allow-Origin: *
+  Strict-Transport-Security: max-age=31536000; includeSubdomains; preload
+  X-Frame-Options: deny
+  X-Content-Type-Options: nosniff
+  X-XSS-Protection: 0
+  Referrer-Policy: origin-when-cross-origin, strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'none'
+  Server: github.com
+  Content-Type: application/json; charset=utf-8
+  X-GitHub-Media-Type: github.v3; format=json
+  ETag: W/"4f825cc84e1c733059d46e76e6df9db557ae5254f9625dfe8e1b09499c449438"
+  Accept-Ranges: bytes
+  X-RateLimit-Limit: 60
+  X-RateLimit-Remaining: 59
+  X-RateLimit-Used: 1
+  X-RateLimit-Resource: core
+  X-RateLimit-Reset: 1796943162
+  Content-Length: 2396
+  X-GitHub-Request-Id: 5C4A:C89D:381673:5DD03B:6B1B1F29
+  x-github-edge-region: southeastasia
+  
+CURL_EXIT=0

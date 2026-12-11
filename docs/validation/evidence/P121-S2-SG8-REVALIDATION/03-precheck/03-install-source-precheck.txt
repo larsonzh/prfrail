@@ -1,0 +1,20 @@
+COMMAND: icacls "C:\Program Files\prfrail-copilot"
+COMMAND: icacls "C:\Program Files\prfrail-copilot\copilot.exe"
+COMMAND: (Get-Acl -LiteralPath <path>).Owner
+CAPTURE: cmd /c powershell -NoProfile -ExecutionPolicy Bypass -File "tmp\P121-S2-SG8-REVALIDATION\03-precheck\precheck.ps1" -Section install > "tmp\P121-S2-SG8-REVALIDATION\03-precheck\03-install-source-precheck.raw" 2>&1
+EXPECTED: admin/SYSTEM-owned read-only install surface (Users RX only, owner BUILTIN\Administrators); P112 04-admin-install-dir-precheck.txt already recorded the product verifier PASS (WINDOWS_DENIES=true, OK).
+---
+ICACLS_DIR=C:\Program Files\prfrail-copilot
+  C:\Program Files\prfrail-copilot BUILTIN\Users:(OI)(CI)(RX)
+                                   BUILTIN\Administrators:(OI)(CI)(F)
+                                   NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+  
+  Successfully processed 1 files; Failed processing 0 files
+ICACLS_EXE=C:\Program Files\prfrail-copilot\copilot.exe
+  C:\Program Files\prfrail-copilot\copilot.exe BUILTIN\Users:(I)(RX)
+                                               BUILTIN\Administrators:(I)(F)
+                                               NT AUTHORITY\SYSTEM:(I)(F)
+  
+  Successfully processed 1 files; Failed processing 0 files
+OWNER_DIR=BUILTIN\Administrators
+OWNER_EXE=BUILTIN\Administrators

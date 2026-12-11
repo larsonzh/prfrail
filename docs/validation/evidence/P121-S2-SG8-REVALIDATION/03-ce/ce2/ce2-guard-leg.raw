@@ -1,0 +1,33 @@
+=== RUN   TestDeriveManagedIdentityTokenRestrictedCustomSIDsWindows
+--- PASS: TestDeriveManagedIdentityTokenRestrictedCustomSIDsWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenRestrictedInvalidSIDWindows
+--- PASS: TestDeriveManagedIdentityTokenRestrictedInvalidSIDWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenCurrentRejectsOptionsWindows
+--- PASS: TestDeriveManagedIdentityTokenCurrentRejectsOptionsWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedRejectsQualifiedAccountWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedRejectsQualifiedAccountWindows (0.00s)
+=== RUN   TestManagedIdentitySpawnPlanKindBasedWindows
+--- PASS: TestManagedIdentitySpawnPlanKindBasedWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenRestrictedWindows
+--- PASS: TestDeriveManagedIdentityTokenRestrictedWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenRefusesUnsupportedKindsWindows
+--- PASS: TestDeriveManagedIdentityTokenRefusesUnsupportedKindsWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedWithoutCredentialWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedWithoutCredentialWindows (0.00s)
+=== RUN   TestStartManagedDedicatedNeverFallsBackWindows
+--- PASS: TestStartManagedDedicatedNeverFallsBackWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenRestrictedShapeWindows
+--- PASS: TestDeriveManagedIdentityTokenRestrictedShapeWindows (0.00s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedLogonFailureWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedLogonFailureWindows (0.01s)
+=== RUN   TestDeriveManagedIdentityTokenWipesCredentialBlobWindows
+--- PASS: TestDeriveManagedIdentityTokenWipesCredentialBlobWindows (0.02s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedAccountPinMismatchWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedAccountPinMismatchWindows (0.02s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedUnusableSecretWindows
+--- PASS: TestDeriveManagedIdentityTokenDedicatedUnusableSecretWindows (0.02s)
+=== RUN   TestDeriveManagedIdentityTokenDedicatedSuccessWindows
+    process_identity_windows_test.go:1029: the operator token is not an elevated local administrator (or the LSA is unavailable), so the dedicated success face cannot be produced on this host
+--- SKIP: TestDeriveManagedIdentityTokenDedicatedSuccessWindows (0.00s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/guard	2.232s

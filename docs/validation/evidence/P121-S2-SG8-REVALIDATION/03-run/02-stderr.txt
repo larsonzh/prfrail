@@ -1,0 +1,7 @@
+EXIT: 0
+DURATION_MS: 20821
+COMMAND: "D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-run\prfrail-p121.exe" ai check --chain D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-run\chain-host.json --channel agent-runner-cli --copilot "C:\Program Files\prfrail-copilot\copilot.exe" --max-requests 1 --out D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-run\availability.json --workspace D:\LZProjects\prfrail\tmp\P121-S2-SG8-REVALIDATION\03-run\ws --json
+CAPTURE: cmd /c <COMMAND above> > tmp\P121-S2-SG8-REVALIDATION\03-run\01-stdout.raw 2> tmp\P121-S2-SG8-REVALIDATION\03-run\02-stderr.raw
+STDERR_BYTES: 0
+--- stderr (raw) ---
+(empty)
