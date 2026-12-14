@@ -6,7 +6,7 @@ Generated 2026-12-15. HEAD = `5240df8`; directive = v1.96 (unchanged by this sna
 
 **Structure**: same as v84 (section 1 anchors → section 2 fact pack → section 3 completed slices → section 4 execution queue → section 5 observations → section 6 pending rulings → sections 7 / 8 / 9 pointer sections → section 10 opening → section 11 one-line state); the rule bodies of sections 7–9 were hoisted into directive section 13, and this snapshot does not copy them.
 
-**This version's changes (relative to v102)**:
+**Changes of this version (relative to v102)**:
 
 - ① Section 1 anchor refresh: HEAD `5240df8`; directive **v1.96** (unchanged by this snapshot); SELFTEST **849/849**; the rolling window drops v100 and admits v101 / v102 / v103, with v101 (249) carried over and v102 (251) re-checked by this version, while the v103 line count waits for v104.
 - ② Section 2 becomes the P122 single-slice closeout fact pack: P122 `S2-PRE-REASSESSMENT` ✅ closed (S-G1 stays "not passed", S-G8 stays blocked, predicate false, never a self-ruling).
@@ -20,7 +20,7 @@ Generated 2026-12-15. HEAD = `5240df8`; directive = v1.96 (unchanged by this sna
 
 ## Section 1 current anchors (check these 7 values first)
 
-**Rolling-window rule = the latest 3 versions (v101 / v102 / v103)**; v100 has been dropped (same rule as v52).
+**Rolling-window rule = the latest 3 versions (v101 / v102 / v103)**; v100 has been dropped (same drop rule as v52).
 
 | Item | Value | Check command |
 |---|---|---|
@@ -35,7 +35,7 @@ Generated 2026-12-15. HEAD = `5240df8`; directive = v1.96 (unchanged by this sna
 
 > This snapshot's HEAD = `5240df8` is the generation anchor after the P122 backfill commit; once v103 itself lands the HEAD moves on, and the live `git rev-parse --short HEAD` is authoritative. The v103 line count is re-checked by v104.
 
-> Mechanical readings: ADR max = **51**; OB max = **158**; DR max = **22**; independent deferral slot = the 33rd (P121 added no deferral and nothing else, the slot is retained).
+> Mechanical readings: ADR max = **51**; OB max = **158**; DR max = **22**; independent deferral slot = the 33rd (P122 added no deferral and nothing else, the slot is retained).
 
 > Rolling window = the latest 3 versions (v101 / v102 / v103), with v100 dropped; if 2 or more values disagree, the repository is authoritative - report the terminal readings first and then continue.
 
