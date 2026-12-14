@@ -235,9 +235,10 @@ INDEPENDENT SCAN: PASS
 
 ## 13 提交与 CI
 
-- 停于 ⑩ 报授权，本片不提交、不推送。
-- 计划为 2 commit 加 2 push：主提交与 §11.2 回填，仅 origin SSH，绝不 gitee。
-- CI 读数在授权后回填。
+- 主提交 `f20ced1`（docs，23 件）已推 origin（a2fd2a5..f20ced1，SSH，未推 gitee）。
+- CI run `49411429961`（head `f20ced1`，attempt 1）双腿 success：两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=23`、`TOTAL_FAIL=0`。
+- 包级 ok：ubuntu Test 15 包与 Race 6 包、windows Test 15 包，FAIL 0（windows 腿 Race 与 Contract fixtures 按 runner.os 常态跳过）。
+- 回填提交 = 本提交（4 件 docs-only：报告对 §13 与台账对完成记录）；其自身 CI run 按 §11.2 仅观察、不新增提交。
 
 ## 14 变更清单（artifacts）
 

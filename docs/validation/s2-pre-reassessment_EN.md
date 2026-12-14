@@ -235,9 +235,10 @@ Proportional sampling: not sampled in this slice, with the window caliber record
 
 ## 13 Commit and CI
 
-- Stopping at ⑩ to report for authorization; this slice does not commit and does not push.
-- Plan = 2 commits plus 2 pushes: the main commit and the §11.2 backfill, origin SSH only, never gitee.
-- CI readings are backfilled after authorization.
+- Main commit `f20ced1` (docs, 23 files) pushed to origin (a2fd2a5..f20ced1, SSH, not to gitee).
+- CI run `49411429961` (head `f20ced1`, attempt 1) success on both legs: both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=23`, `TOTAL_FAIL=0`.
+- Package-level ok: ubuntu Test 15 packages and Race 6 packages, windows Test 15 packages, FAIL 0 (windows Race and Contract fixtures skipped as usual per runner.os).
+- The backfill commit is this commit (4 docs-only files: report pair §13 and ledger pair completion records); its own CI run is observed per §11.2 with no further commit.
 
 ## 14 Change list (artifacts)
 

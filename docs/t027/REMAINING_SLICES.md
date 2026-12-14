@@ -3173,6 +3173,8 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-11）：停点 1 五项候选全采（大纲采纳 / 盲审不抽 / 探针 0 且不开 VM 不开代理 / 非试点无顺延 / 不升档）+ 追加裁定（方案书 §4.7 的 Medium+ 属接线片候选风险、不触发停止条件 ①）。① 方案书九节（判定式逐因子表、S-G1 三层建议、S-G8 三步路径、接线片七要素、三议题、五件门表证据、15 章大纲、五项候选）；② 报告对成文（⑧ 实派）；③ 事实核对 4 Low 全整改；⑤ 1+1（r1 PASS WITH FIXES → r2 PASS）；⑥ 3 读用满（r1 FINDINGS → r2 FINDINGS（后续时点依赖）→ r3 PASS）；⑦ 1+1（r1 PASS WITH FIXES 2 Medium → r2 RE-REVIEW: PASS）；盲审不抽（评估片零实现改动面）；GLM ×2 均 OK；门表零改动五件机械证据（两文件 SHA256 与 diff 空）；S-G1 维持「不通过」、S-G8 维持 blocked、不宣称解锁；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；R = 0、D = 0；⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）。
 
+提交与 CI（2026-12-15）：主提交 `f20ced1`（docs，23 件）已推 origin（a2fd2a5..f20ced1，SSH，未推 gitee）；CI run `49411429961`（head `f20ced1`，attempt 1）双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=23`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0）；回填提交见报告对 §13。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
