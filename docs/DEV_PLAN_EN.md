@@ -226,7 +226,7 @@ Slice registration of the S2 main line (a product-task section; registration cal
 - [x] S2-ACL-PROVISION (P116) [Plan:P1.9]: the ACL provisioning machine discipline (four-slot deny matrix + paired apply/revert); ⛔ terminated (2026-12-09, sixth-read hard cap), closeout completed by P117/P118; reports `docs/validation/validation-report-P117{,_EN}.md` and `docs/validation/p117-fix-revert-restoral{,_EN}.md`.
 - [ ] S2-IDENTITY-EVIDENCE (P120, the main commit authorized in the same turn; the closure facts live in the ledger P120 completion record) [Plan:P1.9]: contract revision (the additive identity-observation domain :1 + the ACL provisioning narrative + the Shape/C6 additive sentences + the minimal implementation surface + the semantic-layer fixtures); depends on sub-slice 2; report `docs/validation/s2-identity-evidence{,_EN}.md`.
 - [x] S2-SG8-REVALIDATION (P121) [Plan:P1.9]: S-G8 revalidation done (predicate false, evidence pack delivered, no unlock claimed, reassessment advice handed to sub-slice 5; probes 1/20, all four counterexamples, dead-code removal); closure facts live in the ledger P121 completion record; report `docs/validation/s2-sg8-revalidation{,_EN}.md`.
-- [ ] S2-PRE-REASSESSMENT (sub-slice 5, to be named) [Plan:P1.9]: assessment class, may not be a pilot; depends on sub-slice 4.
+- [x] S2-PRE-REASSESSMENT (P122) [Plan:P1.9]: S-G1/S-G8 re-assessment proposal (proposal only, never a self-ruling, zero gate-table change + five mechanical evidence items); the wiring-slice initiation proposal and the three candidate topics go to the user for ruling; closure facts in the P122 ledger completion record; report `docs/validation/s2-pre-reassessment{,_EN}.md`.
 
 ## 3. Requirement Mapping
 

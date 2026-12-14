@@ -3154,6 +3154,25 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-11）：停点 1 五项候选全采（A 分支 / 预检先行 / BYOK 不供给 / 提升腿用户执行 / 死代码删除面照准）。② 死代码删除计 19 条（改前 SHA256 `281DDD24B8…` / 改后 `9B41DF1C99…`；gofmt/build/vet/test 全绿 + GOOS=linux vet 绿）；③ 实跑（预检五件全绿、探针① exit=0/status=available/requestsUsed=1 ⇒ 付费 1 剩 19、BYOK R-1、反例② 19 PASS/2 SKIP、反例③ 两形态 REFUSED + 摘要跨实例不恒等根因 ce3-03（FileID 绑定原实例）、反例④ 平台面）；提升腿用户执行三腿全绿（guard + A1 派生/拒回落，skipFound=false、residue=[]）；审查链 ⑤ 1+1（r2 RE-REVIEW: PASS）、⑥ 1 读（INDEPENDENT SCAN: PASS）、盲审 1（BLIND: PASS WITH FIXES，Low 由 ⑦ r2 覆盖）、⑦ 1+1（r2 RE-REVIEW: PASS）；GLM ×3；判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false、S-G8 维持 blocked、不宣称解锁、证据包交子片 5 重评建议（含三项候选议题）；补充纪律三分类口径本片生效（⑤ r1 F1–F3 主控亲修不追记 D）；⑨ 三作用域 TOTAL_FAIL=0 + SELFTEST 849/849 + npm pass 4；R = 0、D = 0；⑩ 报授权已获同轮授权（2026-12-11）。主提交 `ea0a7f0`（chore，62 件）已推 origin（9ee38b7..ea0a7f0，SSH）；CI run `48698015374` attempt 1 双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=62`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0）；回填见报告对 §12。
 
+### P122 — `S2-PRE-REASSESSMENT`（S2 实现子片 5 · S-G1/S-G8 重评建议 · 评估类）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-PRE-REASSESSMENT`（台账编号 = P122；来源 = P114 路线图子片 5 + v102 快照 §四队列点名；S-G1/S-G8 解锁路径第五步，前四步 P115 / P116–P118 / P120 / P121 已收束） |
+| 状态 | ✅ 完成（2026-12-11；停点 1 五项候选全采 + 追加裁定；②–⑧b 完成；⑨ 三作用域全绿；停于 ⑩ 报授权未提交；R = 0、D = 0） |
+| 类型 / 规模 / 风险 | 评估（重评建议）；S；低（docs-only 评估类；P114 路线图 L82 标注「评估类，不可作试点」） |
+| 目标 | 依 P114 方案书 §4 判定式与 §5 路线图子片 5 的退出判据，产出 S-G1 / S-G8 重评建议（只出建议、不自行判）并附门表零改动证明；含装配身份接线片的立项建议与 P121 三项候选议题的处理建议 |
+| 授权来源（四要素） | 用户 2026-12-11 点名（本起跑消息）；目标 = 重评建议 + 门表零改动证明；范围 = 本台账 + 报告对 `docs/validation/s2-pre-reassessment{,_EN}.md` + 证据包 `docs/validation/evidence/P122-S2-PRE-REASSESSMENT/` + `docs/DEV_PLAN{,_EN}.md` P1.9 + `tools/gates/cjk-newwords.txt`（按需）；代价 = ⑦ Codex 常规档 1+1 + ①⑤ V4 Pro 1+1 + ⑥ MAI 1 读 + ③ 实派 1 次 + GLM ×2；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、不开 VM、不开网络代理、探针 0 |
+| 停点 1 | ① 重评建议方案书完成后报用户五项候选（a 建议大纲、b §7.7 盲审触发复核、c 环境确认、d 试点确认、e 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 重评建议方案书 → 停点 1（大纲裁定）→ ② 成文（⑧ 实派）→ ③ → ④ → ⑤ 1+1 → ⑥ 1 读 → ⑦ 1+1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P122 段；报告对 `docs/validation/s2-pre-reassessment{,_EN}.md`（核心产物，双语镜像，含 §12 回填槽）；证据包（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9；`tools/gates/cjk-newwords.txt`（按需）；准则 §12.4 与 ADR 登记（预计无，无则不写） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 只出建议、不自行判：不改写 S-G1/S-G8 门表状态、不宣称任何门解锁，判定式 false 结论逐字如实引用 P121 报告口径；门表零改动证明 = 提交范围不含 `docs/validation/s1-exit{,_EN}.md` + 对该两文件的 diff 为空（机械证据落盘）；接线片仅出立项建议（名称候选 / 范围 / 规模 / ⑦ 档位 / 探针面 / 步骤链），标注「建议、待用户点名裁定」；三项候选议题各给处理建议、本片不改准则；零门表、零准则、零契约、零 schema |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（全程一档，2026-12-03 档位策略低风险片 + 本起跑消息同轮授权）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 实派 1 次（G7-g 自合规）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 1 读；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+1；盲审 = 停点 1 候选 b 复核后定（默认不抽）；GLM = `deep-reasoner` + `GLM-5.3-Flash (glm)` 实派 2 次；⑧ = `prfrail-documenter` + Flash 实派；探针 0 |
+| 起跑条件 | 用户点名（2026-12-11，本起跑消息）；四要素留痕；v102 快照闭环 |
+
+完成记录（2026-12-11）：停点 1 五项候选全采（大纲采纳 / 盲审不抽 / 探针 0 且不开 VM 不开代理 / 非试点无顺延 / 不升档）+ 追加裁定（方案书 §4.7 的 Medium+ 属接线片候选风险、不触发停止条件 ①）。① 方案书九节（判定式逐因子表、S-G1 三层建议、S-G8 三步路径、接线片七要素、三议题、五件门表证据、15 章大纲、五项候选）；② 报告对成文（⑧ 实派）；③ 事实核对 4 Low 全整改；⑤ 1+1（r1 PASS WITH FIXES → r2 PASS）；⑥ 3 读用满（r1 FINDINGS → r2 FINDINGS（后续时点依赖）→ r3 PASS）；⑦ 1+1（r1 PASS WITH FIXES 2 Medium → r2 RE-REVIEW: PASS）；盲审不抽（评估片零实现改动面）；GLM ×2 均 OK；门表零改动五件机械证据（两文件 SHA256 与 diff 空）；S-G1 维持「不通过」、S-G8 维持 blocked、不宣称解锁；SELFTEST 849/849；三作用域 TOTAL_FAIL=0；R = 0、D = 0；⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

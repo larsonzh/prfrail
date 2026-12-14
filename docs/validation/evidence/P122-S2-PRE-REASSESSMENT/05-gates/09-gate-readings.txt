@@ -1,0 +1,31 @@
+# P122 gate readings (mechanical capture, final state)
+# captured at: 2026-12-11T07:56:41.796Z
+
+$ node tools/gates/gate.js --selftest
+SELFTEST: PASS 849/849
+
+$ node tools/gates/gate.js --all --skip-base --scope=tree
+TOTAL_FAIL=1
+
+# criteria summary (tree scope)
+PASS  G1-a table structure :: no `||` on added rows
+PASS  G3(a) symmetry + mirror parity :: docs/DEV_PLAN.md +1/-1 vs _EN +1/-1 OK || docs/t027/REMAINING_SLICES.md +19/-0 vs _EN +19/-0 OK || docs/validation/s2-pre-reassessment.md +284/-0 vs _EN +284/-0 OK ;; docs/DEV_PLAN.md {"lines":false,"head":false,"bold":false,"bars":true,"blank":true,"backticks":false} ;; docs/t027/REMAINING_SLICES.md {"lines":false,"head":false,"bold":false,"bars":false,"blank":false,"backticks":false} ;; docs/validation/s2-pre-reassessment.md {"lines":true,"head":true,"bold":true,"bars":true,"blank":true,"backticks":false}
+PASS  G4a BOM+LF :: 23 file(s) OK (17 excluded: evidence tree)
+PASS  G4b CJK diff minus whitelist :: newCjk=514 unknown=[] (whitelist=65 whitelist-source=worktree) fence-exempt 90
+PASS  G5-a(1) no model key in prfrail-* :: 0 hits
+PASS  G5-a(2) no empty model :: 0 hits / 14 files
+PASS  G5-b closed-set model value :: checked 0 file(s)
+PASS  G5-c appendix-B call strings in the 2.2 qualified-name set :: call strings OK (2 file(s), scanned 0 changed carrier line(s))
+PASS  G5(d) staged is a subset of declared :: 23 path(s) declared (scope=tree) ; addMode=explicit (derived label, not a command-history assertion)
+PASS  G5(e) evidence references resolve :: no added completion row (nothing to resolve)
+PASS  G5(e2) in-block completion-row evidence resolves :: no added in-block completion row (nothing to resolve)
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 518, fence-exempt 90) whitelist-source=worktree
+PASS  G7-a artifacts block present :: 2 report(s) OK
+PASS  G7-b artifact path/disposition resolvable :: 46 artifact row(s) OK (repo check: git ls-files --error-unmatch + worktree presence)
+PASS  G7-c finding row disposition cell :: 0 changed finding row(s) with disposition
+PASS  G7-d stopped state marked incomplete :: no stopped-state row missing the incomplete mark
+PASS  G7-e verdict line closed set :: every verdict line on added report lines is inside the 4.1 closed set (scanned 568)
+PASS  G7-f sixstage transcript contract :: 2 changed ```sixstage fence(s) complete (A→B→C→D→E, closed-set conclusion, SEVERITY consistency)
+PASS  G7-g ③ dispatch existence :: 2 changed report(s) carry a ③ dispatch row (`prfrail-tester`)
+PASS  G8-a evidence-tree path shape :: 17 path(s) OK
+FAIL  G8-b pack self-consistency :: docs/validation/evidence/P122-S2-PRE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt hash mismatch (recorded cdb593cf2589..., actual c8fea57541cc...)
