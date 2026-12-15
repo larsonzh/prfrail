@@ -186,11 +186,12 @@ INDEPENDENT SCAN: PASS
 - `docs/DEV_PLAN{,_EN}.md` P1.9 已追加 P123 条目（双语同形）。
 - 证据包 `MANIFEST.md` 与 `SHA256SUMS.txt` 同轮归档；`tools/gates/cjk-newwords.txt` 零改动。
 
-## 12 提交与 CI 回填槽
+## 12 提交与 CI
 
-- 本片停于 ⑩ 未提交；提交与 CI 事实由授权后 §11.2 回填槽承载，当前不改写。
-- 授权后计划为 2 commit + 2 push：主提交（实现 + 测试 + 报告对 + 证据包 + 台账与 `DEV_PLAN`）+ §11.2 回填提交；仅 origin SSH，绝不 gitee。
-- 授权后由 CI 双腿给出双绿事实，再于本节按 §11.2 回填。
+- 主提交 `c0c9014`（feat，37 件）已推 origin（58f9298..c0c9014，SSH，未推 gitee）。
+- CI run `49457110337`（head `c0c9014`，attempt 1）双腿 success：两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=37`、`TOTAL_FAIL=0`。
+- 包级 ok：ubuntu Test 15 包与 Race 6 包、windows Test 15 包，FAIL 0；ubuntu 腿 Contract fixtures 4 项全过（`fixtureCount` 断言 157），windows 腿 Race 与 Contract fixtures 按 runner.os 常态跳过。
+- 回填提交 = 本提交（4 件 docs-only：报告对 §12 与台账对完成记录）；其自身 CI run 按 §11.2 仅观察、不新增提交。
 
 ## 13 变更清单（artifacts）
 

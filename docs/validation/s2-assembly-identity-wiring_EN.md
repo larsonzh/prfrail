@@ -186,11 +186,12 @@ INDEPENDENT SCAN: PASS
 - `docs/DEV_PLAN{,_EN}.md` P1.9 has the P123 bullet appended (same shape in both languages).
 - Evidence pack `MANIFEST.md` and `SHA256SUMS.txt` are archived in the same round; `tools/gates/cjk-newwords.txt` unchanged.
 
-## 12 Commit and CI backfill slot
+## 12 Commit and CI
 
-- This slice stops at ⑩ without commit; the commit and CI facts are carried by the §11.2 backfill slot after authorization and are not rewritten now.
-- After authorization the plan is 2 commits + 2 pushes: the main commit (implementation + tests + report pair + evidence pack + ledger and `DEV_PLAN`) + the §11.2 backfill commit; origin SSH only, never gitee.
-- After authorization the CI legs provide the double-green facts, which are then backfilled into this section per §11.2.
+- Main commit `c0c9014` (feat, 37 files) pushed to origin (58f9298..c0c9014, SSH, not to gitee).
+- CI run `49457110337` (head `c0c9014`, attempt 1) success on both legs: both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=37`, `TOTAL_FAIL=0`.
+- Package-level ok: ubuntu Test 15 packages and Race 6 packages, windows Test 15 packages, FAIL 0; the ubuntu leg Contract fixtures ran 4 tests all green (`fixtureCount` assertion 157), while windows Race and Contract fixtures are skipped as usual per runner.os.
+- The backfill commit is this commit (4 docs-only files: report pair §12 and ledger pair completion records); its own CI run is observed per §11.2 with no further commit.
 
 ## 13 Change list (artifacts)
 

@@ -3194,6 +3194,8 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-15）：停点 1 五项候选全采（方案 A 全链 guard.ProcessIdentitySpec 透传 / 测试面 T-C1/C2/T-D1/D2/T-L1/L2 + 装配缝 / 波及面 4 生产 + 2 新测试 / A1 提升腿用户执行 / 非试点不升档）。② 实现（3 新增字段 + 1 ProcessSpec 字面量 + 每跳深拷贝 + 纯辅助 agentRunnerProcessConfig；T-C3 按可行性不实现并登记）；③ 测试（TEST: DONE；增补绑定缝测试；全量 15 包 ok、0 FAIL）；③b 测试修复（⑦ r1 两项 Medium 测试面整改）；④ 集成（gofmt/build/vet/GOOS=linux vet+build 全绿；gate tree TOTAL_FAIL=0；SELFTEST 849/849）；⑤ 预审 PASS；⑥ 独立扫描 PASS；盲审 PASS；⑦ Sol r1 FINDINGS → r2 RE-REVIEW: PASS + Neon CROSS-REVIEW: PASS；GLM ×3；A1 提升腿 7/7 PASS（ok=true、SKIP 0、exit 0/0、零残留）；⑧a/⑧b 报告对与证据包（MANIFEST + SHA256SUMS 同轮）；⑨ 三作用域 TOTAL_FAIL=0 + SELFTEST 849/849 + go build/vet/test 全绿 + npm contracts 157；R = 0、D = 0；⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）。
 
+提交与 CI（2026-12-15）：主提交 `c0c9014`（feat，37 件）已推 origin（58f9298..c0c9014，SSH，未推 gitee）；CI run `49457110337`（head `c0c9014`，attempt 1）双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=37`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0；ubuntu Contract fixtures 4 项全过、`fixtureCount` 断言 157）；回填提交见报告对 §12。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
