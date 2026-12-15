@@ -1,0 +1,22 @@
+TRANSCRIPT_SHA256=E5E1E6EDAF20F85EAC39D45E7A50160898C64091C041C1177E255C1EA4EE88AC
+TRANSCRIPT_LINES=4138
+RUN_SUBAGENT_COUNT=17
+| # | transcript 偏移 | agentName | 限定名 (model) | description | 结论首行 | dur(s) |
+|---|---|---|---|---|---|---|
+| 1 | L303/b338029 | deep-reasoner | DeepSeek V4 Pro (deepseek) | P124 ① architecture plan | DESIGN: FINDINGS | 297.8 |
+| 2 | L741/b906637 | prfrail-tester | DeepSeek V4.1 Flash (deepseek) | P124 ③ tester report | TEST: PASS WITH FINDINGS | 321 |
+| 3 | L955/b1198806 | deep-reasoner | GLM-5.3-Flash (glm) | P124 GLM batch1 facts | GLM-BATCH1: COMPLETE | 414.8 |
+| 4 | L1051/b1323563 | deep-reasoner | GLM-5.3-Flash (glm) | P124 GLM batch2 criteria | GLM-BATCH2: COMPLETE | 194.1 |
+| 5 | L1121/b1387585 | deep-reasoner | DeepSeek V4 Pro (deepseek) | P124 ⑤ pre-review | 所有核对完成。以下为 ⑤ 预审最终报告。 | 249.1 |
+| 6 | L1259/b1513056 | deep-reasoner | DeepSeek V4 Pro (deepseek) | P124 ⑤ re-review | 复核完成。以下为 ⑤ r2 复审结论（只读，未写任何文件）。 | 443.4 |
+| 7 | L1395/b1663842 | independent-reviewer | MAI Code 2 Flash (copilot) | P124 ⑥ independent scan | ## Section A | 496.1 |
+| 8 | L1537/b1737197 | independent-reviewer | MAI Code 2 Flash (copilot) | P124 ⑥ scan re-run | ## Section A | 310.8 |
+| 9 | L1631/b1782163 | independent-reviewer | GPT-5.3-Codex (copilot) | P124 blind review | 发现（按严重度） | 1187.1 |
+| 10 | L1914/b1913187 | independent-reviewer | GPT-6.2 Sol (copilot) | P124 ⑦ Sol final review r1 | FINAL REVIEW: FINDINGS | 1762.2 |
+| 11 | L2549/b2475060 | independent-reviewer | GPT-6.2 Sol (copilot) | P124 ⑦ Sol re-review r2 | RE-REVIEW: FINDINGS | 968.3 |
+| 12 | L2812/b2749899 | independent-reviewer | GPT-6.2 Sol (copilot) | P124 ⑦ Sol re-review r3 | RE-REVIEW: FINDINGS | 629.4 |
+| 13 | L2997/b2947109 | independent-reviewer | GPT-6.2 Sol (copilot) | P124 ⑦ Sol re-review r4 | RE-REVIEW: FINDINGS | 521 |
+| 14 | L3119/b3081477 | independent-reviewer | GPT-6.2 Sol (copilot) | P124 ⑦ Sol re-review r5 | 两份输入已读完。接下来我会核对旧日志归档说明是否与 `exit 5` 的拒绝条件冲突，并区分 `exit 6` 的静态证据和实际执行证据。RE-REVIEW: FINDINGS | 234.7 |
+| 15 | L3270/b3276517 | independent-reviewer | Gemini 4 Neon (copilot) | P124 Neon cross-review | CROSS-REVIEW: FINDINGS | 628.1 |
+| 16 | L3653/b3608711 | prfrail-documenter | DeepSeek V4.1 Flash (deepseek) | P124 ⑧a final report pair | 已完成 ⑧a 双语报告对初稿。 | 759 |
+| 17 | L4012/b4195273 | independent-reviewer | GLM-5.3-Flash (glm) | Advisor review GLM batch3 | ADVISOR REVIEW: FINDINGS | 475.3 |

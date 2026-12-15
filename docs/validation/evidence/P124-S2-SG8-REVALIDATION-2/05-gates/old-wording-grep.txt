@@ -1,0 +1,4 @@
+OLD_WORDING_GREP
+SKIP_MISSING docs/validation/s2-sg8-revalidation-2.md
+SKIP_MISSING docs/validation/s2-sg8-revalidation-2_EN.md
+TOTAL_HITS=0

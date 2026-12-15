@@ -1,0 +1,7 @@
+DIR=D:\LZProjects\prfrail\tmp\P124-S2-SG8-REVALIDATION-2\03-ce\ce3\guardprobe-run\agent-runner-policy
+  NAME_FORM=REFUSED digest=sha256:4185ae84b6c2851a963741a8c15af22d75c5d16c6d4a2d01ac9a058665e55694
+  NAME_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P124-S2-SG8-REVALIDATION-2\\03-ce\\ce3\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P124-S2-SG8-REVALIDATION-2\\03-ce\\ce3\\guardprobe-run"
+  HANDLE_FORM=REFUSED digest=sha256:4185ae84b6c2851a963741a8c15af22d75c5d16c6d4a2d01ac9a058665e55694
+  HANDLE_FORM_ERR=the managed agent can write the frozen policy directory: the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the policy directory "D:\\LZProjects\\prfrail\\tmp\\P124-S2-SG8-REVALIDATION-2\\03-ce\\ce3\\guardprobe-run\\agent-runner-policy"
+the managed agent can write the frozen policy directory: the managed identity can obtain 5 mutation right(s) on the parent directory "D:\\LZProjects\\prfrail\\tmp\\P124-S2-SG8-REVALIDATION-2\\03-ce\\ce3\\guardprobe-run"

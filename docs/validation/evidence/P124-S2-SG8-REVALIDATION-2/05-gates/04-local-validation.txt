@@ -1,0 +1,61 @@
+=== gofmt -l . ===
+EXIT=0 DURATION_MS=831
+(empty)
+
+=== go build ./... ===
+EXIT=0 DURATION_MS=35327
+(empty)
+
+=== go vet ./... ===
+EXIT=0 DURATION_MS=15728
+(empty)
+
+=== go test -count=1 ./... ===
+EXIT=0 DURATION_MS=96144
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	0.578s
+?   	github.com/larsonzh/prfrail/tmp/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+ok  	github.com/larsonzh/prfrail/internal/adapters	72.913s
+ok  	github.com/larsonzh/prfrail/internal/applier	2.033s
+ok  	github.com/larsonzh/prfrail/internal/chain	4.917s
+ok  	github.com/larsonzh/prfrail/internal/console	47.346s
+ok  	github.com/larsonzh/prfrail/internal/evidence	7.192s
+ok  	github.com/larsonzh/prfrail/internal/gates	3.318s
+ok  	github.com/larsonzh/prfrail/internal/guard	12.314s
+ok  	github.com/larsonzh/prfrail/internal/release	24.066s
+ok  	github.com/larsonzh/prfrail/internal/repair	2.101s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	4.585s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	2.123s
+ok  	github.com/larsonzh/prfrail/internal/tickets	10.443s
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.164s
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	7.806s
+
+=== GOOS=linux go vet ./... ===
+EXIT=0 DURATION_MS=39483
+(empty)
+
+=== GOOS=linux go build ./... ===
+EXIT=0 DURATION_MS=5847
+(empty)
+
+=== npm contracts test ===
+EXIT=0 DURATION_MS=2341
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+✔ all schemas compile and every catalog matches its independent expectation (855.3344ms)
+✔ canonical vectors reproduce the frozen bytes and digests (5.0914ms)
+✔ AgentRunner mapping constants stay aligned across vectors and request fixtures (2.3726ms)
+✔ AgentRunner effect mapping fails closed and permits grant supersets (3.2392ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1195.0709

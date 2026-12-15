@@ -3196,6 +3196,25 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 提交与 CI（2026-12-15）：主提交 `c0c9014`（feat，37 件）已推 origin（58f9298..c0c9014，SSH，未推 gitee）；CI run `49457110337`（head `c0c9014`，attempt 1）双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=37`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0；ubuntu Contract fixtures 4 项全过、`fixtureCount` 断言 157）；回填提交见报告对 §12。
 
+### P124 — `S2-SG8-REVALIDATION-2`（再次 S-G8 复验 · 验证 / 条件实现类）· 🔄 进行中
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-SG8-REVALIDATION-2`（台账编号 = P124；来源 = v104 快照 §四队列点名；S-G1/S-G8 解锁路径第七步，子片 1–5 与 P123 接线片已收束） |
+| 状态 | ✅ 完成（2026-12-15；停点 1 裁定 a1 + a4；①–⑧b 完成；⑨ 三作用域全绿；停于 ⑩ 报授权未提交；R = 0、D = 0；提升腿待用户执行一次回传、UNCOVERED/pending，不写 PASS） |
+| 类型 / 规模 / 风险 | 验证复验 + 条件实现（若停点 1 裁定须补生产选择面）；M；中高（触 S-G8 门禁判据验证语义 + 真实候选类） |
+| 目标 | 在 P123 接线后的新基线上复验 P114 判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` + 四反例 + P108 §4.3 七项口径；P2/P3 判定面按停点 1 裁定途径实测；未执行项如实归因（fail-closed 引用）；不宣称 S-G8 解锁，结论交 S2 前重评 |
+| 授权来源（四要素） | 用户 2026-12-15 点名（本起跑消息）；目标 = 再次 S-G8 复验（验证 + 条件实现）；范围 = 本台账 + 报告对 `docs/validation/s2-sg8-revalidation-2{,_EN}.md` + 证据包 `docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/` + `docs/DEV_PLAN{,_EN}.md` P1.9 + `tools/gates/cjk-newwords.txt`（按需）+ Go 实现（仅当停点 1 裁定含生产选择面，预计面 `internal/console` 或 `adapters` 一处）；代价 = ⑦ Sol Max 深度档主读 1+3 + Neon Extra High 交叉复核 1 + 盲审 1 + ⑥ MAI ≤3 + ①⑤ V4 Pro 1+1 + GLM ×3 + ③ 实派 ≥1 + ⑧ 实派 + 探针 20；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、不开 Ubuntu VM、不开网络代理、不加轮、不代裁 |
+| 停点 1 | ① 复验方案书完成后报用户五项候选（a P2/P3 执行途径、b 七项口径逐项执行计划 + 四反例全量计划、c 探针预算分配、d 环境与提升腿、e 试点确认 + 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定；2026-12-15 裁定：a1 + a4（零生产实现、零契约、零门表），② 不派 |
+| 步骤与产出 | 0 → ① 复验方案书（P2/P3 执行途径 + 七项口径逐项计划 + 四反例计划 + 探针预算分配 + 波及面）→ 停点 1（方案裁定）→ ② 执行 → ③ → ④ → ⑤ 1+1 → ⑥ 必做 ≤3 → ⑦ 1+3 + 交叉 1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P124 段；报告对 `docs/validation/s2-sg8-revalidation-2{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/`（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9（追加 P124 条目）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；Go 实现（仅当停点 1 裁定含生产选择面）；准则 §12.4（已登记 r5 额度例外行 + OB-159 停止决策，双语不升版）与 `docs/ADR_REGISTER{,_EN}.md`（无 ADR 登记） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | P2/P3 每步证据固化（hunk + SHA256，§11.3 审计证据形态）：guard 预检 0 rights 与 nil、Step 6b 通过、permit 认领 / R 发布 / launch-intent→identity、七项口径四列证据行；未执行项如实归因（fail-closed 引用），不得冒充通过；四反例全量（反例③ 按同实例确定性 + 拒因恒同口径，标注跨实例摘要恒等结构性不可行）；守恒回归：给受管主体任一 mutation right ⇒ REFUSED、零 dispatch；派生失败绝不回落操作员令牌；零值 current 路径回归全绿；零契约、零准则（v1.96 不动）、零门表、零 schema、零 S-G 断言改写；不宣称 S-G8 解锁；探针逐次记账，20 次用尽仍有项未跑 ⇒ 停下报用户追加 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档，2026-12-15 主控选型策略修订 + 2026-12-03 中高风险片档位策略 + 本起跑消息同轮授权；唯一安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`（仅当停点 1 裁定含实现）；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)`（实派 ≥1，G7-g）；⑧ = `prfrail-documenter` + Flash（实派）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3（触 §7.2.1 ③ 门禁判据验证语义）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档主读 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 读（§5.2 组合触发，本起跑消息同轮授权；计数按两轮、双腿同环排期）；盲审 = 必抽 1 次（触「身份」观测语义，⑦ 前、不附清单、另计 +1、常规档 `GPT-5.3-Codex (copilot)`）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` 实派 3 次（batch1 七项口径与 P123 接线面现状核对 / batch2 P114 §4 判据链与四反例核对 / batch3 双语镜像比对）；探针 20（用户 2026-12-15 裁定） |
+| 起跑条件 | 用户点名（2026-12-15，本起跑消息）；四要素留痕；v104 快照闭环 |
+
+完成记录（2026-12-15）：停点 1 裁定 a1 + a4（现状复验 + 测试/实验面证据补强；零生产实现、零契约、零 schema、零门表、零测试改动；② 不派）。① 复验方案；③ 测试面 30 PASS / 2 elevation-only SKIP + P123 回归 7/7 + 四反例全量；④ 本地验证 Go 1.22.12 / 1.27.0 双绿（gofmt/build/vet/test/Linux vet-build/npm contracts 4/0）；⑤ 预审 1+1（r1 PASS WITH FIXES → r2 PASS）；⑥ 独立扫描 1+2（r1 FINDINGS → r2 PASS；提升腿 UNCOVERED）；盲审 PASS WITH FIXES（2 Low 已登记）；⑦ 主读 Sol Max r1–r5（r1 1 High + 7 Medium + 2 Low → r2/r3 各 3 Medium + 1 Low → r4 2 Medium + 1 Low → r5 额度外收窄复审 M1/M2/L1 闭环 + 2 Medium README-only，按用户裁定 B 主控亲修、免 r6；独立性降低、不得作先例；freedom-list F-13）；Neon 交叉 1 读 CROSS-REVIEW: FINDINGS（3 Medium + 4 Low）→ 按用户 2026-12-15 裁定全量修复、免追加读、独立性降低（F-14；OB-159 五字段双语登记、不升版）；顾问 GLM 批 3 ADVISOR REVIEW: FINDINGS（Medium 1 + Low 1，已修复）；判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false、S-G8 维持 blocked、不宣称解锁；四反例全量（CE1 2 PASS、CE2 30 PASS/2 SKIP、CE3 同实例确定性/跨实例不可比、CE4 Windows 本机）；探针 1/20（付费 1 剩 19）、BYOK R-1；⑧a 报告对 + 证据包（MANIFEST + SHA256SUMS 同轮）；⑨ 三作用域 TOTAL_FAIL=0 + SELFTEST 849/849 + 本地 Go 双版本全绿；R = 0、D = 0；提升 dedicated 双腿未在会话内执行（UNCOVERED/pending，用户执行一次回传，不写 PASS）；⑧c 按保留规则停（回滚未确认）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

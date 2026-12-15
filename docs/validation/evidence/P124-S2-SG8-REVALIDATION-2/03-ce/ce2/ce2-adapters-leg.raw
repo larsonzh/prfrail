@@ -1,0 +1,23 @@
+=== RUN   TestManagedPolicyIdentityWriteProofDomainIsAdditive
+--- PASS: TestManagedPolicyIdentityWriteProofDomainIsAdditive (0.00s)
+=== RUN   TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows
+--- PASS: TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows (0.00s)
+=== RUN   TestManagedPolicyProofIdentityAndTokenMustAgreeWindows
+--- PASS: TestManagedPolicyProofIdentityAndTokenMustAgreeWindows (0.00s)
+=== RUN   TestManagedPolicyProofRefusesUnboundSubjectTokensWindows
+--- PASS: TestManagedPolicyProofRefusesUnboundSubjectTokensWindows (0.00s)
+=== RUN   TestManagedPolicyProofRefusedForRestrictedSubjectWindows
+--- PASS: TestManagedPolicyProofRefusedForRestrictedSubjectWindows (0.26s)
+=== RUN   TestManagedPolicyProofRefusedForDedicatedSubjectWindows
+    agent_runner_policy_write_guard_identity_windows_test.go:515: a local probe account cannot be created on this host: the operator token is not an elevated local administrator
+--- SKIP: TestManagedPolicyProofRefusedForDedicatedSubjectWindows (0.00s)
+=== RUN   TestManagedPolicyProofRefusesWhenSubjectCannotBeImpersonatedWindows
+--- PASS: TestManagedPolicyProofRefusesWhenSubjectCannotBeImpersonatedWindows (0.00s)
+=== RUN   TestManagedPolicyProofRefusesWhenSubjectDuplicationIsDeniedWindows
+--- PASS: TestManagedPolicyProofRefusesWhenSubjectDuplicationIsDeniedWindows (0.00s)
+=== RUN   TestManagedPolicyProofRefusesWhenSubjectIsNotATokenWindows
+--- PASS: TestManagedPolicyProofRefusesWhenSubjectIsNotATokenWindows (0.00s)
+=== RUN   TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows
+--- PASS: TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows (0.14s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	0.848s

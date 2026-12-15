@@ -1,0 +1,69 @@
+# ce2 身份回归 / 接线回归（P124 S2-SG8-REVALIDATION-2, non-elevated legs）
+
+Leg A: guard package
+COMMAND: go test -count=1 -run "TestStartManagedDedicatedNeverFallsBackWindows|TestManagedIdentitySpawnPlanKindBasedWindows|TestDeriveManagedIdentityToken" -v ./internal/guard/
+CAPTURE: cmd /c go test ... > tmp\P124-S2-SG8-REVALIDATION-2\03-ce\ce2\ce2-guard-leg.raw 2>&1
+EXIT=0
+PASS (14):
+- TestDeriveManagedIdentityTokenRestrictedCustomSIDsWindows
+- TestDeriveManagedIdentityTokenRestrictedInvalidSIDWindows
+- TestDeriveManagedIdentityTokenCurrentRejectsOptionsWindows
+- TestDeriveManagedIdentityTokenDedicatedRejectsQualifiedAccountWindows
+- TestManagedIdentitySpawnPlanKindBasedWindows
+- TestDeriveManagedIdentityTokenRestrictedWindows
+- TestDeriveManagedIdentityTokenRefusesUnsupportedKindsWindows
+- TestDeriveManagedIdentityTokenDedicatedWithoutCredentialWindows
+- TestStartManagedDedicatedNeverFallsBackWindows
+- TestDeriveManagedIdentityTokenRestrictedShapeWindows
+- TestDeriveManagedIdentityTokenDedicatedLogonFailureWindows
+- TestDeriveManagedIdentityTokenWipesCredentialBlobWindows
+- TestDeriveManagedIdentityTokenDedicatedAccountPinMismatchWindows
+- TestDeriveManagedIdentityTokenDedicatedUnusableSecretWindows
+SKIP (1):
+- TestDeriveManagedIdentityTokenDedicatedSuccessWindows
+  reason: process_identity_windows_test.go:1029: the operator token is not an elevated local administrator (or the LSA is unavailable), so the dedicated success face cannot be produced on this host
+  classification: elevation-only skip -> moved to 05-elevated.
+
+Leg B: adapters identity-observation package
+COMMAND: go test -count=1 -run "TestManagedPolicyProofIdentityAndTokenMustAgreeWindows|TestManagedPolicyProofRefusesUnboundSubjectTokensWindows|TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows|TestManagedPolicyIdentityWriteProofDomainIsAdditive|TestManagedPolicyProofRefusedForRestrictedSubjectWindows|TestManagedPolicyProofRefusedForDedicatedSubjectWindows|TestManagedPolicyProofRefusesWhenSubjectCannotBeImpersonatedWindows|TestManagedPolicyProofRefusesWhenSubjectDuplicationIsDeniedWindows|TestManagedPolicyProofRefusesWhenSubjectIsNotATokenWindows|TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows" -v ./internal/adapters/
+CAPTURE: cmd /c go test ... > tmp\P124-S2-SG8-REVALIDATION-2\03-ce\ce2\ce2-adapters-leg.raw 2>&1
+EXIT=0
+PASS (9):
+- TestManagedPolicyIdentityWriteProofDomainIsAdditive
+- TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows
+- TestManagedPolicyProofIdentityAndTokenMustAgreeWindows
+- TestManagedPolicyProofRefusesUnboundSubjectTokensWindows
+- TestManagedPolicyProofRefusedForRestrictedSubjectWindows
+- TestManagedPolicyProofRefusesWhenSubjectCannotBeImpersonatedWindows
+- TestManagedPolicyProofRefusesWhenSubjectDuplicationIsDeniedWindows
+- TestManagedPolicyProofRefusesWhenSubjectIsNotATokenWindows
+- TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows
+SKIP (1):
+- TestManagedPolicyProofRefusedForDedicatedSubjectWindows
+  reason: agent_runner_policy_write_guard_identity_windows_test.go:515: a local probe account cannot be created on this host: the operator token is not an elevated local administrator
+  classification: elevation-only skip -> moved to 05-elevated.
+
+Leg C: P123 console wiring regression
+COMMAND: go test -count=1 -run "TestP123" -v ./internal/console/
+CAPTURE: cmd /c go test ... > tmp\P124-S2-SG8-REVALIDATION-2\03-ce\ce2\ce2-console-p123.raw 2>&1
+EXIT=0
+PASS (3):
+- TestP123IdentityZeroValueStaysCurrentThroughAssembly
+- TestP123IdentityPropagatesToProcessConfigAndRunRequest
+- TestP123IdentityReachesBoundTaskProcessThroughAssembly
+
+Leg D: P123 adapters wiring regression
+COMMAND: go test -count=1 -run "TestP123" -v ./internal/adapters/
+CAPTURE: cmd /c go test ... > tmp\P124-S2-SG8-REVALIDATION-2\03-ce\ce2\ce2-adapters-p123.raw 2>&1
+EXIT=0
+PASS (4):
+- TestP123DispatcherCarriesIdentityIntoLaunch
+- TestP123DispatcherZeroIdentityLaunchesCurrent
+- TestP123PinnedCLILauncherRestrictedIdentitySpawnWindows
+- TestP123PinnedCLILauncherAppliesTheLaunchIdentity
+
+SUMMARY:
+- Non-elevated PASS = 14 + 9 + 3 + 4 = 30; SKIP = 2 (both elevation-only, recorded above).
+- No fallback to the operator token appears; the never-falls-back and kind/token mismatch tests passed.
+- P2 guard-precheck half evidence: TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows PASS (nil error + valid digest; same domain judged as process identity REFUSED).
+- The elevated package carries exactly the two skipped tests plus TestP116AclRehearsalWindows and the guard-a1 seven-test leg (05-elevated).

@@ -1,0 +1,11 @@
+# Go toolchain evidence (UTF-8 without BOM, LF)
+
+GOTOOLCHAIN=go1.22.12:
+go version go1.22.12 windows/amd64
+GOVERSION=go1.22.12
+GOTOOLCHAIN=go1.22.12
+
+default environment:
+go version go1.27.0 windows/amd64
+GOVERSION=go1.27.0
+GOTOOLCHAIN=auto

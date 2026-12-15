@@ -1,0 +1,33 @@
+EXIT: 0
+DURATION_MS: 19985
+OUT_RECORD_EXISTS: True
+COMMAND: "D:\LZProjects\prfrail\tmp\P124-S2-SG8-REVALIDATION-2\03-run\prfrail-p124.exe" ai check --chain D:\LZProjects\prfrail\tmp\P124-S2-SG8-REVALIDATION-2\03-run\chain-host.json --channel agent-runner-cli --copilot "C:\Program Files\prfrail-copilot\copilot.exe" --max-requests 1 --out D:\LZProjects\prfrail\tmp\P124-S2-SG8-REVALIDATION-2\03-run\availability.json --workspace D:\LZProjects\prfrail\tmp\P124-S2-SG8-REVALIDATION-2\03-run\ws --json
+CAPTURE: cmd /c <COMMAND above> > tmp\P124-S2-SG8-REVALIDATION-2\03-run\01-stdout.raw 2> tmp\P124-S2-SG8-REVALIDATION-2\03-run\02-stderr.raw
+BINARY: tmp\P124-S2-SG8-REVALIDATION-2\03-run\prfrail-p124.exe (go build ./cmd/prfrail; SHA256=29D901B028779A3A94B5EFEE02B9A2F8509E84FEF85233ADF0D2105116C4B6A1)
+--- stdout ---
+{
+  "command": "ai check",
+  "ok": true,
+  "exitCode": 0,
+  "data": {
+    "schemaVersion": "1.0.0",
+    "availability": {
+      "kind": "ai-availability",
+      "probeId": "probe-1cdef75406320a1c2fe2b77955757671",
+      "profileId": "copilot-cli-host",
+      "profileConfigHash": "sha256:a718e384e294751fd61d6e2215efe88eeee026767ddb10ed986ecb498379a67c",
+      "channel": "agent-runner-cli",
+      "probedAt": "2026-12-15T05:52:59.448Z",
+      "status": "available",
+      "requestsUsed": 1,
+      "evidence": [
+        "sha256:6990ce99deaf8c30527672111c5e93346087fd51d56ef3abb9e28baa31d3f83d",
+        "sha256:e7488c6744219d7c769edc9ad7ab5bfdbe2ee7210bd0ca3108fe1905f46901b4"
+      ]
+    },
+    "recordHash": "sha256:8f6eb9ed24cf700f28aaf46a2931e68a7ea3ffd60a84b50b5daa5367a2e5a1ff"
+  }
+}
+
+--- stderr ---
+(empty)

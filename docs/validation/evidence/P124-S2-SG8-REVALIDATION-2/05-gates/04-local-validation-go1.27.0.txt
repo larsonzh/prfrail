@@ -1,0 +1,61 @@
+=== gofmt -l . ===
+EXIT=0 DURATION_MS=519
+(empty)
+
+=== go build ./... ===
+EXIT=0 DURATION_MS=6171
+(empty)
+
+=== go vet ./... ===
+EXIT=0 DURATION_MS=4496
+(empty)
+
+=== go test -count=1 ./... ===
+EXIT=0 DURATION_MS=74114
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	5.171s
+ok  	github.com/larsonzh/prfrail/internal/adapters	69.091s
+ok  	github.com/larsonzh/prfrail/internal/applier	5.690s
+ok  	github.com/larsonzh/prfrail/internal/chain	6.101s
+ok  	github.com/larsonzh/prfrail/internal/console	38.817s
+ok  	github.com/larsonzh/prfrail/internal/evidence	12.334s
+ok  	github.com/larsonzh/prfrail/internal/gates	12.862s
+ok  	github.com/larsonzh/prfrail/internal/guard	19.310s
+ok  	github.com/larsonzh/prfrail/internal/release	23.234s
+ok  	github.com/larsonzh/prfrail/internal/repair	5.515s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	4.039s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	2.600s
+ok  	github.com/larsonzh/prfrail/internal/tickets	7.661s
+?   	github.com/larsonzh/prfrail/tmp/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	3.984s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	11.337s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+
+=== GOOS=linux go vet ./... ===
+EXIT=0 DURATION_MS=4218
+(empty)
+
+=== GOOS=linux go build ./... ===
+EXIT=0 DURATION_MS=6175
+(empty)
+
+=== npm contracts test ===
+EXIT=0 DURATION_MS=2275
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+✔ all schemas compile and every catalog matches its independent expectation (961.3708ms)
+✔ canonical vectors reproduce the frozen bytes and digests (7.2149ms)
+✔ AgentRunner mapping constants stay aligned across vectors and request fixtures (2.7266ms)
+✔ AgentRunner effect mapping fails closed and permits grant supersets (4.4164ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1291.5821
