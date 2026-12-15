@@ -3,6 +3,8 @@ package chain
 import (
 	"context"
 	"time"
+
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 // AgentRunnerLauncher owns the process start port on the dispatch path.
@@ -34,6 +36,10 @@ type AgentRunnerLaunchRequest struct {
 	Env           []string
 	Grace         time.Duration
 	WorkspaceRoot string
+	// Identity is the OS identity the launcher creates the process under. The
+	// zero value means the operator's current identity ("current"); it is an
+	// additive field and never changes replay or receipt semantics.
+	Identity guard.ProcessIdentitySpec
 }
 
 // AgentRunnerLaunchResult reports a spawned process. LaunchID must equal the

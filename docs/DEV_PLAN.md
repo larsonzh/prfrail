@@ -226,6 +226,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [ ] S2-IDENTITY-EVIDENCE（P120，主提交已获同轮授权；闭环事实见台账 P120 完成记录）[Plan:P1.9]：契约修订（身份观测域 :1 加法式 + ACL 供给叙述 + Shape/C6 加法句 + 最小实现面 + 语义层 fixtures）；依赖子片 2；报告 `docs/validation/s2-identity-evidence{,_EN}.md`。
 - [x] S2-SG8-REVALIDATION（P121）[Plan:P1.9]：S-G8 复验完成（判定式 false、证据包交付、不宣称解锁、重评建议交子片 5；探针 1/20、四反例全量、死代码删除）；闭环事实见台账 P121 完成记录；报告 `docs/validation/s2-sg8-revalidation{,_EN}.md`。
 - [x] S2-PRE-REASSESSMENT（P122）[Plan:P1.9]：S-G1/S-G8 重评建议（只出建议、不自行判、门表零改动 + 五件机械证据）；接线片立项建议与三项议题处理建议交用户裁定；闭环事实见台账 P122 完成记录；报告 `docs/validation/s2-pre-reassessment{,_EN}.md`。
+- [x] S2-ASSEMBLY-IDENTITY-WIRING（P123）[Plan:P1.9]：装配身份接线（方案 A 全链 guard.ProcessIdentitySpec 透传，零值=current，深拷贝每跳；T-C1/C2/T-D1/D2/T-L1/L2 + A1 提升 7/7 PASS；不宣称 S-G8 解锁）；闭环事实见台账 P123 完成记录；报告 `docs/validation/s2-assembly-identity-wiring{,_EN}.md`。
 
 ## 3. 需求映射
 

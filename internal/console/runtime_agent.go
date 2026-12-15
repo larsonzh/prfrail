@@ -65,6 +65,10 @@ type AgentRunnerCLIOptions struct {
 	Timeout      time.Duration
 	VerifyWait   time.Duration
 	MaxLogBytes  int64
+	// Identity is the OS identity the assembled CLI runs under. The zero value
+	// means the operator's current identity ("current") and is the assembly's
+	// single source for an explicit managed identity; no CLI flag sets it.
+	Identity guard.ProcessIdentitySpec
 }
 
 // AgentRunnerAssemblyOptions pins one production AgentRunner run. Every record is
@@ -1497,6 +1501,22 @@ func agentRunnerEntrySignature(entry snapshot.Entry) string {
 		entry.Path, entry.Type, entry.ContentHash, entry.SizeBytes, entry.Executable, entry.ReadOnly, entry.Role, entry.Target, entry.TargetHash)
 }
 
+// copyAgentRunnerProcessIdentity returns a deep copy of an identity spec so the
+// SID slices one hop carries never alias its source. A nil slice stays nil and a
+// non-nil empty slice stays non-nil.
+func copyAgentRunnerProcessIdentity(spec guard.ProcessIdentitySpec) guard.ProcessIdentitySpec {
+	copied := spec
+	if spec.DenyOnlySIDs != nil {
+		copied.DenyOnlySIDs = make([]string, len(spec.DenyOnlySIDs))
+		copy(copied.DenyOnlySIDs, spec.DenyOnlySIDs)
+	}
+	if spec.RestrictedSIDs != nil {
+		copied.RestrictedSIDs = make([]string, len(spec.RestrictedSIDs))
+		copy(copied.RestrictedSIDs, spec.RestrictedSIDs)
+	}
+	return copied
+}
+
 // agentRunnerRunRequest builds the (A′) request from the same process config and
 // workspace root the dispatcher used, so the live launch is addressable.
 func agentRunnerRunRequest(record adapters.AgentRunnerRequestRecord, process adapters.AgentRunnerProcessConfig, workspaceRoot string, cli AgentRunnerCLIOptions, capturer *adapters.AgentRunnerSnapshotCapturer) adapters.AgentRunnerRunRequest {
@@ -1512,6 +1532,7 @@ func agentRunnerRunRequest(record adapters.AgentRunnerRequestRecord, process ada
 			Env:           append([]string(nil), process.Env...),
 			Grace:         process.Grace,
 			WorkspaceRoot: workspaceRoot,
+			Identity:      copyAgentRunnerProcessIdentity(process.Identity),
 		},
 		RequestHash: record.RecordHash,
 		TaskID:      body.TaskID,
@@ -1632,16 +1653,25 @@ func agentRunnerAssemblyRequestIDs(records []adapters.AgentRunnerRequestRecord) 
 	return requestIDs
 }
 
+// agentRunnerProcessConfig derives the process configuration shared by the
+// dispatcher and the (A′) waiting request from the pinned CLI options. The
+// identity is deep-copied so the assembled options and every consumer keep
+// independent SID slices.
+func agentRunnerProcessConfig(options AgentRunnerAssemblyOptions) adapters.AgentRunnerProcessConfig {
+	return adapters.AgentRunnerProcessConfig{
+		Command:  options.AgentCLI.Executable,
+		Args:     append([]string(nil), options.AgentCLI.RunArgs...),
+		Env:      append([]string(nil), options.AgentCLI.Env...),
+		Grace:    options.AgentCLI.Grace,
+		Identity: copyAgentRunnerProcessIdentity(options.AgentCLI.Identity),
+	}
+}
+
 // agentRunnerBindTasks builds the per-task ports. Everything a task can launch,
 // admit, project, postflight or publish is bound to that task's own record; the
 // process config is the shared pinned-CLI pin and stays one value.
 func agentRunnerBindTasks(options AgentRunnerAssemblyOptions, plan []agentRunnerTaskBinding, records []adapters.AgentRunnerRequestRecord, store *adapters.AgentRunnerReplayStore, launcher *adapters.AgentRunnerPinnedCLILauncher, snapshotStore *snapshot.Store, snapshotRoot string, clock func() time.Time) ([]agentRunnerPlannedTask, error) {
-	process := adapters.AgentRunnerProcessConfig{
-		Command: options.AgentCLI.Executable,
-		Args:    append([]string(nil), options.AgentCLI.RunArgs...),
-		Env:     append([]string(nil), options.AgentCLI.Env...),
-		Grace:   options.AgentCLI.Grace,
-	}
+	process := agentRunnerProcessConfig(options)
 	workspaceOverride := strings.TrimSpace(options.WorkspaceRoot)
 	// T1 (finding F2 / P83 fix round 6): ONE derivation of the trusted ledger
 	// sources, shared by the pre-admission and the dispatch reconfirmation. Both

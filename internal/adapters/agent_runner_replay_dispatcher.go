@@ -43,6 +43,27 @@ type AgentRunnerProcessConfig struct {
 	Args    []string
 	Env     []string
 	Grace   time.Duration
+	// Identity is the OS identity the process is created under. The zero value
+	// means the operator's current identity ("current"); a non-zero value is set
+	// only when the assembly explicitly supplies it. The dispatcher does not
+	// validate it here: guard validates every spawn.
+	Identity guard.ProcessIdentitySpec
+}
+
+// copyAgentRunnerProcessIdentity returns a deep copy of an identity spec so the
+// SID slices one hop carries never alias its source. A nil slice stays nil and a
+// non-nil empty slice stays non-nil.
+func copyAgentRunnerProcessIdentity(spec guard.ProcessIdentitySpec) guard.ProcessIdentitySpec {
+	copied := spec
+	if spec.DenyOnlySIDs != nil {
+		copied.DenyOnlySIDs = make([]string, len(spec.DenyOnlySIDs))
+		copy(copied.DenyOnlySIDs, spec.DenyOnlySIDs)
+	}
+	if spec.RestrictedSIDs != nil {
+		copied.RestrictedSIDs = make([]string, len(spec.RestrictedSIDs))
+		copy(copied.RestrictedSIDs, spec.RestrictedSIDs)
+	}
+	return copied
 }
 
 // AgentRunnerReplayDispatcher owns the replay-aware dispatch path: publish R,
@@ -198,6 +219,7 @@ func (dispatcher *AgentRunnerReplayDispatcher) DispatchAgentRunner(ctx context.C
 		Env:           append([]string(nil), dispatcher.Process.Env...),
 		Grace:         dispatcher.Process.Grace,
 		WorkspaceRoot: request.Workspace.Root,
+		Identity:      copyAgentRunnerProcessIdentity(dispatcher.Process.Identity),
 	}
 	ledger, err := dispatcher.LedgerSnapshot()
 	if err != nil {

@@ -301,6 +301,9 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		Stdout:  stdout,
 		Stderr:  stderr,
 		OnSpawn: onSpawn,
+		// The launch identity is carried through every hop and applied unchanged;
+		// guard owns validation and never falls back to the operator token.
+		Identity: copyAgentRunnerProcessIdentity(launch.Identity),
 	})
 	if err != nil {
 		// guard guarantees nothing is running when it returns an error.

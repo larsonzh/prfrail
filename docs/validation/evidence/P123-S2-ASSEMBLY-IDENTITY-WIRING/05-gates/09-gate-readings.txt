@@ -1,0 +1,44 @@
+# P123 S2-ASSEMBLY-IDENTITY-WIRING gate readings (mechanical capture, final staged state)
+# captured at: 2026-12-15T03:22:11Z
+# HEAD: 58f9298 (staged changes uncommitted; 37 declared artifacts staged)
+
+$ node tools/gates/gate.js --selftest
+SELFTEST: PASS 849/849
+
+$ node tools/gates/gate.js --all --skip-base --scope=tree
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail changed=37
+TOTAL_FAIL=0
+
+$ node tools/gates/gate.js --all --skip-base --scope=index
+GATE REPORT scope=index repo=D:\LZProjects\prfrail changed=37
+TOTAL_FAIL=0
+
+$ node tools/gates/gate.js --all --skip-base --scope=ci
+GATE REPORT scope=ci repo=D:\LZProjects\prfrail changed=2
+TOTAL_FAIL=0
+# local ci scope observes HEAD^..HEAD (HEAD=58f9298) while changes are uncommitted; authoritative CI range is the post-commit CI legs.
+
+Key tree/index criteria:
+PASS G3(a) symmetry + mirror parity :: docs/DEV_PLAN.md +1/-0 vs _EN +1/-0 OK || docs/t027/REMAINING_SLICES.md +19/-0 vs _EN +19/-0 OK || docs/validation/s2-assembly-identity-wiring.md +254/-0 vs _EN +254/-0 OK
+PASS G4a BOM+LF :: 37 file(s) OK (25 excluded: evidence tree)
+PASS G4b CJK diff minus whitelist :: newCjk=506 unknown=[] (whitelist=65 whitelist-source=worktree) fence-exempt 96
+PASS G5(d) staged is a subset of declared :: 37 path(s) declared (scope=index)
+PASS G7-b artifact path/disposition resolvable :: 74 artifact row(s) OK
+PASS G7-f sixstage transcript contract :: 2 changed sixstage fence(s) complete
+PASS G7-g third-stage dispatch existence :: 2 changed report(s) carry a third-stage dispatch row (prfrail-tester)
+PASS G8-a evidence-tree path shape :: 25 path(s) OK
+PASS G8-b pack self-consistency :: 1 pack(s) self-consistent
+
+Go toolchain:
+gofmt -l .                         empty (0 files)
+go build ./...                     exit 0
+go vet ./...                       exit 0
+GOOS=linux go vet ./...            exit 0
+GOOS=linux go build ./...          exit 0
+go test -count=1 ./...             exit 0; 15 packages ok, 0 FAIL
+
+npm contracts (tools/contracts):
+npm test                           exit 0; tests 4 pass 4 fail 0; fixtureCount assertion = 157 (contracts.test.js:89)
+
+A1 elevated leg (user-executed, evidence in a1-elevated/):
+EXIT=0 PASS=7 SKIP=0 FAIL=0; RESIDUAL_USERS=; RESIDUAL_CREDS=; A1_ELEVATED: PASS

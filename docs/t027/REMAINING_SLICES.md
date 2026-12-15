@@ -3175,6 +3175,25 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 提交与 CI（2026-12-15）：主提交 `f20ced1`（docs，23 件）已推 origin（a2fd2a5..f20ced1，SSH，未推 gitee）；CI run `49411429961`（head `f20ced1`，attempt 1）双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=23`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 + Race 6、windows Test 15，FAIL 0）；回填提交见报告对 §13。
 
+### P123 — `S2-ASSEMBLY-IDENTITY-WIRING`（装配身份接线 · 实现类 M–L · 中高风险深水片）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-ASSEMBLY-IDENTITY-WIRING`（台账编号 = P123；来源 = P122 立项建议采纳 + v103 快照 §四队列点名；S-G1/S-G8 解锁路径第六步，前五子片 P115 / P116–P118 / P120 / P121 / P122 已收束） |
+| 状态 | ✅ 完成（2026-12-15；停点 1 五项候选全采；②–⑧b 完成；⑨ 三作用域全绿；停于 ⑩ 报授权未提交；R = 0、D = 0） |
+| 类型 / 规模 / 风险 | 实现（装配身份接线）；M–L；中高（触身份 / 句柄 / 底层 spawn 语义，§13.1.8 第 1 类） |
+| 目标 | 把 P115 已落地的受管身份机制接入装配路径——`AgentRunnerProcessConfig` 增身份字段、装配以受管身份调用 `StartManaged`（`Identity` 零值仍 current，行为向后兼容）；guard 派生 / 观测机制复用不改写；接通 P1「装配路径真实使用」半面（装配单测 + 双平台回归）；本片不宣称 S-G1 / S-G8 解锁 |
+| 授权来源（四要素） | 用户 2026-12-15 点名（本起跑消息）；目标 = P1「装配路径真实使用」半面接通；范围 = `internal/console/runtime_agent.go` 注入面、`AgentRunnerProcessConfig` 身份字段、`internal/adapters/agent_runner_pinned_cli.go:294` `ProcessSpec` 字面量 `Identity` + 装配单测与回归测试 + 本台账 + 报告对 `docs/validation/s2-assembly-identity-wiring{,_EN}.md` + 证据包 + `docs/DEV_PLAN{,_EN}.md` P1.9 + `tools/gates/cjk-newwords.txt`（按需）；代价 = ⑦ Sol Max 深度档主读 1+3 + Neon Extra High 交叉复核 1 + 盲审 1 + ⑥ MAI ≤3 + ①⑤ V4 Pro 1+1 + GLM ×3 + ③ 实派 ≥1 + ⑧ 实派；边界 = 不 commit / push（停于 ⑩ 报授权）、不做 gitee、不开 Ubuntu VM、不开网络代理、探针 0、不加轮、不代裁 |
+| 停点 1 | ① 接线方案书完成后报用户五项候选（a 接线设计形态、b 测试面、c 波及面、d 提升腿、e 试点确认 + 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 接线方案书（注入面设计 + 测试面 + 波及面 + 风险）→ 停点 1（方案裁定）→ ② 实现 → ③ → ④ → ⑤ 1+1 → ⑥ 必做 ≤3 → ⑦ 1+3 + 交叉 1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P123 段；`internal/adapters` 接线件（`AgentRunnerProcessConfig` 字段 + `agent_runner_pinned_cli.go` 字面量 + 装配单测与回归测试）；报告对 `docs/validation/s2-assembly-identity-wiring{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P123-S2-ASSEMBLY-IDENTITY-WIRING/`（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9（追加 P123 条目，产品任务口径）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；准则 §12.4 与 `docs/ADR_REGISTER{,_EN}.md`（仅当登记 OB / 额度例外 / ADR——预计无，无则不写） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 向后兼容硬约束：`Identity` 零值 = current，装配默认行为逐字不变（既有 current 路径回归全绿为最低门槛），受管身份路径仅在显式配置身份时启用；复用 P115 机制不重写（guard 派生 / 观测 / 拒绝语义零改动）；守恒回归：A-neg 守恒反例在契约与测试中保真，派生失败绝不回落操作员令牌；零契约、零准则（v1.96 不动）、零门表、零 schema、零 S-G 断言改写；改动范围声明附固化 hunk + 改前 / 改后 SHA256（§11.3）；对向 GOOS=linux 编译面复核（§13.1.6）；不宣称 S-G8 解锁，报告明写「本片只接通 P1 装配半面，S-G8 维持 blocked，复验留待下一片」 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档，2026-12-15 主控选型策略修订 + 2026-12-03 中高风险片档位策略 + 本起跑消息同轮授权；唯一安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；①⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)`（实派 ≥1，G7-g）；⑧ = `prfrail-documenter` + Flash（实派，P119 注记不重演）；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` 必做 ≤3（触 §7.2.1 ③ 身份/句柄语义）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档主读 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 读（§5.2 组合触发，本起跑消息同轮授权；计数按两轮、双腿同环排期）；盲审 = 必抽 1 次（触「身份」实现面，⑦ 前、不附清单、另计 +1、常规档 `GPT-5.3-Codex (copilot)`）；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` 实派 3 次（batch1 接线面现状核对 / batch2 P114 §4 与 P122 建议判据链核对 / batch3 双语镜像比对）；探针 0 |
+| 起跑条件 | 用户点名（2026-12-15，本起跑消息）；四要素留痕；v103 快照闭环 |
+
+完成记录（2026-12-15）：停点 1 五项候选全采（方案 A 全链 guard.ProcessIdentitySpec 透传 / 测试面 T-C1/C2/T-D1/D2/T-L1/L2 + 装配缝 / 波及面 4 生产 + 2 新测试 / A1 提升腿用户执行 / 非试点不升档）。② 实现（3 新增字段 + 1 ProcessSpec 字面量 + 每跳深拷贝 + 纯辅助 agentRunnerProcessConfig；T-C3 按可行性不实现并登记）；③ 测试（TEST: DONE；增补绑定缝测试；全量 15 包 ok、0 FAIL）；③b 测试修复（⑦ r1 两项 Medium 测试面整改）；④ 集成（gofmt/build/vet/GOOS=linux vet+build 全绿；gate tree TOTAL_FAIL=0；SELFTEST 849/849）；⑤ 预审 PASS；⑥ 独立扫描 PASS；盲审 PASS；⑦ Sol r1 FINDINGS → r2 RE-REVIEW: PASS + Neon CROSS-REVIEW: PASS；GLM ×3；A1 提升腿 7/7 PASS（ok=true、SKIP 0、exit 0/0、零残留）；⑧a/⑧b 报告对与证据包（MANIFEST + SHA256SUMS 同轮）；⑨ 三作用域 TOTAL_FAIL=0 + SELFTEST 849/849 + go build/vet/test 全绿 + npm contracts 157；R = 0、D = 0；⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

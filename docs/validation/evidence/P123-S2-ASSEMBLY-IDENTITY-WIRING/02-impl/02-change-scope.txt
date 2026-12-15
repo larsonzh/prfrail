@@ -1,0 +1,500 @@
+# P123 change-scope (frozen hunks + before/after SHA256)
+
+HEAD=58f9298
+
+## Changed paths
+
+internal/chain/agent_runner_launcher.go	bytes=2784	before=6dbeb43591136e103219edbe901ec0449efa64c4a296bacc3667e82820546048	after=9304b166d230d2cbf27b447d5921ada6d6335690149e7375b330aa29bc67d976
+internal/adapters/agent_runner_replay_dispatcher.go	bytes=18539	before=fa9fe9eca8aeb1195ee81ac9fd417df2a2a50e91b6b085cb5ed6795d0ed10b48	after=fef265aefacccc2bac4296177d48eb8c82b0d33e592ac1a7ff14caaea12cc996
+internal/adapters/agent_runner_pinned_cli.go	bytes=54967	before=5beb82d9f098927c156086ca3904fddf065c285943db9a4defdcf47e46ca199b	after=3bf0da646a86632582fcca42e1744013f4412e52f3cd6e2bf57ba14aea8944e8
+internal/console/runtime_agent.go	bytes=135609	before=cc2a1d527d60a7c293a9829b7d0255f23b5285f6d3af12c5a5cb8451803b289d	after=3f2e09c162beaf9a0cc22e0cb51691841ec8182b1c97a4a5b203033a05df0784
+internal/console/p123_s2_identity_wiring_test.go	bytes=8077	before=(absent)	after=e1b01c50dd8cf6f2a29ee7c9b40b85731d5e1d424b9ebf5372224c570d5d4408
+internal/adapters/agent_runner_identity_wiring_test.go	bytes=11534	before=(absent)	after=72c99cb3738425046834be5adc21a5051e2401a67b37cc80750028f9ff6963a8
+docs/t027/REMAINING_SLICES.md	bytes=577908	before=bd08d4457c982f4262cbc2c113e3645c68a9d9dca6bbc7bf071e0c78a6460a35	after=dbfd38862cfe68e5b1c0572edaaf21ea6f107197621141f3067813e8d2576417
+docs/t027/REMAINING_SLICES_EN.md	bytes=656544	before=0e2049724149ff221e43282297cd355ceb3e2efbd4dbfb257b34fdba1fc4e413	after=bd7804d6a68e97f76281c9fbc77c3a6a1d6c3bc4b12fcab1ffb7acce0bc58c73
+
+## Protected paths (expected zero diff)
+
+docs/validation/s1-exit.md	sha256=0786414927be3685b725f4c49ad1c7ad2ae6b88a3f21850954abd62f5e20a4fc	diffBytes=0
+docs/validation/s1-exit_EN.md	sha256=6cf72dca8dc4eb633ef07e4136e4df0bbc245a2330287dbe13708851b4339c8a	diffBytes=0
+docs/CONTRACTS.md	sha256=79ae1dcebe8525b812c88af025259c20dc903e77c1a3b74d6ca6be14f3957d0b	diffBytes=0
+docs/CONTRACTS_EN.md	sha256=6b4a6f56f50ba66c55f7c63e75fb24e33e6a825fcf137a4d5fdb9ed3bb24786e	diffBytes=0
+docs/DELIVERY_DIRECTIVE.md	sha256=33d00d9c9387018a67cc28675c05c2b9c96f868d66210ca34aa8735a4d92b224	diffBytes=0
+docs/DELIVERY_DIRECTIVE_EN.md	sha256=decb88e6561e64ce77abec7934f5fe65bed910681a9e16224526bd84d646bde1	diffBytes=0
+docs/SECURITY.md	sha256=8f0bedb71a0326f3bf9430f31a0f6c05bf755ecacf10843bf0be54800d6de4ea	diffBytes=0
+README.md	sha256=e1198eb609a17d263caaf35c635594b61bd634840e1c77c063ba17c7c8c13ebb	diffBytes=0
+go.mod	sha256=1db49b877dd5a91470cf1643fdfbfdd6bd31fa33b9696b442a26145239d2a8c0	diffBytes=0
+docs/ADR_REGISTER.md	sha256=b9bde08e1fd2fa1515b8d4e5fefe697632d1ec2b08d8cd009f29663ce751c0cd	diffBytes=0
+docs/ADR_REGISTER_EN.md	sha256=a71ab2e17715d5d82350d109a7a45e0775f7a0ca2218ffb6fc2c68c08795774e	diffBytes=0
+
+## Frozen tracked production diff (git diff -- internal/chain internal/adapters internal/console)
+
+
+## New test files (git diff --no-index /dev/null)
+
+diff --git a/internal/console/p123_s2_identity_wiring_test.go b/internal/console/p123_s2_identity_wiring_test.go
+new file mode 100644
+index 0000000..d1b87ac
+--- /dev/null
++++ b/internal/console/p123_s2_identity_wiring_test.go
+@@ -0,0 +1,193 @@
++package console
++
++// P123 S2-ASSEMBLY-IDENTITY-WIRING -- console carrier tests.
++//
++// These tests pin the assembly-side half of the identity wiring:
++//
++//   - T-C1: a zero AgentCLI.Identity stays the operator's current identity through
++//     the process config and the (A') waiting launch request;
++//   - T-C2: a non-zero identity reaches both constructions, and every hop holds
++//     independent SID slices (no aliasing of the source).
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/larsonzh/prfrail/internal/adapters"
++	"github.com/larsonzh/prfrail/internal/guard"
++	"github.com/larsonzh/prfrail/internal/snapshot"
++)
++
++func p123IdentityTestRecord() adapters.AgentRunnerRequestRecord {
++	return adapters.AgentRunnerRequestRecord{
++		SchemaVersion: "1",
++		Request: adapters.AgentRunnerRequest{
++			RequestID: "request-p123",
++			RunID:     "run-p123",
++			TaskID:    "task-p123",
++			StepID:    "step-p123",
++			Attempt:   1,
++			AdapterID: "adapter-p123",
++		},
++		RecordHash: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
++	}
++}
++
++func p123ZeroIdentityTestOptions() AgentRunnerAssemblyOptions {
++	return AgentRunnerAssemblyOptions{
++		AgentCLI: AgentRunnerCLIOptions{
++			Executable:  "agent-cli",
++			Version:     "1.0.0",
++			VersionArgs: []string{"--version"},
++			RunArgs:     []string{"-p", "prompt"},
++			Env:         []string{"PATH=/usr/bin"},
++			Grace:       2 * time.Second,
++			Timeout:     time.Minute,
++			MaxLogBytes: 1 << 20,
++		},
++	}
++}
++
++// TestP123IdentityZeroValueStaysCurrentThroughAssembly pins T-C1: the zero
++// ProcessIdentitySpec remains the operator's current identity through the
++// assembly's process config and launch request, and the existing fields keep
++// their exact values.
++func TestP123IdentityZeroValueStaysCurrentThroughAssembly(t *testing.T) {
++	options := p123ZeroIdentityTestOptions()
++	process := agentRunnerProcessConfig(options)
++	if !reflect.DeepEqual(process.Identity, guard.ProcessIdentitySpec{}) {
++		t.Fatalf("zero CLI identity must stay current through the process config, got %+v", process.Identity)
++	}
++	if process.Command != options.AgentCLI.Executable ||
++		!reflect.DeepEqual(process.Args, options.AgentCLI.RunArgs) ||
++		!reflect.DeepEqual(process.Env, options.AgentCLI.Env) ||
++		process.Grace != options.AgentCLI.Grace {
++		t.Fatalf("the zero-identity process config must keep the existing fields unchanged, got %+v", process)
++	}
++
++	record := p123IdentityTestRecord()
++	request := agentRunnerRunRequest(record, process, "/workspace-p123", options.AgentCLI, nil)
++	if !reflect.DeepEqual(request.Launch.Identity, guard.ProcessIdentitySpec{}) {
++		t.Fatalf("zero process identity must stay zero in the launch request, got %+v", request.Launch.Identity)
++	}
++	if request.Launch.RequestID != record.Request.RequestID ||
++		request.Launch.RunID != record.Request.RunID ||
++		request.Launch.AdapterID != record.Request.AdapterID ||
++		request.Launch.Command != process.Command ||
++		!reflect.DeepEqual(request.Launch.Args, options.AgentCLI.RunArgs) ||
++		request.Launch.Dir != "/workspace-p123" ||
++		!reflect.DeepEqual(request.Launch.Env, options.AgentCLI.Env) ||
++		request.Launch.Grace != process.Grace ||
++		request.Launch.WorkspaceRoot != "/workspace-p123" {
++		t.Fatalf("the zero-identity launch request must keep the existing fields unchanged, got %+v", request.Launch)
++	}
++}
++
++// TestP123IdentityPropagatesToProcessConfigAndRunRequest pins T-C2: a non-zero
++// identity (restricted kind with both SID lists) reaches the process config and
++// the (A') launch request with deep copies at each hop.
++func TestP123IdentityPropagatesToProcessConfigAndRunRequest(t *testing.T) {
++	want := guard.ProcessIdentitySpec{
++		Kind:           guard.IdentityRestricted,
++		DenyOnlySIDs:   []string{"S-1-5-32-544"},
++		RestrictedSIDs: []string{"S-1-1-0", "S-1-5-32-545"},
++	}
++	options := p123ZeroIdentityTestOptions()
++	options.AgentCLI.Identity = guard.ProcessIdentitySpec{
++		Kind:           want.Kind,
++		DenyOnlySIDs:   append([]string(nil), want.DenyOnlySIDs...),
++		RestrictedSIDs: append([]string(nil), want.RestrictedSIDs...),
++	}
++
++	process := agentRunnerProcessConfig(options)
++	if !reflect.DeepEqual(process.Identity, want) {
++		t.Fatalf("the process config identity = %+v, want %+v", process.Identity, want)
++	}
++	// Mutating the assembly options after the call must not change the result: the
++	// helper deep-copied both SID slices.
++	options.AgentCLI.Identity.DenyOnlySIDs[0] = "S-1-5-32-544-mutated"
++	options.AgentCLI.Identity.RestrictedSIDs[0] = "S-1-1-0-mutated"
++	if !reflect.DeepEqual(process.Identity, want) {
++		t.Fatalf("mutating the CLI option SID slices must not change the process config, got %+v", process.Identity)
++	}
++
++	record := p123IdentityTestRecord()
++	request := agentRunnerRunRequest(record, process, "/workspace-p123", options.AgentCLI, nil)
++	if !reflect.DeepEqual(request.Launch.Identity, want) {
++		t.Fatalf("the launch identity = %+v, want %+v", request.Launch.Identity, want)
++	}
++	// Mutating the process spec after the call must not change the launch request:
++	// the launch hop deep-copied both SID slices too.
++	process.Identity.DenyOnlySIDs[0] = "S-1-5-32-544-mutated-again"
++	process.Identity.RestrictedSIDs[1] = "S-1-5-32-545-mutated"
++	if !reflect.DeepEqual(request.Launch.Identity, want) {
++		t.Fatalf("mutating the process SID slices must not change the launch identity, got %+v", request.Launch.Identity)
++	}
++}
++
++// TestP123IdentityReachesBoundTaskProcessThroughAssembly pins the console seam
++// itself: agentRunnerBindTasks must carry the assembly identity both into the
++// per-task process config and into the dispatcher.Process used by the live
++// dispatch. It also pins that the bound configs do not alias the option slices.
++func TestP123IdentityReachesBoundTaskProcessThroughAssembly(t *testing.T) {
++	fixture := newAssemblyFixture(t, assemblyKnobs{})
++	options := fixture.options
++	want := guard.ProcessIdentitySpec{
++		Kind:           guard.IdentityRestricted,
++		DenyOnlySIDs:   []string{"S-1-5-32-544"},
++		RestrictedSIDs: []string{"S-1-1-0", "S-1-5-32-545"},
++	}
++	options.AgentCLI.Identity = guard.ProcessIdentitySpec{
++		Kind:           want.Kind,
++		DenyOnlySIDs:   append([]string(nil), want.DenyOnlySIDs...),
++		RestrictedSIDs: append([]string(nil), want.RestrictedSIDs...),
++	}
++	if err := ensureAgentRunnerEventLogMarker(runEventLogPath(options.RunRoot)); err != nil {
++		t.Fatal(err)
++	}
++	store, err := adapters.NewAgentRunnerReplayStoreForRun(options.RunRoot, options.RunID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	snapshotStore, err := snapshot.NewStore(filepath.Join(options.RunRoot, "p123-snapshot-store"), 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	snapshotRoot := filepath.Join(options.RunRoot, "p123-snapshots")
++	if err := os.MkdirAll(snapshotRoot, 0o755); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.MkdirAll(agentRunnerWorkspacePath(options.RunRoot, assemblyTaskID, 1), 0o755); err != nil {
++		t.Fatal(err)
++	}
++	tasks, err := agentRunnerBindTasks(
++		options,
++		[]agentRunnerTaskBinding{{TaskID: assemblyTaskID, StepID: assemblyStepID}},
++		[]adapters.AgentRunnerRequestRecord{options.RequestRecord},
++		store, nil, snapshotStore, snapshotRoot,
++		options.Clock,
++	)
++	if err != nil {
++		t.Fatalf("bind the task ports: %v", err)
++	}
++	if len(tasks) != 1 {
++		t.Fatalf("the single-task plan must bind one task, got %d", len(tasks))
++	}
++	if !reflect.DeepEqual(tasks[0].process.Identity, want) {
++		t.Fatalf("the bound task process identity = %+v, want %+v", tasks[0].process.Identity, want)
++	}
++	dispatcher, ok := tasks[0].dispatcher.(*adapters.AgentRunnerReplayDispatcher)
++	if !ok {
++		t.Fatalf("the bound dispatcher = %T, want *adapters.AgentRunnerReplayDispatcher", tasks[0].dispatcher)
++	}
++	if !reflect.DeepEqual(dispatcher.Process.Identity, want) {
++		t.Fatalf("the dispatcher process identity = %+v, want %+v", dispatcher.Process.Identity, want)
++	}
++	options.AgentCLI.Identity.RestrictedSIDs[0] = "S-1-1-0-mutated"
++	if !reflect.DeepEqual(tasks[0].process.Identity, want) || !reflect.DeepEqual(dispatcher.Process.Identity, want) {
++		t.Fatal("the bound process configs must not alias the assembly option SID slices")
++	}
++}
+diff --git a/internal/adapters/agent_runner_identity_wiring_test.go b/internal/adapters/agent_runner_identity_wiring_test.go
+new file mode 100644
+index 0000000..1e07a8c
+--- /dev/null
++++ b/internal/adapters/agent_runner_identity_wiring_test.go
+@@ -0,0 +1,261 @@
++package adapters
++
++// P123 S2-ASSEMBLY-IDENTITY-WIRING -- adapters carrier tests.
++//
++// The tests pin the dispatch and launcher halves of the identity wiring:
++//
++//   - T-D1/T-D2: the dispatcher copies the process identity into the launch
++//     request (deep copy, zero stays zero);
++//   - T-L1: a restricted-identity launch starts through the pinned CLI launcher
++//     on Windows (B1, no elevation);
++//   - T-L2: the launcher applies the launch identity at the guard boundary, so an
++//     underivable dedicated identity is refused with guard.ErrSpawnOwnership
++//     instead of falling back to the operator token (cross-platform).
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"runtime"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/larsonzh/prfrail/internal/guard"
++)
++
++// TestP123DispatcherCarriesIdentityIntoLaunch pins T-D1: the dispatcher copies
++// Process.Identity into the launch request and the recorded launch keeps its own
++// SID slices after the source is mutated.
++func TestP123DispatcherCarriesIdentityIntoLaunch(t *testing.T) {
++	dispatcher, _, launcher, request := replayDispatcherFixture(t)
++	want := guard.ProcessIdentitySpec{
++		Kind:           guard.IdentityRestricted,
++		DenyOnlySIDs:   []string{"S-1-5-32-544"},
++		RestrictedSIDs: []string{"S-1-1-0", "S-1-5-32-545"},
++	}
++	dispatcher.Process = AgentRunnerProcessConfig{
++		Command: "agent-stub",
++		Args:    []string{"--mode", "edit"},
++		Identity: guard.ProcessIdentitySpec{
++			Kind:           want.Kind,
++			DenyOnlySIDs:   append([]string(nil), want.DenyOnlySIDs...),
++			RestrictedSIDs: append([]string(nil), want.RestrictedSIDs...),
++		},
++	}
++	if _, err := dispatcher.DispatchAgentRunner(context.Background(), request); err != nil {
++		t.Fatalf("expected the dispatch to succeed, got %v", err)
++	}
++	if len(launcher.requests) != 1 {
++		t.Fatalf("expected exactly one recorded launch, got %d", len(launcher.requests))
++	}
++	if !reflect.DeepEqual(launcher.requests[0].Identity, want) {
++		t.Fatalf("the recorded launch identity = %+v, want %+v", launcher.requests[0].Identity, want)
++	}
++	// Mutating the dispatcher's source SID slices after dispatch must not reach the
++	// recorded launch: the dispatcher deep-copied them at the launch hop.
++	dispatcher.Process.Identity.DenyOnlySIDs[0] = "S-1-5-32-544-mutated"
++	dispatcher.Process.Identity.RestrictedSIDs[0] = "S-1-1-0-mutated"
++	if !reflect.DeepEqual(launcher.requests[0].Identity, want) {
++		t.Fatalf("the recorded launch must not alias the dispatcher's SID slices, got %+v", launcher.requests[0].Identity)
++	}
++}
++
++// TestP123DispatcherZeroIdentityLaunchesCurrent pins T-D2: the zero identity
++// stays the operator's current identity through the dispatch path.
++func TestP123DispatcherZeroIdentityLaunchesCurrent(t *testing.T) {
++	dispatcher, _, launcher, request := replayDispatcherFixture(t)
++	dispatcher.Process = AgentRunnerProcessConfig{Command: "agent-stub"}
++	if _, err := dispatcher.DispatchAgentRunner(context.Background(), request); err != nil {
++		t.Fatalf("expected the dispatch to succeed, got %v", err)
++	}
++	if len(launcher.requests) != 1 {
++		t.Fatalf("expected exactly one recorded launch, got %d", len(launcher.requests))
++	}
++	if !reflect.DeepEqual(launcher.requests[0].Identity, guard.ProcessIdentitySpec{}) {
++		t.Fatalf("a zero process identity must record a zero launch identity, got %+v", launcher.requests[0].Identity)
++	}
++}
++
++// p123IdentityErrorChain concatenates the Error() text of err and every error it
++// unwraps to, so a test can inspect the underlying refusal behind the redacted
++// outer message.
++func p123IdentityErrorChain(err error) string {
++	var parts []string
++	for current := err; current != nil; current = errors.Unwrap(current) {
++		parts = append(parts, current.Error())
++	}
++	return strings.Join(parts, "\n")
++}
++
++// TestP123PinnedCLILauncherRestrictedIdentitySpawnWindows pins T-L1: a
++// restricted-identity launch starts through the pinned CLI launcher and keeps its
++// stdout pipe. The no-file-write cmd.exe echo is used because a restricted token
++// cannot rely on writing user temp files (P115).
++//
++// The echo output alone does NOT prove the token shape (an operator spawn echoes
++// the same text): identity discrimination is pinned by
++// TestP123PinnedCLILauncherAppliesTheLaunchIdentity and the P115 guard tests.
++func TestP123PinnedCLILauncherRestrictedIdentitySpawnWindows(t *testing.T) {
++	if runtime.GOOS != "windows" {
++		t.Skip("the restricted-identity launcher spawn is exercised on Windows only")
++	}
++	comspec := strings.TrimSpace(os.Getenv("ComSpec"))
++	if comspec == "" {
++		comspec = "cmd.exe"
++	}
++	const (
++		version = "p123-vtest"
++		output  = "restricted-ok"
++	)
++	runRoot := t.TempDir()
++	store := replayStoreForRunRoot(t, runRoot)
++	launcher, err := NewAgentRunnerPinnedCLILauncher(AgentRunnerPinnedCLIConfig{
++		Executable:   comspec,
++		Version:      version,
++		VersionArgs:  []string{"/c", "echo", version},
++		RunArgs:      []string{"/c", "echo", output},
++		CheckTimeout: 10 * time.Second,
++		Grace:        500 * time.Millisecond,
++	}, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	launch := agentRunnerPinnedCLIRequest(t.TempDir())
++	launch.Identity = guard.ProcessIdentitySpec{Kind: guard.IdentityRestricted}
++	result, err := launcher.StartAgentRunnerProcess(context.Background(), launch)
++	if err != nil {
++		t.Fatalf("a restricted-identity launch must start through the pinned CLI launcher: %v", err)
++	}
++	stopped := false
++	t.Cleanup(func() {
++		if !stopped {
++			_, _ = launcher.StopAgentRunnerProcess(context.Background(), result.LaunchID)
++		}
++	})
++	identity, err := decodeAgentRunnerProcessID(result.ProcessID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Wait for the short-lived echo through the launcher's bounded managed wait:
++	// it confirms the natural exit, drains the stdout copy and releases the native
++	// process handles before the launch is retired and the log is read.
++	const waitTimeout = 10 * time.Second
++	waitCtx, cancelWait := context.WithTimeout(context.Background(), waitTimeout)
++	watch, processResult, waitErr := launcher.WaitAgentRunnerProcess(waitCtx, result.LaunchID, launch.RequestID, waitTimeout)
++	cancelWait()
++	if waitErr != nil {
++		t.Fatalf("waiting for the restricted-identity echo failed: %v", waitErr)
++	}
++	if watch.TimedOut {
++		t.Fatalf("the restricted-identity echo hit the wait timeout: %+v", watch)
++	}
++	if watch.Err != nil {
++		t.Fatalf("the restricted-identity echo must exit naturally, got watch error %v", watch.Err)
++	}
++	if !processResult.Started || processResult.ExitCode != 0 {
++		t.Fatalf("the restricted-identity echo must exit naturally with code 0, got %+v", processResult)
++	}
++	if processResult.Termination != nil {
++		t.Fatalf("a natural exit must not carry a termination proof, got %+v", processResult.Termination)
++	}
++	proof, stopErr := launcher.StopAgentRunnerProcess(context.Background(), result.LaunchID)
++	if stopErr != nil {
++		t.Fatalf("retiring the restricted-identity launch failed: %v", stopErr)
++	}
++	stopped = true
++	if proof.Outcome != "stopped" {
++		t.Fatalf("the launch must retire with a proven stop, got %+v", proof)
++	}
++	if launcher.registry.len() != 0 {
++		t.Fatalf("a stopped launch must release its handle: %d", launcher.registry.len())
++	}
++	evidenceDir := agentRunnerPinnedCLIEvidenceDir(t, store)
++	stdout, readErr := os.ReadFile(filepath.Join(evidenceDir, agentRunnerLogsDirectoryName, agentRunnerStdoutFileName))
++	if readErr != nil {
++		t.Fatalf("read the stdout log: %v", readErr)
++	}
++	if !strings.Contains(string(stdout), output) {
++		t.Fatalf("the restricted-identity stdout log = %q, want it to contain %q", string(stdout), output)
++	}
++	if alive, aliveErr := guard.ProcessAlive(identity); aliveErr == nil && alive {
++		t.Fatal("the process must be gone after the launch is retired")
++	}
++}
++
++// TestP123PinnedCLILauncherAppliesTheLaunchIdentity pins T-L2: the launcher hands
++// the launch identity to guard at the spawn boundary. A dedicated identity naming
++// a qualified account is refused by the platform identity derivation itself with
++// guard.ErrSpawnOwnership (through the existing redacted wrapper), before any
++// credential is read or any process is created, with no fallback to the operator
++// token.
++//
++// Discrimination: if the launcher dropped launch.Identity, the child would start
++// under the operator token and this test would fail. If a process-creation failure
++// or the OnSpawn hook were mistaken for an identity refusal, the unwrapped-chain
++// assertions would fail instead of accepting the shared sentinel. The version
++// precheck stays on the current identity and succeeds on both Windows and Linux.
++func TestP123PinnedCLILauncherAppliesTheLaunchIdentity(t *testing.T) {
++	if runtime.GOOS != "windows" && runtime.GOOS != "linux" {
++		t.Skipf("the dedicated identity refusal is pinned on Windows and Linux only, not %s", runtime.GOOS)
++	}
++	runRoot := t.TempDir()
++	store := replayStoreForRunRoot(t, runRoot)
++	launcher, err := NewAgentRunnerPinnedCLILauncher(agentRunnerPinnedCLIConfig(""), store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	launch := agentRunnerPinnedCLIRequest(t.TempDir())
++	launch.Identity = guard.ProcessIdentitySpec{
++		Kind: guard.IdentityDedicated,
++		// A qualified account is refused by deriveDedicatedToken before any
++		// credential access on Windows (local short-name rule), and the whole
++		// dedicated kind is refused on Linux as unsupported.
++		Account: `p123-probe\qualified`,
++	}
++	result, err := launcher.StartAgentRunnerProcess(context.Background(), launch)
++	if err == nil {
++		// The launcher dropped the identity and fell back to the operator token.
++		_, _ = launcher.StopAgentRunnerProcess(context.Background(), result.LaunchID)
++		t.Fatal("a dedicated identity that cannot be derived must never launch under the operator token")
++	}
++	if !errors.Is(err, guard.ErrSpawnOwnership) {
++		t.Fatalf("the refused spawn must keep errors.Is(guard.ErrSpawnOwnership), got %v", err)
++	}
++	const wantRedacted = "the pinned executable could not be started"
++	if err.Error() != wantRedacted {
++		t.Fatalf("the refusal must stay redacted to %q, got %q", wantRedacted, err.Error())
++	}
++	// The shared sentinel alone cannot tell an identity-derivation refusal apart
++	// from an OnSpawn failure after an operator-token process was created. The
++	// whole unwrapped chain must carry the platform identity refusal and never the
++	// OnSpawn hook wrapper.
++	chainText := p123IdentityErrorChain(err)
++	if strings.Contains(chainText, "on spawn hook:") {
++		t.Fatalf("the refusal must come from identity derivation, not the OnSpawn hook: %s", chainText)
++	}
++	switch runtime.GOOS {
++	case "windows":
++		if !strings.Contains(chainText, "must be a local short name") {
++			t.Fatalf("the Windows refusal must be the local short-name identity refusal, got chain: %s", chainText)
++		}
++	case "linux":
++		if !strings.Contains(chainText, "unsupported on this platform") || !strings.Contains(chainText, string(guard.IdentityDedicated)) {
++			t.Fatalf("the Linux refusal must be the unsupported dedicated identity refusal, got chain: %s", chainText)
++		}
++	}
++	if result.LaunchID != "" || result.ProcessID != "" {
++		t.Fatalf("a refused spawn must not return a launch result, got %+v", result)
++	}
++	if launcher.registry.len() != 0 {
++		t.Fatalf("a refused spawn must not register a handle, got %d", launcher.registry.len())
++	}
++	if _, live := launcher.registry.live(); live {
++		t.Fatal("a refused spawn must not leave a live launch")
++	}
++	if _, statErr := os.Stat(filepath.Join(store.RunRoot(), managedProcessIdentityFileName)); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("a refused spawn must not publish a process identity mirror: %v", statErr)
++	}
++}
