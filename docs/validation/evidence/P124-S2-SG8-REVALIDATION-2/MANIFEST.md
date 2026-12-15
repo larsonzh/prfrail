@@ -20,7 +20,7 @@
 | `01-plan/01-revalidation-plan.md` | 13998 | ① 复验方案书 |
 | `02-stop1/02-stop1-candidates.md` | 4583 | 停点 1 候选与用户裁定转录 |
 | `02-stop1/02-stop1-ruling.md` | 2253 | 停点 1 候选与用户裁定转录 |
-| `03-byok/00-byok-credential-recheck.raw` | 293 | BYOK 禁闭只读预检（R-1） |
+| `03-byok/00-byok-credential-recheck.raw` | 285 | BYOK 禁闭只读预检（R-1） |
 | `03-byok/00-byok-credential-recheck.txt` | 1047 | BYOK 禁闭只读预检（R-1） |
 | `03-ce/ce1/ce1-conservation.md` | 3306 | 四反例① 守恒（restricted ACCEPT/REFUSE） |
 | `03-ce/ce1/ce1-restricted-conservation.raw` | 391 | 四反例① 守恒（restricted ACCEPT/REFUSE） |
@@ -35,15 +35,15 @@
 | `03-ce/ce3/ce3-03-digest-root-cause.md` | 2599 | 四反例③ S1 同身份对照与摘要根因 |
 | `03-ce/ce3/guardprobe/main.go` | 2261 | 四反例③ S1 同身份对照与摘要根因 |
 | `03-ce/ce4/ce4-platform-check.md` | 1933 | 四反例④ 平台等价说明 |
-| `03-precheck/01-pinned-cli-recheck.raw` | 192 | 预检脚本与捕获（host-auth 已消毒） |
+| `03-precheck/01-pinned-cli-recheck.raw` | 187 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/01-pinned-cli-recheck.txt` | 798 | 预检脚本与捕获（host-auth 已消毒） |
-| `03-precheck/02-host-auth-credential-recheck.raw` | 218 | 预检脚本与捕获（host-auth 已消毒） |
+| `03-precheck/02-host-auth-credential-recheck.raw` | 213 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/02-host-auth-credential-recheck.txt` | 845 | 预检脚本与捕获（host-auth 已消毒） |
-| `03-precheck/03-install-source-precheck.raw` | 725 | 预检脚本与捕获（host-auth 已消毒） |
+| `03-precheck/03-install-source-precheck.raw` | 711 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/03-install-source-precheck.txt` | 1311 | 预检脚本与捕获（host-auth 已消毒） |
-| `03-precheck/04-admin-install-dir-precheck.raw` | 725 | 预检脚本与捕获（host-auth 已消毒） |
+| `03-precheck/04-admin-install-dir-precheck.raw` | 711 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/04-admin-install-dir-precheck.txt` | 1335 | 预检脚本与捕获（host-auth 已消毒） |
-| `03-precheck/05-connectivity-precheck.raw` | 1389 | 预检脚本与捕获（host-auth 已消毒） |
+| `03-precheck/05-connectivity-precheck.raw` | 1360 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/05-connectivity-precheck.txt` | 1761 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/compose.ps1` | 5861 | 预检脚本与捕获（host-auth 已消毒） |
 | `03-precheck/precheck.ps1` | 3630 | 预检脚本与捕获（host-auth 已消毒） |

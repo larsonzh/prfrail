@@ -14,9 +14,9 @@
 - P3：① host-auth `ai check` 通过（探针 1/20，剩 19）；② R-1 不可执行；③–⑦ 结构性不可执行（fail-closed 归因，不写作通过）。
 - 四反例全量：① 守恒（非提升 restricted 面 PASS；提升 dedicated 面待用户执行回传）；② 身份回归（非提升 30 PASS / 2 提升-only SKIP；P123 7/7 PASS；绝不回落）；③ S1 同身份对照（同实例确定性 + 拒因恒同；跨实例摘要逐字节恒等结构性不可行，FileID 根因）；④ 平台等价（全 Windows 本机面，无跨主机等价声称）。
 - 解锁路径剩余缺口三项：**生产选择面 / Step 6b 身份感知观测接入 / Windows RecordRequest 耐久升级**；R-2/R-3 作为后续协议先行子片立项输入。
-- 审查链终态（用户 2026-12-15 裁定 A/B）：⑦ 主读 r5 `RE-REVIEW: FINDINGS` 原文保持；Neon 交叉 `CROSS-REVIEW: FINDINGS`（3 Medium + 4 Low）→ 按用户 2026-12-15 裁定修复、免追加读、独立性降低（不得作先例）、机械核验 + 顾问独立复核 + ⑨ 门禁覆盖；本片不再追加主读/交叉读；⑧a 已完成（报告对 + 证据包 + GLM 批 3 顾问回执修正），⑨ 三作用域 `TOTAL_FAIL=0`，⑧b 已回写，⑧c 按保留规则停（提升腿未执行/回滚未确认，tmp 与隔离恢复路径保留），⑩ 停点回执报「2 commit + 2 push」授权（未提交）；提升 dedicated 双腿仍为 UNCOVERED（待用户执行回传）。
+- 审查链终态（用户 2026-12-15 裁定 A/B）：⑦ 主读 r5 `RE-REVIEW: FINDINGS` 原文保持；Neon 交叉 `CROSS-REVIEW: FINDINGS`（3 Medium + 4 Low）→ 按用户 2026-12-15 裁定修复、免追加读、独立性降低（不得作先例）、机械核验 + 顾问独立复核 + ⑨ 门禁覆盖；本片不再追加主读/交叉读；⑧a 已完成（报告对 + 证据包 + GLM 批 3 顾问回执修正），⑨ 三作用域 `TOTAL_FAIL=0`，⑧b 已回写，⑧c 按保留规则停（提升腿未执行/回滚未确认，tmp 与隔离恢复路径保留），⑩ 授权获同轮批准（主提交 017d862 已推 origin；回填见 §23）；提升 dedicated 双腿仍为 UNCOVERED（待用户执行回传）。
 - S-G8 维持 blocked；不宣称解锁；结论交 S2 前重评。
-- 计量：R = 0、D = 0；探针 1/20（付费 1、剩 19）；无 VM、无代理；无 commit / push。
+- 计量：R = 0、D = 0；探针 1/20（付费 1、剩 19）；无 VM、无代理；授权后仅推 origin（SSH），不推 gitee。
 
 ## 2 停点 1 裁定转录（用户 2026-12-15）
 
@@ -96,8 +96,8 @@
 | 盲审 | `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 | `PASS WITH FIXES`（2 Low，已登记/解释） | 1187.1 s | 0 |
 | ⑦ 主读 r1–r5 | `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max | r1–r5 均 `FINDINGS`（`FINAL REVIEW: FINDINGS` / `RE-REVIEW: FINDINGS` ×4；r5：M1/M2/L1 闭环，残留 2 Medium 仅 README → 裁定 B 主控亲修，独立性降低） | 1762.2 s / 968.3 s / 629.4 s / 521.0 s / 234.7 s（L1914、L2549、L2812、L2997、L3119） | 0（审查循环） |
 | ⑦ 交叉 Neon | `independent-reviewer` + `Gemini 4 Neon (copilot)` Extra High | `CROSS-REVIEW: FINDINGS`（3 Medium + 4 Low）→ 按用户 2026-12-15 裁定修复、免追加读 | 628.1 s（L3270） | 0（审查循环/用户裁定独立例外） |
-| 顾问独立复核（GLM 批 3） | `independent-reviewer` + `GLM-5.3-Flash (glm)` | `ADVISOR REVIEW: FINDINGS`（Medium 1 + Low 1；已按回执修复：整改记录时点标签 + §19 机械头刷新） | 475.3 s（L4012） | 0（顾问复核） |
-| ⑧a / ⑨ / ⑧b / ⑧c / ⑩ | ⑧ `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)`；其余主控 | ⑧a 完成（报告对 + 证据包迁入；按 GLM 批 3 顾问回执修正）；⑨ 三作用域 `TOTAL_FAIL=0`（tree/index changed=111，ci changed=4）；⑧b 回写完成；⑧c 按保留规则停（提升腿 UNCOVERED，tmp/隔离恢复路径保留）；⑩ 报「2 commit + 2 push」授权（未提交） | ⑧a 759 s（L3653）；其余见 §19 / §23 | 0 |
+| 顾问独立复核（GLM 批 3） | `independent-reviewer` + `GLM-5.3-Flash (glm)` | `ADVISOR REVIEW: FINDINGS`（Medium 1 + Low 1；已按回执修复：整改记录时点标签 + §19 机械头刷新；GLM 批 3 为片内复核（原计划双语比对用途调整）；用户侧顾问独立复核于 ⑩ 授权前完成、结论 = 同意授权） | 475.3 s（L4012） | 0（顾问复核） |
+| ⑧a / ⑨ / ⑧b / ⑧c / ⑩ | ⑧ `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)`；其余主控 | ⑧a 完成（报告对 + 证据包迁入；按 GLM 批 3 顾问回执修正）；⑨ 三作用域 `TOTAL_FAIL=0`（tree/index changed=111，ci changed=4）；⑧b 回写完成；⑧c 按保留规则停（提升腿 UNCOVERED，tmp/隔离恢复路径保留）；⑩ 授权获批（主提交 017d862 已推 origin；回填见 §23） | ⑧a 759 s（L3653）；其余见 §19 / §23 | 0 |
 
 ## 9 异常与兜底记录
 
@@ -260,8 +260,8 @@ INDEPENDENT SCAN: PASS
 - ③–⑦ `prfrail run` 实跑未执行（结构性 fail-closed 归因）；② BYOK 未执行（R-1）；无 run 产物、permit 0。
 - 提升 dedicated 双腿未在会话内执行（非提升会话；命令包与 README 已备，按裁定由用户执行一次回传，不写成 PASS）；仍为 UNCOVERED。
 - 未执行代码变异测试（零生产/测试代码改动）；未开 VM、未开代理、未跑 Linux 原生。
-- 未执行 commit / push；本片停于 ⑩，按回执报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee）；提交后 CI 证据在授权后补记。
-- ⑧a/⑨/⑧b 已由主控完成（报告对、证据包迁入、精确暂存三作用域门禁、台账/DEV_PLAN 回写）；⑧c 按 §17 保留规则停止（提升腿未执行、回滚未确认），`tmp/P124-S2-SG8-REVALIDATION-2/` 原样保留；⑩ 仅报「2 commit + 2 push」授权，未执行 commit / push。
+- ⑩ 授权获批后主提交已推 origin（SSH；绝不 gitee），回填提交与 CI 证据见 §23；本片不再新增提交（除授权的回填提交）。
+- ⑧a/⑨/⑧b 已由主控完成（报告对、证据包迁入、精确暂存三作用域门禁、台账/DEV_PLAN 回写）；⑧c 按 §17 保留规则停止（提升腿未执行、回滚未确认），`tmp/P124-S2-SG8-REVALIDATION-2/` 原样保留；⑩ 授权获同轮批准；主提交 017d862 已推 origin，回填提交见 §23。
 
 ## 21 先例禁用核对
 
@@ -278,9 +278,9 @@ INDEPENDENT SCAN: PASS
 
 ## 23 提交与 CI / 回填 / artifacts
 
-- 提交状态：本片停于 ⑩，未执行 commit / push；将按 ⑩ 回执报「2 commit + 2 push」授权（主提交 + §11.2 回填提交），仅 origin SSH，绝不 gitee。
-- 主提交（授权后）：含台账对、报告对、证据包、DEV_PLAN 对、`docs/DELIVERY_DIRECTIVE.md`、`docs/DELIVERY_DIRECTIVE_EN.md`（§12.4 台账登记）；`tools/gates/cjk-newwords.txt` 仅在门禁报 unknown 时需要（当前 G4b `unknown=[]` ⇒ 不需要）；精确暂存（`git add <specific files>`）后跑三作用域门禁并记录读数。
-- 回填提交（§11.2）：写入主提交 hash、CI run 号与双腿包级 ok 读数；其自身 CI 仅观察。
+- 提交状态：⑩ 授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）已获同轮批准；主提交 `017d862fe8a58f8a7a0f802cc0ee4effa57baa65`（`docs: record the second S-G8 revalidation (P124)`，111 件）已推 origin/main；本回填提交写入回填槽、§8 顾问括注并修正 CI 发现的 raw 归一 hash mismatch；无 gitee 推送。
+- 主提交 CI run `49547711798`：双腿 `SELFTEST: PASS 849/849`、Tests 双腿各 15 包 ok / 0 FAIL（包级 ok 逐条：examples/whois-shadow、internal/adapters、internal/applier、internal/chain、internal/console、internal/evidence、internal/gates、internal/guard、internal/release、internal/repair、internal/snapshot、internal/taskdef、internal/tickets、tools/agent-probe/enforcement-proxy、tools/agent-stub）、Gates 双腿 `GATE REPORT scope=ci changed=111`、`TOTAL_FAIL=1`（仅 G8-b：6 个 `.raw` 工作树 CRLF vs 提交/CI LF 归一 hash mismatch）。
+- 回填提交（§11.2，本提交）：6 个 `.raw` 统一 LF（与提交 blob/CI 一致；17 raw 同 P121 口径）并重算 `MANIFEST.md`/`SHA256SUMS.txt`；提交前 tree/index 门禁 `TOTAL_FAIL=0`；其自身 CI run 仅观察记录、不再新增提交。
 - 门禁终态读数（⑨ 精确暂存后）：tree/index/ci 均 `TOTAL_FAIL=0`（tree/index changed=111；ci changed=4）；`SELFTEST: PASS 849/849`；G3(a) CN/EN symmetry PASS（准则对 +2/-0 对 +2/-0、台账对 +19/-0 对 +19/-0、报告对 +399/-0 对 +399/-0）；G4b `unknown=[]`；G5(d) 111 path(s) declared；G7-b 222 artifact row(s) OK；G8-b 1 pack self-consistent；逐项读数 `05-gates/gate-readings-{tree,index,ci}.txt`、`gate-selftest.txt`。
 - 变更清单（artifacts 围栏）：以下为完整精确暂存清单（docs 对 + 证据包）；⑨ 复核时以精确暂存为准。
 
