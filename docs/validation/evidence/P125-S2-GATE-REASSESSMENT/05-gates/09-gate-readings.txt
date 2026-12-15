@@ -1,0 +1,21 @@
+# P125 机械读数（⑨ 定稿阶段重跑）
+日期：2026-12-15
+基线 HEAD：fbfa79f（P125 变更集尚未提交，以 index/tree 作用域度量）
+准则版本：v1.96（未升版）
+SELFTEST：PASS 849/849（node tools/gates/gate.js --selftest）
+gofmt -l .：0
+go build ./...：exit 0
+go vet ./...：exit 0
+go test ./...：exit 0（测试包全 ok、FAIL 0）
+npm test（tools/contracts）：tests 4 / pass 4 / fail 0；fixtureCount 断言 157 通过
+三作用域（P125 变更集，最终暂存态含 r4 归档）：
+- scope=index：changed=44 TOTAL_FAIL=0（原生输出：gate-final-index.txt）
+- scope=tree：changed=44 TOTAL_FAIL=0（原生输出：gate-final-tree.txt）
+- scope=ci：changed=4 TOTAL_FAIL=0（本地 ci 作用域读数仅作观察；原生输出：gate-final-ci.txt）
+本地验证命令原始输出：local-validation-final.txt
+步骤 0 三作用域基线：tree TOTAL_FAIL=0 (changed=0) / index TOTAL_FAIL=0 (changed=0) / ci TOTAL_FAIL=0 (changed=4)
+G3(a) 双语对称：通过（报告对、台账对、DEV_PLAN 对 numstat 对称）
+G4b：unknown=[]（通过）
+G7-b / G7-f / G7-g：通过（index 作用域）
+G8-a / G8-b：通过（index 作用域）
+注：本文件对应最终暂存态（含 r4 归档）；本地 ci 作用域与推送后 CI 分别记录。

@@ -1,0 +1,44 @@
+P125 本地验证最终日志
+日期：2026-12-15
+HEAD：fbfa79f
+---
+gofmt -l .
+
+(gofmt count=0)
+---
+go build ./...
+
+exit=0
+---
+go vet ./...
+
+exit=0
+---
+go test ./...
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	(cached)
+ok  	github.com/larsonzh/prfrail/internal/adapters	(cached)
+ok  	github.com/larsonzh/prfrail/internal/applier	(cached)
+ok  	github.com/larsonzh/prfrail/internal/chain	(cached)
+ok  	github.com/larsonzh/prfrail/internal/console	13.996s
+ok  	github.com/larsonzh/prfrail/internal/evidence	(cached)
+ok  	github.com/larsonzh/prfrail/internal/gates	(cached)
+ok  	github.com/larsonzh/prfrail/internal/guard	(cached)
+ok  	github.com/larsonzh/prfrail/internal/release	(cached)
+ok  	github.com/larsonzh/prfrail/internal/repair	(cached)
+ok  	github.com/larsonzh/prfrail/internal/snapshot	(cached)
+ok  	github.com/larsonzh/prfrail/internal/taskdef	(cached)
+ok  	github.com/larsonzh/prfrail/internal/tickets	(cached)
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	(cached)
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	(cached)
+exit=0
+---
+npm test (tools/contracts)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+exit=0
+---
+node tools/gates/gate.js --selftest
+ok   F1 mutation coverage floor (>= 8 fixture mutations exercised)
+SELFTEST: PASS 849/849
+exit=0

@@ -1,0 +1,92 @@
+﻿# P125 S2-GATE-REASSESSMENT · ⑦ 交叉复核（Gemini 4 Neon Extra High）
+
+- **角色**：⑦ 交叉复核（`independent-reviewer` · 1 读、与主读同环）
+- **模型**：`Gemini 4 Neon (copilot)`（Extra High）
+- **日期**：2026-12-16
+- **对象**：CN 权威报告 [docs/validation/s2-gate-reassessment.md](docs/validation/s2-gate-reassessment.md)、EN 镜像报告 [docs/validation/s2-gate-reassessment_EN.md](docs/validation/s2-gate-reassessment_EN.md)、证据包 `docs/validation/evidence/P125-S2-GATE-REASSESSMENT/` 全量 26 件及指定只读来源（P124 / P122 / P121 / P108 / P114 方案书 / v105 快照 / 门表双文件 / ADR / 准则 v1.96 / 停点 1 裁定源件）
+- **只读声明**：全程只读审查，未创建、修改或删除任何仓库文件，未写 `tmp/gates-cache`（内存复算判据显式关闭缓存写入），未执行任何 git 写操作、提交或推送
+- **探针**：**0**（无外部调用、不开 VM、不开网络代理）
+
+---
+
+## A 范围
+
+1. **判定建议与事实链**：独立复核 S-G1（维持「不通过」）、S-G8（维持 blocked）、判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3 = false`、七项口径（① 通过 / ② R-1 / ③–⑦ 结构性不可执行，fail-closed 不冒充通过）、四反例（① 提升 dedicated 面 `UNCOVERED/pending` 引用 P124 §5/§17 不重测；③ 按 P124 裁定 b 同实例确定性 + 拒因恒同，P114 原文仅历史引用加注记）、推翻条件四条、缺口三项与协议先行子片建议 `S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL`（建议态）、候选议题余项形态及逐处「建议、待用户裁定、不构成门表更新」标注。
+2. **边界与合规**：独立复算 `git status --porcelain` / `git diff` / `numstat`、`sessbridge` 根状态、[docs/validation/s1-exit.md](docs/validation/s1-exit.md) 与 [docs/validation/s1-exit_EN.md](docs/validation/s1-exit_EN.md) 原始字节 SHA256/字节数/LF 计数/CR/BOM，及 `tmp/P124-S2-SG8-REVALIDATION-2` 原样保留。
+3. **报告结构与门禁形态**：双语六形状、G4a（BOM+LF）、G4b（新增 CJK 差集）、G2、G6-4（含 `sixstage` 围栏豁免）、G7-a–g、G8-a–d、G5(d) 与 G9/G9-e 的内存只读实跑。
+4. **证据链自洽**：[MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md)、[SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt)、磁盘目录实物、报告 §13 `artifacts`、§7 / §11 / §14 与 `04-reviews/`、`06-glm/` 逐件对账。
+
+---
+
+## B 发现
+
+| 编号 | 严重度 | 位置 | 问题 | 建议 |
+|---|---|---|---|---|
+| F-1 | **High** | [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md)、[SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt)、[CN §9](docs/validation/s2-gate-reassessment.md#L258)、[CN §13](docs/validation/s2-gate-reassessment.md#L286-L314)、[EN §9](docs/validation/s2-gate-reassessment_EN.md#L258)、[EN §13](docs/validation/s2-gate-reassessment_EN.md#L286-L314)、[findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L15) 与 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L18) | **证据包三方失配触发 `G8-b` 与 `G5(d)` 硬红**。证据包磁盘实存 26 件（24 件载荷 + `MANIFEST.md` + `SHA256SUMS.txt`），但 [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md) 与 [SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt) 仅列 19 件载荷，报告 §13 `artifacts` 仅列 21 条包内路径。以下 5 件磁盘在位载荷同时缺席于三者：[01-reassessment-final-message.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/01-reassessment-final-message.md)、[03-tester-final-message.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/03-tester-final-message.md)、[gate-baseline-ci.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-ci.txt)、[gate-baseline-index.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-index.txt)、[gate-baseline-tree.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-tree.txt)。内存实跑 `tree` 作用域直接得 `G8-b` FAIL（10 条 `payload not listed`）与 `G5(d)` FAIL（`stagedNotDeclared` 含全部 5 件）；但报告 §9 宣称「同轮重算、自洽」，[findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L15) 与 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L18) 将盲审 F-2 与 ⑦ r1 F-2 均标为「已整改、artifacts 与磁盘对账」，与磁盘实况矛盾。 | 定稿收齐全部包内载荷（上述 5 件 + 本份交叉复核件 + 后续复审件 + 按 F-4 处理的 ⑧ 正文件）后，同轮一次性重算 [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md)、[SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt) 及双语 §13 `artifacts`，确保「磁盘载荷集 == MANIFEST == SHA256SUMS」且「变更集 ⊆ artifacts」，并于 ⑨ 实跑 `G8-b` / `G5(d)` 转绿。 |
+| F-2 | **Medium** | [CN §6](docs/validation/s2-gate-reassessment.md#L150)、[CN §6.1](docs/validation/s2-gate-reassessment.md#L152)、[CN §6.2](docs/validation/s2-gate-reassessment.md#L164-L165)、[EN §6](docs/validation/s2-gate-reassessment_EN.md#L150)、[EN §6.1](docs/validation/s2-gate-reassessment_EN.md#L152)、[EN §6.2](docs/validation/s2-gate-reassessment_EN.md#L164-L165)、[08-gate-table-zero-change.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt) | **§6 门表读数仍存在时点错置（⑦ r1 F-1 残留未闭环）**。虽然 §9 已改为标注 ④ 时点并列 ⑨ 重跑计划，但 §6 / §6.1 / §6.2 第 4、5 条仍以完成态宣称「定稿阶段（⑨）复读的机械读数」「定稿阶段 ⑨ 复读同值」「定稿阶段 ⑧b 前机械复读确认无改动（复读记录见 `05-gates/08-gate-table-zero-change.txt`）」。实况为 ⑨ 与 ⑧b 均未发生：[09-gate-readings.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/09-gate-readings.txt#L1) 仍标 ④ 时点，[08-gate-table-zero-change.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt) 仅记 2026-12-15 单次读数、无 ⑨ 或 ⑧b 前复读记录，台账 P125 仍为起跑态且 `DEV_PLAN` 尚未追加 P125。门表哈希与零改动事实本身成立，缺陷在于提前写定未发生时点。 | 在 ⑨ / ⑧b 真正执行前，将 CN/EN §6、§6.1 与 §6.2 第 4–5 条改标实际采样时点（步骤 0 基线 + 当前复读，⑨ 与 ⑧b 前复读记为计划动作）；待 ⑨ / ⑧b 前实际复读并将双时点读数写入 [08-gate-table-zero-change.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt) 后再落完成态措辞。 |
+| F-3 | **Medium** | [CN §11](docs/validation/s2-gate-reassessment.md#L278)、[EN §11](docs/validation/s2-gate-reassessment_EN.md#L278)、[CN §12](docs/validation/s2-gate-reassessment.md#L280-L282)、[findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L11-L12) 与 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L25) | **§11 第 4 条与 `findings-index.md` 含三处可证伪的事实错配**：① [CN §11](docs/validation/s2-gate-reassessment.md#L278) 与 [EN §11](docs/validation/s2-gate-reassessment_EN.md#L278) 宣称 `findings-index.md` 已覆盖「`⑦ r1/r2`」，但磁盘尚无 `⑦ r2` 工件且索引内无任何 `⑦ r2` 条目；② [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L25) 对 `GLM 批 3 F-1` 宣称「已在报告 §12 口径保留『以 v105 快照为准』的说明」，但全文检索 CN/EN 报告对（含 [§12](docs/validation/s2-gate-reassessment.md#L280-L282)）对 `v105 快照为准`、`1ae1437`、`d9433ca` 均 0 命中，所宣称整改不存在；③ 报告 [§7](docs/validation/s2-gate-reassessment.md#L181) 与 [03-tester-report.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/03-verify/03-tester-report.md) 登记 ③ 有 5 条 Low（`L-1`–`L-5`），但 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md#L11-L12) 仅列 `L-1` 与 `L-3`，漏列 `L-2`、`L-4`、`L-5`。 | ① 将 CN/EN §11 第 4 条的 `⑦ r1/r2` 改为 `⑦ r1`（待 r2 实际落盘后再补）；② 对 `GLM 批 3 F-1` 要么在报告实写「P124 提交链以 v105 快照 §二/§十为准」说明，要么如实更新索引处置列，不得保留虚假定位；③ 在 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md) 补齐 ③ `L-2`、`L-4`、`L-5` 的对应闭环记录。 |
+| F-4 | **Medium** | [CN §7](docs/validation/s2-gate-reassessment.md#L188)、[CN §14](docs/validation/s2-gate-reassessment.md#L333)、[CN 末尾](docs/validation/s2-gate-reassessment.md#L337)、[EN §14](docs/validation/s2-gate-reassessment_EN.md#L333)、[EN 末尾](docs/validation/s2-gate-reassessment_EN.md#L337)、[准则 §11.3](docs/DELIVERY_DIRECTIVE.md#L1081) | **⑧ 文档角色最终消息未落盘至 `04-reviews/`，违反 §11.3 落盘义务并使 `DOCS: DONE` 缺原文依据**。[准则 §11.3](docs/DELIVERY_DIRECTIVE.md#L1081) 明确规定「①②③⑧ 与 ⑤⑥⑦ 每次调用的最终消息正文，必须由主控逐字落盘至 `docs/validation/evidence/<切片ID>/04-reviews/` 并列入 `artifacts` 围栏…漏落盘 ⇒ 该环节结论按『不可机械取证』如实标注，不得补造正文」。目前 `04-reviews/` 已有 ① 与 ③ 最终消息件，但虽在 §7 / §14 登记 ⑧ 已派单且末尾带 `⑧ 文档角色回执（仅限 ⑧ 角色）：DOCS: DONE`，`04-reviews/` 下却无任何 ⑧ 最终消息件，也未标注「不可机械取证」。 | 将实际派单的 ⑧（定稿 ⑧a/⑧b）最终消息逐字归档至 `04-reviews/` 并纳入 MANIFEST / SHA256SUMS / `artifacts`；若前期 ⑧ 调用正文未留存，严格按 [准则 §11.3](docs/DELIVERY_DIRECTIVE.md#L1081) 标「不可机械取证」，不得补造正文。 |
+| F-5 | **Low** | [CN §2](docs/validation/s2-gate-reassessment.md#L28)、[EN §2](docs/validation/s2-gate-reassessment_EN.md#L28) | **§2 裁定转录出处仍指向临时路径 `tmp/P125-S2-GATE-REASSESSMENT/02-stop1/02-stop1-ruling.md`**。该裁定文件已入库于 [02-stop1-ruling.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/02-stop1/02-stop1-ruling.md)；⑧c 按闭集清理 `tmp/P125-S2-GATE-REASSESSMENT/` 后该引用将悬空（当前内存实跑 `G9-e` 已对 CN/EN 第 28 条双侧报 unresolvable INFO）。 | CN/EN §2 同步改指入库证据路径 `docs/validation/evidence/P125-S2-GATE-REASSESSMENT/02-stop1/02-stop1-ruling.md`。 |
+| F-6 | **Low** | [gate-baseline-tree.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-tree.txt#L42)、[gate-baseline-index.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-index.txt#L42)、[gate-baseline-ci.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/gate-baseline-ci.txt#L39) | **三件步骤 0 基线日志含中文编码乱码**。三文件中 `G7-g` 与 `G9` 标题行均被 PowerShell 捕获为 `G7-g 鈶?dispatch existence` 与 `G9 涓存椂浠朵笌 tmp/ 寮曠敤`（UTF-8 按 GBK 解码的乱码痕迹）。因位于证据树内不被 G4b 拦截，但降低归档可读性。 | 若作为原始步骤 0 捕获件原样保留，请在 [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md) 备注该捕获代码页现象，不得无记录改写历史原件。 |
+| F-7 | **Low** | [CN §14](docs/validation/s2-gate-reassessment.md#L326-L332)、[EN §14](docs/validation/s2-gate-reassessment_EN.md#L326-L332)、[CN §13 注记](docs/validation/s2-gate-reassessment.md#L316) | **§14 派单表「结论」列与 §7 结果汇总未同步闭合**。§7 已列明 ③ `TEST: DONE`、⑤ `r1 PASS WITH FIXES → r2 PASS`、⑥ `INDEPENDENT SCAN: PASS`、盲审 `BLIND REVIEW: FINDINGS`、⑦ r1 `FINAL REVIEW: FINDINGS`、GLM `COMPLETE`，但 §14 对应条目仍写 `见 ... 工件` 的占位指针；同时 §13 尾注仍停留在「以 ⑧a 定稿迁入后为准」。 | ⑧a/⑧b 定稿时在 §14「结论」列同步填入各已归档工件的精确结论词（transcript 偏移留待 ⑩ 机械读取并附原始 stdout），并同步收敛 §13 尾注。 |
+
+---
+
+## C 证据与推理
+
+### 1. 判定建议与业务事实链（实质内容成立，无错判、无冒充通过）
+
+- **S-G1（[CN §3](docs/validation/s2-gate-reassessment.md#L40-L72)）**：支持建议维持「不通过」、不附加 PARTIAL 状态词。主锚核验与磁盘一致——[CHECKLIST_v105.md](docs/t027/CHECKLIST_v105.md#L159) 为 `| S-G1 | CLI 可真实启动经准入的 AI 候选并计费 | **不通过**（Q2=(a) 判据字面） | P76 §4；ADR-046 |`；[ADR_REGISTER.md](docs/ADR_REGISTER.md#L57) ADR-046 确拒绝 PARTIAL 折中；[s1-exit.md](docs/validation/s1-exit.md#L52) 与 [s1-exit.md](docs/validation/s1-exit.md#L62) 确仅含「S-G1 依据 = AT-23 阶段 1 条件闭合」并声明不引入 S-G 编号体系。§3.4 重评触发条件忠实转述 [P122 §4](docs/validation/s2-pre-reassessment.md#L59)，当前基线 `fbfa79f` 无真实 dispatch、无 permit、无 run 目录、无 `usage.json`，触发条件未发生。
+- **S-G8（[CN §4](docs/validation/s2-gate-reassessment.md#L74-L137)）**：支持建议维持 blocked，`S-G8-unlockable := P1 ∧ P2 ∧ P3 = false` 与 [P114 §4](docs/validation/evidence/P114-S2-STARTUP-RULING/01-arch/01-arch-design.md#L62) 及 [P124 §3](docs/validation/s2-sg8-revalidation-2.md#L32) 逐因子一致：
+  - **代码与契约锚点全量实读命中**：[cli.go](internal/console/cli.go#L721)（`AgentRunnerCLIOptions{` 无 `Identity`）；[runtime_agent.go](internal/console/runtime_agent.go#L71)、[L380](internal/console/runtime_agent.go#L380) 先于 [L499](internal/console/runtime_agent.go#L499)（P121 旧锚 `:376/:465` 漂移并列如实）、[L1522](internal/console/runtime_agent.go#L1522)、[L1660](internal/console/runtime_agent.go#L1660)；[agent_runner_policy.go](internal/console/agent_runner_policy.go#L768)、[L775](internal/console/agent_runner_policy.go#L775)、[L986](internal/console/agent_runner_policy.go#L986)、[L987](internal/console/agent_runner_policy.go#L987)（均走 current wrapper）；[agent_runner_replay_dispatcher.go](internal/adapters/agent_runner_replay_dispatcher.go#L50)、[L56](internal/adapters/agent_runner_replay_dispatcher.go#L56)、[L212](internal/adapters/agent_runner_replay_dispatcher.go#L212)、[L222](internal/adapters/agent_runner_replay_dispatcher.go#L222)；[agent_runner_launcher.go](internal/chain/agent_runner_launcher.go#L42)；[agent_runner_pinned_cli.go](internal/adapters/agent_runner_pinned_cli.go#L294)、[L306](internal/adapters/agent_runner_pinned_cli.go#L306)；[agent_runner_replay_store.go](internal/adapters/agent_runner_replay_store.go#L382)、[L386-L387](internal/adapters/agent_runner_replay_store.go#L386-L387) 与 [agent_runner_replay_store_windows.go](internal/adapters/agent_runner_replay_store_windows.go#L5-L7)（`PublishDurabilityUnproven`，注 `:8` 为函数后空分隔，继承自 P124，不影响语义）；[process_linux.go](internal/guard/process_linux.go#L63-L69)；[agent_runner_policy_write_guard_windows.go](internal/adapters/agent_runner_policy_write_guard_windows.go#L654)、[L807](internal/adapters/agent_runner_policy_write_guard_windows.go#L807)、[L836](internal/adapters/agent_runner_policy_write_guard_windows.go#L836)、[L848-L849](internal/adapters/agent_runner_policy_write_guard_windows.go#L848-L849)（FileID 根因）；[CONTRACTS.md](docs/CONTRACTS.md#L228)（平台范围）、[L231](docs/CONTRACTS.md#L231)（后续子片协议先行）、[L235](docs/CONTRACTS.md#L235)（身份观测域 `:1` 独立声明）。
+  - **七项口径（§4.2）**：① `EXIT=0` / `ok=true` / `status=available` / `requestsUsed=1` / `DURATION_MS=19985` / `profileConfigHash=sha256:a718e384...379a67c` / `availability.json` SHA256 `251D87BE38A17A11A4A4D39DDDAF89E64931256AE78322DF033E83E648F4FCEE` / 597 B / 探针 1/20（剩 19）与 [P124 §4](docs/validation/s2-sg8-revalidation-2.md#L42) 逐字相符，且明示「仅可用性面」、未冒充本片探针（本片探针 0 在 §1/§8 分列）；② R-1（五键 `PRESENT=False`、`ProofRail` MATCHES=0）；③–⑦ 全部标为「结构性不可执行（fail-closed）」，无任何把未执行写成通过的表述。
+  - **四反例（§4.3）**：① 非提升 restricted 面 2/2 PASS、提升 dedicated 面（`TestP116AclRehearsalWindows` / `TestManagedPolicyProofRefusedForDedicatedSubjectWindows`）明确写 `UNCOVERED/pending` 并引用 P124 §5/§17 不重测、不虚报 PASS；② 30 PASS / 2 提升-only SKIP、P123 7/7、提升 A1 双腿 `UNCOVERED/pending`；③ 按 P124 裁定 b（同实例确定性 `sha256:4185ae84...55694` + 拒因恒同），P114 §4 仅作历史引用加注记，P112 冻结值 `sha256:3bc7b850...7fe5eb` 仅历史记录；④ 全 Windows 本机面、无 VM / 跨主机等价声称。
+  - **推翻条件（§4.4）**：四条核查（不适用 / 无触发证据 / 无触发证据 / 前提不成立）与 [P124 §6](docs/validation/s2-sg8-revalidation-2.md#L65) 一致，均未命中。
+  - **缺口、子片与候选议题余项（§4.5–§5）**：三缺口与子片建议 `S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL`（建议态）同 [P124 §7](docs/validation/s2-sg8-revalidation-2.md#L74)；候选议题余项（脚本手段判定 / Flash 1214 ①⑤ 对照评估，形态 =「待用户裁定：立片或并入后续治理片」）及反例③ 历史沿用行与 [停点 1 裁定源件](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/02-stop1/02-stop1-ruling.md) 和 [CHECKLIST_v105.md](docs/t027/CHECKLIST_v105.md#L168) 一致。
+  - **逐处建议句标注**：CN 精确短语「建议、待用户裁定、不构成门表更新」计 29 处、EN 对应精确短语计 29 处，覆盖 §1 表头与两门结论、§3 节注与各结论句、§4 节注与 §4.1/§4.4/§4.5 三行/§4.6 四子条（含「下一次复验不自动改门」）、§5 节注与三行、§6.3 结论句、§10，⑦ r1 F-4 已闭合。
+  - **S-G8 依据链**：§6.3 已修正为逐项照录「P108 未改、P109 已装配、P110/P111 未改」（GLM 批 1 F-1 已闭合）。
+
+### 2. 边界与零改动核验（成立）
+
+- `git rev-parse --short HEAD` 与 `origin/main` 均为 `fbfa79f`；准则仍为 v1.96。
+- `git status --porcelain` 仅含 `M docs/t027/REMAINING_SLICES.md`、`M docs/t027/REMAINING_SLICES_EN.md`（`git diff --numstat` 各 `+17/-0` 对称）、`?? docs/validation/s2-gate-reassessment{,_EN}.md`、`?? docs/validation/evidence/P125-S2-GATE-REASSESSMENT/`；`git diff --cached --numstat` 为空；`sessbridge` 仓库 `porcelain` 为空。零实现、零契约、零准则、零 schema、零 S-G 断言改写成立。
+- 受保护门表独立实测：
+  - [docs/validation/s1-exit.md](docs/validation/s1-exit.md)：SHA256 `0786414927BE3685B725F4C49AD1C7AD2AE6B88A3F21850954ABD62F5E20A4FC`，10221 字节，LF 计数 76，CR 0，单 BOM，`git diff` 与 `git diff --cached` 均空。
+  - [docs/validation/s1-exit_EN.md](docs/validation/s1-exit_EN.md)：SHA256 `6CF72DCA8DC4EB633EF07E4136E4DF0BBC245A2330287DBE13708851B4339C8A`，11792 字节，LF 计数 76，CR 0，单 BOM，`git diff` 与 `git diff --cached` 均空。
+  - 与报告 §6.1、[08-gate-table-zero-change.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt) 及 [P122 §8](docs/validation/s2-pre-reassessment.md#L129) 四方恒等。
+- `tmp/` 顶层为 `.gitkeep`、`gates-cache`、`P124-S2-SG8-REVALIDATION-2`（完整保留）、`P125-S2-GATE-REASSESSMENT`。
+
+### 3. 报告形态与内存只读门禁实测
+
+- **双语六形状全等（实测）**：CN 与 EN 均为 LF 计数 336（非空 + 空段合计 337 段）、标题序列 34 项行号与级别逐项相等、`**` 126/126、`|` 486/486、空段 81/81（空段位置逐项相等）、反引号 456/456；数字/哈希/编号 token 集合双侧差集为空。
+- **G4a**：报告对两件均为单 BOM + LF、CR 0；证据包全量 26 件逐件实测 `.md` 单 BOM + LF、`.txt` 无 BOM + LF，CR 均为 0，编码违规 0。
+- **G4b**：内存只读实跑得 `newCjk=513 unknown=[]`（whitelist=65，`fence-exempt 70`）。
+- **G2 / G6-4**：内存只读实跑均 PASS（围栏外 0 命中，`fence-exempt 70`）。
+- **G7-a / G7-c / G7-d / G7-e / G7-f / G7-g**：全部 PASS。`sixstage` 围栏 CN 与 EN 逐字节相同，且与 [06-independent-scan-r1.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/06-independent-scan-r1.md) 逐字节一致，A→B→C→D→E 顺序完整、末行闭集为 `INDEPENDENT SCAN: PASS`、Section B 无严重度表行；派单表含 ③ `prfrail-tester` 派单条目。
+- **G7-b**：CN 与 EN `artifacts` 围栏逐字节相同，各 27 条均满足 `<路径>\trepo` 且磁盘实存；在未暂存的 `tree` 作用域下因新件尚未 `git add` 而报未入索引（属 ⑩ 精确暂存前常态，与 F-1 的 5 件漏声明缺口性质不同）。
+- **硬红项（对应 F-1）**：内存只读实跑 `scope=tree`（`changed=30`）得 `G8-b` FAIL（10 条 `payload not listed`，覆盖 5 件在位载荷）与 `G5(d)` FAIL（`stagedNotDeclared` 同为该 5 件）；已列于 [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md) 与 [SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt) 的 19 件载荷字节数与 SHA256 逐件复算 19/19 零失配。
+
+---
+
+## D 可证伪性
+
+- **F-1 可证伪判据**：若将全部磁盘载荷（含 5 件当前漏列载荷及最终审查/⑧ 件）纳入 [MANIFEST.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/MANIFEST.md)、[SHA256SUMS.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt) 与双语 §13 `artifacts` 后，同轮重跑 `G8-b` 与 `G5(d)` 均 PASS（`payload` 差集为空、全量 SHA256 与字节数匹配），F-1 即闭合。
+- **F-2 可证伪判据**：若 §6 / §6.1 / §6.2 标明实际采样时点，或在真正完成 ⑨ / ⑧b 前复读并在 [08-gate-table-zero-change.txt](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/05-gates/08-gate-table-zero-change.txt) 留存双时点机械记录后再写完成态，F-2 即闭合。
+- **F-3 可证伪判据**：若 CN/EN §11 第 4 条不再引用未落盘的 `⑦ r2`，`GLM 批 3 F-1` 的索引处置与报告正文可逐字对位，且 [findings-index.md](docs/validation/evidence/P125-S2-GATE-REASSESSMENT/04-reviews/findings-index.md) 完整覆盖 ③ `L-1`–`L-5`，F-3 即闭合。
+- **F-4 可证伪判据**：若 ⑧ 最终消息逐字归档于 `04-reviews/` 并列入清单（或对前期未留存正文按 [准则 §11.3](docs/DELIVERY_DIRECTIVE.md#L1081) 如实标「不可机械取证」且不补造正文），F-4 即闭合。
+- **主判定结论可证伪判据**：在当前基线 `fbfa79f` 上，若出现同时满足真实 dispatch（permit 认领、R 发布、launch-intent→identity）、`completed`、run 级计费且 P3 七项全部可执行并通过的证据，或四条推翻条件任一被实测命中，或受保护门表出现非空 diff / 哈希漂移，则当前「S-G1 维持不通过 / S-G8 维持 blocked / 门表零改动」结论须推翻重评。
+
+---
+
+## E 无法验证与推翻条件
+
+1. **本轮未验证项**：
+   - ⑨ 终值（最终精确暂存变更集上的 `tree` / `index` / `ci` 三作用域门禁、SELFTEST 849+、`go build/vet/test ./...`、`npm contracts` 复跑与 `REMAINING_SLICES{,_EN}.md` / `DEV_PLAN{,_EN}.md` ⑧b 回写后的 `numstat` 对称）。
+   - ⑩ 回执对会话 transcript 的 `agentName` 机械读取及原始 stdout、授权后的提交与推送后双腿 CI。
+   - 提升 dedicated 双腿（`TestP116AclRehearsalWindows`、`TestManagedPolicyProofRefusedForDedicatedSubjectWindows` 与 A1 双腿），本片依停点 1 裁定不重测、维持 `UNCOVERED/pending`。
+2. **推翻条件**：
+   - 若后续证据表明 [docs/validation/s1-exit.md](docs/validation/s1-exit.md) 或 [docs/validation/s1-exit_EN.md](docs/validation/s1-exit_EN.md) 产生非空 diff 或哈希变化，零改动证明失效。
+   - 若 ⑧b 回写引入双语不对称、G4b 未知字、G6-4/G2 违规，或 ⑨ 重跑后 `G8-b` / `G5(d)` / `G7-b` 仍有任一 FAIL，则本片不得进入 ⑩ 授权。
+   - 若用户回传的提升 dedicated 双腿或后续真实 run 实测命中 P114 §4 四条推翻条件之一，须按新事实重评反例①/② 与 S-G8 断言。
+
+CROSS-REVIEW: FINDINGS

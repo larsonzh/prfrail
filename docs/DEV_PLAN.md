@@ -228,6 +228,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-PRE-REASSESSMENT（P122）[Plan:P1.9]：S-G1/S-G8 重评建议（只出建议、不自行判、门表零改动 + 五件机械证据）；接线片立项建议与三项议题处理建议交用户裁定；闭环事实见台账 P122 完成记录；报告 `docs/validation/s2-pre-reassessment{,_EN}.md`。
 - [x] S2-ASSEMBLY-IDENTITY-WIRING（P123）[Plan:P1.9]：装配身份接线（方案 A 全链 guard.ProcessIdentitySpec 透传，零值=current，深拷贝每跳；T-C1/C2/T-D1/D2/T-L1/L2 + A1 提升 7/7 PASS；不宣称 S-G8 解锁）；闭环事实见台账 P123 完成记录；报告 `docs/validation/s2-assembly-identity-wiring{,_EN}.md`。
 - [x] S2-SG8-REVALIDATION-2（P124）[Plan:P1.9]：再次 S-G8 复验（停点 1 裁定 a1+a4：现状复验 + 测试/实验面证据补强，零生产实现；判定式 false、S-G8 维持 blocked；四反例全量、探针 1/20；审查链 ⑤⑥+盲审+⑦ Sol r1–r5 与 Neon 交叉 FINDINGS 按用户裁定修复、OB-159 登记、独立性降低不得作先例）；闭环事实见台账 P124 完成记录；报告 `docs/validation/s2-sg8-revalidation-2{,_EN}.md`。
+- [x] S2-GATE-REASSESSMENT（P125）[Plan:P1.9]：S2 前重评 · S-G1/S-G8 最终判定建议（评估类 docs-only；S-G1 维持「不通过」建议、S-G8 维持 blocked 建议，判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false；门表零改动、不自行解锁；协议先行子片立项建议 `S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL` 建议态；候选议题余项待用户裁定；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环事实见台账 P125 完成记录；报告 `docs/validation/s2-gate-reassessment{,_EN}.md`。
 
 ## 3. 需求映射
 

@@ -1,0 +1,21 @@
+P125 old-phrasing / forbidden wording grep
+Date: 2026-12-15
+Command: node tmp/P125-S2-GATE-REASSESSMENT/grep-old.js (sixstage and artifacts fences excluded per exemption)
+Patterns: digit+行, digit+个?文件, 共+digit, 待...回填, 尚未提交, 待同轮授权, pending the push
+---
+docs/validation/s2-gate-reassessment.md
+  counts: 0, 0, 0, 0, 0, 0, 0
+docs/validation/s2-gate-reassessment_EN.md
+  counts: 0, 0, 0, 0, 0, 0, 0
+docs/t027/REMAINING_SLICES.md
+  counts: 4, 4, 0, 0, 0, 0, 0
+  L325 [digit+行]: - **实现面**：新建 `internal/adapters/agent_runner_pinned_cli.go`（launcher）、`agent_runner_process_registry.go`、`agent_runner_timeout.go`（watchdog）、`agent_runner_evide
+  L426 [digit+文件]: - **提交与 CI（2026-09-18）**：`58757e8`（`feat: adopt the external-enforcement proxy and the AppContainer discipline tools`，24 文件，含 `.gitignore` 的 `/tools/tmp/` 守卫）→ 
+  L443 [digit+文件]:   12 轮审计均 `HARD-POWER-LOSS`、卷均不脏）；证据包 `docs/validation/evidence/b3a-2026-09-20/`（128 文件，
+  L472 [digit+文件]:       （`docs/validation/evidence/b3b-2026-09-21/`：2157 文件、`rigMismatches=0 missingRequired=0`，含 `variant/` 变异臂分区）
+  L485 [digit+行]: - [x] 把三条冻结句从“**平台常量**”改为“**按平台耐久等级参数化**”的规则：(1) replay store 发布耐久句（`CONTRACTS.md` §7 replay store 段，当前第 207 行 / `CONTRACTS_EN.md` 第 201 行）；(2) launch-intent 与 
+  L488 [digit+行]: - [x] 回写：ADR-013 行、验证报告、`DEV_PLAN{,_EN}.md`、本清单双语。
+  L3399 [digit+行]: | 2026-09-21 | B3c | CONTRACTS 耐久升级条款修订（纯文档、协议先行）：§7 新增「**发布耐久等级与升级条件**」（三态 `proven`/`disproven`/`unresolved`；判定单元（平台 × 前提 P）；记 `proven` 三判据 (a) 可复现注入或对照证据 / (b
+  L3405 [digit+文件]: | 2026-09-20 | B3a | （依据 `docs/validation/B3A-CALIBRATION.md`）断电注入装置与双向对照标定：结论 **`CALIBRATED`**（装置能双向分辨"丢失"与"存活"）；journal 全链 36 条记录、12 轮审计均 `HARD-POWER-LOSS`、盘点
+docs/t027/REMAINING_SLICES_EN.md
+  counts: 0, 0, 0, 0, 0, 0, 0

@@ -1,0 +1,28 @@
+# P125 门表零改动证明（机械证据）
+日期：2026-12-15
+仓库根：d:\LZProjects\prfrail
+HEAD：fbfa79f
+
+## 1 受保护门表文件读数（定稿阶段 ⑨ 复读）
+docs/validation/s1-exit.md sha256=0786414927BE3685B725F4C49AD1C7AD2AE6B88A3F21850954ABD62F5E20A4FC bytes=10221 lf=76 cr=0 bom=true
+docs/validation/s1-exit_EN.md sha256=6CF72DCA8DC4EB633EF07E4136E4DF0BBC245A2330287DBE13708851B4339C8A bytes=11792 lf=76 cr=0 bom=true
+
+## 2 diff 空证明
+git diff -- docs/validation/s1-exit.md docs/validation/s1-exit_EN.md: 空输出（0 行）
+git diff --cached -- docs/validation/s1-exit.md docs/validation/s1-exit_EN.md: 空输出（0 行）
+
+## 3 name-only / numstat 不含受保护两路径
+git diff --name-only: 不含 docs/validation/s1-exit.md 与 docs/validation/s1-exit_EN.md
+git diff --numstat: 不含上述两路径
+git diff --cached --numstat: 不含上述两路径
+
+## 4 提交范围声明
+报告 §13 artifacts 围栏逐条列出本片改动；其中不含 docs/validation/s1-exit.md 与 docs/validation/s1-exit_EN.md。
+
+## 5 边界零触清单
+门表两文件、准则 docs/DELIVERY_DIRECTIVE{,_EN}.md（v1.96）、契约 docs/CONTRACTS{,_EN}.md、schemas/ 与 fixtures、P112–P124 冻结件、tmp/P124-S2-SG8-REVALIDATION-2、sessbridge 仓库均零改动（只读引用）。
+
+## 6 时点与复读记录
+- 采样时点 1：2026-12-15 步骤 0 基线（原始读数）。
+- 采样时点 2：2026-12-15 定稿阶段 ⑨ 重跑门禁前复读（本文件 §1–§3 即为该复读的机械输出；SHA256/字节/LF 与步骤 0 基线相同，diff 为空）。
+- 结论：本片对门表零改动；S-G1 与 S-G8 的门级建议均为「建议、待用户裁定、不构成门表更新」。
