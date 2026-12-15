@@ -280,7 +280,43 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§11.2 backfill slot)
 
-This chapter is the §11.2 backfill slot. This slice stops at ⑩ to report for authorization (2 commits + 2 pushes: main commit + §11.2 backfill, origin SSH only, never gitee); the commit and CI facts are filled in by the backfill commit after authorization.
+- User authorization of 2026-12-16: 2 commits + 2 pushes, origin (SSH) only, never gitee; R4-02 accepted as-is and registered as OB-161 (to be discussed; directive §12.4).
+- Main commit: `1f283ff` — `docs: record the S2 gate reassessment (P125)` (46 files: 44 existing staged files + the directive-pair OB-161 registration).
+- Main-commit CI: run `49645982804` (workflow `CI`); both ubuntu-latest and windows-latest legs `success`, both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=46`, `TOTAL_FAIL=0`.
+- Package-level ok readings on both legs' Test step (15 packages each, extracted line by line):
+  - ubuntu-latest:
+    - `ok github.com/larsonzh/prfrail/examples/whois-shadow` (0.006s)
+    - `ok github.com/larsonzh/prfrail/internal/adapters` (15.847s)
+    - `ok github.com/larsonzh/prfrail/internal/applier` (0.289s)
+    - `ok github.com/larsonzh/prfrail/internal/chain` (0.513s)
+    - `ok github.com/larsonzh/prfrail/internal/console` (7.760s)
+    - `ok github.com/larsonzh/prfrail/internal/evidence` (0.133s)
+    - `ok github.com/larsonzh/prfrail/internal/gates` (0.252s)
+    - `ok github.com/larsonzh/prfrail/internal/guard` (2.140s)
+    - `ok github.com/larsonzh/prfrail/internal/release` (1.606s)
+    - `ok github.com/larsonzh/prfrail/internal/repair` (0.004s)
+    - `ok github.com/larsonzh/prfrail/internal/snapshot` (0.079s)
+    - `ok github.com/larsonzh/prfrail/internal/taskdef` (0.017s)
+    - `ok github.com/larsonzh/prfrail/internal/tickets` (2.077s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy` (0.234s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-stub` (0.511s)
+  - windows-latest:
+    - `ok github.com/larsonzh/prfrail/examples/whois-shadow` (0.028s)
+    - `ok github.com/larsonzh/prfrail/internal/adapters` (75.596s)
+    - `ok github.com/larsonzh/prfrail/internal/applier` (6.284s)
+    - `ok github.com/larsonzh/prfrail/internal/chain` (5.760s)
+    - `ok github.com/larsonzh/prfrail/internal/console` (56.890s)
+    - `ok github.com/larsonzh/prfrail/internal/evidence` (1.615s)
+    - `ok github.com/larsonzh/prfrail/internal/gates` (1.454s)
+    - `ok github.com/larsonzh/prfrail/internal/guard` (9.767s)
+    - `ok github.com/larsonzh/prfrail/internal/release` (6.278s)
+    - `ok github.com/larsonzh/prfrail/internal/repair` (0.031s)
+    - `ok github.com/larsonzh/prfrail/internal/snapshot` (4.075s)
+    - `ok github.com/larsonzh/prfrail/internal/taskdef` (0.048s)
+    - `ok github.com/larsonzh/prfrail/internal/tickets` (5.013s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy` (0.932s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-stub` (1.371s)
+- Backfill commit: this backfill commit (report pair §12 + ledger P125 status row/completion record and R4-02 disposition pointing to OB-161); its own CI run is observation only, no further commit.
 
 Note: the final facts of the P124 commit chain follow the v105 snapshot §2/§10 (the P124 ledger record stops at d9433ca; the snapshot already records the supplementary leg 1ae1437). The P125 baseline HEAD = fbfa79f is the v105 snapshot commit (listed separately as this slice's baseline, not a fact registered in the v105 body).
 
@@ -350,7 +386,7 @@ docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt	repo
 | ⑤ pre-review | deep-reasoner | `DeepSeek V4 Pro (deepseek)` | r1 PASS WITH FIXES / r2 PASS | Filled after mechanical read at the ⑩ receipt |
 | ⑥ independent scan | independent-reviewer | `MAI Code 2 Flash (copilot)` | `INDEPENDENT SCAN: PASS` | Filled after mechanical read at the ⑩ receipt |
 | Blind review | independent-reviewer | `GPT-5.3-Codex (copilot)` standard tier | `BLIND REVIEW: FINDINGS` | Filled after mechanical read at the ⑩ receipt |
-| ⑦ main read | independent-reviewer | `GPT-6.2 Sol (copilot)` Max deep tier | r1 `FINAL REVIEW: FINDINGS` / r2 `RE-REVIEW: FINDINGS` / r3/r4 `RE-REVIEW: FINDINGS` (re-review under 04-reviews; r4 R4-02 pending user ruling) | Filled after mechanical read at the ⑩ receipt |
+| ⑦ main read | independent-reviewer | `GPT-6.2 Sol (copilot)` Max deep tier | r1 `FINAL REVIEW: FINDINGS` / r2 `RE-REVIEW: FINDINGS` / r3/r4 `RE-REVIEW: FINDINGS` (re-review under 04-reviews; r4 R4-02 accepted as-is by the user ruling of 2026-12-16 and registered as OB-161 (to be discussed)) | Filled after mechanical read at the ⑩ receipt |
 | ⑦ cross | independent-reviewer | `Gemini 4 Neon (copilot)` Extra High | `CROSS-REVIEW: FINDINGS` | Filled after mechanical read at the ⑩ receipt |
 | ⑧ documentation | prfrail-documenter | `DeepSeek V4.1 Flash (deepseek)` | Draft DOCS: DONE (`08-documenter-draft-*`); finalization check r1/r2 DOCS: FINDINGS (`04-reviews/08-documenter-final-message-r1/r2.md`, closed item by item) | Filled after mechanical read at the ⑩ receipt |
 

@@ -34,7 +34,7 @@
 | `04-reviews/08-documenter-draft-en-raw.md` | 38080 | ⑧ 文档 EN 初稿原始最终消息 |
 | `04-reviews/08-documenter-final-message-r1.md` | 6443 | ⑧ 文档角色定稿最终消息（r1） |
 | `04-reviews/08-documenter-final-message-r2.md` | 5131 | ⑧ 文档角色定稿最终消息（r2） |
-| `04-reviews/findings-index.md` | 7830 | 发现与整改索引 |
+| `04-reviews/findings-index.md` | 7877 | 发现与整改索引 |
 | `05-gates/08-gate-table-zero-change.txt` | 1720 | 门表零改动机械证据 |
 | `05-gates/09-gate-readings.txt` | 1299 | 门禁与自测读数 |
 | `05-gates/gate-baseline-ci.txt` | 4749 | 步骤 0 门禁基线（原始捕获，含 CP936 捕获编码痕迹，原样保留） |

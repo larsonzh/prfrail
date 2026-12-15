@@ -280,7 +280,43 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§11.2 回填槽）
 
-本节为 §11.2 回填槽。本片停于 ⑩ 报授权（2 commit + 2 push：主提交 + §11.2 回填，仅 origin SSH，绝不 gitee）；提交与 CI 事实由授权后的回填提交补入。
+- 用户 2026-12-16 授权：2 commit + 2 push，仅 origin（SSH），绝不 gitee；R4-02 接受现状并登记 OB-161（待议；准则 §12.4）。
+- 主提交：`1f283ff` — `docs: record the S2 gate reassessment (P125)`（46 件：44 件既有暂存 + 准则对 OB-161 登记）。
+- 主提交 CI：run `49645982804`（workflow `CI`）；ubuntu-latest 与 windows-latest 双腿均 `success`，两腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=46`、`TOTAL_FAIL=0`。
+- 双腿 Test 步包级 ok 读数（各 15 包，逐条提取）：
+  - ubuntu-latest：
+    - `ok github.com/larsonzh/prfrail/examples/whois-shadow` (0.006s)
+    - `ok github.com/larsonzh/prfrail/internal/adapters` (15.847s)
+    - `ok github.com/larsonzh/prfrail/internal/applier` (0.289s)
+    - `ok github.com/larsonzh/prfrail/internal/chain` (0.513s)
+    - `ok github.com/larsonzh/prfrail/internal/console` (7.760s)
+    - `ok github.com/larsonzh/prfrail/internal/evidence` (0.133s)
+    - `ok github.com/larsonzh/prfrail/internal/gates` (0.252s)
+    - `ok github.com/larsonzh/prfrail/internal/guard` (2.140s)
+    - `ok github.com/larsonzh/prfrail/internal/release` (1.606s)
+    - `ok github.com/larsonzh/prfrail/internal/repair` (0.004s)
+    - `ok github.com/larsonzh/prfrail/internal/snapshot` (0.079s)
+    - `ok github.com/larsonzh/prfrail/internal/taskdef` (0.017s)
+    - `ok github.com/larsonzh/prfrail/internal/tickets` (2.077s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy` (0.234s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-stub` (0.511s)
+  - windows-latest：
+    - `ok github.com/larsonzh/prfrail/examples/whois-shadow` (0.028s)
+    - `ok github.com/larsonzh/prfrail/internal/adapters` (75.596s)
+    - `ok github.com/larsonzh/prfrail/internal/applier` (6.284s)
+    - `ok github.com/larsonzh/prfrail/internal/chain` (5.760s)
+    - `ok github.com/larsonzh/prfrail/internal/console` (56.890s)
+    - `ok github.com/larsonzh/prfrail/internal/evidence` (1.615s)
+    - `ok github.com/larsonzh/prfrail/internal/gates` (1.454s)
+    - `ok github.com/larsonzh/prfrail/internal/guard` (9.767s)
+    - `ok github.com/larsonzh/prfrail/internal/release` (6.278s)
+    - `ok github.com/larsonzh/prfrail/internal/repair` (0.031s)
+    - `ok github.com/larsonzh/prfrail/internal/snapshot` (4.075s)
+    - `ok github.com/larsonzh/prfrail/internal/taskdef` (0.048s)
+    - `ok github.com/larsonzh/prfrail/internal/tickets` (5.013s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy` (0.932s)
+    - `ok github.com/larsonzh/prfrail/tools/agent-stub` (1.371s)
+- 回填提交：本回填提交（报告对 §12 + 台账 P125 状态行/完成记录与 R4-02 处置指向 OB-161）；其自身 CI run 仅观察记录、不再新增提交。
 
 另注：P124 提交链的最终事实以 v105 快照 §二/§十 为准（P124 台账记录止于 d9433ca；快照已登记补录腿 1ae1437）。P125 基线 HEAD = fbfa79f 为 v105 快照提交（作为本片基线单列，非 v105 正文已登记事实）。
 
@@ -350,7 +386,7 @@ docs/validation/evidence/P125-S2-GATE-REASSESSMENT/SHA256SUMS.txt	repo
 | ⑤ 预审 | deep-reasoner | `DeepSeek V4 Pro (deepseek)` | r1 PASS WITH FIXES / r2 PASS | ⑩ 回执机械读取后实填 |
 | ⑥ 独立扫描 | independent-reviewer | `MAI Code 2 Flash (copilot)` | `INDEPENDENT SCAN: PASS` | ⑩ 回执机械读取后实填 |
 | 盲审 | independent-reviewer | `GPT-5.3-Codex (copilot)` 常规档 | `BLIND REVIEW: FINDINGS` | ⑩ 回执机械读取后实填 |
-| ⑦ 主读 | independent-reviewer | `GPT-6.2 Sol (copilot)` Max 深度档 | r1 `FINAL REVIEW: FINDINGS` / r2 `RE-REVIEW: FINDINGS` / r3/r4 `RE-REVIEW: FINDINGS`（复审见 04-reviews；r4 R4-02 待用户裁定） | ⑩ 回执机械读取后实填 |
+| ⑦ 主读 | independent-reviewer | `GPT-6.2 Sol (copilot)` Max 深度档 | r1 `FINAL REVIEW: FINDINGS` / r2 `RE-REVIEW: FINDINGS` / r3/r4 `RE-REVIEW: FINDINGS`（复审见 04-reviews；r4 R4-02 用户 2026-12-16 裁定接受现状并登记 OB-161（待议）） | ⑩ 回执机械读取后实填 |
 | ⑦ 交叉 | independent-reviewer | `Gemini 4 Neon (copilot)` Extra High | `CROSS-REVIEW: FINDINGS` | ⑩ 回执机械读取后实填 |
 | ⑧ 文档 | prfrail-documenter | `DeepSeek V4.1 Flash (deepseek)` | 初稿 DOCS: DONE（`08-documenter-draft-*`）；定稿核对 r1/r2 DOCS: FINDINGS（`04-reviews/08-documenter-final-message-r1/r2.md`，已逐项整改闭环） | ⑩ 回执机械读取后实填 |
 

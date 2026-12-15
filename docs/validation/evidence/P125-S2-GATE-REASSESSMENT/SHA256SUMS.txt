@@ -18,7 +18,7 @@ c26e0bc1911fd2d4a54d647622300b089b88a874a130439d308bc514a26003df  04-reviews/08-
 3a490feb8bcfc91d9b02ac20935652e5432a69e3e4d1331e3e8dc7ab854ac3c0  04-reviews/08-documenter-draft-en-raw.md
 8e4c7ed0276fb5aa72e01b59041d46d571b224cb52806963db3bb70282bda784  04-reviews/08-documenter-final-message-r1.md
 bb5f28b5c53c7c07d6f807ef52bab64fee91c322f33d6fecc1677e9733ab08d8  04-reviews/08-documenter-final-message-r2.md
-bf002d3b153d44e10535d4dd4cb7b77c3ce5008dc03cc24a13e7319fb218ced8  04-reviews/findings-index.md
+a2efdcc06e952ea4239ba91b4d66a8240c0fd9ee2f8d38c8f75b3ebf133c7319  04-reviews/findings-index.md
 1f1fb7a43e7e4b461a8c6cc4013163ff1962a3464d119f318f85f12fc7ac50f6  05-gates/08-gate-table-zero-change.txt
 405ef084a6a6ac32f1b2e15eb535f2ad25a6a09fd4ad236f74ee403280ffca6e  05-gates/09-gate-readings.txt
 a7fada6c516eec55a259173788fffa84e2715c862ddd223028391318392d16fc  05-gates/gate-baseline-ci.txt
