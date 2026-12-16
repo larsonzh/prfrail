@@ -1,0 +1,8 @@
+{
+  "role": "②-remediation",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-contract-fix2",
+  "startedAt": "2026-12-16T22:55:20+08:00",
+  "reason": "⑥ r1 Medium 整改：C1 显式纳入 A5 ACL/REFUSED 前置（CN/EN 对称）",
+  "retryOf": "02-contract.json"
+}

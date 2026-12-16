@@ -1,0 +1,8 @@
+{
+  "role": "⑦-交叉",
+  "model": "Gemini 4 Neon (copilot)",
+  "stage": "07-cross-review-neon",
+  "startedAt": "2026-12-17T01:05:00+08:00",
+  "reason": "Neon Extra High 交叉复核 1 读（CROSS-REVIEW: FINDINGS；按用户裁定逐项修复、免复读）",
+  "retryOf": null
+}

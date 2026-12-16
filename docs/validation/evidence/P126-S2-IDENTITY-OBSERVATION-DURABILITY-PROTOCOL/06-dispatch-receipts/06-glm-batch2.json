@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch2",
+  "startedAt": "2026-12-17T00:46:00+08:00",
+  "reason": "batch2 报告对双语镜像比对",
+  "retryOf": null
+}

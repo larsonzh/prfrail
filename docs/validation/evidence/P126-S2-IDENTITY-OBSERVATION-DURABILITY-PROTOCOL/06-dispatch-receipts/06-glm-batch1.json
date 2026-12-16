@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-16T23:49:30+08:00",
+  "reason": "batch1 契约修订面与四槽/身份域守恒核对（GLM-BATCH1: COMPLETE）",
+  "retryOf": null
+}

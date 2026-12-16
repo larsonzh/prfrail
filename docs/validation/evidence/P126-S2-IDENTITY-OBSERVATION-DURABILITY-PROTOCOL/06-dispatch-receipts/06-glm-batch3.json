@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-17T00:46:00+08:00",
+  "reason": "batch3 台账/快照一致性核对",
+  "retryOf": null
+}

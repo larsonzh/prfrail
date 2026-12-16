@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-16T22:44:52+08:00",
+  "reason": "独立扫描 r1（Section A–E；发现 1 Medium：C1 未显式纳入 A5 ACL/REFUSED 前置）",
+  "retryOf": null
+}

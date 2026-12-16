@@ -1,0 +1,8 @@
+{
+  "role": "⑧a",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08a-report-pair",
+  "startedAt": "2026-12-17T00:50:00+08:00",
+  "reason": "报告对初稿（337 行六形状全等；证据包迁入由主控同轮执行）",
+  "retryOf": null
+}

@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r2",
+  "startedAt": "2026-12-17T00:13:53+08:00",
+  "reason": "预审复审 r2（额度 1+1 第 2 读；整改后 PRE-REVIEW: PASS，无高/中/低）",
+  "retryOf": "05-pre-review-r1.json"
+}

@@ -1,0 +1,8 @@
+{
+  "role": "盲审",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review",
+  "startedAt": "2026-12-16T23:19:18+08:00",
+  "reason": "盲审 1 次（触身份观测语义；⑦ 前、不附清单、另计 +1、常规档）",
+  "retryOf": null
+}

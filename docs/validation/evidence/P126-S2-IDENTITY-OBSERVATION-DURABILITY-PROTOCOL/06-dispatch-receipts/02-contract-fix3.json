@@ -1,0 +1,8 @@
+{
+  "role": "②-remediation",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-contract-fix3",
+  "startedAt": "2026-12-17T00:09:48+08:00",
+  "reason": "⑦ r1 整改：A2 接入确认/缺失拒绝、A5+C1 准入判据、B2 全量前置措辞（CN/EN 对称）",
+  "retryOf": "02-contract.json"
+}

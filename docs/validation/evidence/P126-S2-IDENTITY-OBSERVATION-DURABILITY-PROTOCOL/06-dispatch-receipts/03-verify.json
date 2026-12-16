@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify",
+  "startedAt": "2026-12-16T22:19:43+08:00",
+  "reason": "契约事实核对 + 双语等价核查（G7-g 必派 ≥1）",
+  "retryOf": null
+}

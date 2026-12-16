@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-16T22:32:31+08:00",
+  "reason": "只审采用案预审（1+1：r1 PASS，Critical/High/Medium=0，Low=4/Info=2 不阻塞）",
+  "retryOf": null
+}
