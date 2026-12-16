@@ -254,10 +254,29 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 本次 ⑩ 停于报授权，未 commit / 未 push；commit hash 与 CI run 在授权后追加（回填本槽）。
-- 请求授权 = 「2 commit + 2 push」，仅 origin（SSH），绝不 gitee：主提交 + 准则 §11.2 回填提交。
-- 主提交范围（拟）= `docs/CONTRACTS{,_EN}.md`、`docs/t027/REMAINING_SLICES{,_EN}.md`、`docs/DEV_PLAN{,_EN}.md`、`docs/DELIVERY_DIRECTIVE{,_EN}.md`、`docs/ADR_REGISTER{,_EN}.md`、报告对、证据包。
-- CI 读数：授权、提交与推送完成后回填双腿 run 与包级 `ok` 读数；本轮未执行。
+- 主提交：`fe5bbf4` — `docs: record the S2 identity observation and durability protocol (P126)`；已推送 origin（SSH，未推 gitee）。
+- 主提交 CI：run `49882302020`；ubuntu-latest 与 windows-latest 双腿均 `success`，两腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=69`、`TOTAL_FAIL=0`。
+- 双腿 Test 步包级 `ok` 读数（各 15 包）：
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- 回填提交：报告对 §12 回填槽 + 台账 P126 完成记录；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
 
 ## 13 门禁结果
 

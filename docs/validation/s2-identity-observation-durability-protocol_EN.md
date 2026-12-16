@@ -254,10 +254,29 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- This ⑩ stops at reporting for authorization, not committed / not pushed; commit hashes and CI runs are appended after authorization (backfilled into this slot).
-- Requested authorization = "2 commits + 2 pushes", origin (SSH) only, never gitee: main commit + directive §11.2 backfill commit.
-- Main-commit scope (proposed) = `docs/CONTRACTS{,_EN}.md`, `docs/t027/REMAINING_SLICES{,_EN}.md`, `docs/DEV_PLAN{,_EN}.md`, `docs/DELIVERY_DIRECTIVE{,_EN}.md`, `docs/ADR_REGISTER{,_EN}.md`, the report pair, the evidence pack.
-- CI readings: two-leg runs and package-level `ok` readings are backfilled after authorization, commit and push; not executed this round.
+- Main commit: `fe5bbf4` — `docs: record the S2 identity observation and durability protocol (P126)`; pushed to origin (SSH, not gitee).
+- Main-commit CI: run `49882302020`; ubuntu-latest and windows-latest legs both `success`, both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=69`, `TOTAL_FAIL=0`.
+- Per-leg Test-step package-level `ok` readings (15 packages each):
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- Backfill commit: report pair §12 backfill slot + ledger P126 completion record; its own CI run is observation-only and no further commit is added (§11.2).
 
 ## 13 Gate results
 
