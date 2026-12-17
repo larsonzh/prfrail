@@ -86,6 +86,22 @@ func managedAgentPolicyDomainWriteProofSlotsForIdentity(slots []managedAgentPoli
 	return managedAgentPolicyDomainWriteProofSlotsForSubject(slots, subject)
 }
 
+// managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity is the :1 identity
+// observation domain entry. The digest body prefixes the canonical identity kind
+// (spec.Kind + "\n") before the observed slot lines, so restricted and dedicated
+// identities never compare equal even when they share a SID.
+func managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity(slots []managedAgentPolicyDomainSlot, spec guard.ProcessIdentitySpec, token uintptr) (string, error) {
+	subject, err := managedAgentPolicyDomainSubjectForIdentity(spec, syscall.Token(token))
+	if err != nil {
+		return "", err
+	}
+	kind := spec.Kind
+	if kind == "" {
+		kind = guard.IdentityCurrent
+	}
+	return managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots, subject, managedAgentPolicyIdentityWriteProofDomain, string(kind))
+}
+
 // VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity is the identity-aware
 // HANDLE-form observation (G-5). token is the subject's primary token handle,
 // supplied by the caller (the verified identity of the managed agent); 0 means this
@@ -98,6 +114,21 @@ func VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity(directory *evid
 		return "", err
 	}
 	return managedAgentPolicyDomainWriteProofSlotsForIdentity(slots, spec, uintptr(token))
+}
+
+// VerifyManagedIdentityWriteGuardHandles is the HANDLE-form observation of the
+// IDENTITY observation domain (CONTRACTS.md, domain version :1). It validates the
+// managed-subject binding first (reusing managedAgentPolicyDomainSubjectForIdentity:
+// kind and token must agree, restricted/dedicated token shapes are pinned, and a
+// derivation failure never falls back to the operator token), then probes the
+// same fixed handle slots as the four-slot domain. REFUSED still returns a
+// non-empty digest for refusal evidence.
+func VerifyManagedIdentityWriteGuardHandles(directory *evidence.BoundDir, directoryID evidence.FileID, parent *evidence.BoundDir, parentID evidence.FileID, files []ManagedPolicyDomainBoundFile, spec guard.ProcessIdentitySpec, token syscall.Handle) (string, error) {
+	slots, err := managedAgentPolicyDomainHandleSlots(directory, directoryID, parent, parentID, files)
+	if err != nil {
+		return "", err
+	}
+	return managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity(slots, spec, uintptr(token))
 }
 
 // managedAgentPolicyDomainSubjectForIdentity validates that the identity spec and
@@ -149,6 +180,38 @@ const (
 
 	managedPolicyErrorInvalidParameter   syscall.Errno = 87  // ERROR_INVALID_PARAMETER
 	managedPolicyErrorInsufficientBuffer syscall.Errno = 122 // ERROR_INSUFFICIENT_BUFFER
+
+	// A4 (P127 r6 finding 3) / M2 (P127 r8): SidTypeUser is the only accepted
+	// account type, and the local account proof is owned by the MACHINE SID read
+	// from the local SAM (the LSA account-domain query is no longer an authority:
+	// on a domain controller it reports the primary domain, not the machine SID).
+	managedPolicySidTypeUser uint32 = 1 // SidTypeUser
+
+	// The NETSETUP_JOIN_STATUS values of the machine join test (NetGetJoinInformation)
+	// and the NetUserEnum constants of the local SAM read. LMJoin.h defines exactly
+	// these four members: there is NO domain-controller join status (a DC reports
+	// NetSetupDomainName), so the domain-controller gate is the DsRole machine-role
+	// check below, never a join status.
+	managedPolicyNetSetupUnknownStatus  = 0          // NetSetupUnknownStatus
+	managedPolicyNetSetupUnjoined       = 1          // NetSetupUnjoined
+	managedPolicyNetSetupWorkgroupName  = 2          // NetSetupWorkgroupName
+	managedPolicyNetSetupDomainName     = 3          // NetSetupDomainName
+	managedPolicyNetFilterNormalAccount = 0x00000002 // FILTER_NORMAL_ACCOUNT
+	managedPolicyNetUserEnumLevel0      = 0          // USER_INFO_0
+	managedPolicyNetMaxPreferredLength  = ^uint32(0) // MAX_PREFERRED_LENGTH
+
+	// DSROLE_MACHINE_ROLE values (DsRole.h) read by the domain-controller gate.
+	// The two DC roles are refused; any value outside the documented enum also
+	// refuses (fail-closed).
+	managedPolicyMachineRoleStandaloneWorkstation   = 0 // DsRole_RoleStandaloneWorkstation
+	managedPolicyMachineRoleMemberWorkstation       = 1 // DsRole_RoleMemberWorkstation
+	managedPolicyMachineRoleStandaloneServer        = 2 // DsRole_RoleStandaloneServer
+	managedPolicyMachineRoleMemberServer            = 3 // DsRole_RoleMemberServer
+	managedPolicyMachineRoleBackupDomainController  = 4 // DsRole_RoleBackupDomainController
+	managedPolicyMachineRolePrimaryDomainController = 5 // DsRole_RolePrimaryDomainController
+	managedPolicyDsRoleInfoLevelBasic               = 1 // DsRolePrimaryDomainInfoBasic
+
+	managedPolicyMemCommit = 0x1000 // MEM_COMMIT
 )
 
 // The restricting closed set (G-1) a managed restricted token always carries, the
@@ -163,102 +226,604 @@ const (
 	managedPolicyGroupUseForDenyOnly   = 0x00000010 // SE_GROUP_USE_FOR_DENY_ONLY
 )
 
+// managedPolicySubjectTokenShape is the subset of a token's facts the subject
+// validation reads. It is a pure value so the validation rules can be exercised
+// without a specially shaped live token (for example a standard user's token
+// that carries no Administrators group at all).
+type managedPolicySubjectTokenShape struct {
+	primary bool
+	userSID string
+	// userAttributes carries the TOKEN_USER entry's attributes. The token user
+	// SID is not part of TOKEN_GROUPS, so a restricted token's deny-only marking
+	// of the caller's own SID is only visible here.
+	userAttributes  uint32
+	restrictingSIDs []string
+	// groupAttributes maps an upper-cased group SID text to its TOKEN_GROUPS
+	// attributes. A group missing from the map is simply absent from the token.
+	groupAttributes map[string]uint32
+}
+
+// managedPolicyReadSubjectTokenShape reads the token facts the subject binding
+// validates.
+func managedPolicyReadSubjectTokenShape(token syscall.Token) (managedPolicySubjectTokenShape, error) {
+	primary, err := managedPolicyTokenIsPrimary(token)
+	if err != nil {
+		return managedPolicySubjectTokenShape{}, err
+	}
+	user, err := token.GetTokenUser()
+	if err != nil || user == nil || user.User.Sid == nil {
+		return managedPolicySubjectTokenShape{}, fmt.Errorf("read the managed identity user: %v", err)
+	}
+	userText, err := user.User.Sid.String()
+	if err != nil {
+		return managedPolicySubjectTokenShape{}, fmt.Errorf("render the managed identity user SID: %v", err)
+	}
+	restricting, err := managedPolicyTokenRestrictedSIDTexts(token)
+	if err != nil {
+		return managedPolicySubjectTokenShape{}, err
+	}
+	groups, err := managedPolicyTokenGroupAttributesMap(token)
+	if err != nil {
+		return managedPolicySubjectTokenShape{}, err
+	}
+	return managedPolicySubjectTokenShape{
+		primary:         primary,
+		userSID:         userText,
+		userAttributes:  user.User.Attributes,
+		restrictingSIDs: restricting,
+		groupAttributes: groups,
+	}, nil
+}
+
 // managedPolicyRequireRestrictedSubject pins the SHAPE of a restricted subject
-// token (R2-2, tightened by R3-2). Accepting any non-zero handle would let a plain
-// operator token, or an account token, be observed as if it were the
-// least-privilege identity the production derivation produces. The accepted shape
-// is exactly that derivation's output:
+// token (R2-2, tightened by R3-2, aligned with the guard derivation in P127 r5
+// finding 1). Accepting any non-zero handle would let a plain operator token, or
+// an account token, be observed as if it were the least-privilege identity the
+// production derivation produces. The accepted shape is exactly that
+// derivation's output:
 //
 //   - a PRIMARY token;
 //   - the CALLER's own user SID (CreateRestrictedToken does not change the token
-//     user);
+//     user), marked DENY-ONLY on the token user entry: the user SID is not a
+//     TOKEN_GROUPS entry, so the deny-only loop over groups cannot see it and it
+//     must never be skipped like an absent optional group;
 //   - a restricting list that is exactly the closed-set expectation - the
 //     Everyone/Users/LOCAL trio plus the legal subset the spec adds (G-1), never
 //     "some" non-empty list, because a shorter or longer list is a different
 //     subject than the one the spawn would run under;
-//   - the Administrators group present as DENY-ONLY (M-6.2), which is what proves
-//     the derivation's deny-only half actually ran.
+//   - every configured deny-only SID (Administrators, the caller and the spec's
+//     DenyOnlySIDs) that the token actually carries marked DENY-ONLY. The
+//     Administrators group is NOT required to exist: a standard user's derived
+//     token legitimately lacks it, and CreateRestrictedToken ignores a
+//     SidsToDisable entry the base token does not hold.
 func managedPolicyRequireRestrictedSubject(spec guard.ProcessIdentitySpec, token syscall.Token) error {
-	primary, err := managedPolicyTokenIsPrimary(token)
+	shape, err := managedPolicyReadSubjectTokenShape(token)
 	if err != nil {
 		return fmt.Errorf("%w: the %q subject token: %v", ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, err)
-	}
-	if !primary {
-		return fmt.Errorf("%w: the %q subject token is not a primary token", ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted)
-	}
-	subject, err := subjectTokenUserSIDText(token)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
 	}
 	caller, err := installSourceCurrentUserSIDText()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
 	}
-	if !strings.EqualFold(subject, caller) {
-		return fmt.Errorf("%w: the %q subject user %s is not the caller %s", ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, subject, caller)
+	return managedPolicyValidateRestrictedSubjectShape(spec, shape, caller)
+}
+
+// managedPolicyValidateRestrictedSubjectShape is the pure restricted-subject
+// validation shared by the live token binding and the shape-level tests.
+func managedPolicyValidateRestrictedSubjectShape(spec guard.ProcessIdentitySpec, shape managedPolicySubjectTokenShape, caller string) error {
+	if !shape.primary {
+		return fmt.Errorf("%w: the %q subject token is not a primary token", ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted)
+	}
+	if !strings.EqualFold(shape.userSID, caller) {
+		return fmt.Errorf("%w: the %q subject user %s is not the caller %s", ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, shape.userSID, caller)
+	}
+	// A4 (P127 r6 finding 2): the caller's own SID is the token USER and does not
+	// appear in TOKEN_GROUPS, so the group loop below would silently skip it like
+	// an absent optional group. Require its dedicated deny-only marking: a
+	// restricted token derived by the guard names the user SID in SidsToDisable and
+	// Windows reports it with SE_GROUP_USE_FOR_DENY_ONLY on TokenUser.
+	if shape.userAttributes&managedPolicyGroupUseForDenyOnly == 0 {
+		return fmt.Errorf("%w: the %q subject token user SID %s is not marked deny-only, so the least-privilege derivation's deny-only half did not run",
+			ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, shape.userSID)
 	}
 	expected, err := managedPolicyExpectedRestrictedSIDs(spec)
 	if err != nil {
 		return err
 	}
-	actual, err := managedPolicyTokenRestrictedSIDTexts(token)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
-	}
-	if !managedPolicySameSIDSet(actual, expected) {
+	if !managedPolicySameSIDSet(shape.restrictingSIDs, expected) {
 		return fmt.Errorf("%w: the %q subject token carries the restricting SIDs %v instead of the expected closed set %v",
-			ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, actual, expected)
+			ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, shape.restrictingSIDs, expected)
 	}
-	denyOnly, err := managedPolicyTokenGroupIsDenyOnly(token, managedPolicyDenyOnlyGroupSID)
+	effectiveDeny, err := managedPolicyEffectiveDenyOnlySIDs(spec, caller)
 	if err != nil {
-		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
+		return err
 	}
-	if !denyOnly {
-		return fmt.Errorf("%w: the %q subject token does not carry %s as a deny-only group, so the least-privilege derivation's deny-only half did not run",
-			ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, managedPolicyDenyOnlyGroupSID)
+	for _, denySID := range effectiveDeny {
+		attributes, present := shape.groupAttributes[strings.ToUpper(denySID)]
+		if !present {
+			// CreateRestrictedToken does not add a SidsToDisable entry the base
+			// token does not carry; a standard user's token lacks Administrators.
+			continue
+		}
+		if attributes&managedPolicyGroupUseForDenyOnly == 0 {
+			return fmt.Errorf("%w: the %q subject token carries the configured deny-only SID %s as an enabled group, so the least-privilege derivation's deny-only half did not run",
+				ErrManagedAgentPolicyWriteProof, guard.IdentityRestricted, denySID)
+		}
 	}
 	return nil
 }
 
 // managedPolicyRequireDedicatedSubject pins the SHAPE of a dedicated subject token
-// (R2-2, tightened by R3-2): the spec must name the account, the name must resolve
-// to a local SID, and the token must be that account's OWN logon token - a PRIMARY
-// token with NO restricting list and the pinned account's user SID. A token that
-// merely exists is refused, because an observation taken as the wrong subject is
-// evidence about the wrong subject; a restricted token derived from the same
-// account is refused too, because it is not the credential's logon token.
+// (R2-2, tightened by R3-2, aligned with the guard derivation in P127 r5 finding
+// 1): the token must be a PRIMARY token with NO restricting list and the user SID
+// of the dedicated account. When the spec names the account, the name must resolve
+// to a local SID and match the token user. When the spec leaves Account empty (the
+// normal case: deriveManagedIdentityToken resolves the account from the stored
+// credential), the token user must be a LOCAL account distinct from the current
+// operator's user SID. A token that merely exists is refused, because an
+// observation taken as the wrong subject is evidence about the wrong subject; a
+// restricted token derived from the same account is refused too, because it is
+// not the credential's logon token.
 func managedPolicyRequireDedicatedSubject(spec guard.ProcessIdentitySpec, token syscall.Token) error {
-	account := strings.TrimSpace(spec.Account)
-	if account == "" {
-		return fmt.Errorf("%w: the %q identity must name the account its subject token belongs to", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated)
-	}
-	primary, err := managedPolicyTokenIsPrimary(token)
+	shape, err := managedPolicyReadSubjectTokenShape(token)
 	if err != nil {
 		return fmt.Errorf("%w: the %q subject token: %v", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, err)
 	}
-	if !primary {
-		return fmt.Errorf("%w: the %q subject token is not a primary token", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated)
-	}
-	restricted, err := managedPolicyTokenRestrictedSIDTexts(token)
+	caller, err := installSourceCurrentUserSIDText()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
 	}
-	if len(restricted) > 0 {
-		return fmt.Errorf("%w: the %q subject token carries the restricting SIDs %v, so it is not the pinned account's own logon token",
-			ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, restricted)
+	return managedPolicyValidateDedicatedSubjectShape(spec, shape, caller, managedPolicyRequireLocalAccountSID)
+}
+
+// managedPolicyValidateDedicatedSubjectShape is the pure dedicated-subject
+// validation shared by the live token binding and the shape-level tests. The
+// local-account check is injected so a test can drive the account-resolution
+// branch without creating a local account on the host.
+func managedPolicyValidateDedicatedSubjectShape(spec guard.ProcessIdentitySpec, shape managedPolicySubjectTokenShape, caller string, localAccountCheck func(string) error) error {
+	if !shape.primary {
+		return fmt.Errorf("%w: the %q subject token is not a primary token", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated)
+	}
+	if len(shape.restrictingSIDs) > 0 {
+		return fmt.Errorf("%w: the %q subject token carries the restricting SIDs %v, so it is not the dedicated account's own logon token",
+			ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, shape.restrictingSIDs)
+	}
+	account := strings.TrimSpace(spec.Account)
+	if account == "" {
+		if strings.EqualFold(shape.userSID, caller) {
+			return fmt.Errorf("%w: the %q subject user %s is the current operator, not a distinct dedicated local account", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, shape.userSID)
+		}
+		if localAccountCheck == nil {
+			return fmt.Errorf("%w: the %q subject user %s cannot be proven a local account", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, shape.userSID)
+		}
+		if err := localAccountCheck(shape.userSID); err != nil {
+			return fmt.Errorf("%w: the %q subject user %s is not a local account: %v", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, shape.userSID, err)
+		}
+		return nil
 	}
 	expected, err := managedPolicyAccountSIDText(account)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
 	}
-	subject, err := subjectTokenUserSIDText(token)
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
-	}
-	if !strings.EqualFold(subject, expected) {
-		return fmt.Errorf("%w: the %q subject user %s is not the pinned account %q (%s)", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, subject, account, expected)
+	if !strings.EqualFold(shape.userSID, expected) {
+		return fmt.Errorf("%w: the %q subject user %s is not the pinned account %q (%s)", ErrManagedAgentPolicyWriteProof, guard.IdentityDedicated, shape.userSID, account, expected)
 	}
 	return nil
+}
+
+// managedPolicyEffectiveDenyOnlySIDs renders the canonical deny-only set the
+// restricted derivation is configured with: Administrators, the caller and the
+// spec's DenyOnlySIDs (M-6.2 union). Only entries the token actually carries are
+// required to be deny-only at validation time, so a standard user's token without
+// the Administrators group is not refused.
+func managedPolicyEffectiveDenyOnlySIDs(spec guard.ProcessIdentitySpec, caller string) ([]string, error) {
+	texts := append([]string{managedPolicyDenyOnlyGroupSID, caller}, spec.DenyOnlySIDs...)
+	result := make([]string, 0, len(texts))
+	seen := make(map[string]bool, len(texts))
+	for _, text := range texts {
+		canonical, err := managedPolicyCanonicalSIDText(text)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
+		}
+		key := strings.ToUpper(canonical)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		result = append(result, canonical)
+	}
+	return result, nil
+}
+
+// managedPolicyRequireLocalAccountSID proves one user SID names a LOCAL account
+// (A4, P127 r6 finding 3). An "S-1-5-21-" prefix alone does not prove locality:
+// AD domain accounts share the prefix, and LookupAccountSidW/LookupAccountNameW
+// with a NULL system name only START the lookup at the local machine without
+// bounding the result to the local SAM. The proof therefore is:
+//
+//   - the SID's account-domain prefix equals the local SAM domain SID (the
+//     machine SID, refused outright on a domain controller);
+//   - the SID resolves on the local machine to account type SidTypeUser and to
+//     the local account domain name;
+//   - the domain-qualified account name resolves back to the same SID.
+func managedPolicyRequireLocalAccountSID(sidText string) error {
+	localDomainName, localDomainSID, err := managedPolicyLocalAccountDomain()
+	if err != nil {
+		return fmt.Errorf("read the local account domain: %v", err)
+	}
+	return managedPolicyValidateLocalAccountSID(sidText, localDomainName, localDomainSID, managedPolicyLookupAccountSID, managedPolicyAccountSIDText)
+}
+
+// managedPolicyValidateLocalAccountSID is the pure validation half of the local
+// account proof. The local domain facts and the two lookups are parameters so a
+// shape-level test can drive every refusal branch without creating a domain
+// account on the host.
+func managedPolicyValidateLocalAccountSID(sidText, localDomainName, localDomainSID string, lookup func(*syscall.SID) (string, string, uint32, error), resolve func(string) (string, error)) error {
+	canonical, err := managedPolicyCanonicalSIDText(sidText)
+	if err != nil {
+		return fmt.Errorf("parse the SID %q: %v", sidText, err)
+	}
+	if !strings.HasPrefix(strings.ToUpper(canonical), "S-1-5-21-") {
+		return fmt.Errorf("the SID %q is not a local account SID", canonical)
+	}
+	domainSID, err := managedPolicySIDDomainText(canonical)
+	if err != nil {
+		return err
+	}
+	if !strings.EqualFold(domainSID, localDomainSID) {
+		return fmt.Errorf("the SID %q is not in the local account domain %s (%s)", canonical, localDomainName, localDomainSID)
+	}
+	sid, err := syscall.StringToSid(canonical)
+	if err != nil {
+		return fmt.Errorf("parse the SID %q: %v", canonical, err)
+	}
+	name, domain, use, err := lookup(sid)
+	if err != nil {
+		return fmt.Errorf("resolve the account of SID %q: %v", canonical, err)
+	}
+	if strings.TrimSpace(name) == "" {
+		return fmt.Errorf("the SID %q resolves to an empty account name", canonical)
+	}
+	if use != managedPolicySidTypeUser {
+		return fmt.Errorf("the SID %q resolves to account type %d, not a local user account", canonical, use)
+	}
+	if !strings.EqualFold(domain, localDomainName) {
+		return fmt.Errorf("the SID %q resolves to domain %q, not the local account domain %q", canonical, domain, localDomainName)
+	}
+	resolved, err := resolve(localDomainName + `\` + name)
+	if err != nil {
+		return fmt.Errorf("the SID %q is not resolvable as a local account: %v", canonical, err)
+	}
+	resolvedCanonical, err := managedPolicyCanonicalSIDText(resolved)
+	if err != nil {
+		return fmt.Errorf("the SID %q is not resolvable as a local account: %v", canonical, err)
+	}
+	if !strings.EqualFold(resolvedCanonical, canonical) {
+		return fmt.Errorf("the SID %q resolves to local account %q with SID %s", canonical, name, resolvedCanonical)
+	}
+	return nil
+}
+
+// managedPolicySIDDomainText renders the account-domain prefix of an account SID:
+// S-1-5-21-a-b-c-<rid> names the domain S-1-5-21-a-b-c. The prefix must itself
+// parse as a SID, so a malformed tail cannot compare equal to a local domain.
+func managedPolicySIDDomainText(sidText string) (string, error) {
+	canonical, err := managedPolicyCanonicalSIDText(sidText)
+	if err != nil {
+		return "", fmt.Errorf("parse the SID %q: %v", sidText, err)
+	}
+	index := strings.LastIndex(canonical, "-")
+	if index <= 0 {
+		return "", fmt.Errorf("the SID %q carries no relative identifier", canonical)
+	}
+	prefix := canonical[:index]
+	if _, err := syscall.StringToSid(prefix); err != nil {
+		return "", fmt.Errorf("the SID %q carries no account domain prefix: %v", canonical, err)
+	}
+	return prefix, nil
+}
+
+// managedPolicyLookupAccountSID resolves one SID to its account name, domain and
+// account type with LookupAccountSidW(NULL, sid). The NULL system name only
+// starts the lookup at the local machine; the caller bounds the result to the
+// local SAM (domain SID, domain name and SidTypeUser).
+func managedPolicyLookupAccountSID(sid *syscall.SID) (string, string, uint32, error) {
+	var nameSize, domainSize, use uint32
+	_, _, _ = procManagedPolicyLookupAccountSidW.Call(
+		0,
+		uintptr(unsafe.Pointer(sid)),
+		0,
+		uintptr(unsafe.Pointer(&nameSize)),
+		0,
+		uintptr(unsafe.Pointer(&domainSize)),
+		uintptr(unsafe.Pointer(&use)),
+	)
+	if nameSize == 0 {
+		return "", "", 0, fmt.Errorf("the SID names no local account")
+	}
+	nameBuffer := make([]uint16, nameSize+1)
+	domainBuffer := make([]uint16, domainSize+1)
+	ok, _, callErr := procManagedPolicyLookupAccountSidW.Call(
+		0,
+		uintptr(unsafe.Pointer(sid)),
+		uintptr(unsafe.Pointer(&nameBuffer[0])),
+		uintptr(unsafe.Pointer(&nameSize)),
+		uintptr(unsafe.Pointer(&domainBuffer[0])),
+		uintptr(unsafe.Pointer(&domainSize)),
+		uintptr(unsafe.Pointer(&use)),
+	)
+	if ok == 0 {
+		return "", "", 0, callErr
+	}
+	return syscall.UTF16ToString(nameBuffer[:nameSize]), syscall.UTF16ToString(domainBuffer[:domainSize]), use, nil
+}
+
+// managedPolicyLocalAccountDomain returns the local machine's account domain name
+// and SID (M2, P127 r8): the machine SID ownership test replaces the
+// PolicyAccountDomainInformation semantics, which MS-LSAD bounds to the PRIMARY
+// domain on a domain controller - there a same-domain AD account would satisfy a
+// local-account proof. The machine SID is read from the local SAM itself:
+//
+//   - DsRoleGetPrimaryDomainInformation(NULL, DsRolePrimaryDomainInfoBasic)
+//     proves the machine is NOT a domain controller (P127 r9): a DC's "local" SAM
+//     database IS the AD domain database, so enumerating it would return the
+//     DOMAIN SID as the machine SID and a same-domain AD account would pass the
+//     local-account proof again. The role gate therefore runs FIRST, before the
+//     join status and before any SAM enumeration, and both DC roles (backup and
+//     primary) and every value outside the documented enum refuse fail-closed;
+//   - NetGetJoinInformation proves the machine still HAS a local SAM database: an
+//     unknown join status and every value outside the documented
+//     NETSETUP_JOIN_STATUS enum (LMJoin.h: 0..3 only, a DC reports
+//     NetSetupDomainName) refuse. NetSetupDomainName itself is accepted because a
+//     domain-joined workstation/member server keeps a local SAM and the DC refusal
+//     is owned by the role gate above, not by the join status;
+//   - NetUserEnum(NULL, level 0, FILTER_NORMAL_ACCOUNT) reads the local account
+//     database directly (a NULL server is the local machine), and the first
+//     account is resolved with LookupAccountNameW(NULL, name) - the account-domain
+//     prefix of that SID is by construction the machine SID;
+//   - GetComputerNameW supplies the account domain NAME: the local SAM names its
+//     account domain after the NetBIOS computer name.
+//
+// All four APIs are documented and non-elevated, and every failure - an API
+// error, a domain-controller or unknown machine role, an unknown join status, an
+// empty account database, or a SID outside the S-1-5-21 account shape - refuses
+// instead of falling back to a domain answer.
+func managedPolicyLocalAccountDomain() (string, string, error) {
+	role, err := managedPolicyMachineRoleFn()
+	if err != nil {
+		return "", "", err
+	}
+	if !managedPolicyMachineRoleCarriesLocalSAM(role) {
+		return "", "", fmt.Errorf("the machine role %d is not a workstation or member server with a local SAM account domain (a domain controller's SAM IS the AD domain), so a local account cannot be proven on this host", role)
+	}
+	joinStatus, err := managedPolicyNetJoinStatusFn()
+	if err != nil {
+		return "", "", err
+	}
+	if !managedPolicyJoinStatusCarriesLocalSAM(joinStatus) {
+		return "", "", fmt.Errorf("the machine join status %d carries no local SAM account domain, so a local account cannot be proven on this host", joinStatus)
+	}
+	machineSID, err := managedPolicyMachineSIDFromLocalSAMFn()
+	if err != nil {
+		return "", "", err
+	}
+	name, err := managedPolicyLocalMachineName()
+	if err != nil {
+		return "", "", err
+	}
+	return name, machineSID, nil
+}
+
+// test seam; production value unchanged; documented at slice closeout
+var managedPolicyMachineRoleFn = managedPolicyMachineRole
+
+// test seam; production value unchanged; documented at slice closeout
+var managedPolicyNetJoinStatusFn = managedPolicyNetJoinStatus
+
+// test seam; production value unchanged; documented at slice closeout
+var managedPolicyMachineSIDFromLocalSAMFn = managedPolicyMachineSIDFromLocalSAM
+
+// managedPolicyJoinStatusCarriesLocalSAM reports whether one NETSETUP_JOIN_STATUS
+// leaves a local SAM database whose account domain SID is the machine SID. LMJoin.h
+// defines exactly four members (UnknownStatus=0, Unjoined=1, WorkgroupName=2,
+// DomainName=3): the unknown status refuses fail-closed, and so does every value
+// outside the enum. NetSetupDomainName is a domain MEMBER (workstation or member
+// server), which keeps a local SAM - the domain-controller case is refused by
+// managedPolicyMachineRoleCarriesLocalSAM before any SAM read, because a DC also
+// reports NetSetupDomainName and join status alone cannot see the difference.
+func managedPolicyJoinStatusCarriesLocalSAM(joinStatus uint32) bool {
+	return joinStatus == managedPolicyNetSetupUnjoined ||
+		joinStatus == managedPolicyNetSetupWorkgroupName ||
+		joinStatus == managedPolicyNetSetupDomainName
+}
+
+// managedPolicyMachineRoleCarriesLocalSAM reports whether one DSROLE_MACHINE_ROLE
+// leaves a local SAM database whose account domain SID is the machine SID. Only
+// the four non-domain-controller roles do: the machine is a standalone or member
+// workstation/server. Both domain-controller roles refuse - on a DC the local
+// account database IS the AD domain, so the "machine SID" would be the domain SID
+// - and every value outside the documented enum refuses as well (fail-closed).
+func managedPolicyMachineRoleCarriesLocalSAM(role uint32) bool {
+	switch role {
+	case managedPolicyMachineRoleStandaloneWorkstation,
+		managedPolicyMachineRoleMemberWorkstation,
+		managedPolicyMachineRoleStandaloneServer,
+		managedPolicyMachineRoleMemberServer:
+		return true
+	default:
+		return false
+	}
+}
+
+// managedPolicyMachineRole reads DSROLE_PRIMARY_DOMAIN_INFO_BASIC.MachineRole with
+// DsRoleGetPrimaryDomainInformation(NULL, DsRolePrimaryDomainInfoBasic, &buffer),
+// a documented and non-elevated netapi32 API. Every failure - a non-zero DWORD
+// status or a nil buffer - returns an error instead of guessing a role, and the
+// buffer is released with DsRoleFreeMemory.
+func managedPolicyMachineRole() (uint32, error) {
+	var info *managedPolicyDsRolePrimaryDomainInfoBasic
+	status, _, _ := procManagedPolicyDsRoleGetPrimaryDomainInformation.Call(
+		0,
+		uintptr(managedPolicyDsRoleInfoLevelBasic),
+		uintptr(unsafe.Pointer(&info)),
+	)
+	if info != nil {
+		defer procManagedPolicyDsRoleFreeMemory.Call(uintptr(unsafe.Pointer(info)))
+	}
+	if status != 0 {
+		return 0, fmt.Errorf("read the machine role: error %d", uint32(status))
+	}
+	if info == nil {
+		return 0, fmt.Errorf("read the machine role: the API returned no information buffer")
+	}
+	return uint32(info.MachineRole), nil
+}
+
+// managedPolicyNetJoinStatus reads the local machine's NETSETUP_JOIN_STATUS with
+// NetGetJoinInformation(NULL), which is documented and non-elevated.
+func managedPolicyNetJoinStatus() (uint32, error) {
+	var nameBuffer *uint16
+	var joinStatus uint32
+	status, _, _ := procManagedPolicyNetGetJoinInformation.Call(0, uintptr(unsafe.Pointer(&nameBuffer)), uintptr(unsafe.Pointer(&joinStatus)))
+	if nameBuffer != nil {
+		procManagedPolicyNetApiBufferFree.Call(uintptr(unsafe.Pointer(nameBuffer)))
+	}
+	if status != 0 {
+		return 0, fmt.Errorf("read the machine join status: NET_API_STATUS %d", uint32(status))
+	}
+	return joinStatus, nil
+}
+
+// managedPolicyMachineSIDFromLocalSAM reads the machine SID from the local
+// account database: the account-domain prefix of the first normal local account.
+// NetUserEnum with a NULL server name reads the LOCAL machine's SAM only (a domain
+// controller never reaches this function - the machine-role gate refuses it
+// first), and the account is resolved by SID from its stored name, so a renamed
+// built-in account cannot break the proof.
+func managedPolicyMachineSIDFromLocalSAM() (string, error) {
+	var buffer unsafe.Pointer
+	var entriesRead, totalEntries uint32
+	status, _, _ := procManagedPolicyNetUserEnum.Call(
+		0,
+		uintptr(managedPolicyNetUserEnumLevel0),
+		uintptr(managedPolicyNetFilterNormalAccount),
+		uintptr(unsafe.Pointer(&buffer)),
+		uintptr(managedPolicyNetMaxPreferredLength),
+		uintptr(unsafe.Pointer(&entriesRead)),
+		uintptr(unsafe.Pointer(&totalEntries)),
+		0,
+	)
+	if buffer != nil {
+		defer func() { procManagedPolicyNetApiBufferFree.Call(uintptr(buffer)) }()
+	}
+	if status != 0 {
+		return "", fmt.Errorf("enumerate the local account database: NET_API_STATUS %d", uint32(status))
+	}
+	if entriesRead == 0 {
+		return "", fmt.Errorf("the local account database carries no user account, so no machine SID can be derived")
+	}
+	first := unsafe.Slice((*managedPolicyUserInfo0)(buffer), int(entriesRead))[0]
+	if first.Name == nil {
+		return "", fmt.Errorf("the first local user account carries no name")
+	}
+	accountName, err := managedPolicyUTF16ZText(first.Name)
+	if err != nil {
+		return "", fmt.Errorf("read the first local user account name: %v", err)
+	}
+	accountSID, err := managedPolicyAccountSIDText(accountName)
+	if err != nil {
+		return "", fmt.Errorf("resolve the first local user account: %v", err)
+	}
+	machineSID, err := managedPolicySIDDomainText(accountSID)
+	if err != nil {
+		return "", fmt.Errorf("derive the machine SID from the first local user SID %q: %v", accountSID, err)
+	}
+	if !strings.HasPrefix(strings.ToUpper(machineSID), "S-1-5-21-") {
+		return "", fmt.Errorf("the machine SID %q is not an account-domain SID", machineSID)
+	}
+	return machineSID, nil
+}
+
+// managedPolicyUTF16ZText renders a NUL-terminated UTF-16 string at ptr without
+// reading past the memory region that holds it (P127 r9 Low). NetUserEnum returns
+// the account names inside the single network-management buffer it allocates,
+// whose size the caller does not know, so the readable bound comes from
+// VirtualQuery: the span is the rest of the REGION that contains ptr, never a
+// guessed fixed maximum length. A string with no terminator within that span
+// refuses instead of walking past the allocation.
+func managedPolicyUTF16ZText(ptr *uint16) (string, error) {
+	if ptr == nil {
+		return "", fmt.Errorf("the string pointer is nil")
+	}
+	units, err := managedPolicyUTF16ZBoundedLength(uintptr(unsafe.Pointer(ptr)))
+	if err != nil {
+		return "", err
+	}
+	return managedPolicyUTF16ZTextFromBuffer(unsafe.Slice(ptr, units))
+}
+
+// managedPolicyUTF16ZTextFromBuffer is the pure bounded read: it scans buffer up
+// to the first NUL and returns the text before it, or an error when buffer
+// carries no terminator. The slice bounds ARE the allocation bound, so the scan
+// can never cross them.
+func managedPolicyUTF16ZTextFromBuffer(buffer []uint16) (string, error) {
+	for index, unit := range buffer {
+		if unit == 0 {
+			return syscall.UTF16ToString(buffer[:index]), nil
+		}
+	}
+	return "", fmt.Errorf("the string has no terminator inside the %d-unit allocation bound", len(buffer))
+}
+
+// managedPolicyUTF16ZBoundedLength returns how many UTF-16 units may be read
+// starting at address before the end of the committed memory region that contains
+// it. VirtualQuery is documented and non-elevated; a query failure, an
+// uncommitted region, or an address outside the reported region refuses instead
+// of falling back to a fixed length.
+func managedPolicyUTF16ZBoundedLength(address uintptr) (int, error) {
+	var info managedPolicyMemoryBasicInformation
+	size, _, callErr := procManagedPolicyVirtualQuery.Call(
+		address,
+		uintptr(unsafe.Pointer(&info)),
+		unsafe.Sizeof(info),
+	)
+	if size == 0 {
+		return 0, fmt.Errorf("query the memory region of %#x: %v", address, callErr)
+	}
+	if info.State != managedPolicyMemCommit {
+		return 0, fmt.Errorf("the address %#x lies in a memory region with state %#x, not MEM_COMMIT", address, info.State)
+	}
+	end := info.BaseAddress + info.RegionSize
+	if address < info.BaseAddress || address >= end {
+		return 0, fmt.Errorf("the address %#x lies outside the reported memory region [%#x, %#x)", address, info.BaseAddress, end)
+	}
+	units := int((end - address) / 2)
+	if units <= 0 {
+		return 0, fmt.Errorf("the address %#x has no room for one UTF-16 unit inside the memory region", address)
+	}
+	return units, nil
+}
+
+// managedPolicyLocalMachineName reads the NetBIOS computer name with
+// GetComputerNameW. The local SAM names its account domain after it, so this name
+// is the value the LookupAccountSidW domain and the qualified-name round trip are
+// compared against.
+func managedPolicyLocalMachineName() (string, error) {
+	size := uint32(0)
+	procManagedPolicyGetComputerNameW.Call(0, uintptr(unsafe.Pointer(&size)))
+	if size == 0 {
+		return "", fmt.Errorf("read the local machine name: the name is empty")
+	}
+	buffer := make([]uint16, size+1)
+	ok, _, callErr := procManagedPolicyGetComputerNameW.Call(uintptr(unsafe.Pointer(&buffer[0])), uintptr(unsafe.Pointer(&size)))
+	if ok == 0 {
+		return "", fmt.Errorf("read the local machine name: %v", callErr)
+	}
+	name := syscall.UTF16ToString(buffer[:size])
+	if strings.TrimSpace(name) == "" {
+		return "", fmt.Errorf("read the local machine name: the name is empty")
+	}
+	return name, nil
 }
 
 // managedPolicyTokenIsPrimary reports whether the token is a primary token.
@@ -428,24 +993,10 @@ type managedPolicyTokenGroups struct {
 	Groups     [1]managedPolicySIDAndAttributes
 }
 
-// managedPolicyTokenGroupIsDenyOnly reports whether one named group appears in the
-// token's group list with SE_GROUP_USE_FOR_DENY_ONLY. A group that is absent is
-// reported as "not deny-only", so the caller refuses: an absent Administrators entry
-// means the derivation's deny-only half did not produce this token.
-func managedPolicyTokenGroupIsDenyOnly(token syscall.Token, sidText string) (bool, error) {
-	attributes, found, err := managedPolicyTokenGroupAttributes(token, sidText)
-	if err != nil {
-		return false, err
-	}
-	if !found {
-		return false, nil
-	}
-	return attributes&managedPolicyGroupUseForDenyOnly != 0, nil
-}
-
-// managedPolicyTokenGroupAttributes returns the attributes of one named group in
-// the token's group list. A read failure is reported, never folded into "absent".
-func managedPolicyTokenGroupAttributes(token syscall.Token, sidText string) (uint32, bool, error) {
+// managedPolicyTokenGroupAttributesMap returns the attributes of every group in
+// the token's group list keyed by upper-cased SID text. A read failure is
+// reported, never folded into "absent".
+func managedPolicyTokenGroupAttributesMap(token syscall.Token) (map[string]uint32, error) {
 	var size uint32
 	ok, _, callErr := procGetTokenInformation.Call(
 		uintptr(token),
@@ -455,10 +1006,11 @@ func managedPolicyTokenGroupAttributes(token syscall.Token, sidText string) (uin
 		uintptr(unsafe.Pointer(&size)),
 	)
 	if ok == 0 && size < 4 {
-		return 0, false, fmt.Errorf("size the token group list: %v", callErr)
+		return nil, fmt.Errorf("size the token group list: %v", callErr)
 	}
+	attributes := make(map[string]uint32)
 	if size < 4 {
-		return 0, false, nil
+		return attributes, nil
 	}
 	buffer := make([]byte, size)
 	var returned uint32
@@ -470,13 +1022,13 @@ func managedPolicyTokenGroupAttributes(token syscall.Token, sidText string) (uin
 		uintptr(unsafe.Pointer(&returned)),
 	)
 	if ok == 0 {
-		return 0, false, fmt.Errorf("read the token group list: %v", callErr)
+		return nil, fmt.Errorf("read the token group list: %v", callErr)
 	}
 	header := (*managedPolicyTokenGroups)(unsafe.Pointer(&buffer[0]))
 	offset := int(unsafe.Offsetof(managedPolicyTokenGroups{}.Groups))
 	entrySize := int(unsafe.Sizeof(managedPolicySIDAndAttributes{}))
 	if entrySize <= 0 || int(header.GroupCount) > (len(buffer)-offset)/entrySize {
-		return 0, false, fmt.Errorf("read the token group list: the reported count %d does not fit the %d-byte buffer", header.GroupCount, len(buffer))
+		return nil, fmt.Errorf("read the token group list: the reported count %d does not fit the %d-byte buffer", header.GroupCount, len(buffer))
 	}
 	for _, entry := range unsafe.Slice(&header.Groups[0], int(header.GroupCount)) {
 		if entry.Sid == nil {
@@ -486,11 +1038,9 @@ func managedPolicyTokenGroupAttributes(token syscall.Token, sidText string) (uin
 		if err != nil {
 			continue
 		}
-		if strings.EqualFold(text, sidText) {
-			return entry.Attributes, true, nil
-		}
+		attributes[strings.ToUpper(text)] = entry.Attributes
 	}
-	return 0, false, nil
+	return attributes, nil
 }
 
 // managedPolicyAccountSIDText resolves one LOCAL account name to its SID text with
@@ -541,12 +1091,20 @@ func managedPolicyAccountSIDText(account string) (string, error) {
 // slots are judged as `subject` when it is a live token, and as this process when it
 // is zero.
 func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolicyDomainSlot, subject syscall.Token) (string, error) {
+	return managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots, subject, managedAgentPolicyWriteProofDomain, "")
+}
+
+// managedAgentPolicyDomainWriteProofSlotsForSubjectDomain is the domain-aware
+// subject form: the :2 four-slot domain passes an empty kind prefix (byte-identical
+// to the historical digest), while the :1 identity domain passes the canonical
+// identity kind as a body prefix.
+func managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots []managedAgentPolicyDomainSlot, subject syscall.Token, domain, kindPrefix string) (string, error) {
 	if subject == 0 {
 		trustee, err := installSourceCurrentUserSIDText()
 		if err != nil {
 			return "", fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
 		}
-		return managedAgentPolicyDomainWriteProofBody(slots, trustee)
+		return managedAgentPolicyDomainWriteProofBodyForDomain(slots, trustee, domain, kindPrefix)
 	}
 	// The trustee recorded in the evidence is the SUBJECT's user SID, never the
 	// process token's: OpenProcessToken would answer for the process even while a
@@ -608,7 +1166,7 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
 				reverted = true
 				return proofResult{err: fmt.Errorf("%w: impersonate the managed identity: %v", ErrManagedAgentPolicyWriteProof, levelErr)}
 			}
-			digest, proofErr := managedAgentPolicyDomainWriteProofBody(slots, trustee)
+			digest, proofErr := managedAgentPolicyDomainWriteProofBodyForDomain(slots, trustee, domain, kindPrefix)
 			// The revert is explicit, not deferred, so its failure surfaces as a refusal:
 			// an observation taken under an identity that cannot be reverted is not
 			// evidence about anything the caller can rely on.
@@ -624,9 +1182,10 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
 	return result.digest, result.err
 }
 
-// managedAgentPolicyDomainWriteProofBody runs the per-right probes under whatever
-// identity the calling thread currently carries and renders the observed vector.
-func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot, sidText string) (string, error) {
+// managedAgentPolicyDomainWriteProofBodyForDomain is the domain-parameterized form:
+// the :2 four-slot call sites pass an empty body prefix (byte-identical digest),
+// while the :1 identity domain passes kind + "\n" before the slot lines.
+func managedAgentPolicyDomainWriteProofBodyForDomain(slots []managedAgentPolicyDomainSlot, sidText, domain, kindPrefix string) (string, error) {
 	observed := make([]string, 0, len(slots))
 	var failures []error
 	for _, slot := range slots {
@@ -651,11 +1210,22 @@ func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot
 				ErrManagedAgentPolicyWriteProof, granted, slot.label, slot.path))
 		}
 	}
-	digest := evidence.Digest(managedAgentPolicyWriteProofDomain, []byte(strings.Join(observed, "\n")))
+	digest := managedAgentPolicyDomainWriteProofDigest(domain, kindPrefix, observed)
 	if len(failures) > 0 {
 		return digest, fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, errors.Join(failures...))
 	}
 	return digest, nil
+}
+
+// managedAgentPolicyDomainWriteProofDigest renders one observation vector under
+// the given domain and optional body prefix. The four-slot path passes an empty
+// prefix and therefore hashes the joined slot lines exactly as before.
+func managedAgentPolicyDomainWriteProofDigest(domain, kindPrefix string, observed []string) string {
+	body := strings.Join(observed, "\n")
+	if kindPrefix != "" {
+		body = kindPrefix + "\n" + body
+	}
+	return evidence.Digest(domain, []byte(body))
 }
 
 // managedPolicyObservationAdvapi32 holds the impersonation primitives. They are
@@ -663,6 +1233,7 @@ func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot
 var (
 	managedPolicyObservationAdvapi32 = syscall.NewLazyDLL("advapi32.dll")
 	managedPolicyObservationKernel32 = syscall.NewLazyDLL("kernel32.dll")
+	managedPolicyObservationNetapi32 = syscall.NewLazyDLL("netapi32.dll")
 	procDuplicateTokenEx             = managedPolicyObservationAdvapi32.NewProc("DuplicateTokenEx")
 	procImpersonateLoggedOnUser      = managedPolicyObservationAdvapi32.NewProc("ImpersonateLoggedOnUser")
 	procRevertToSelf                 = managedPolicyObservationAdvapi32.NewProc("RevertToSelf")
@@ -672,7 +1243,59 @@ var (
 	// R2-2: the dedicated subject's account name is resolved to a SID by the same
 	// lookup the token's user SID is compared against.
 	procManagedPolicyLookupAccountNameW = managedPolicyObservationAdvapi32.NewProc("LookupAccountNameW")
+	// P127 r5 finding 1: when the spec leaves Account empty the observation side
+	// proves the dedicated token's user SID names a local account.
+	procManagedPolicyLookupAccountSidW = managedPolicyObservationAdvapi32.NewProc("LookupAccountSidW")
+	// M2 (P127 r8): the local account proof is owned by the MACHINE SID, read from
+	// the local SAM through netapi32 and the NetBIOS computer name through
+	// kernel32; the LSA account-domain query is no longer an authority for it.
+	procManagedPolicyNetGetJoinInformation = managedPolicyObservationNetapi32.NewProc("NetGetJoinInformation")
+	procManagedPolicyNetUserEnum           = managedPolicyObservationNetapi32.NewProc("NetUserEnum")
+	procManagedPolicyNetApiBufferFree      = managedPolicyObservationNetapi32.NewProc("NetApiBufferFree")
+	procManagedPolicyGetComputerNameW      = managedPolicyObservationKernel32.NewProc("GetComputerNameW")
+	// P127 r9: NetGetJoinInformation has no domain-controller status (LMJoin.h),
+	// so the DC gate reads DSROLE_PRIMARY_DOMAIN_INFO_BASIC.MachineRole from the
+	// documented netapi32 role API; the UTF-16 name bound comes from VirtualQuery.
+	procManagedPolicyDsRoleGetPrimaryDomainInformation = managedPolicyObservationNetapi32.NewProc("DsRoleGetPrimaryDomainInformation")
+	procManagedPolicyDsRoleFreeMemory                  = managedPolicyObservationNetapi32.NewProc("DsRoleFreeMemory")
+	procManagedPolicyVirtualQuery                      = managedPolicyObservationKernel32.NewProc("VirtualQuery")
 )
+
+// managedPolicyUserInfo0 mirrors USER_INFO_0 (NetUserEnum level 0): the only
+// field the machine SID derivation reads is the account name.
+type managedPolicyUserInfo0 struct {
+	Name *uint16
+}
+
+// managedPolicyDsRolePrimaryDomainInfoBasic mirrors
+// DSROLE_PRIMARY_DOMAIN_INFO_BASIC (DsRole.h). Go's natural alignment matches
+// the SDK layout on both 32-bit and 64-bit Windows: MachineRole (enum, 4 bytes)
+// at 0, Flags (ULONG) at 4, DomainNameFlat/DomainNameDns/DomainForestName at
+// 8/16/24 (x64) or 8/12/16 (x86), and DomainGuid (GUID, 16 bytes, 4-byte
+// alignment) at 32 (x64) or 20 (x86).
+type managedPolicyDsRolePrimaryDomainInfoBasic struct {
+	MachineRole      int32
+	Flags            uint32
+	DomainNameFlat   *uint16
+	DomainNameDns    *uint16
+	DomainForestName *uint16
+	DomainGuid       syscall.GUID
+}
+
+// managedPolicyMemoryBasicInformation mirrors MEMORY_BASIC_INFORMATION (winnt.h).
+// Winnt.h declares WORD PartitionId on _WIN64 only, where the compiler's padding
+// before SIZE_T already places RegionSize at offset 24; Go's natural alignment
+// puts RegionSize at the same offset on 64-bit and matches the 32-bit layout
+// (no PartitionId there) as well.
+type managedPolicyMemoryBasicInformation struct {
+	BaseAddress       uintptr
+	AllocationBase    uintptr
+	AllocationProtect uint32
+	RegionSize        uintptr
+	State             uint32
+	Protect           uint32
+	Type              uint32
+}
 
 // managedPolicyVerifyThreadImpersonationLevel checks the token the kernel actually
 // installed on this thread (G-7). DuplicateTokenEx already asks for

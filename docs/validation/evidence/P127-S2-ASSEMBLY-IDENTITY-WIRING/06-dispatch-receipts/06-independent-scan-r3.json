@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r3",
+  "startedAt": "2026-12-17T11:09:43+08:00",
+  "reason": "P127 independent scan r3 (last of <=3 quota): re-scan of 4M remediation (foundClosure C binding, local SAM domain + SidTypeUser, caller user SID deny-only, lease borrow keep-alive)",
+  "retryOf": "06-independent-scan-r1"
+}

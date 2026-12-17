@@ -64,6 +64,8 @@ func replayStoreMustNew(t *testing.T, root string) *AgentRunnerReplayStore {
 	}
 	if runtime.GOOS == "windows" {
 		store.publicationDurability = PublishDurabilityProven
+		store.launchPublicationDurability = PublishDurabilityProven
+		store.terminalPublicationDurability = PublishDurabilityProven
 	}
 	return store
 }

@@ -1,0 +1,8 @@
+{
+  "role": "盲审",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review",
+  "startedAt": "2026-12-17T07:11:26+08:00",
+  "reason": "P127 blind review (identity observation semantics trigger; pre-⑦; no review checklist attached; regular tier)",
+  "retryOf": null
+}

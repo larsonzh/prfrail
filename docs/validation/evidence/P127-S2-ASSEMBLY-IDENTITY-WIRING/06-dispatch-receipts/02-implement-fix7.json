@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implement-fix7",
+  "startedAt": "2026-12-17T11:33:37+08:00",
+  "reason": "P127 remediation of ⑥ r3 Medium: borrowed handle re-read via lease.Handle() after borrowing returns 0 under concurrent close; pass the borrowed handle value through validation/CreateProcessAsUserW and add concurrent close-vs-spawn test",
+  "retryOf": "02-implement"
+}

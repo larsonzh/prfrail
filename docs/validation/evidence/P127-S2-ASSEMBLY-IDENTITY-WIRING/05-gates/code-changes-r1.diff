@@ -1,0 +1,1394 @@
+diff --git a/internal/adapters/agent_runner_launch_receipt_test.go b/internal/adapters/agent_runner_launch_receipt_test.go
+index 4a9fc0a..301b36a 100644
+--- a/internal/adapters/agent_runner_launch_receipt_test.go
++++ b/internal/adapters/agent_runner_launch_receipt_test.go
+@@ -184,11 +184,11 @@ func TestAgentRunnerReplayStoreLaunchReceiptUnprovenStoreBlocksPublication(t *te
+ 		t.Fatal(err)
+ 	}
+ 	receipt := launchReceiptRecordFor(t, record)
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.launchPublicationDurability = PublishDurabilityUnproven
+ 	if _, err := store.RecordLaunchReceipt(receipt); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate, got %v", err)
+ 	}
+-	store.publicationDurability = PublishDurabilityProven
++	store.launchPublicationDurability = PublishDurabilityProven
+ 	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
+ 		t.Fatalf("expected publication after durability restore, got decision=%v err=%v", decision, err)
+ 	}
+@@ -311,16 +311,16 @@ func TestAgentRunnerReplayStoreLaunchIdentityUnprovenReplayOnly(t *testing.T) {
+ 	if _, err := store.RecordLaunchReceipt(receipt); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.launchPublicationDurability = PublishDurabilityUnproven
+ 	identity := launchIdentityRecordFor(t, receipt)
+ 	if _, err := store.RecordLaunchIdentity(identity); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate for new identity, got %v", err)
+ 	}
+-	store.publicationDurability = PublishDurabilityProven
++	store.launchPublicationDurability = PublishDurabilityProven
+ 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || replay {
+ 		t.Fatalf("expected publication after durability restore, got replay=%v err=%v", replay, err)
+ 	}
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.launchPublicationDurability = PublishDurabilityUnproven
+ 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || !replay {
+ 		t.Fatalf("expected unproven store to allow exact identity replay, got replay=%v err=%v", replay, err)
+ 	}
+
+diff --git a/internal/adapters/agent_runner_pinned_cli.go b/internal/adapters/agent_runner_pinned_cli.go
+index e8b7e15..76d35c6 100644
+--- a/internal/adapters/agent_runner_pinned_cli.go
++++ b/internal/adapters/agent_runner_pinned_cli.go
+@@ -110,6 +110,17 @@ type AgentRunnerPinnedCLIConfig struct {
+ 	// FrozenSpawn is the assembly-frozen spawn template. The zero value keeps the
+ 	// compatibility path (no reconciliation).
+ 	FrozenSpawn AgentRunnerFrozenSpawn
++	// IdentityToken is the run-level BORROWED managed identity token handle
++	// (CONTRACTS.md A4 single lease). It is passed to guard only when the launch
++	// identity is non-current; a current identity always receives 0. The launcher
++	// never closes it: the run assembly owns and closes the lease.
++	IdentityToken uintptr
++}
++
++// agentRunnerProcessIdentityIsCurrent reports whether the identity spec is the
++// operator's current identity (zero kind or explicit current).
++func agentRunnerProcessIdentityIsCurrent(spec guard.ProcessIdentitySpec) bool {
++	return spec.Kind == "" || spec.Kind == guard.IdentityCurrent
+ }
+ 
+ // AgentRunnerPinnedCLILauncher implements chain.AgentRunnerLauncher for the
+@@ -291,6 +302,13 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
+ 		startingHandle = handle
+ 		return nil
+ 	}
++	// A4: the run-level lease is borrowed only for a non-current launch identity;
++	// a current identity always receives 0 (fail-closed at the guard boundary if a
++	// non-zero handle were ever paired with current).
++	identityToken := uintptr(0)
++	if !agentRunnerProcessIdentityIsCurrent(launch.Identity) {
++		identityToken = launcher.config.IdentityToken
++	}
+ 	process, err := guard.StartManaged(ctx, guard.ProcessSpec{
+ 		Command: launcher.config.Executable,
+ 		Args:    append([]string(nil), args...),
+@@ -303,7 +321,8 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
+ 		OnSpawn: onSpawn,
+ 		// The launch identity is carried through every hop and applied unchanged;
+ 		// guard owns validation and never falls back to the operator token.
+-		Identity: copyAgentRunnerProcessIdentity(launch.Identity),
++		Identity:      copyAgentRunnerProcessIdentity(launch.Identity),
++		IdentityToken: identityToken,
+ 	})
+ 	if err != nil {
+ 		// guard guarantees nothing is running when it returns an error.
+
+diff --git a/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go b/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go
+index 8b4056a..455e231 100644
+--- a/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go
++++ b/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go
+@@ -15,9 +15,13 @@ package adapters
+ 
+ import (
+ 	"errors"
++	"os"
++	"path/filepath"
+ 	"strings"
++	"syscall"
+ 	"testing"
+ 
++	"github.com/larsonzh/prfrail/internal/evidence"
+ 	"github.com/larsonzh/prfrail/internal/guard"
+ )
+ 
+@@ -52,3 +56,102 @@ func TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows(t *testing.T
+ 		}
+ 	}
+ }
++
++// TestManagedIdentityWriteGuardHandlesIdentityDomainWindows pins the :1 identity
++// observation domain: a sealed domain accepts with a valid digest, the :1 digest
++// is never equal to the :2 four-slot digest on the same domain, a re-run is byte
++// identical, a mutation-right refusal still carries a non-empty digest, and a
++// kind/token mismatch refuses at the binding stage without a digest.
++func TestManagedIdentityWriteGuardHandlesIdentityDomainWindows(t *testing.T) {
++	root := identityTestProbeRoot(t)
++	base := filepath.Join(root, "domain")
++	directory := filepath.Join(base, "policy")
++	if err := os.MkdirAll(directory, 0o755); err != nil {
++		t.Fatalf("create the probe policy directory: %v", err)
++	}
++	identityTestSealDirectoryForManagedSubject(t, directory)
++	identityTestSealDirectoryForManagedSubject(t, base)
++	identityTestSealDirectoryForManagedSubject(t, root)
++
++	spec := guard.ProcessIdentitySpec{Kind: guard.IdentityRestricted}
++	token, err := guard.DeriveManagedIdentityToken(spec)
++	if err != nil {
++		t.Fatalf("derive the restricted identity token: %v", err)
++	}
++	if token == 0 {
++		t.Fatal("the restricted derivation returned no token")
++	}
++	t.Cleanup(func() { guard.CloseManagedIdentityToken(token) })
++	policy, policyID, parent, parentID := identityTestBoundDomain(t, directory)
++
++	identityDigest, identityErr := VerifyManagedIdentityWriteGuardHandles(policy, policyID, parent, parentID, nil, spec, syscall.Handle(token))
++	if identityErr != nil {
++		t.Fatalf("a sealed domain must be accepted by the identity observation domain, got %v", identityErr)
++	}
++	if !evidence.ValidHash(identityDigest) {
++		t.Fatalf("an accepted identity-domain observation must carry a hash digest, got %q", identityDigest)
++	}
++	fourSlotDigest, fourSlotErr := VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity(policy, policyID, parent, parentID, nil, spec, syscall.Handle(token))
++	if fourSlotErr != nil {
++		t.Fatalf("the four-slot observation of the same domain must accept, got %v", fourSlotErr)
++	}
++	if !evidence.ValidHash(fourSlotDigest) {
++		t.Fatalf("the four-slot observation must carry a hash digest, got %q", fourSlotDigest)
++	}
++	if identityDigest == fourSlotDigest {
++		t.Fatal("the :1 identity-domain digest must never equal the :2 four-slot digest")
++	}
++	againDigest, againErr := VerifyManagedIdentityWriteGuardHandles(policy, policyID, parent, parentID, nil, spec, syscall.Handle(token))
++	if againErr != nil {
++		t.Fatalf("re-running the identity-domain observation failed: %v", againErr)
++	}
++	if againDigest != identityDigest {
++		t.Fatalf("the identity-domain observation must be byte-identical on a re-run: %q != %q", againDigest, identityDigest)
++	}
++
++	if mismatchDigest, mismatchErr := VerifyManagedIdentityWriteGuardHandles(policy, policyID, parent, parentID, nil, guard.ProcessIdentitySpec{Kind: guard.IdentityCurrent}, syscall.Handle(token)); !errors.Is(mismatchErr, ErrManagedAgentPolicyWriteProof) || mismatchDigest != "" {
++		t.Fatalf("current identity with a token must refuse at binding, got digest=%q err=%v", mismatchDigest, mismatchErr)
++	}
++	if mismatchDigest, mismatchErr := VerifyManagedIdentityWriteGuardHandles(policy, policyID, parent, parentID, nil, spec, 0); !errors.Is(mismatchErr, ErrManagedAgentPolicyWriteProof) || mismatchDigest != "" {
++		t.Fatalf("restricted identity without a token must refuse at binding, got digest=%q err=%v", mismatchDigest, mismatchErr)
++	}
++
++	identityTestRunICACLS(t, directory, "/grant", "*"+identityTestRestrictedEveryoneSID+":(OI)(CI)W")
++	refusedDigest, refusedErr := VerifyManagedIdentityWriteGuardHandles(policy, policyID, parent, parentID, nil, spec, syscall.Handle(token))
++	if !errors.Is(refusedErr, ErrManagedAgentPolicyWriteProof) {
++		t.Fatalf("a policy-directory write grant must refuse the identity observation, got %v", refusedErr)
++	}
++	if refusedDigest == "" {
++		t.Fatal("a refused identity-domain observation must still carry a non-empty digest")
++	}
++	if !evidence.ValidHash(refusedDigest) {
++		t.Fatalf("a refused identity-domain digest must still be a hash, got %q", refusedDigest)
++	}
++	if refusedDigest == identityDigest {
++		t.Fatal("a refused observation must differ from the accepted digest")
++	}
++	identityTestRequireMutationRefusal(t, refusedErr, "policy directory")
++}
++
++// TestManagedIdentityWriteProofDigestPinsDomainsAndKindPrefix pins the :2 digest
++// byte identity and the :1 kind prefix at the pure digest helper.
++func TestManagedIdentityWriteProofDigestPinsDomainsAndKindPrefix(t *testing.T) {
++	lines := []string{"slot-a", "slot-b"}
++	fourSlot := managedAgentPolicyDomainWriteProofDigest(managedAgentPolicyWriteProofDomain, "", lines)
++	wantFourSlot := evidence.Digest(managedAgentPolicyWriteProofDomain, []byte("slot-a\nslot-b"))
++	if fourSlot != wantFourSlot {
++		t.Fatalf("the :2 digest body changed: got %q want %q", fourSlot, wantFourSlot)
++	}
++	restricted := managedAgentPolicyDomainWriteProofDigest(managedAgentPolicyIdentityWriteProofDomain, string(guard.IdentityRestricted), lines)
++	wantRestricted := evidence.Digest(managedAgentPolicyIdentityWriteProofDomain, []byte("restricted\nslot-a\nslot-b"))
++	if restricted != wantRestricted {
++		t.Fatalf("the :1 digest body = %q, want %q", restricted, wantRestricted)
++	}
++	dedicated := managedAgentPolicyDomainWriteProofDigest(managedAgentPolicyIdentityWriteProofDomain, string(guard.IdentityDedicated), lines)
++	if restricted == dedicated {
++		t.Fatal("the :1 digest must pin the identity kind prefix")
++	}
++	if restricted == fourSlot {
++		t.Fatal("the :1 and :2 digests must never compare equal")
++	}
++}
+
+diff --git a/internal/adapters/agent_runner_policy_write_guard_windows.go b/internal/adapters/agent_runner_policy_write_guard_windows.go
+index dc3bff9..bef193c 100644
+--- a/internal/adapters/agent_runner_policy_write_guard_windows.go
++++ b/internal/adapters/agent_runner_policy_write_guard_windows.go
+@@ -86,6 +86,22 @@ func managedAgentPolicyDomainWriteProofSlotsForIdentity(slots []managedAgentPoli
+ 	return managedAgentPolicyDomainWriteProofSlotsForSubject(slots, subject)
+ }
+ 
++// managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity is the :1 identity
++// observation domain entry. The digest body prefixes the canonical identity kind
++// (spec.Kind + "\n") before the observed slot lines, so restricted and dedicated
++// identities never compare equal even when they share a SID.
++func managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity(slots []managedAgentPolicyDomainSlot, spec guard.ProcessIdentitySpec, token uintptr) (string, error) {
++	subject, err := managedAgentPolicyDomainSubjectForIdentity(spec, syscall.Token(token))
++	if err != nil {
++		return "", err
++	}
++	kind := spec.Kind
++	if kind == "" {
++		kind = guard.IdentityCurrent
++	}
++	return managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots, subject, managedAgentPolicyIdentityWriteProofDomain, string(kind))
++}
++
+ // VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity is the identity-aware
+ // HANDLE-form observation (G-5). token is the subject's primary token handle,
+ // supplied by the caller (the verified identity of the managed agent); 0 means this
+@@ -100,6 +116,21 @@ func VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity(directory *evid
+ 	return managedAgentPolicyDomainWriteProofSlotsForIdentity(slots, spec, uintptr(token))
+ }
+ 
++// VerifyManagedIdentityWriteGuardHandles is the HANDLE-form observation of the
++// IDENTITY observation domain (CONTRACTS.md, domain version :1). It validates the
++// managed-subject binding first (reusing managedAgentPolicyDomainSubjectForIdentity:
++// kind and token must agree, restricted/dedicated token shapes are pinned, and a
++// derivation failure never falls back to the operator token), then probes the
++// same fixed handle slots as the four-slot domain. REFUSED still returns a
++// non-empty digest for refusal evidence.
++func VerifyManagedIdentityWriteGuardHandles(directory *evidence.BoundDir, directoryID evidence.FileID, parent *evidence.BoundDir, parentID evidence.FileID, files []ManagedPolicyDomainBoundFile, spec guard.ProcessIdentitySpec, token syscall.Handle) (string, error) {
++	slots, err := managedAgentPolicyDomainHandleSlots(directory, directoryID, parent, parentID, files)
++	if err != nil {
++		return "", err
++	}
++	return managedAgentPolicyIdentityDomainWriteProofSlotsForIdentity(slots, spec, uintptr(token))
++}
++
+ // managedAgentPolicyDomainSubjectForIdentity validates that the identity spec and
+ // the supplied token describe the same subject and returns the subject token to
+ // impersonate (0 = this process).
+@@ -541,12 +572,20 @@ func managedPolicyAccountSIDText(account string) (string, error) {
+ // slots are judged as `subject` when it is a live token, and as this process when it
+ // is zero.
+ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolicyDomainSlot, subject syscall.Token) (string, error) {
++	return managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots, subject, managedAgentPolicyWriteProofDomain, "")
++}
++
++// managedAgentPolicyDomainWriteProofSlotsForSubjectDomain is the domain-aware
++// subject form: the :2 four-slot domain passes an empty kind prefix (byte-identical
++// to the historical digest), while the :1 identity domain passes the canonical
++// identity kind as a body prefix.
++func managedAgentPolicyDomainWriteProofSlotsForSubjectDomain(slots []managedAgentPolicyDomainSlot, subject syscall.Token, domain, kindPrefix string) (string, error) {
+ 	if subject == 0 {
+ 		trustee, err := installSourceCurrentUserSIDText()
+ 		if err != nil {
+ 			return "", fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, err)
+ 		}
+-		return managedAgentPolicyDomainWriteProofBody(slots, trustee)
++		return managedAgentPolicyDomainWriteProofBodyForDomain(slots, trustee, domain, kindPrefix)
+ 	}
+ 	// The trustee recorded in the evidence is the SUBJECT's user SID, never the
+ 	// process token's: OpenProcessToken would answer for the process even while a
+@@ -608,7 +647,7 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
+ 				reverted = true
+ 				return proofResult{err: fmt.Errorf("%w: impersonate the managed identity: %v", ErrManagedAgentPolicyWriteProof, levelErr)}
+ 			}
+-			digest, proofErr := managedAgentPolicyDomainWriteProofBody(slots, trustee)
++			digest, proofErr := managedAgentPolicyDomainWriteProofBodyForDomain(slots, trustee, domain, kindPrefix)
+ 			// The revert is explicit, not deferred, so its failure surfaces as a refusal:
+ 			// an observation taken under an identity that cannot be reverted is not
+ 			// evidence about anything the caller can rely on.
+@@ -626,7 +665,15 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
+ 
+ // managedAgentPolicyDomainWriteProofBody runs the per-right probes under whatever
+ // identity the calling thread currently carries and renders the observed vector.
++// The four-slot (:2) path keeps the historical domain and an empty kind prefix.
+ func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot, sidText string) (string, error) {
++	return managedAgentPolicyDomainWriteProofBodyForDomain(slots, sidText, managedAgentPolicyWriteProofDomain, "")
++}
++
++// managedAgentPolicyDomainWriteProofBodyForDomain is the domain-parameterized form:
++// the :2 four-slot call sites pass an empty body prefix (byte-identical digest),
++// while the :1 identity domain passes kind + "\n" before the slot lines.
++func managedAgentPolicyDomainWriteProofBodyForDomain(slots []managedAgentPolicyDomainSlot, sidText, domain, kindPrefix string) (string, error) {
+ 	observed := make([]string, 0, len(slots))
+ 	var failures []error
+ 	for _, slot := range slots {
+@@ -651,13 +698,24 @@ func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot
+ 				ErrManagedAgentPolicyWriteProof, granted, slot.label, slot.path))
+ 		}
+ 	}
+-	digest := evidence.Digest(managedAgentPolicyWriteProofDomain, []byte(strings.Join(observed, "\n")))
++	digest := managedAgentPolicyDomainWriteProofDigest(domain, kindPrefix, observed)
+ 	if len(failures) > 0 {
+ 		return digest, fmt.Errorf("%w: %v", ErrManagedAgentPolicyWriteProof, errors.Join(failures...))
+ 	}
+ 	return digest, nil
+ }
+ 
++// managedAgentPolicyDomainWriteProofDigest renders one observation vector under
++// the given domain and optional body prefix. The four-slot path passes an empty
++// prefix and therefore hashes the joined slot lines exactly as before.
++func managedAgentPolicyDomainWriteProofDigest(domain, kindPrefix string, observed []string) string {
++	body := strings.Join(observed, "\n")
++	if kindPrefix != "" {
++		body = kindPrefix + "\n" + body
++	}
++	return evidence.Digest(domain, []byte(body))
++}
++
+ // managedPolicyObservationAdvapi32 holds the impersonation primitives. They are
+ // only ever used to OBSERVE as the managed identity; nothing is spawned with them.
+ var (
+
+diff --git a/internal/adapters/agent_runner_replay_dispatcher_test.go b/internal/adapters/agent_runner_replay_dispatcher_test.go
+index 2bb5993..350b5d2 100644
+--- a/internal/adapters/agent_runner_replay_dispatcher_test.go
++++ b/internal/adapters/agent_runner_replay_dispatcher_test.go
+@@ -857,9 +857,11 @@ func TestAgentRunnerReplayDispatcherReclaimsRealProcessWhenIdentityPublicationFa
+ 	request.Workspace.Root = t.TempDir()
+ 	runRoot := t.TempDir()
+ 	store := replayStoreForRunRoot(t, runRoot)
+-	// The dispatcher publishes request records, so the store needs a proven
+-	// durability gate; the launcher keeps using the very same store and run root.
++	// The dispatcher publishes request records and launch receipts, so the store
++	// needs a proven R/C gate and a proven launch-class gate; the launcher keeps
++	// using the very same store and run root.
+ 	store.publicationDurability = PublishDurabilityProven
++	store.launchPublicationDurability = PublishDurabilityProven
+ 	launcher, err := NewAgentRunnerPinnedCLILauncher(agentRunnerPinnedCLIConfigForMode("run"), store)
+ 	if err != nil {
+ 		t.Fatal(err)
+
+diff --git a/internal/adapters/agent_runner_replay_root_test.go b/internal/adapters/agent_runner_replay_root_test.go
+index ad18cad..518546e 100644
+--- a/internal/adapters/agent_runner_replay_root_test.go
++++ b/internal/adapters/agent_runner_replay_root_test.go
+@@ -34,6 +34,8 @@ func replayRootTestStore(t *testing.T, runRoot, runID string) *AgentRunnerReplay
+ 	}
+ 	if runtime.GOOS == "windows" {
+ 		store.publicationDurability = PublishDurabilityProven
++		store.launchPublicationDurability = PublishDurabilityProven
++		store.terminalPublicationDurability = PublishDurabilityProven
+ 	}
+ 	return store
+ }
+
+diff --git a/internal/adapters/agent_runner_replay_store.go b/internal/adapters/agent_runner_replay_store.go
+index 9cf7332..bdfc038 100644
+--- a/internal/adapters/agent_runner_replay_store.go
++++ b/internal/adapters/agent_runner_replay_store.go
+@@ -41,6 +41,77 @@ const (
+ 	PublishDurabilityUnproven PublishDurability = "unproven"
+ )
+ 
++// AgentRunnerReplayRecordClass names one publication record class of the replay
++// store. The set is closed (CONTRACTS.md, record-class coverage boundary): C6
++// evidence covers the request/completion class only and never extrapolates to the
++// launch or terminal classes.
++type AgentRunnerReplayRecordClass string
++
++const (
++	// RecordClassRequestCompletion covers the R and C record files.
++	RecordClassRequestCompletion AgentRunnerReplayRecordClass = "request-completion"
++	// RecordClassLaunch covers launch-intent and process-identity records.
++	RecordClassLaunch AgentRunnerReplayRecordClass = "launch"
++	// RecordClassTerminal covers terminal-intent and terminal-closure records and
++	// the terminal publisher gates.
++	RecordClassTerminal AgentRunnerReplayRecordClass = "terminal"
++)
++
++// publicationDurabilityEvidence is one evidence entry of the publication
++// durability decision (CONTRACTS.md, publication-durability upgrade conditions).
++// A verdict requires all three requirements on the SAME (platform, premise,
++// record class) unit and no attributable counterexample.
++type publicationDurabilityEvidence struct {
++	Platform           string
++	Premise            string
++	RecordClass        AgentRunnerReplayRecordClass
++	InjectionEvidence  bool
++	DiscriminatingGate bool
++	MechanismEvidence  bool
++	Counterexample     bool
++}
++
++// publicationDurabilityProductionEvidence is the production evidence set. It is
++// EMPTY in this slice: no reproducible injection/control round, discriminating
++// gate and mechanism evidence exist, so every (platform, premise, record class)
++// resolves to unproven. There is deliberately no registration surface: the
++// resolver is pure and tests exercise it through resolvePublicationDurability.
++var publicationDurabilityProductionEvidence []publicationDurabilityEvidence
++
++// PublicationDurabilityFor resolves the publication durability of one
++// (platform, premise, record class) unit. It is proven ONLY when an evidence entry
++// matching the unit satisfies all three requirements (reproducible
++// injection/control evidence, discriminating gate, mechanism evidence) and no
++// matching entry carries an attributable counterexample. Production evidence is
++// empty, so this resolver is unproven on every platform and class today;
++// unresolved and disproven both behave as unproven at runtime (CONTRACTS.md B1).
++func PublicationDurabilityFor(platform, premise string, recordClass AgentRunnerReplayRecordClass) PublishDurability {
++	return resolvePublicationDurability(platform, premise, recordClass, publicationDurabilityProductionEvidence)
++}
++
++// resolvePublicationDurability is the pure resolver behind PublicationDurabilityFor.
++// It carries no global state: a test passes its own evidence slice to exercise the
++// falsifiable matrix directly.
++func resolvePublicationDurability(platform, premise string, recordClass AgentRunnerReplayRecordClass, evidenceSet []publicationDurabilityEvidence) PublishDurability {
++	for _, entry := range evidenceSet {
++		if entry.Platform != platform || entry.Premise != premise || entry.RecordClass != recordClass {
++			continue
++		}
++		if entry.Counterexample {
++			return PublishDurabilityUnproven
++		}
++	}
++	for _, entry := range evidenceSet {
++		if entry.Platform != platform || entry.Premise != premise || entry.RecordClass != recordClass {
++			continue
++		}
++		if entry.InjectionEvidence && entry.DiscriminatingGate && entry.MechanismEvidence {
++			return PublishDurabilityProven
++		}
++	}
++	return PublishDurabilityUnproven
++}
++
+ var (
+ 	replayStoreLoadRequestRecord    = loadRequestRecord
+ 	replayStoreLoadCompletionRecord = loadCompletionRecord
+@@ -205,12 +276,14 @@ const (
+ 
+ // AgentRunnerReplayStore persists request/completion replay records under one absolute root.
+ type AgentRunnerReplayStore struct {
+-	root                   string
+-	runID                  string
+-	runRoot                string
+-	publicationDurability  PublishDurability
+-	mu                     sync.Mutex
+-	afterRequestReadLocked func()
++	root                          string
++	runID                         string
++	runRoot                       string
++	publicationDurability         PublishDurability
++	launchPublicationDurability   PublishDurability
++	terminalPublicationDurability PublishDurability
++	mu                            sync.Mutex
++	afterRequestReadLocked        func()
+ 	// slotsActive records whether this store instance's own PrebuildReplaySlots
+ 	// completed (first prebuild or reopen verification), which is what puts this
+ 	// store - and only this store - on the C6 slot path (CONTRACTS.md §7
+@@ -239,8 +312,10 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
+ 		return nil, fmt.Errorf("%w: replay root must be absolute", ErrInvalidAgentRunnerReplayStore)
+ 	}
+ 	store := &AgentRunnerReplayStore{
+-		root:                  cleanRoot,
+-		publicationDurability: replayStorePublicationDurability(),
++		root:                          cleanRoot,
++		publicationDurability:         replayStorePublicationDurability(),
++		launchPublicationDurability:   replayStoreLaunchPublicationDurability(),
++		terminalPublicationDurability: replayStoreTerminalPublicationDurability(),
+ 	}
+ 	if store.publicationDurability == PublishDurabilityProven {
+ 		if err := bootstrapReplayStoreRoot(cleanRoot); err != nil {
+@@ -320,7 +395,8 @@ func (store *AgentRunnerReplayStore) readBoundEvidence(requestID, rel string, bo
+ }
+ 
+ // PublicationDurability reports whether this platform-specific replay-store
+-// implementation can prove request/completion publication durability.
++// implementation can prove request/completion publication durability (the R/C
++// record class).
+ func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+ 	if store == nil || store.publicationDurability != PublishDurabilityProven {
+ 		return PublishDurabilityUnproven
+@@ -328,6 +404,26 @@ func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+ 	return PublishDurabilityProven
+ }
+ 
++// LaunchPublicationDurability reports the launch record-class durability of this
++// store instance. It is tracked separately so R/C evidence can never make the
++// launch class proven by extrapolation.
++func (store *AgentRunnerReplayStore) LaunchPublicationDurability() PublishDurability {
++	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
++// TerminalPublicationDurability reports the terminal record-class durability of
++// this store instance. It is tracked separately so R/C evidence can never make the
++// terminal class proven by extrapolation.
++func (store *AgentRunnerReplayStore) TerminalPublicationDurability() PublishDurability {
++	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
+ // PrebuildReplaySlots prebuilds the fixed request/completion slots of a run
+ // (CONTRACTS.md §7 「C6 判定路径」, ADR-013). The production assembly calls it
+ // once, after the store exists and before the first dispatch, with the full
+
+diff --git a/internal/adapters/agent_runner_replay_store_launches.go b/internal/adapters/agent_runner_replay_store_launches.go
+index 770cb92..5bb63b9 100644
+--- a/internal/adapters/agent_runner_replay_store_launches.go
++++ b/internal/adapters/agent_runner_replay_store_launches.go
+@@ -84,7 +84,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
+ 		}
+ 		return AgentRunnerLaunchDecisionAlreadyLaunched, nil
+ 	}
+-	if store.PublicationDurability() != PublishDurabilityProven {
++	if store.LaunchPublicationDurability() != PublishDurabilityProven {
+ 		return "", fmt.Errorf("%w: launch receipt publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	// No launch intent exists yet: the request binding must hold before the
+@@ -202,7 +202,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchIdentity(identity AgentRunnerLa
+ 		}
+ 		return true, nil
+ 	}
+-	if store.PublicationDurability() != PublishDurabilityProven {
++	if store.LaunchPublicationDurability() != PublishDurabilityProven {
+ 		return false, fmt.Errorf("%w: process identity publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	// No identity exists yet: the launch intent must exist and bind before the
+
+diff --git a/internal/adapters/agent_runner_replay_store_terminals.go b/internal/adapters/agent_runner_replay_store_terminals.go
+index 6c7e76f..39b8b05 100644
+--- a/internal/adapters/agent_runner_replay_store_terminals.go
++++ b/internal/adapters/agent_runner_replay_store_terminals.go
+@@ -83,7 +83,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
+ 		}
+ 		return AgentRunnerTerminalIntentDecisionPresent, nil
+ 	}
+-	if store.PublicationDurability() != PublishDurabilityProven {
++	if store.TerminalPublicationDurability() != PublishDurabilityProven {
+ 		return "", fmt.Errorf("%w: terminal intent publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if !foundRequest {
+@@ -203,7 +203,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalClosure(closure AgentRunnerTe
+ 		}
+ 		return true, nil
+ 	}
+-	if store.PublicationDurability() != PublishDurabilityProven {
++	if store.TerminalPublicationDurability() != PublishDurabilityProven {
+ 		return false, fmt.Errorf("%w: terminal closure publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if !foundIntent {
+
+diff --git a/internal/adapters/agent_runner_replay_store_terminals_test.go b/internal/adapters/agent_runner_replay_store_terminals_test.go
+index 63aadd3..ad693e9 100644
+--- a/internal/adapters/agent_runner_replay_store_terminals_test.go
++++ b/internal/adapters/agent_runner_replay_store_terminals_test.go
+@@ -276,24 +276,24 @@ func TestAgentRunnerReplayStoreTerminalUnprovenReplayOnly(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	intent := terminalIntentRecordFor(t, request, "completion-one")
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	if _, err := store.RecordTerminalIntent(intent); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate for new intent, got %v", err)
+ 	}
+-	store.publicationDurability = PublishDurabilityProven
++	store.terminalPublicationDurability = PublishDurabilityProven
+ 	if _, err := store.RecordTerminalIntent(intent); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	closure := terminalClosureRecordFor(t, intent)
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	if _, err := store.RecordTerminalClosure(closure); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate for new closure, got %v", err)
+ 	}
+-	store.publicationDurability = PublishDurabilityProven
++	store.terminalPublicationDurability = PublishDurabilityProven
+ 	if _, err := store.RecordTerminalClosure(closure); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	store.publicationDurability = PublishDurabilityUnproven
++	store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	if replayed, err := store.RecordTerminalClosure(closure); err != nil || !replayed {
+ 		t.Fatalf("expected unproven store to allow exact closure replay, got replayed=%v err=%v", replayed, err)
+ 	}
+
+diff --git a/internal/adapters/agent_runner_replay_store_test.go b/internal/adapters/agent_runner_replay_store_test.go
+index a59852c..34f799b 100644
+--- a/internal/adapters/agent_runner_replay_store_test.go
++++ b/internal/adapters/agent_runner_replay_store_test.go
+@@ -64,6 +64,8 @@ func replayStoreMustNew(t *testing.T, root string) *AgentRunnerReplayStore {
+ 	}
+ 	if runtime.GOOS == "windows" {
+ 		store.publicationDurability = PublishDurabilityProven
++		store.launchPublicationDurability = PublishDurabilityProven
++		store.terminalPublicationDurability = PublishDurabilityProven
+ 	}
+ 	return store
+ }
+
+diff --git a/internal/adapters/agent_runner_replay_store_unix.go b/internal/adapters/agent_runner_replay_store_unix.go
+index 6f43c5a..b68123d 100644
+--- a/internal/adapters/agent_runner_replay_store_unix.go
++++ b/internal/adapters/agent_runner_replay_store_unix.go
+@@ -8,6 +8,19 @@ func replayStorePublicationDurability() PublishDurability {
+ 	return PublishDurabilityProven
+ }
+ 
++// replayStoreLaunchPublicationDurability keeps the local Unix filesystem premise
++// instance proven for the launch record class (the same premise the R/C class
++// already satisfies: new link created and parent directory fsync succeeded).
++func replayStoreLaunchPublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
++// replayStoreTerminalPublicationDurability keeps the local Unix filesystem premise
++// instance proven for the terminal record class.
++func replayStoreTerminalPublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
+ func syncReplayStoreParentDirectory(path string) error {
+ 	directory, err := os.Open(path)
+ 	if err != nil {
+
+diff --git a/internal/adapters/agent_runner_replay_store_windows.go b/internal/adapters/agent_runner_replay_store_windows.go
+index 0934da6..81b6a73 100644
+--- a/internal/adapters/agent_runner_replay_store_windows.go
++++ b/internal/adapters/agent_runner_replay_store_windows.go
+@@ -2,8 +2,25 @@
+ 
+ package adapters
+ 
++import "runtime"
++
++// replayStorePublicationDurability resolves the R/C record-class durability
++// through the evidence-driven resolver on Windows. The production evidence set
++// is empty, so the result is always unproven.
+ func replayStorePublicationDurability() PublishDurability {
+-	return PublishDurabilityUnproven
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassRequestCompletion)
++}
++
++// replayStoreLaunchPublicationDurability resolves the launch record-class
++// durability on Windows. No launch-class evidence exists, so it is unproven.
++func replayStoreLaunchPublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunch)
++}
++
++// replayStoreTerminalPublicationDurability resolves the terminal record-class
++// durability on Windows. No terminal-class evidence exists, so it is unproven.
++func replayStoreTerminalPublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminal)
+ }
+ 
+ func syncReplayStoreParentDirectory(string) error {
+
+diff --git a/internal/adapters/agent_runner_terminal_publisher.go b/internal/adapters/agent_runner_terminal_publisher.go
+index 7a0a973..c1afcb5 100644
+--- a/internal/adapters/agent_runner_terminal_publisher.go
++++ b/internal/adapters/agent_runner_terminal_publisher.go
+@@ -131,7 +131,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 	// Durability is a pre-settlement gate: an unproven store must never accept a
+ 	// new terminal decision, because neither the intent nor the completion could
+ 	// be published afterwards.
+-	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
++	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if err := validateAgentRunnerBudget(publisher.CostLedger, request); err != nil {
+@@ -250,7 +250,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 			// order and cannot be repaired by replaying writes.
+ 			return AgentRunnerTerminalResult{}, publisher.terminalCorruptionError(body.RequestID, "terminal closure present without a published completion")
+ 		}
+-		if publisher.Store.PublicationDurability() != PublishDurabilityProven {
++		if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
+ 			// An unproven store allows only write-free replay: the closure proves the
+ 			// settlement was booked in protocol order, so no ledger call is made.
+ 			return AgentRunnerTerminalResult{
+@@ -268,7 +268,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 	}
+ 	// The chain is incomplete, so publishing the remaining steps requires a
+ 	// proven store; recovery must never book a settlement it cannot close.
+-	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
++	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if err := publisher.settleTerminalIntent(body); err != nil {
+
+diff --git a/internal/adapters/agent_runner_terminal_publisher_test.go b/internal/adapters/agent_runner_terminal_publisher_test.go
+index 8812943..ad0583e 100644
+--- a/internal/adapters/agent_runner_terminal_publisher_test.go
++++ b/internal/adapters/agent_runner_terminal_publisher_test.go
+@@ -443,7 +443,7 @@ func TestAgentRunnerTerminalPublisherUnprovenRejectsBeforeSettlement(t *testing.
+ 	publisher, admission := terminalPublisherFixture(t)
+ 	request := publisher.RequestRecord
+ 	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+-	publisher.Store.publicationDurability = PublishDurabilityUnproven
++	publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate, got %v", err)
+ 	}
+@@ -649,7 +649,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t
+ 			t.Fatalf("expected injected crash, got %v", err)
+ 		}
+ 		publisher.afterIntentWrite = nil
+-		publisher.Store.publicationDurability = PublishDurabilityUnproven
++		publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
+ 		if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 			t.Fatalf("expected durability gate on the recovery path, got %v", err)
+ 		}
+@@ -678,7 +678,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t
+ 			t.Fatal(err)
+ 		}
+ 		entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+-		publisher.Store.publicationDurability = PublishDurabilityUnproven
++		publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
+ 		if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 			t.Fatalf("expected durability gate on the recovery path, got %v", err)
+ 		}
+@@ -718,7 +718,7 @@ func TestAgentRunnerTerminalPublisherUnprovenCompleteChainIsWriteFree(t *testing
+ 		t.Fatal(err)
+ 	}
+ 	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+-	publisher.Store.publicationDurability = PublishDurabilityUnproven
++	publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	// Both probes are wired to the single settlement choke point and the
+ 	// post-settlement point, so any branch that touches the ledger is caught.
+ 	publisher.beforeSettle = func() error {
+
+diff --git a/internal/console/agent_runner_policy.go b/internal/console/agent_runner_policy.go
+index e82d17d..a7f1183 100644
+--- a/internal/console/agent_runner_policy.go
++++ b/internal/console/agent_runner_policy.go
+@@ -41,6 +41,7 @@ import (
+ 	"github.com/larsonzh/prfrail/internal/adapters"
+ 	"github.com/larsonzh/prfrail/internal/chain"
+ 	"github.com/larsonzh/prfrail/internal/evidence"
++	"github.com/larsonzh/prfrail/internal/guard"
+ )
+ 
+ const (
+@@ -202,6 +203,11 @@ type agentRunnerFrozenPolicyAnchor struct {
+ 	// the S1 production path can never prove a writable-by-this-user policy domain,
+ 	// so no such anchor exists outside test fixtures.
+ 	ManagedWriteProofShape string `json:"managedWriteProofShape"`
++	// IdentityWriteProof is the assembly-time digest of the identity observation
++	// domain (:1, managed identities only). omitempty keeps the payload of a
++	// current-identity run and of every historical anchor byte-identical: existing
++	// anchors are never migrated or retroactively re-signed (CONTRACTS.md three-state).
++	IdentityWriteProof string `json:"identityWriteProof,omitempty"`
+ }
+ 
+ // agentRunnerFrozenPolicyAnchorPayload is the exact byte payload of one anchor:
+@@ -328,7 +334,7 @@ func agentRunnerValidateFrozenPolicyBody(body previewPolicy, definition chain.De
+ // before the engine exists. Any refusal is fail-closed for the whole run - no
+ // dispatch, no spawn, no terminal - which is the same shape as a C6 prebuild
+ // failure.
+-func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agentRunnerPlannedTask, store *adapters.AgentRunnerReplayStore) error {
++func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agentRunnerPlannedTask, store *adapters.AgentRunnerReplayStore, managedToken uintptr) error {
+ 	if options.PolicySnapshot == nil {
+ 		return fmt.Errorf("%w: the AgentRunner assembly requires the run policy the operator previewed and approved; no dispatch happens without a frozen policy", ErrInvalidConfig)
+ 	}
+@@ -336,6 +342,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+ 	if err := agentRunnerValidateFrozenPolicyBody(body, options.Definition); err != nil {
+ 		return err
+ 	}
++	spec := copyAgentRunnerProcessIdentity(options.AgentCLI.Identity)
+ 	policyDirectory := agentRunnerPolicyDirectory(options.RunRoot)
+ 	if err := agentRunnerRejectUnsafePolicyDirectory(store, policyDirectory); err != nil {
+ 		return err
+@@ -344,7 +351,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+ 		if err := agentRunnerRejectPolicyWorkspaceOverlap(policyDirectory, task.workspaceRoot); err != nil {
+ 			return err
+ 		}
+-		if _, err := persistAgentRunnerFrozenPolicyProven(store, options.RunRoot, options.RunID, task.binding.TaskID, task.binding.StepID, task.record.Request.Attempt, body, options.managedWriteProof); err != nil {
++		if _, err := persistAgentRunnerFrozenPolicyProven(store, options.RunRoot, options.RunID, task.binding.TaskID, task.binding.StepID, task.record.Request.Attempt, body, options.managedWriteProof, spec, managedToken); err != nil {
+ 			return fmt.Errorf("%w: freeze the policy of task %q step %q: %v", ErrInvalidConfig, task.binding.TaskID, task.binding.StepID, err)
+ 		}
+ 	}
+@@ -370,7 +377,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+ // substitute a well-formed digest at all (P85 F01, design rev 3 section 1). The
+ // proof is recorded into the anchor of THIS assembly's policy directory in both
+ // cases, so the directory binding is unchanged.
+-func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, body previewPolicy, managedWriteProof string) (agentRunnerFrozenPolicy, error) {
++func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, body previewPolicy, managedWriteProof string, spec guard.ProcessIdentitySpec, token uintptr) (agentRunnerFrozenPolicy, error) {
+ 	if err := agentRunnerRejectUnsafePolicyIdentity(taskID, stepID, attempt); err != nil {
+ 		return agentRunnerFrozenPolicy{}, err
+ 	}
+@@ -453,13 +460,30 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+ 		// anything. The digest comparison decides "was this anchor written by this
+ 		// domain", never "is the domain still closed"; the two questions are
+ 		// independent and both must be true.
+-		if _, err := chain.observeDomain(chain.currentDomainFiles(), managedWriteProof); err != nil {
++		if _, err := chain.observeDomain(chain.currentDomainFiles(), spec, token, managedWriteProof); err != nil {
+ 			return agentRunnerFrozenPolicy{}, err
+ 		}
+-		proof, err := chain.observeDomain(sealed, managedWriteProof)
++		proof, err := chain.observeDomain(sealed, spec, token, managedWriteProof)
+ 		if err != nil {
+ 			return agentRunnerFrozenPolicy{}, err
+ 		}
++		current := agentRunnerIdentitySpecIsCurrent(spec)
++		if current && onDisk.IdentityWriteProof != "" {
++			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor %s carries an identity-domain write proof while the run identity is current; refusing (fail-closed)", ErrInvalidConfig, anchorPath)
++		}
++		if !current && onDisk.IdentityWriteProof == "" {
++			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor %s carries no identity-domain write proof while the run identity is not current; refusing (fail-closed)", ErrInvalidConfig, anchorPath)
++		}
++		identityProof := ""
++		if !current {
++			identityProof, err = chain.observeIdentityDomain(sealed, spec, token)
++			if err != nil {
++				return agentRunnerFrozenPolicy{}, err
++			}
++			if !evidence.ValidHash(identityProof) {
++				return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the identity-domain write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
++			}
++		}
+ 		// The anchor's own fields must still describe THIS attempt and THIS payload,
+ 		// and its recorded proof must be the fresh observation of the sealed domain.
+ 		// The whole payload is compared byte for byte, so a rewritten shape, proof or
+@@ -472,6 +496,7 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+ 		expected.PolicyHash = policyHash
+ 		expected.ArtifactFileDigest = agentRunnerFrozenPolicyFileDigest(payload)
+ 		expected.ManagedWriteProof = proof
++		expected.IdentityWriteProof = identityProof
+ 		if err := confirmAgentRunnerFrozenPolicyAnchorFrom(chain.anchor, anchorPath, expected); err != nil {
+ 			return agentRunnerFrozenPolicy{}, err
+ 		}
+@@ -527,10 +552,20 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+ 	// observation is recorded in the anchor below. The creation branch has no
+ 	// artifact and no anchor, so its sealed domain is the directory and its parent
+ 	// with both file slots empty (P85 design rev 4, section 2).
+-	proof, err := chain.observeDomain(nil, managedWriteProof)
++	proof, err := chain.observeDomain(nil, spec, token, managedWriteProof)
+ 	if err != nil {
+ 		return agentRunnerFrozenPolicy{}, err
+ 	}
++	identityProof := ""
++	if !agentRunnerIdentitySpecIsCurrent(spec) {
++		identityProof, err = chain.observeIdentityDomain(nil, spec, token)
++		if err != nil {
++			return agentRunnerFrozenPolicy{}, err
++		}
++		if !evidence.ValidHash(identityProof) {
++			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the identity-domain write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
++		}
++	}
+ 	anchor := agentRunnerFrozenPolicyAnchor{
+ 		RunID:                  runID,
+ 		TaskID:                 taskID,
+@@ -540,6 +575,7 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+ 		ArtifactFileDigest:     agentRunnerFrozenPolicyFileDigest(payload),
+ 		ManagedWriteProof:      proof,
+ 		ManagedWriteProofShape: agentRunnerPolicyWriteProofShapeCreation,
++		IdentityWriteProof:     identityProof,
+ 	}
+ 	anchorPayload, err := agentRunnerFrozenPolicyAnchorPayload(anchor)
+ 	if err != nil {
+@@ -765,16 +801,33 @@ func (chain *agentRunnerPolicyDomainChain) sealedDomainFiles(shape string) ([]ad
+ // seam: the production path must judge the platform, and an in-package test
+ // injects through the same option the production assembly reads (which is empty
+ // there), never by substituting the observation the load path performs.
+-func (chain *agentRunnerPolicyDomainChain) observeDomain(files []adapters.ManagedPolicyDomainBoundFile, injected string) (string, error) {
++func (chain *agentRunnerPolicyDomainChain) observeDomain(files []adapters.ManagedPolicyDomainBoundFile, spec guard.ProcessIdentitySpec, token uintptr, injected string) (string, error) {
++	current := agentRunnerIdentitySpecIsCurrent(spec)
+ 	if injected != "" {
++		if !current || token != 0 {
++			return "", fmt.Errorf("%w: the injected managed-identity write proof must not coexist with a managed identity of the frozen policy directory %s", ErrInvalidConfig, chain.directory)
++		}
+ 		if !evidence.ValidHash(injected) {
+ 			return "", fmt.Errorf("%w: the injected managed-identity write proof of the frozen policy directory %s is not a valid proof digest", ErrInvalidConfig, chain.directory)
+ 		}
+ 		return injected, nil
+ 	}
+-	proof, err := adapters.VerifyManagedAgentCannotWritePolicyDomainHandles(chain.dir, chain.dirID, chain.parent, chain.parentID, files)
++	if current {
++		if token != 0 {
++			return "", fmt.Errorf("%w: the %q identity must not carry a managed identity token handle", ErrInvalidConfig, spec.Kind)
++		}
++		proof, err := adapters.VerifyManagedAgentCannotWritePolicyDomainHandles(chain.dir, chain.dirID, chain.parent, chain.parentID, files)
++		if err != nil {
++			return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed agent identity: %v", ErrInvalidConfig, chain.directory, err)
++		}
++		if !evidence.ValidHash(proof) {
++			return "", fmt.Errorf("%w: the managed-identity write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
++		}
++		return proof, nil
++	}
++	proof, err := agentRunnerObserveIdentityAwareWriteProof(chain, files, spec, token)
+ 	if err != nil {
+-		return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed agent identity: %v", ErrInvalidConfig, chain.directory, err)
++		return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed identity: %v", ErrInvalidConfig, chain.directory, err)
+ 	}
+ 	if !evidence.ValidHash(proof) {
+ 		return "", fmt.Errorf("%w: the managed-identity write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
+@@ -843,6 +896,9 @@ func agentRunnerReassertNameIdentity(path string, expected evidence.FileID, labe
+ // shape is missing or unknown (P85 design rev 4, section 2). The rule is
+ // fail-closed: an old anchor carries no shape, and "cannot tell" is "refuse".
+ func agentRunnerValidateAnchorShape(anchor agentRunnerFrozenPolicyAnchor) error {
++	if anchor.IdentityWriteProof != "" && !evidence.ValidHash(anchor.IdentityWriteProof) {
++		return fmt.Errorf("%w: the frozen policy anchor carries no valid identity-domain write proof", ErrInvalidConfig)
++	}
+ 	switch anchor.ManagedWriteProofShape {
+ 	case agentRunnerPolicyWriteProofShapeCreation, agentRunnerPolicyWriteProofShapeReuse:
+ 		return nil
+@@ -877,7 +933,7 @@ func agentRunnerConvergeFrozenPolicy(path string, existingRaw, payload []byte) e
+ // and re-asserted BEFORE the artifact is decoded or adopted, so "the object whose
+ // write protection was judged" and "the object whose bytes were adopted" are the
+ // same handle set.
+-func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int) (agentRunnerFrozenPolicy, error) {
++func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (uintptr, error)) (agentRunnerFrozenPolicy, error) {
+ 	if err := agentRunnerRejectUnsafePolicyIdentity(taskID, stepID, attempt); err != nil {
+ 		return agentRunnerFrozenPolicy{}, err
+ 	}
+@@ -922,7 +978,7 @@ func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot
+ 	if anchor.RunID != runID || anchor.TaskID != taskID || anchor.StepID != stepID || anchor.Attempt != attempt {
+ 		return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor is bound to another task attempt", ErrInvalidConfig)
+ 	}
+-	if err := agentRunnerReverifyManagedWriteProof(chain, anchor); err != nil {
++	if err := agentRunnerReverifyManagedWriteProof(chain, anchor, spec, derive); err != nil {
+ 		return agentRunnerFrozenPolicy{}, err
+ 	}
+ 	if err := chain.ReassertIdentities(); err != nil {
+@@ -1006,10 +1062,31 @@ var agentRunnerObserveManagedWriteProof = func(chain *agentRunnerPolicyDomainCha
+ // objects it refused on; the two checks are independent and neither can stand in
+ // for the other. (Design rev 4 §2.3 lists the digest comparison first; the swap
+ // changes no verdict, because both must pass on every path.)
+-func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor) error {
++func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (uintptr, error)) error {
+ 	if !evidence.ValidHash(anchor.ManagedWriteProof) {
+ 		return fmt.Errorf("%w: the frozen policy anchor carries no valid managed-identity write proof", ErrInvalidConfig)
+ 	}
++	if anchor.IdentityWriteProof != "" && !evidence.ValidHash(anchor.IdentityWriteProof) {
++		return fmt.Errorf("%w: the frozen policy anchor %s carries an invalid identity-domain write proof; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath)
++	}
++	current := agentRunnerIdentitySpecIsCurrent(spec)
++	switch {
++	case anchor.IdentityWriteProof == "" && current:
++		// State one: confirmed not wired; existing four-slot reverification stays
++		// byte-identical and never derives an identity token.
++		return agentRunnerReverifyCurrentManagedWriteProof(chain, anchor)
++	case anchor.IdentityWriteProof == "" && !current:
++		return fmt.Errorf("%w: the frozen policy anchor %s carries no identity-domain write proof while the run identity %q is not current; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath, spec.Kind)
++	case anchor.IdentityWriteProof != "" && current:
++		return fmt.Errorf("%w: the frozen policy anchor %s carries an identity-domain write proof while the run identity is current; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath)
++	default:
++		return agentRunnerReverifyIdentityAwareManagedWriteProof(chain, anchor, spec, derive)
++	}
++}
++
++// agentRunnerReverifyCurrentManagedWriteProof is the state-one (confirmed not
++// wired) four-slot reverification, unchanged from the pre-wiring path.
++func agentRunnerReverifyCurrentManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor) error {
+ 	sealed, err := chain.sealedDomainFiles(anchor.ManagedWriteProofShape)
+ 	if err != nil {
+ 		return err
+@@ -1027,6 +1104,49 @@ func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, a
+ 	return nil
+ }
+ 
++// agentRunnerReverifyIdentityAwareManagedWriteProof is the state-two (wired and
++// confirmed) reverification: it derives a fresh same-source token, re-observes
++// the four-slot managed-subject domain and the identity domain, compares each
++// digest byte for byte, and closes the fresh token when the observation ends.
++func agentRunnerReverifyIdentityAwareManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (uintptr, error)) error {
++	sealed, err := chain.sealedDomainFiles(anchor.ManagedWriteProofShape)
++	if err != nil {
++		return err
++	}
++	if derive == nil {
++		derive = guard.DeriveManagedIdentityToken
++	}
++	token, err := derive(spec)
++	if err != nil {
++		return fmt.Errorf("%w: refresh the managed identity token for the frozen policy domain %s: %v", ErrInvalidConfig, chain.directory, err)
++	}
++	if token == 0 {
++		return fmt.Errorf("%w: the managed identity token refresh returned no handle for the frozen policy domain %s", ErrInvalidConfig, chain.directory)
++	}
++	defer guard.CloseManagedIdentityToken(token)
++	if _, err := agentRunnerObserveIdentityAwareWriteProof(chain, chain.currentDomainFiles(), spec, token); err != nil {
++		return fmt.Errorf("%w: the current frozen policy domain %s is not closed to the managed identity: %v", ErrInvalidConfig, chain.directory, err)
++	}
++	observed, err := agentRunnerObserveIdentityAwareWriteProof(chain, sealed, spec, token)
++	if err != nil {
++		return fmt.Errorf("%w: the managed-identity write proof of the frozen policy domain %s cannot be re-observed: %v", ErrInvalidConfig, chain.directory, err)
++	}
++	if observed != anchor.ManagedWriteProof {
++		return fmt.Errorf("%w: the frozen policy anchor's managed-identity write proof is not the proof of the domain %s it is stored in", ErrInvalidConfig, chain.directory)
++	}
++	observedIdentity, err := chain.observeIdentityDomain(sealed, spec, token)
++	if err != nil {
++		return fmt.Errorf("%w: the identity-domain write proof of the frozen policy domain %s cannot be re-observed: %v", ErrInvalidConfig, chain.directory, err)
++	}
++	if !evidence.ValidHash(observedIdentity) {
++		return fmt.Errorf("%w: the identity-domain write observation of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
++	}
++	if observedIdentity != anchor.IdentityWriteProof {
++		return fmt.Errorf("%w: the frozen policy anchor's identity-domain write proof is not the proof of the domain %s it is stored in", ErrInvalidConfig, chain.directory)
++	}
++	return nil
++}
++
+ // confirmAgentRunnerFrozenPolicyAnchorFrom requires the anchor on disk - read
+ // through its bound handle - to be the one this assembly would publish. A
+ // divergent anchor is a refusal: the artifact then cannot be proven to be the
+
+diff --git a/internal/console/p85_f01_domain_tester_test.go b/internal/console/p85_f01_domain_tester_test.go
+index 4d27348..77813cb 100644
+--- a/internal/console/p85_f01_domain_tester_test.go
++++ b/internal/console/p85_f01_domain_tester_test.go
+@@ -28,6 +28,7 @@ import (
+ 	"github.com/larsonzh/prfrail/internal/adapters"
+ 	"github.com/larsonzh/prfrail/internal/chain"
+ 	"github.com/larsonzh/prfrail/internal/evidence"
++	"github.com/larsonzh/prfrail/internal/guard"
+ )
+ 
+ // p85F01NamedPath extracts the %q-quoted path the refusal names for one slot label
+@@ -83,7 +84,7 @@ func TestP85F01PolicyDomainObservesEachExistingFile(t *testing.T) {
+ 
+ 		// The production seam: no injected proof, so the real domain observation runs
+ 		// on the reuse branch - which is the branch that must pass existing files.
+-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "")
++		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "", guard.ProcessIdentitySpec{}, 0)
+ 		if !errors.Is(err, ErrInvalidConfig) {
+ 			t.Fatalf("a domain this identity can write must refuse the reuse branch, got %v", err)
+ 		}
+@@ -166,7 +167,7 @@ func TestP85F01PolicyDomainObservesTheParentIdentity(t *testing.T) {
+ 		runtime := p83Runtime(t, chain.AuthorizationLedger{})
+ 		p85AttachFrozenPolicyStore(t, runtime)
+ 		body := p85PolicyBody(runtime.runID+"-chain", p83TaskID)
+-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "")
++		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "", guard.ProcessIdentitySpec{}, 0)
+ 		if !errors.Is(err, ErrInvalidConfig) {
+ 			t.Fatalf("the creation branch must refuse an unprovable write domain, got %v", err)
+ 		}
+
+diff --git a/internal/console/p85_r4_m13_chain_tester_test.go b/internal/console/p85_r4_m13_chain_tester_test.go
+index d34fb3f..537170b 100644
+--- a/internal/console/p85_r4_m13_chain_tester_test.go
++++ b/internal/console/p85_r4_m13_chain_tester_test.go
+@@ -34,6 +34,7 @@ import (
+ 
+ 	"github.com/larsonzh/prfrail/internal/adapters"
+ 	"github.com/larsonzh/prfrail/internal/chain"
++	"github.com/larsonzh/prfrail/internal/guard"
+ )
+ 
+ // p85R4FrozenCreationRuntime freezes one creation-shaped anchor for the task
+@@ -53,7 +54,7 @@ func p85R4FrozenCreationRuntime(t *testing.T) *agentRunnerRuntime {
+ // p85R4LoadFrozen runs the production load path of the fixture's one attempt.
+ func p85R4LoadFrozen(t *testing.T, runtime *agentRunnerRuntime) (agentRunnerFrozenPolicy, error) {
+ 	t.Helper()
+-	return loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1)
++	return loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, guard.ProcessIdentitySpec{}, guard.DeriveManagedIdentityToken)
+ }
+ 
+ // p85R4ReplaceArtifact retires the artifact and puts a byte-identical stand-in at
+
+diff --git a/internal/console/p85_t2_frozen_policy_tester_test.go b/internal/console/p85_t2_frozen_policy_tester_test.go
+index ba9ad3d..a89051f 100644
+--- a/internal/console/p85_t2_frozen_policy_tester_test.go
++++ b/internal/console/p85_t2_frozen_policy_tester_test.go
+@@ -37,6 +37,7 @@ import (
+ 	"github.com/larsonzh/prfrail/internal/adapters"
+ 	"github.com/larsonzh/prfrail/internal/chain"
+ 	"github.com/larsonzh/prfrail/internal/evidence"
++	"github.com/larsonzh/prfrail/internal/guard"
+ )
+ 
+ // p85PolicyBody builds the policy body of the shape preview.go produces, so a
+@@ -97,7 +98,7 @@ func p85FreezeAgentRunnerPolicy(t *testing.T, runtime *agentRunnerRuntime, taskI
+ 	// cases below keep measuring their own property instead of the shared-identity
+ 	// host; the real primitive is exercised by the M1/M2/M10 counterexamples.
+ 	p85StubManagedWriteProofObservation(t, assemblyManagedWriteProof)
+-	persisted, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, taskID, stepID, attempt, body, assemblyManagedWriteProof)
++	persisted, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, taskID, stepID, attempt, body, assemblyManagedWriteProof, guard.ProcessIdentitySpec{}, 0)
+ 	if err != nil {
+ 		t.Fatalf("freeze the policy of task %q step %q attempt %d: %v", taskID, stepID, attempt, err)
+ 	}
+@@ -707,7 +708,7 @@ func TestP85T2PublishRefusesAnchorRewrittenAlone(t *testing.T) {
+ 		if string(original) == string(rewritten) {
+ 			t.Fatal("the fixture never changed the anchor")
+ 		}
+-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, body, assemblyManagedWriteProof)
++		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, body, assemblyManagedWriteProof, guard.ProcessIdentitySpec{}, 0)
+ 		if !errors.Is(err, ErrInvalidConfig) {
+ 			t.Fatalf("a reopened assembly must refuse a rewritten anchor, got %v", err)
+ 		}
+
+diff --git a/internal/console/runtime_agent.go b/internal/console/runtime_agent.go
+index d2bb9cd..f3c5740 100644
+--- a/internal/console/runtime_agent.go
++++ b/internal/console/runtime_agent.go
+@@ -200,6 +200,13 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+ 	if err := ctx.Err(); err != nil {
+ 		return RunSummary{}, err
+ 	}
++	// C1 production identity selection boundary: evaluate the three prerequisites
++	// before Step 0 so a refused selection has zero footprint (no probe permit,
++	// no run-root marker, no disk state). The gate reads the spec and never
++	// rewrites it, so a refusal can never silently downgrade to current.
++	if err := agentRunnerValidateIdentitySelection(options.AgentCLI.Identity, runtime.GOOS); err != nil {
++		return RunSummary{}, err
++	}
+ 	clock := options.Clock
+ 	if clock == nil {
+ 		clock = func() time.Time { return time.Now().UTC() }
+@@ -292,6 +299,23 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+ 		}
+ 	}
+ 
++	// A4 single run-level token lease: a non-current identity derives its primary
++	// token once, before any run-root state exists, and the same borrowed handle
++	// serves the Step 6b observation and every serial spawn until the run ends.
++	// Derivation failure is fail-closed and never falls back to the operator token.
++	managedToken := uintptr(0)
++	if !agentRunnerIdentitySpecIsCurrent(options.AgentCLI.Identity) {
++		derived, err := guard.DeriveManagedIdentityToken(copyAgentRunnerProcessIdentity(options.AgentCLI.Identity))
++		if err != nil {
++			return RunSummary{}, fmt.Errorf("%w: derive the managed identity token (fail-closed; no run state was created): %w", guard.ErrSpawnOwnership, err)
++		}
++		if derived == 0 {
++			return RunSummary{}, fmt.Errorf("%w: the managed identity token derivation returned no handle (fail-closed; no run state was created)", guard.ErrSpawnOwnership)
++		}
++		managedToken = derived
++	}
++	defer guard.CloseManagedIdentityToken(managedToken)
++
+ 	// The probe permit quota is claimed only after every precondition passed: a
+ 	// configuration refusal must not burn the one-shot quota. The release defers
+ 	// Complete so the quota is spent on every path past this point, success or
+@@ -337,13 +361,14 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+ 	// identity mirror are run-level (CONTRACTS.md A6): each task's launch rotates
+ 	// them one launch at a time, which is exactly why the driver below is serial.
+ 	launcher, err := adapters.NewAgentRunnerPinnedCLILauncher(adapters.AgentRunnerPinnedCLIConfig{
+-		Executable:   options.AgentCLI.Executable,
+-		Version:      options.AgentCLI.Version,
+-		VersionArgs:  append([]string(nil), options.AgentCLI.VersionArgs...),
+-		RunArgs:      append([]string(nil), options.AgentCLI.RunArgs...),
+-		EnvAllow:     append([]string(nil), options.AgentCLI.EnvAllow...),
+-		CheckTimeout: options.AgentCLI.CheckTimeout,
+-		Grace:        options.AgentCLI.Grace,
++		Executable:    options.AgentCLI.Executable,
++		Version:       options.AgentCLI.Version,
++		VersionArgs:   append([]string(nil), options.AgentCLI.VersionArgs...),
++		RunArgs:       append([]string(nil), options.AgentCLI.RunArgs...),
++		EnvAllow:      append([]string(nil), options.AgentCLI.EnvAllow...),
++		CheckTimeout:  options.AgentCLI.CheckTimeout,
++		Grace:         options.AgentCLI.Grace,
++		IdentityToken: managedToken,
+ 		// The spawn template is frozen here, at assembly time: executable, argv,
+ 		// closed environment key set and stop bound. The launcher reconciles every
+ 		// launch against it, so nothing between this point and the spawn can change
+@@ -377,7 +402,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+ 	// policy fails closed with zero launches (same shape as a C6 prebuild
+ 	// failure). The review and publish ports re-read these artifacts instead of
+ 	// trusting an in-memory copy.
+-	if err := agentRunnerFreezeRunPolicy(options, tasks, store); err != nil {
++	if err := agentRunnerFreezeRunPolicy(options, tasks, store, managedToken); err != nil {
+ 		return RunSummary{}, err
+ 	}
+ 
+@@ -419,6 +444,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+ 		acceptedEntries: make(map[string][]snapshot.Entry, len(tasks)),
+ 		clock:           clock,
+ 		ids:             ids,
++		identitySpec:    copyAgentRunnerProcessIdentity(options.AgentCLI.Identity),
+ 
+ 		authorizationLedgerPath: options.AuthorizationLedgerPath,
+ 		authorizationLedger:     options.AuthorizationLedger,
+@@ -702,6 +728,11 @@ type agentRunnerRuntime struct {
+ 	dispatchedAttempt int
+ 	dispatched        bool
+ 
++	// identitySpec is the assembly identity plumbed to the frozen-policy load path
++	// so the review and publish ports re-verify the identity half with the same
++	// spec the freeze sealed under.
++	identitySpec guard.ProcessIdentitySpec
++
+ 	// stub is the in-package test seam of the production entry; nil in production.
+ 	// It only ever replaces chain ports and the two terminal calls the driver
+ 	// performs directly.
+@@ -1002,7 +1033,7 @@ func (runtime *agentRunnerRuntime) verifyFrozenPolicyArtifact(runID, taskID, ste
+ 	if !evidence.ValidHash(expected) {
+ 		return fmt.Errorf("%w: the approved policy hash of task %q attempt %d is not a valid hash", ErrInvalidConfig, taskID, attempt)
+ 	}
+-	artifact, err := loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, runID, taskID, stepID, attempt)
++	artifact, err := loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, runID, taskID, stepID, attempt, runtime.identitySpec, guard.DeriveManagedIdentityToken)
+ 	if err != nil {
+ 		return fmt.Errorf("%w: the frozen policy of task %q step %q attempt %d cannot be proven: %v", ErrInvalidConfig, taskID, stepID, attempt, err)
+ 	}
+
+diff --git a/internal/guard/process.go b/internal/guard/process.go
+index 5c499f0..989cb6d 100644
+--- a/internal/guard/process.go
++++ b/internal/guard/process.go
+@@ -134,6 +134,28 @@ type ProcessSpec struct {
+ 	// A platform that cannot derive the requested identity refuses the spawn with
+ 	// ErrSpawnOwnership; it never falls back to the operator's token.
+ 	Identity ProcessIdentitySpec
++	// IdentityToken is an optional BORROWED managed identity primary token handle
++	// derived once for the run (the single run-level lease of CONTRACTS.md A4). Zero
++	// keeps the historical per-spawn derivation path exactly. A non-zero handle is
++	// used directly by the platform spawn and is NEVER closed by the guard: the
++	// caller owns the lease and closes it when the run ends. A current identity that
++	// carries a non-zero handle is refused fail-closed instead of ignored.
++	IdentityToken uintptr
++}
++
++// DeriveManagedIdentityToken derives the run-level managed identity primary token
++// for identity. The zero/current identity returns 0; any derivation failure wraps
++// ErrSpawnOwnership and never falls back to the operator's token (CONTRACTS.md A4).
++// The caller owns the returned handle and must release it with
++// CloseManagedIdentityToken when the run ends; a handle is never reused across runs.
++func DeriveManagedIdentityToken(identity ProcessIdentitySpec) (uintptr, error) {
++	return deriveManagedIdentityTokenForLease(identity)
++}
++
++// CloseManagedIdentityToken releases a handle returned by DeriveManagedIdentityToken.
++// Zero is a harmless no-op.
++func CloseManagedIdentityToken(handle uintptr) {
++	closeManagedIdentityTokenHandle(handle)
+ }
+ 
+ // managedProcessHandle is the OS process handle guard owns. It exposes the small
+
+diff --git a/internal/guard/process_linux.go b/internal/guard/process_linux.go
+index d1c73a0..1ec13c8 100644
+--- a/internal/guard/process_linux.go
++++ b/internal/guard/process_linux.go
+@@ -51,9 +51,32 @@ func preparePlatformProcess() (*platformProcess, error) {
+ 	return &platformProcess{}, nil
+ }
+ 
++// deriveManagedIdentityTokenForLease keeps the Linux half fail-closed: only the
++// current identity is observable/derivable (returns 0), and every non-current kind
++// refuses with ErrSpawnOwnership without ever falling back.
++func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (uintptr, error) {
++	switch identity.Kind {
++	case "", IdentityCurrent:
++		spec := identity
++		if err := managedCurrentIdentityOptionsRefused(&spec); err != nil {
++			return 0, err
++		}
++		return 0, nil
++	default:
++		return 0, fmt.Errorf("%w: managed identity kind %q is unsupported on this platform", ErrSpawnOwnership, identity.Kind)
++	}
++}
++
++// closeManagedIdentityTokenHandle is a no-op on Linux because only handle 0 is
++// ever derived.
++func closeManagedIdentityTokenHandle(uintptr) {}
++
+ // start creates the process in its own process group. Linux has no suspend step,
+ // so the group is the ownership anchor and the child runs from the first instant.
+ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
++	if spec.IdentityToken != 0 {
++		return nil, fmt.Errorf("%w: a borrowed identity token is not supported on this platform", ErrSpawnOwnership)
++	}
+ 	// S2 keeps the managed-identity derivation Windows-only: any request for
+ 	// another identity is refused here instead of silently running as the operator.
+ 	// G-6 (R2-5) applies on this platform too: the current identity carries no
+
+diff --git a/internal/guard/process_unsupported.go b/internal/guard/process_unsupported.go
+index 66847c6..9c16ea8 100644
+--- a/internal/guard/process_unsupported.go
++++ b/internal/guard/process_unsupported.go
+@@ -14,7 +14,29 @@ type platformProcess struct{}
+ func preparePlatformProcess() (*platformProcess, error) {
+ 	return nil, errors.New("managed process trees are unsupported on this platform")
+ }
++
++// deriveManagedIdentityTokenForLease keeps the unsupported platform fail-closed:
++// only the current identity returns 0 and every non-current kind refuses.
++func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (uintptr, error) {
++	switch identity.Kind {
++	case "", IdentityCurrent:
++		spec := identity
++		if err := managedCurrentIdentityOptionsRefused(&spec); err != nil {
++			return 0, err
++		}
++		return 0, nil
++	default:
++		return 0, fmt.Errorf("%w: managed identity kind %q is unsupported on this platform", ErrSpawnOwnership, identity.Kind)
++	}
++}
++
++// closeManagedIdentityTokenHandle is a no-op on unsupported platforms.
++func closeManagedIdentityTokenHandle(uintptr) {}
++
+ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
++	if spec.IdentityToken != 0 {
++		return nil, fmt.Errorf("%w: a borrowed identity token is not supported on this platform", ErrSpawnOwnership)
++	}
+ 	// S2 keeps the managed-identity derivation Windows-only: any request for
+ 	// another identity is refused here instead of silently running as the operator.
+ 	// G-6 (R2-5) applies on this platform too: the current identity carries no
+
+diff --git a/internal/guard/process_windows.go b/internal/guard/process_windows.go
+index 1937291..cd49954 100644
+--- a/internal/guard/process_windows.go
++++ b/internal/guard/process_windows.go
+@@ -283,6 +283,25 @@ func buildCreationAttributes(job syscall.Handle, inherited []syscall.Handle) (ui
+ 	return list, buffer, nil
+ }
+ 
++// deriveManagedIdentityTokenForLease derives the run-level managed identity token
++// through the same derivation the spawn uses. Every failure keeps the
++// ErrSpawnOwnership wrap and never falls back to the operator's token.
++func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (uintptr, error) {
++	token, err := deriveManagedIdentityToken(&ProcessSpec{Identity: identity})
++	if err != nil {
++		return 0, err
++	}
++	return uintptr(token), nil
++}
++
++// closeManagedIdentityTokenHandle closes one derived lease handle; 0 is a no-op.
++func closeManagedIdentityTokenHandle(handle uintptr) {
++	if handle == 0 {
++		return
++	}
++	_ = syscall.Token(handle).Close()
++}
++
+ // deriveManagedIdentityToken turns the identity description of one spawn into a
+ // primary token, or into 0 meaning "the operator's own identity". Every failure is
+ // wrapped in ErrSpawnOwnership and NONE of them falls back to the operator's token:
+@@ -636,13 +655,25 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
+ 	if !ok {
+ 		return nil, errors.New("managed process job handle is closed")
+ 	}
+-	// S2: the identity is derived BEFORE anything else so a refused identity never
+-	// leaves a partially built spawn behind. deriveManagedIdentityToken already
+-	// wraps every failure in ErrSpawnOwnership, and it never falls back to the
+-	// operator's token.
+-	identityToken, err := deriveManagedIdentityToken(spec)
+-	if err != nil {
+-		return nil, err
++	// S2/A4: the identity is resolved BEFORE anything else so a refused identity
++	// never leaves a partially built spawn behind. A borrowed handle (the single
++	// run-level lease) is used as-is and NEVER closed here: the caller owns it. A
++	// zero handle keeps the per-spawn derivation exactly, and only a handle this
++	// call derived is closed on every exit path. deriveManagedIdentityToken already
++	// wraps every failure in ErrSpawnOwnership and never falls back.
++	identityToken := syscall.Token(spec.IdentityToken)
++	owned := false
++	if identityToken != 0 {
++		if spec.Identity.Kind == "" || spec.Identity.Kind == IdentityCurrent {
++			return nil, fmt.Errorf("%w: the %q identity must not carry a borrowed token handle", ErrSpawnOwnership, spec.Identity.Kind)
++		}
++	} else {
++		derived, err := deriveManagedIdentityToken(spec)
++		if err != nil {
++			return nil, err
++		}
++		identityToken = derived
++		owned = true
+ 	}
+ 	// M-6.1: the branch below is chosen by the declared kind, not by the handle
+ 	// value; a non-current kind that produced no token is refused here.
+@@ -650,10 +681,10 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
+ 	if planErr != nil {
+ 		return nil, planErr
+ 	}
+-	if identityToken != 0 {
+-		// The token handle is only needed until CreateProcessAsUser returns: the
+-		// child receives its own reference, so this one is closed on every exit path.
+-		// This is a LIFECYCLE defer only - it decides nothing about the branch above.
++	if identityToken != 0 && owned {
++		// Only a handle this call derived is closed here: the child receives its own
++		// reference, so this one is closed on every exit path. This is a LIFECYCLE
++		// defer only - it decides nothing about the branch above.
+ 		defer func() { _ = identityToken.Close() }()
+ 	}
+ 	// T3 (P83 fix round 7): an approved digest names ONE object, and an approved

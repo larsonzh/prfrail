@@ -28,6 +28,7 @@ import (
 	"github.com/larsonzh/prfrail/internal/adapters"
 	"github.com/larsonzh/prfrail/internal/chain"
 	"github.com/larsonzh/prfrail/internal/evidence"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 // p85F01NamedPath extracts the %q-quoted path the refusal names for one slot label
@@ -83,7 +84,7 @@ func TestP85F01PolicyDomainObservesEachExistingFile(t *testing.T) {
 
 		// The production seam: no injected proof, so the real domain observation runs
 		// on the reuse branch - which is the branch that must pass existing files.
-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "")
+		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "", guard.ProcessIdentitySpec{}, 0)
 		if !errors.Is(err, ErrInvalidConfig) {
 			t.Fatalf("a domain this identity can write must refuse the reuse branch, got %v", err)
 		}
@@ -166,7 +167,7 @@ func TestP85F01PolicyDomainObservesTheParentIdentity(t *testing.T) {
 		runtime := p83Runtime(t, chain.AuthorizationLedger{})
 		p85AttachFrozenPolicyStore(t, runtime)
 		body := p85PolicyBody(runtime.runID+"-chain", p83TaskID)
-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "")
+		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, p83TaskID, p83StepID, 1, body, "", guard.ProcessIdentitySpec{}, 0)
 		if !errors.Is(err, ErrInvalidConfig) {
 			t.Fatalf("the creation branch must refuse an unprovable write domain, got %v", err)
 		}

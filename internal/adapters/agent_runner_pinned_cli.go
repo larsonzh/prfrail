@@ -110,6 +110,14 @@ type AgentRunnerPinnedCLIConfig struct {
 	// FrozenSpawn is the assembly-frozen spawn template. The zero value keeps the
 	// compatibility path (no reconciliation).
 	FrozenSpawn AgentRunnerFrozenSpawn
+	// IdentityLease is the run-level BORROWED managed identity lease
+	// (CONTRACTS.md A4 single lease, P127 r2 finding 1). It is passed to guard
+	// unconditionally: a current identity paired with a configured lease is
+	// refused by guard (fail-closed) instead of the launch silently dropping the
+	// lease. The launcher never closes it: the run assembly owns and closes the
+	// lease. The lease is opaque and can only be produced by guard's derivation,
+	// so its binding fields prove the same-source derivation.
+	IdentityLease *guard.ManagedIdentityLease
 }
 
 // AgentRunnerPinnedCLILauncher implements chain.AgentRunnerLauncher for the
@@ -291,6 +299,10 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		startingHandle = handle
 		return nil
 	}
+	// A4: the run-level lease is passed through unchanged. A configured lease
+	// paired with a current identity is refused by guard (fail-closed) instead of
+	// being silently dropped here; an unconfigured lease stays nil.
+	identityLease := launcher.config.IdentityLease
 	process, err := guard.StartManaged(ctx, guard.ProcessSpec{
 		Command: launcher.config.Executable,
 		Args:    append([]string(nil), args...),
@@ -303,7 +315,8 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
 		OnSpawn: onSpawn,
 		// The launch identity is carried through every hop and applied unchanged;
 		// guard owns validation and never falls back to the operator token.
-		Identity: copyAgentRunnerProcessIdentity(launch.Identity),
+		Identity:      copyAgentRunnerProcessIdentity(launch.Identity),
+		IdentityLease: identityLease,
 	})
 	if err != nil {
 		// guard guarantees nothing is running when it returns an error.

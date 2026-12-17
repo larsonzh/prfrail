@@ -1,0 +1,8 @@
+{
+  "role": "⑦-主读",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-re-review-sol-r4",
+  "startedAt": "2026-12-17T09:03:21+08:00",
+  "reason": "P127 final review r4 (4th read of 1+3 quota; re-review of r3 remediation: observation subject alignment, lease shared close state, anchor-bound legacy confirmation via assembly entry, recovery C binding check, refusal digest on real path)",
+  "retryOf": "07-final-review-sol-r1"
+}

@@ -857,9 +857,11 @@ func TestAgentRunnerReplayDispatcherReclaimsRealProcessWhenIdentityPublicationFa
 	request.Workspace.Root = t.TempDir()
 	runRoot := t.TempDir()
 	store := replayStoreForRunRoot(t, runRoot)
-	// The dispatcher publishes request records, so the store needs a proven
-	// durability gate; the launcher keeps using the very same store and run root.
+	// The dispatcher publishes request records and launch receipts, so the store
+	// needs a proven R/C gate and a proven launch-class gate; the launcher keeps
+	// using the very same store and run root.
 	store.publicationDurability = PublishDurabilityProven
+	store.launchPublicationDurability = PublishDurabilityProven
 	launcher, err := NewAgentRunnerPinnedCLILauncher(agentRunnerPinnedCLIConfigForMode("run"), store)
 	if err != nil {
 		t.Fatal(err)

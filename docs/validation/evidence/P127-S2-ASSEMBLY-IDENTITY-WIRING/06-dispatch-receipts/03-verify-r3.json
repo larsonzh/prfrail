@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r3",
+  "startedAt": "2026-12-17T14:48:55+08:00",
+  "reason": "P127 ③ re-verification of the M2 remediation (machine SID ownership test replacing PolicyAccountDomainInformation, domain-account regression tests, IDE warning cleanup)",
+  "retryOf": "03-verify"
+}

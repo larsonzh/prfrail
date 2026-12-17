@@ -81,6 +81,138 @@ type ProcessIdentitySpec struct {
 	RestrictedSIDs []string
 }
 
+// managedIdentityLeaseState holds the mutable part of a lease. It is shared by
+// POINTER across every copy of a ManagedIdentityLease, so copying the lease by
+// value keeps one close state: closing any copy invalidates all of them and the
+// handle can never be closed twice.
+type managedIdentityLeaseState struct {
+	mu     sync.Mutex
+	cond   *sync.Cond
+	handle uintptr
+	closed bool
+	// borrows counts the in-flight users of the shared handle (a spawn from
+	// validation through CreateProcessAsUserW). Close marks the state closed so
+	// no new borrow is admitted, then waits for every borrow to release before it
+	// takes the handle: a concurrent close can therefore never invalidate or
+	// recycle the handle while a spawn is still using it.
+	borrows int
+}
+
+// ManagedIdentityLease is the opaque run-level managed identity token lease
+// (CONTRACTS.md A4 single lease, P127 r2 finding 1). It is produced ONLY by
+// DeriveManagedIdentityToken and carries the DERIVATION SOURCE binding: the
+// identity kind, the account and the effective SID sets the token was derived
+// with, plus the primary token handle. Every field is unexported, so a caller
+// outside this package cannot fabricate a lease from an arbitrary token handle:
+// same-source is proven by construction rather than by inspecting the shape of
+// whatever handle a caller happens to hold.
+//
+// The handle stays owned by the caller: a spawn borrows the lease and never
+// closes it. CloseManagedIdentityToken releases the handle and invalidates the
+// lease (a closed lease carries no handle and is refused by a spawn).
+//
+// P127 r5 finding 2: the mutable handle/close state lives behind a shared
+// pointer, so a struct VALUE COPY (which Go permits for any struct) shares the
+// close state. Closing one copy zeroes what every copy observes, a second close
+// through any copy is a harmless no-op, and a copy never exposes a stale handle
+// that could double-close a recycled handle later.
+type ManagedIdentityLease struct {
+	state          *managedIdentityLeaseState
+	kind           IdentityKind
+	account        string
+	denyOnlySIDs   []string
+	restrictedSIDs []string
+	// derived marks a lease produced by DeriveManagedIdentityToken. The field is
+	// unexported like every other field, so a fabricated literal can never satisfy
+	// the spawn check; only the derivation sets it.
+	derived bool
+}
+
+// Handle reports the raw primary token handle of the lease (0 for a nil or
+// closed lease). It is the value the identity-domain observation binds as its
+// subject; it is not an owning handle and must never be closed by the caller.
+func (lease *ManagedIdentityLease) Handle() uintptr {
+	if lease == nil || lease.state == nil {
+		return 0
+	}
+	lease.state.mu.Lock()
+	defer lease.state.mu.Unlock()
+	if lease.state.closed {
+		return 0
+	}
+	return lease.state.handle
+}
+
+// borrowIdentityLeaseHandle pins the shared lease handle for one use and returns
+// it together with the release function the caller must invoke when the use
+// ends. A nil, closed or handle-less lease refuses (0, nil, false). While a
+// borrow is in flight, takeManagedIdentityLeaseHandle waits for it to drain
+// before releasing the handle, so a concurrent close cannot close or recycle a
+// handle another copy is still using.
+func (lease *ManagedIdentityLease) borrowIdentityLeaseHandle() (uintptr, func(), bool) {
+	if lease == nil || lease.state == nil {
+		return 0, nil, false
+	}
+	state := lease.state
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.closed || state.handle == 0 {
+		return 0, nil, false
+	}
+	state.borrows++
+	released := false
+	release := func() {
+		if released {
+			return
+		}
+		released = true
+		state.releaseLeaseBorrow()
+	}
+	return state.handle, release, true
+}
+
+// releaseLeaseBorrow drops one borrow reference and wakes a closer that is
+// waiting for the borrows to drain.
+func (state *managedIdentityLeaseState) releaseLeaseBorrow() {
+	state.mu.Lock()
+	if state.borrows > 0 {
+		state.borrows--
+	}
+	if state.cond != nil {
+		state.cond.Broadcast()
+	}
+	state.mu.Unlock()
+}
+
+// takeManagedIdentityLeaseHandle atomically marks the shared lease state closed
+// and returns the handle exactly once. Every copy of the lease observes the
+// closed state; any later call returns 0, so a second close can never release a
+// recycled handle. Marking the state closed refuses new borrows immediately;
+// the handle itself is taken only after every in-flight borrow has drained, so
+// a spawn that is validating or creating its process cannot have the handle
+// closed under it.
+func takeManagedIdentityLeaseHandle(lease *ManagedIdentityLease) uintptr {
+	if lease == nil || lease.state == nil {
+		return 0
+	}
+	state := lease.state
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.closed {
+		return 0
+	}
+	state.closed = true
+	for state.borrows > 0 {
+		if state.cond == nil {
+			state.cond = sync.NewCond(&state.mu)
+		}
+		state.cond.Wait()
+	}
+	handle := state.handle
+	state.handle = 0
+	return handle
+}
+
 // managedCurrentIdentityOptionsRefused refuses a "current" spec that carries any
 // identity option (G-6). The zero value is the operator's own identity, and an
 // option that cannot apply to it must not be ignored silently: the caller asked for
@@ -134,6 +266,31 @@ type ProcessSpec struct {
 	// A platform that cannot derive the requested identity refuses the spawn with
 	// ErrSpawnOwnership; it never falls back to the operator's token.
 	Identity ProcessIdentitySpec
+	// IdentityLease is an optional BORROWED managed identity lease derived once
+	// for the run (the single run-level lease of CONTRACTS.md A4). Nil keeps the
+	// historical per-spawn derivation path exactly. A non-nil lease is validated
+	// against Identity (kind / account / effective SID sets) and used directly by
+	// the platform spawn; the guard NEVER closes it, the caller owns the lease and
+	// closes it when the run ends. A current identity that carries a lease is
+	// refused fail-closed instead of ignored.
+	IdentityLease *ManagedIdentityLease
+}
+
+// DeriveManagedIdentityToken derives the run-level managed identity lease for
+// identity. The zero/current identity returns a nil lease; any derivation failure
+// wraps ErrSpawnOwnership and never falls back to the operator's token
+// (CONTRACTS.md A4). The returned lease is opaque: it can only be produced here,
+// and its binding fields prove the derivation source. The caller owns the lease
+// and must release it with CloseManagedIdentityToken when the run ends; a lease
+// is never reused across runs.
+func DeriveManagedIdentityToken(identity ProcessIdentitySpec) (*ManagedIdentityLease, error) {
+	return deriveManagedIdentityTokenForLease(identity)
+}
+
+// CloseManagedIdentityToken releases a lease returned by DeriveManagedIdentityToken
+// and invalidates it. A nil lease or a closed lease is a harmless no-op.
+func CloseManagedIdentityToken(lease *ManagedIdentityLease) {
+	closeManagedIdentityLease(lease)
 }
 
 // managedProcessHandle is the OS process handle guard owns. It exposes the small

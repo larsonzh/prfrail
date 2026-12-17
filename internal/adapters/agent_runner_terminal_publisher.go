@@ -131,8 +131,17 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 	// Durability is a pre-settlement gate: an unproven store must never accept a
 	// new terminal decision, because neither the intent nor the completion could
 	// be published afterwards.
-	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
+	//
+	// B2: a new terminal decision writes the terminal record class AND the C
+	// completion record (R/C class) later in this protocol. Both classes must be
+	// proven before the intent is written, otherwise the run could settle and only
+	// then discover on C publication that its record class is unproven ("settled
+	// without published C").
+	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
+	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
+		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication requires proven request/completion publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	if err := validateAgentRunnerBudget(publisher.CostLedger, request); err != nil {
 		// A concurrent publisher may have settled this reservation between our
@@ -250,9 +259,22 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 			// order and cannot be repaired by replaying writes.
 			return AgentRunnerTerminalResult{}, publisher.terminalCorruptionError(body.RequestID, "terminal closure present without a published completion")
 		}
-		if publisher.Store.PublicationDurability() != PublishDurabilityProven {
+		// B2 (P127 r6 finding 1): the closure binds the intent and State proved the
+		// on-disk C binds the request, but neither proved the on-disk C is the
+		// completion the intent names. Another legitimate C for the same request
+		// would otherwise count as a complete chain: the unproven record-class
+		// branch would return evidence inconsistent with disk and the proven branch
+		// could call Settle. Verify the C binding before returning or settling.
+		if err := publisher.Store.verifyRecoveryCompletionBinding(publisher.RequestRecord, body.Completion); err != nil {
+			return AgentRunnerTerminalResult{}, err
+		}
+		if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven ||
+			publisher.Store.PublicationDurability() != PublishDurabilityProven {
 			// An unproven store allows only write-free replay: the closure proves the
 			// settlement was booked in protocol order, so no ledger call is made.
+			// B2 (P127 r2 finding 3): the R/C record class gate applies here too - a
+			// complete chain with terminal=proven and R/C=unproven must not call Settle
+			// (a ledger lacking the entry would gain a settlement record).
 			return AgentRunnerTerminalResult{
 				Evidence: []string{intent.RecordHash, body.Completion.RecordHash, closure.RecordHash},
 				Replayed: true,
@@ -268,8 +290,24 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 	}
 	// The chain is incomplete, so publishing the remaining steps requires a
 	// proven store; recovery must never book a settlement it cannot close.
-	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
+	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
+	// B2: when C has not been published yet, recovery will write it through the
+	// R/C record class after settling, so that class must be proven BEFORE the
+	// settlement rather than discovered unproven afterwards. A chain whose C
+	// already exists is replayed without writing the R/C class, so an unproven
+	// R/C class still permits settling that recovery - but ONLY after a
+	// read-only check proves the on-disk C binds the intent (P127 r5 finding 4):
+	// settling before that check would let a mismatched C fail after the ledger
+	// was already written.
+	if state != AgentRunnerReplayStateTerminalReceiptPresent && publisher.Store.PublicationDurability() != PublishDurabilityProven {
+		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery requires proven request/completion publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
+	if state == AgentRunnerReplayStateTerminalReceiptPresent {
+		if err := publisher.Store.verifyRecoveryCompletionBinding(publisher.RequestRecord, body.Completion); err != nil {
+			return AgentRunnerTerminalResult{}, err
+		}
 	}
 	if err := publisher.settleTerminalIntent(body); err != nil {
 		return AgentRunnerTerminalResult{}, err

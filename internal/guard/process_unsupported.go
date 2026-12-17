@@ -14,7 +14,35 @@ type platformProcess struct{}
 func preparePlatformProcess() (*platformProcess, error) {
 	return nil, errors.New("managed process trees are unsupported on this platform")
 }
+
+// deriveManagedIdentityTokenForLease keeps the unsupported platform fail-closed:
+// only the current identity returns a nil lease and every non-current kind refuses.
+func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (*ManagedIdentityLease, error) {
+	switch identity.Kind {
+	case "", IdentityCurrent:
+		spec := identity
+		if err := managedCurrentIdentityOptionsRefused(&spec); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	default:
+		return nil, fmt.Errorf("%w: managed identity kind %q is unsupported on this platform", ErrSpawnOwnership, identity.Kind)
+	}
+}
+
+// closeManagedIdentityLease is a no-op on unsupported platforms because only a
+// nil lease is ever derived, but it still marks any shared lease state closed.
+func closeManagedIdentityLease(lease *ManagedIdentityLease) {
+	_ = takeManagedIdentityLeaseHandle(lease)
+}
+
 func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
+	// Every declared kind is refused here, which is strictly stronger than the
+	// closed-set validation of the Windows borrowed branch: no kind has an
+	// accepted borrowed-lease path on this platform.
+	if spec.IdentityLease != nil {
+		return nil, fmt.Errorf("%w: a borrowed identity token lease is not supported on this platform", ErrSpawnOwnership)
+	}
 	// S2 keeps the managed-identity derivation Windows-only: any request for
 	// another identity is refused here instead of silently running as the operator.
 	// G-6 (R2-5) applies on this platform too: the current identity carries no

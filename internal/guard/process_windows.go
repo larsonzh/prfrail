@@ -109,6 +109,23 @@ var (
 	procCreateRestrictedToken = advapi32.NewProc("CreateRestrictedToken")
 	procCredReadW             = advapi32.NewProc("CredReadW")
 	procCredFree              = advapi32.NewProc("CredFree")
+
+	// The borrowed-lease binding validation (S2/A4). A borrowed handle is checked
+	// against the declared identity binding before it can reach CreateProcessAsUserW,
+	// so the token's shape is read through the same token primitives the derivation
+	// uses (token type, restricting SID list, token groups, local account SID).
+	procGetTokenInformation = advapi32.NewProc("GetTokenInformation")
+	procLookupAccountNameW  = advapi32.NewProc("LookupAccountNameW")
+)
+
+// Token information classes and constants the borrowed-lease binding validation
+// reads; the standard library exposes none of the restricted-SID-list surface.
+const (
+	managedTokenTypeClass           = 8  // TokenType
+	managedTokenRestrictedSidsClass = 11 // TokenRestrictedSids
+	managedTokenTypePrimary         = 1
+	managedErrorInvalidParameter    = syscall.Errno(87)
+	managedErrorInsufficientBuffer  = syscall.Errno(122)
 )
 
 // sidAndAttributes mirrors SID_AND_ATTRIBUTES for CreateRestrictedToken.
@@ -283,6 +300,59 @@ func buildCreationAttributes(job syscall.Handle, inherited []syscall.Handle) (ui
 	return list, buffer, nil
 }
 
+// deriveManagedIdentityTokenForLease derives the run-level managed identity LEASE
+// through the same derivation the spawn uses and returns an opaque lease carrying
+// the derivation-source binding (kind / account / effective SID sets) beside the
+// primary token handle. Every failure keeps the ErrSpawnOwnership wrap and never
+// falls back to the operator's token.
+func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (*ManagedIdentityLease, error) {
+	switch identity.Kind {
+	case "", IdentityCurrent:
+		spec := identity
+		if err := managedCurrentIdentityOptionsRefused(&spec); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	case IdentityRestricted:
+		token, deny, restricted, err := managedDeriveRestrictedIdentity(identity)
+		if err != nil {
+			return nil, err
+		}
+		return &ManagedIdentityLease{
+			state:          &managedIdentityLeaseState{handle: uintptr(token)},
+			kind:           IdentityRestricted,
+			denyOnlySIDs:   deny,
+			restrictedSIDs: restricted,
+			derived:        true,
+		}, nil
+	case IdentityDedicated:
+		token, account, err := managedDeriveDedicatedIdentity(identity)
+		if err != nil {
+			return nil, err
+		}
+		return &ManagedIdentityLease{
+			state:   &managedIdentityLeaseState{handle: uintptr(token)},
+			kind:    IdentityDedicated,
+			account: account,
+			derived: true,
+		}, nil
+	case IdentityAppContainer:
+		return nil, fmt.Errorf("%w: appcontainer identity is unsupported in S2", ErrSpawnOwnership)
+	default:
+		return nil, fmt.Errorf("%w: unknown managed identity kind %q", ErrSpawnOwnership, identity.Kind)
+	}
+}
+
+// closeManagedIdentityLease closes one derived lease handle and invalidates every
+// copy sharing its state; nil and an already closed lease are no-ops.
+func closeManagedIdentityLease(lease *ManagedIdentityLease) {
+	handle := takeManagedIdentityLeaseHandle(lease)
+	if handle == 0 {
+		return
+	}
+	_ = syscall.Token(handle).Close()
+}
+
 // deriveManagedIdentityToken turns the identity description of one spawn into a
 // primary token, or into 0 meaning "the operator's own identity". Every failure is
 // wrapped in ErrSpawnOwnership and NONE of them falls back to the operator's token:
@@ -326,34 +396,52 @@ func deriveManagedIdentityToken(spec *ProcessSpec) (syscall.Token, error) {
 // Users, LOCAL); the trio is always present and any other SID refuses the
 // derivation instead of weakening the least-privilege token.
 func deriveRestrictedToken(spec *ProcessSpec) (syscall.Token, error) {
+	token, _, _, err := managedDeriveRestrictedIdentity(spec.Identity)
+	return token, err
+}
+
+// managedDeriveRestrictedIdentity is the shared restricted derivation. It returns
+// the primary token AND the canonical effective deny-only / restricting SID sets
+// the token was derived with, so the run-level lease can carry the derivation
+// source binding without re-inspecting the token later.
+func managedDeriveRestrictedIdentity(identity ProcessIdentitySpec) (syscall.Token, []string, []string, error) {
+	spec := &ProcessSpec{Identity: identity}
 	process, err := syscall.GetCurrentProcess()
 	if err != nil {
-		return 0, fmt.Errorf("%w: obtain the process handle: %v", ErrSpawnOwnership, err)
+		return 0, nil, nil, fmt.Errorf("%w: obtain the process handle: %v", ErrSpawnOwnership, err)
 	}
 	var base syscall.Token
 	if err := syscall.OpenProcessToken(process, syscall.TOKEN_QUERY|syscall.TOKEN_DUPLICATE|syscall.TOKEN_ASSIGN_PRIMARY, &base); err != nil {
-		return 0, fmt.Errorf("%w: open the operator token: %v", ErrSpawnOwnership, err)
+		return 0, nil, nil, fmt.Errorf("%w: open the operator token: %v", ErrSpawnOwnership, err)
 	}
 	defer func() { _ = base.Close() }()
 	// The operator's own SID is deny-only as well, so an ACE that grants the
 	// operator directly cannot re-grant the derived process that access.
 	caller, callerErr := managedTokenUserSIDText(base)
 	if callerErr != nil {
-		return 0, callerErr
+		return 0, nil, nil, callerErr
 	}
 	denyTexts, restrictedTexts, err := managedRestrictedSIDLists(spec, caller)
 	if err != nil {
-		return 0, err
+		return 0, nil, nil, err
+	}
+	denyLease, err := managedCanonicalSIDTexts(denyTexts)
+	if err != nil {
+		return 0, nil, nil, err
+	}
+	restrictedLease, err := managedCanonicalSIDTexts(restrictedTexts)
+	if err != nil {
+		return 0, nil, nil, err
 	}
 	// G-8: CreateRestrictedToken marks every SidsToDisable entry deny-only itself,
 	// so the SID_AND_ATTRIBUTES attributes of that array are zero.
 	deny, err := managedSidAndAttributes(denyTexts, 0)
 	if err != nil {
-		return 0, err
+		return 0, nil, nil, err
 	}
 	restrict, err := managedSidAndAttributes(restrictedTexts, 0)
 	if err != nil {
-		return 0, err
+		return 0, nil, nil, err
 	}
 	var derived syscall.Handle
 	created, _, callErr := procCreateRestrictedToken.Call(
@@ -371,9 +459,31 @@ func deriveRestrictedToken(spec *ProcessSpec) (syscall.Token, error) {
 	runtime.KeepAlive(deny)
 	runtime.KeepAlive(restrict)
 	if created == 0 {
-		return 0, fmt.Errorf("%w: create the restricted identity token: %v", ErrSpawnOwnership, callErr)
+		return 0, nil, nil, fmt.Errorf("%w: create the restricted identity token: %v", ErrSpawnOwnership, callErr)
 	}
-	return syscall.Token(derived), nil
+	return syscall.Token(derived), denyLease, restrictedLease, nil
+}
+
+// managedCanonicalSIDTexts renders the canonical form of each SID text, dropping
+// duplicates by canonical rendering while preserving the caller's order. The lease
+// and the borrowed binding both compare canonical sets, so spelling and repetition
+// never change a verdict.
+func managedCanonicalSIDTexts(texts []string) ([]string, error) {
+	result := make([]string, 0, len(texts))
+	seen := make(map[string]bool, len(texts))
+	for _, text := range texts {
+		canonical, err := managedCanonicalSIDText(text)
+		if err != nil {
+			return nil, err
+		}
+		key := strings.ToUpper(canonical)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		result = append(result, canonical)
+	}
+	return result, nil
 }
 
 // managedRestrictedSIDLists resolves the two SID text lists CreateRestrictedToken
@@ -430,16 +540,24 @@ func managedCanonicalSIDText(text string) (string, error) {
 // function: the copied UTF-16 password is zeroed on every exit path and the
 // credential buffer is released by CredFree.
 func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
+	token, _, err := managedDeriveDedicatedIdentity(spec.Identity)
+	return token, err
+}
+
+// managedDeriveDedicatedIdentity is the shared dedicated derivation. It returns
+// the primary token AND the resolved credential account so the run-level lease can
+// carry the account binding that proves the derivation source.
+func managedDeriveDedicatedIdentity(identity ProcessIdentitySpec) (syscall.Token, string, error) {
 	// G-6: a dedicated credential names a LOCAL account by its short name. A name
 	// carrying a domain separator or a UPN suffix asks for another authority, which
 	// this slice does not support, so it is refused instead of being reinterpreted.
-	pinned := strings.TrimSpace(spec.Identity.Account)
+	pinned := strings.TrimSpace(identity.Account)
 	if strings.ContainsAny(pinned, `\@`) {
-		return 0, fmt.Errorf("%w: the dedicated account %q must be a local short name", ErrSpawnOwnership, pinned)
+		return 0, "", fmt.Errorf("%w: the dedicated account %q must be a local short name", ErrSpawnOwnership, pinned)
 	}
 	target, err := syscall.UTF16PtrFromString(managedCredentialTarget)
 	if err != nil {
-		return 0, fmt.Errorf("%w: encode the credential target: %v", ErrSpawnOwnership, err)
+		return 0, "", fmt.Errorf("%w: encode the credential target: %v", ErrSpawnOwnership, err)
 	}
 	var record *credentialRecord
 	read, _, callErr := procCredReadW.Call(
@@ -449,7 +567,7 @@ func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
 		uintptr(unsafe.Pointer(&record)),
 	)
 	if read == 0 || record == nil {
-		return 0, fmt.Errorf("%w: read the dedicated logon credential: %v", ErrSpawnOwnership, callErr)
+		return 0, "", fmt.Errorf("%w: read the dedicated logon credential: %v", ErrSpawnOwnership, callErr)
 	}
 	// G-3: CredFree releases the buffer but does not clear it, and the blob is the
 	// password itself. The buffer is zeroed byte by byte BEFORE it is released, so
@@ -468,26 +586,26 @@ func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
 	if record.UserName != nil {
 		name, err := managedUTF16PtrToString(record.UserName)
 		if err != nil {
-			return 0, err
+			return 0, "", err
 		}
 		account = name
 	}
 	if strings.TrimSpace(account) == "" {
-		return 0, fmt.Errorf("%w: the dedicated logon credential carries no account name", ErrSpawnOwnership)
+		return 0, "", fmt.Errorf("%w: the dedicated logon credential carries no account name", ErrSpawnOwnership)
 	}
 	if pinned != "" && !strings.EqualFold(pinned, account) {
-		return 0, fmt.Errorf("%w: the stored dedicated credential names a different account", ErrSpawnOwnership)
+		return 0, "", fmt.Errorf("%w: the stored dedicated credential names a different account", ErrSpawnOwnership)
 	}
 	blobSize := int(record.CredentialBlobSize)
 	if blobSize <= 0 || record.CredentialBlob == nil {
-		return 0, fmt.Errorf("%w: the dedicated logon credential carries no usable secret", ErrSpawnOwnership)
+		return 0, "", fmt.Errorf("%w: the dedicated logon credential carries no usable secret", ErrSpawnOwnership)
 	}
 	// G-3: the UTF-16 units are decoded from BYTES in little-endian order. A
 	// (*uint16)(unsafe.Pointer(blob)) cast would hand the race detector/checkptr an
 	// unaligned uint16 slice, and the credential buffer promises no alignment.
 	password, err := managedCredentialPassword(unsafe.Slice(record.CredentialBlob, blobSize))
 	if err != nil {
-		return 0, err
+		return 0, "", err
 	}
 	// The copy is NUL-terminated for LogonUserW and zeroed when this function
 	// returns; KeepAlive pins it until after the clear.
@@ -497,13 +615,13 @@ func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
 	}()
 	user, err := syscall.UTF16PtrFromString(account)
 	if err != nil {
-		return 0, fmt.Errorf("%w: encode the dedicated account: %v", ErrSpawnOwnership, err)
+		return 0, "", fmt.Errorf("%w: encode the dedicated account: %v", ErrSpawnOwnership, err)
 	}
 	// "." is the local machine: the credential names a local account, never a
 	// domain account, so the logon can never be redirected to another authority.
 	domain, err := syscall.UTF16PtrFromString(".")
 	if err != nil {
-		return 0, fmt.Errorf("%w: encode the logon domain: %v", ErrSpawnOwnership, err)
+		return 0, "", fmt.Errorf("%w: encode the logon domain: %v", ErrSpawnOwnership, err)
 	}
 	var token syscall.Handle
 	loggedOn, _, logonErr := procLogonUserW.Call(
@@ -515,9 +633,9 @@ func deriveDedicatedToken(spec *ProcessSpec) (syscall.Token, error) {
 		uintptr(unsafe.Pointer(&token)),
 	)
 	if loggedOn == 0 {
-		return 0, fmt.Errorf("%w: log on the dedicated account: %v", ErrSpawnOwnership, logonErr)
+		return 0, "", fmt.Errorf("%w: log on the dedicated account: %v", ErrSpawnOwnership, logonErr)
 	}
-	return syscall.Token(token), nil
+	return syscall.Token(token), account, nil
 }
 
 // managedCredentialPassword decodes the Credential Manager blob into the UTF-16
@@ -609,6 +727,335 @@ func managedUTF16PtrToString(pointer *uint16) (string, error) {
 	return "", fmt.Errorf("%w: the credential account name is not NUL-terminated within %d UTF-16 units", ErrSpawnOwnership, managedCredentialAccountMaxUnits)
 }
 
+// managedSidAndAttributesEntry mirrors SID_AND_ATTRIBUTES for the token-queries
+// below; the syscall package exposes no typed reader for TOKEN_GROUPS or
+// TOKEN_RESTRICTED_SIDS.
+type managedSidAndAttributesEntry struct {
+	Sid        *syscall.SID
+	Attributes uint32
+}
+
+// managedTokenGroupsHeader mirrors TOKEN_GROUPS with its embedded array.
+type managedTokenGroupsHeader struct {
+	GroupCount uint32
+	Groups     [1]managedSidAndAttributesEntry
+}
+
+// managedBorrowedLeaseMatchesSpec validates that a borrowed run-level LEASE was
+// derived for the identity the spawn DECLARES (S2/A4, P127 r2 finding 1).
+//
+// Same-source is proven BY CONSTRUCTION: the lease type is opaque and can only be
+// produced by DeriveManagedIdentityToken, which records the derivation-source
+// binding (kind, account and effective SID sets). The spawn compares those fields
+// with spec.Identity and refuses any mismatch. The token-shape checks below are a
+// defense in depth only: they pin the primary-token type and, for a restricted
+// lease, the restricting closed set and caller user. The old deny-only group
+// heuristic (requiring Administrators as a deny-only group on the token) has been
+// removed because a standard user's derived restricted token legitimately lacks it.
+//
+// M4 (P127 r7 finding): handle is the value returned by the in-flight borrow and
+// is NOT re-read from lease.Handle(). A concurrent CloseManagedIdentityToken marks
+// the shared state closed, which makes Handle() answer 0 immediately while the
+// borrowed handle stays valid until the borrow is released; re-reading Handle()
+// here would falsely refuse an admitted spawn.
+func managedBorrowedLeaseMatchesSpec(spec ProcessIdentitySpec, lease *ManagedIdentityLease, handle uintptr) error {
+	if lease == nil {
+		return fmt.Errorf("%w: the borrowed identity token lease is missing", ErrSpawnOwnership)
+	}
+	if !lease.derived {
+		return fmt.Errorf("%w: the borrowed identity token lease was not produced by the identity derivation; refusing (fail-closed)", ErrSpawnOwnership)
+	}
+	if handle == 0 {
+		return fmt.Errorf("%w: the borrowed identity token lease carries no token handle", ErrSpawnOwnership)
+	}
+	switch spec.Kind {
+	case IdentityRestricted:
+		return managedBorrowedRestrictedLeaseMatchesSpec(spec, lease, handle)
+	case IdentityDedicated:
+		return managedBorrowedDedicatedLeaseMatchesSpec(spec, lease, handle)
+	default:
+		return fmt.Errorf("%w: the %q identity must not carry a borrowed identity token lease", ErrSpawnOwnership, spec.Kind)
+	}
+}
+
+// managedBorrowedRestrictedLeaseMatchesSpec validates a restricted lease against
+// the declared restricted binding: the lease must be a restricted lease derived
+// for this spec (kind, no account, effective deny-only and restricting SID sets)
+// and the borrowed token must be a primary token of the caller with the recorded
+// restricting closed set. handle is the in-flight borrow's handle value; it is
+// never re-read from lease.Handle() (M4, P127 r7 finding).
+func managedBorrowedRestrictedLeaseMatchesSpec(spec ProcessIdentitySpec, lease *ManagedIdentityLease, handle uintptr) error {
+	if strings.TrimSpace(spec.Account) != "" {
+		return fmt.Errorf("%w: the %q identity must not carry an account binding", ErrSpawnOwnership, IdentityRestricted)
+	}
+	if lease.kind != IdentityRestricted {
+		return fmt.Errorf("%w: the borrowed lease was derived for the %q identity, not %q", ErrSpawnOwnership, lease.kind, IdentityRestricted)
+	}
+	if strings.TrimSpace(lease.account) != "" {
+		return fmt.Errorf("%w: the borrowed %q lease carries an account binding", ErrSpawnOwnership, IdentityRestricted)
+	}
+	if handle == 0 {
+		return fmt.Errorf("%w: the borrowed %q identity token lease carries no token handle", ErrSpawnOwnership, IdentityRestricted)
+	}
+	token := syscall.Token(handle)
+	if err := managedBorrowedTokenIsPrimary(token, IdentityRestricted); err != nil {
+		return err
+	}
+	caller, err := managedCurrentProcessUserSIDText()
+	if err != nil {
+		return err
+	}
+	subject, err := managedTokenUserSIDText(token)
+	if err != nil {
+		return fmt.Errorf("%w: read the borrowed %q token user: %v", ErrSpawnOwnership, IdentityRestricted, err)
+	}
+	if !strings.EqualFold(subject, caller) {
+		return fmt.Errorf("%w: the borrowed %q token user %s is not the caller %s", ErrSpawnOwnership, IdentityRestricted, subject, caller)
+	}
+	denyTexts, restrictedTexts, err := managedRestrictedSIDLists(&ProcessSpec{Identity: spec}, caller)
+	if err != nil {
+		return err
+	}
+	expectedDeny, err := managedCanonicalSIDTexts(denyTexts)
+	if err != nil {
+		return err
+	}
+	expectedRestricted, err := managedCanonicalSIDTexts(restrictedTexts)
+	if err != nil {
+		return err
+	}
+	if !managedSameSIDSet(lease.restrictedSIDs, expectedRestricted) {
+		return fmt.Errorf("%w: the borrowed %q lease restricting SIDs %v do not match the declared closed set %v", ErrSpawnOwnership, IdentityRestricted, lease.restrictedSIDs, expectedRestricted)
+	}
+	if !managedSameSIDSet(lease.denyOnlySIDs, expectedDeny) {
+		return fmt.Errorf("%w: the borrowed %q lease deny-only SIDs %v do not match the declared binding %v", ErrSpawnOwnership, IdentityRestricted, lease.denyOnlySIDs, expectedDeny)
+	}
+	actualTexts, err := managedTokenRestrictedSIDTexts(token)
+	if err != nil {
+		return fmt.Errorf("%w: read the borrowed %q token restricting SIDs: %v", ErrSpawnOwnership, IdentityRestricted, err)
+	}
+	actual, err := managedCanonicalSIDTexts(actualTexts)
+	if err != nil {
+		return err
+	}
+	if !managedSameSIDSet(actual, lease.restrictedSIDs) {
+		return fmt.Errorf("%w: the borrowed %q token restricting SIDs %v do not match the lease binding %v", ErrSpawnOwnership, IdentityRestricted, actual, lease.restrictedSIDs)
+	}
+	return nil
+}
+
+// managedBorrowedDedicatedLeaseMatchesSpec validates a dedicated lease against the
+// declared dedicated binding: the lease must be a dedicated lease that names the
+// resolved local account, the spec must not carry SID options, and the borrowed
+// token must be a primary token of that account carrying no restricting list.
+// handle is the in-flight borrow's handle value; it is never re-read from
+// lease.Handle() (M4, P127 r7 finding).
+func managedBorrowedDedicatedLeaseMatchesSpec(spec ProcessIdentitySpec, lease *ManagedIdentityLease, handle uintptr) error {
+	if len(spec.RestrictedSIDs) > 0 || len(spec.DenyOnlySIDs) > 0 {
+		return fmt.Errorf("%w: the %q identity must not carry restricted or deny-only SID options", ErrSpawnOwnership, IdentityDedicated)
+	}
+	account := strings.TrimSpace(spec.Account)
+	if strings.ContainsAny(account, `\@`) {
+		return fmt.Errorf("%w: the dedicated account %q must be a local short name", ErrSpawnOwnership, account)
+	}
+	if lease.kind != IdentityDedicated {
+		return fmt.Errorf("%w: the borrowed lease was derived for the %q identity, not %q", ErrSpawnOwnership, lease.kind, IdentityDedicated)
+	}
+	leaseAccount := strings.TrimSpace(lease.account)
+	if leaseAccount == "" {
+		return fmt.Errorf("%w: the %q borrowed lease names no derived account, so it cannot be the dedicated logon token", ErrSpawnOwnership, IdentityDedicated)
+	}
+	if strings.ContainsAny(leaseAccount, `\@`) {
+		return fmt.Errorf("%w: the derived dedicated account %q must be a local short name", ErrSpawnOwnership, leaseAccount)
+	}
+	if account != "" && !strings.EqualFold(account, leaseAccount) {
+		return fmt.Errorf("%w: the borrowed %q lease belongs to account %q, not the declared account %q", ErrSpawnOwnership, IdentityDedicated, leaseAccount, account)
+	}
+	if handle == 0 {
+		return fmt.Errorf("%w: the borrowed %q identity token lease carries no token handle", ErrSpawnOwnership, IdentityDedicated)
+	}
+	token := syscall.Token(handle)
+	if err := managedBorrowedTokenIsPrimary(token, IdentityDedicated); err != nil {
+		return err
+	}
+	restricted, err := managedTokenRestrictedSIDTexts(token)
+	if err != nil {
+		return fmt.Errorf("%w: read the borrowed %q token restricting SIDs: %v", ErrSpawnOwnership, IdentityDedicated, err)
+	}
+	if len(restricted) > 0 {
+		return fmt.Errorf("%w: the borrowed %q token carries the restricting SIDs %v, so it is not the dedicated account's logon token", ErrSpawnOwnership, IdentityDedicated, restricted)
+	}
+	expected, err := managedLocalAccountSIDText(leaseAccount)
+	if err != nil {
+		return err
+	}
+	subject, err := managedTokenUserSIDText(token)
+	if err != nil {
+		return err
+	}
+	if !strings.EqualFold(subject, expected) {
+		return fmt.Errorf("%w: the borrowed %q token user %s is not the derived account %q (%s)", ErrSpawnOwnership, IdentityDedicated, subject, leaseAccount, expected)
+	}
+	return nil
+}
+
+// managedBorrowedTokenIsPrimary reports whether the borrowed token is a primary
+// token so CreateProcessAsUserW accepts it.
+func managedBorrowedTokenIsPrimary(token syscall.Token, kind IdentityKind) error {
+	var tokenType uint32
+	var returned uint32
+	ok, _, callErr := procGetTokenInformation.Call(
+		uintptr(token),
+		uintptr(managedTokenTypeClass),
+		uintptr(unsafe.Pointer(&tokenType)),
+		unsafe.Sizeof(tokenType),
+		uintptr(unsafe.Pointer(&returned)),
+	)
+	if ok == 0 {
+		return fmt.Errorf("%w: read the borrowed %q token type: %v", ErrSpawnOwnership, kind, callErr)
+	}
+	if tokenType != managedTokenTypePrimary {
+		return fmt.Errorf("%w: the borrowed %q token type %d is not a primary token", ErrSpawnOwnership, kind, tokenType)
+	}
+	return nil
+}
+
+// managedSameSIDSet reports whether two canonical SID text lists name the same
+// set, ignoring order, spelling and duplicates.
+func managedSameSIDSet(left, right []string) bool {
+	leftSet := make(map[string]bool, len(left))
+	for _, text := range left {
+		leftSet[strings.ToUpper(text)] = true
+	}
+	rightSet := make(map[string]bool, len(right))
+	for _, text := range right {
+		rightSet[strings.ToUpper(text)] = true
+	}
+	if len(leftSet) != len(rightSet) {
+		return false
+	}
+	for text := range leftSet {
+		if !rightSet[text] {
+			return false
+		}
+	}
+	return true
+}
+
+// managedTokenRestrictedSIDTexts renders the canonical texts of the token's
+// restricting SIDs. A token without a restricting list answers an empty slice
+// (GetTokenInformation reports ERROR_INVALID_PARAMETER), which is the "no
+// restricting SIDs" face and not a read failure.
+func managedTokenRestrictedSIDTexts(token syscall.Token) ([]string, error) {
+	var size uint32
+	ok, _, callErr := procGetTokenInformation.Call(
+		uintptr(token),
+		uintptr(managedTokenRestrictedSidsClass),
+		0,
+		0,
+		uintptr(unsafe.Pointer(&size)),
+	)
+	if ok == 0 && errors.Is(callErr, managedErrorInvalidParameter) {
+		return nil, nil
+	}
+	if size < 4 {
+		if ok == 0 && !errors.Is(callErr, managedErrorInsufficientBuffer) {
+			return nil, fmt.Errorf("size the token restricting SID list: %v", callErr)
+		}
+		return nil, nil
+	}
+	buffer := make([]byte, size)
+	var returned uint32
+	ok, _, callErr = procGetTokenInformation.Call(
+		uintptr(token),
+		uintptr(managedTokenRestrictedSidsClass),
+		uintptr(unsafe.Pointer(&buffer[0])),
+		uintptr(size),
+		uintptr(unsafe.Pointer(&returned)),
+	)
+	if ok == 0 {
+		if errors.Is(callErr, managedErrorInvalidParameter) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("read the token restricting SID list: %v", callErr)
+	}
+	header := (*managedTokenGroupsHeader)(unsafe.Pointer(&buffer[0]))
+	offset := int(unsafe.Offsetof(managedTokenGroupsHeader{}.Groups))
+	entrySize := int(unsafe.Sizeof(managedSidAndAttributesEntry{}))
+	if entrySize <= 0 || int(header.GroupCount) > (len(buffer)-offset)/entrySize {
+		return nil, fmt.Errorf("read the token restricting SID list: the reported count %d does not fit the %d-byte buffer", header.GroupCount, len(buffer))
+	}
+	texts := make([]string, 0, header.GroupCount)
+	for _, entry := range unsafe.Slice(&header.Groups[0], int(header.GroupCount)) {
+		if entry.Sid == nil {
+			return nil, fmt.Errorf("read the token restricting SID list: an entry carries no SID")
+		}
+		text, err := entry.Sid.String()
+		if err != nil {
+			return nil, fmt.Errorf("render a restricting SID: %v", err)
+		}
+		texts = append(texts, text)
+	}
+	return texts, nil
+}
+
+// managedCurrentProcessUserSIDText renders the user SID of this process's token,
+// which is the caller SID the restricted derivation pins its non-current shape to.
+func managedCurrentProcessUserSIDText() (string, error) {
+	process, err := syscall.GetCurrentProcess()
+	if err != nil {
+		return "", fmt.Errorf("%w: obtain the process handle: %v", ErrSpawnOwnership, err)
+	}
+	var base syscall.Token
+	if err := syscall.OpenProcessToken(process, syscall.TOKEN_QUERY, &base); err != nil {
+		return "", fmt.Errorf("%w: open the operator token: %v", ErrSpawnOwnership, err)
+	}
+	defer func() { _ = base.Close() }()
+	return managedTokenUserSIDText(base)
+}
+
+// managedLocalAccountSIDText resolves one local account name to its SID text with
+// LookupAccountNameW(NULL, account); the NULL system name is the local machine,
+// matching the dedicated derivation's "." logon domain.
+func managedLocalAccountSIDText(account string) (string, error) {
+	name, err := syscall.UTF16PtrFromString(account)
+	if err != nil {
+		return "", fmt.Errorf("%w: encode the account name %q: %v", ErrSpawnOwnership, account, err)
+	}
+	var sidSize, domainSize, use uint32
+	_, _, callErr := procLookupAccountNameW.Call(
+		0,
+		uintptr(unsafe.Pointer(name)),
+		0,
+		uintptr(unsafe.Pointer(&sidSize)),
+		0,
+		uintptr(unsafe.Pointer(&domainSize)),
+		uintptr(unsafe.Pointer(&use)),
+	)
+	if sidSize == 0 {
+		return "", fmt.Errorf("%w: resolve the local account %q: %v", ErrSpawnOwnership, account, callErr)
+	}
+	sidBuffer := make([]byte, sidSize)
+	domainBuffer := make([]uint16, domainSize+1)
+	ok, _, callErr := procLookupAccountNameW.Call(
+		0,
+		uintptr(unsafe.Pointer(name)),
+		uintptr(unsafe.Pointer(&sidBuffer[0])),
+		uintptr(unsafe.Pointer(&sidSize)),
+		uintptr(unsafe.Pointer(&domainBuffer[0])),
+		uintptr(unsafe.Pointer(&domainSize)),
+		uintptr(unsafe.Pointer(&use)),
+	)
+	if ok == 0 {
+		return "", fmt.Errorf("%w: resolve the local account %q: %v", ErrSpawnOwnership, account, callErr)
+	}
+	text, err := (*syscall.SID)(unsafe.Pointer(&sidBuffer[0])).String()
+	if err != nil {
+		return "", fmt.Errorf("%w: render the SID of the local account %q: %v", ErrSpawnOwnership, account, err)
+	}
+	return text, nil
+}
+
 // managedIdentitySpawnPlan decides whether one spawn is created with the operator's
 // own token (CreateProcessW) or with a derived one (CreateProcessAsUserW).
 //
@@ -629,6 +1076,22 @@ func managedIdentitySpawnPlan(kind IdentityKind, token syscall.Token) (bool, err
 	return false, nil
 }
 
+// managedBorrowedIdentityKindSupported reports whether a declared identity kind
+// belongs to the closed set of managed kinds that can carry a borrowed run-level
+// token lease (CONTRACTS.md, A4): restricted and dedicated. A borrowed handle on
+// any other kind (current, empty, appcontainer or unknown) is refused fail-closed
+// instead of falling through to the spawn path. It lives beside the Windows
+// spawn that enforces it; the other platforms refuse every borrowed lease
+// outright, so they never reach this closed set.
+func managedBorrowedIdentityKindSupported(kind IdentityKind) bool {
+	switch kind {
+	case IdentityRestricted, IdentityDedicated:
+		return true
+	default:
+		return false
+	}
+}
+
 // start creates the process suspended and already inside the managed job, with
 // its standard streams wired to the spec writers.
 func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
@@ -636,13 +1099,51 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
 	if !ok {
 		return nil, errors.New("managed process job handle is closed")
 	}
-	// S2: the identity is derived BEFORE anything else so a refused identity never
-	// leaves a partially built spawn behind. deriveManagedIdentityToken already
-	// wraps every failure in ErrSpawnOwnership, and it never falls back to the
-	// operator's token.
-	identityToken, err := deriveManagedIdentityToken(spec)
-	if err != nil {
-		return nil, err
+	// S2/A4: the identity is resolved BEFORE anything else so a refused identity
+	// never leaves a partially built spawn behind. A borrowed handle (the single
+	// run-level lease) is used as-is and NEVER closed here: the caller owns it. A
+	// zero handle keeps the per-spawn derivation exactly, and only a handle this
+	// call derived is closed on every exit path. deriveManagedIdentityToken already
+	// wraps every failure in ErrSpawnOwnership and never falls back.
+	identityToken := syscall.Token(0)
+	owned := false
+	if spec.IdentityLease != nil {
+		// R2-1: a borrowed lease is only valid for the closed set of managed
+		// kinds that can carry a lease (restricted, dedicated). current, empty,
+		// appcontainer and unknown kinds are refused here instead of falling
+		// through to CreateProcessAsUserW.
+		if !managedBorrowedIdentityKindSupported(spec.Identity.Kind) {
+			return nil, fmt.Errorf("%w: the %q identity must not carry a borrowed identity token lease", ErrSpawnOwnership, spec.Identity.Kind)
+		}
+		// M4 (P127 r6 finding 4): the borrow reference is taken BEFORE validation and
+		// held until this function returns, i.e. across the CreateProcessAsUserW
+		// call below. CloseManagedIdentityToken on another copy of the lease marks
+		// the state closed (refusing new borrows) and waits for this borrow to drain
+		// before it releases the handle, so a concurrent close cannot invalidate or
+		// recycle the handle mid-use.
+		borrowed, releaseBorrow, borrowOK := spec.IdentityLease.borrowIdentityLeaseHandle()
+		if !borrowOK {
+			return nil, fmt.Errorf("%w: the borrowed identity token lease carries no token handle", ErrSpawnOwnership)
+		}
+		defer releaseBorrow()
+		// S2/A4: the borrowed lease is validated against the derivation-source
+		// binding it carries (kind, account, effective SID sets) before the handle
+		// can reach CreateProcessAsUserW. The lease type is opaque and can only be
+		// produced by DeriveManagedIdentityToken, so a caller cannot fabricate one
+		// from an arbitrary token handle; any binding mismatch refuses fail-closed.
+		// Validation receives the borrowed handle value: a concurrent close can
+		// make lease.Handle() answer 0 while this borrow still pins the handle.
+		if err := managedBorrowedLeaseMatchesSpec(spec.Identity, spec.IdentityLease, borrowed); err != nil {
+			return nil, err
+		}
+		identityToken = syscall.Token(borrowed)
+	} else {
+		derived, err := deriveManagedIdentityToken(spec)
+		if err != nil {
+			return nil, err
+		}
+		identityToken = derived
+		owned = true
 	}
 	// M-6.1: the branch below is chosen by the declared kind, not by the handle
 	// value; a non-current kind that produced no token is refused here.
@@ -650,10 +1151,10 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
 	if planErr != nil {
 		return nil, planErr
 	}
-	if identityToken != 0 {
-		// The token handle is only needed until CreateProcessAsUser returns: the
-		// child receives its own reference, so this one is closed on every exit path.
-		// This is a LIFECYCLE defer only - it decides nothing about the branch above.
+	if identityToken != 0 && owned {
+		// Only a handle this call derived is closed here: the child receives its own
+		// reference, so this one is closed on every exit path. This is a LIFECYCLE
+		// defer only - it decides nothing about the branch above.
 		defer func() { _ = identityToken.Close() }()
 	}
 	// T3 (P83 fix round 7): an approved digest names ONE object, and an approved

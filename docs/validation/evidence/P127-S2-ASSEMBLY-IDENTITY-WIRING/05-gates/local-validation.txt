@@ -1,0 +1,64 @@
+== gofmt ==
+
+== go build ==
+
+EXIT=0
+== go vet ==
+
+EXIT=0
+== go test ==
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	0.647s
+ok  	github.com/larsonzh/prfrail/internal/adapters	54.365s
+ok  	github.com/larsonzh/prfrail/internal/applier	1.474s
+ok  	github.com/larsonzh/prfrail/internal/chain	3.495s
+ok  	github.com/larsonzh/prfrail/internal/console	33.104s
+ok  	github.com/larsonzh/prfrail/internal/evidence	5.603s
+ok  	github.com/larsonzh/prfrail/internal/gates	3.552s
+ok  	github.com/larsonzh/prfrail/internal/guard	11.745s
+ok  	github.com/larsonzh/prfrail/internal/release	15.180s
+ok  	github.com/larsonzh/prfrail/internal/repair	0.479s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	2.540s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	0.703s
+ok  	github.com/larsonzh/prfrail/internal/tickets	5.248s
+?   	github.com/larsonzh/prfrail/tmp/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.168s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	7.033s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+
+EXIT=0
+== GOOS=linux vet ==
+
+EXIT=0
+== GOOS=linux build ==
+
+EXIT=0
+== npm contracts ==
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+鉁?all schemas compile and every catalog matches its independent expectation (1492.4453ms)
+鉁?canonical vectors reproduce the frozen bytes and digests (7.0783ms)
+鉁?AgentRunner mapping constants stay aligned across vectors and request fixtures (3.2554ms)
+鉁?AgentRunner effect mapping fails closed and permits grant supersets (5.7895ms)
+鈩?tests 4
+鈩?suites 0
+鈩?pass 4
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 2235.6869
+
+EXIT=0
+== gate selftest ==
+
+GATES SELFTEST (in-process; fixtures under tools/gates/testdata/)
+ok   T51 the selftest ctx and lib/ctx agree on changedMarkdown (no local re-derivation drift)
+SELFTEST: PASS 849/849
+
+

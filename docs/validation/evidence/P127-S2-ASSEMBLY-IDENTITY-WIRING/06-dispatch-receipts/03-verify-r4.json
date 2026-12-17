@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r4",
+  "startedAt": "2026-12-17T15:04:12+08:00",
+  "reason": "P127 ③ re-verification of fix9 (DC role gate via DsRoleGetPrimaryDomainInformation; UTF16 bounded read)",
+  "retryOf": "03-verify"
+}

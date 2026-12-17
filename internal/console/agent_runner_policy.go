@@ -41,6 +41,7 @@ import (
 	"github.com/larsonzh/prfrail/internal/adapters"
 	"github.com/larsonzh/prfrail/internal/chain"
 	"github.com/larsonzh/prfrail/internal/evidence"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 const (
@@ -61,7 +62,36 @@ const (
 	// agentRunnerPolicyWriteProofShapeReuse is the shape of the domain the REUSE
 	// branch sealed: directory + parent + the adopted artifact + its anchor.
 	agentRunnerPolicyWriteProofShapeReuse = "reuse"
+	// agentRunnerFrozenPolicyAnchorConfirmDomain digests the exact anchor FILE
+	// BYTES an explicit legacy-anchor confirmation names (P127 r5 finding 3).
+	// Binding the confirmation to a digest of one anchor keeps it from covering a
+	// different or stripped anchor.
+	agentRunnerFrozenPolicyAnchorConfirmDomain = "proofrail:agent-runner-frozen-policy-anchor-confirm:1\n"
 )
+
+// AgentRunnerFrozenPolicyAnchorDigest returns the digest that an explicit
+// legacy-anchor confirmation must name: a domain-separated digest of the exact
+// bytes of the frozen policy anchor file on disk.
+func AgentRunnerFrozenPolicyAnchorDigest(rawAnchor []byte) string {
+	return evidence.Digest(agentRunnerFrozenPolicyAnchorConfirmDomain, rawAnchor)
+}
+
+// agentRunnerLegacyAnchorConfirmed reports whether the exact anchor bytes on
+// disk are named by one of the explicit legacy-anchor confirmation digests. An
+// empty list or a digest naming a different anchor never confirms.
+func agentRunnerLegacyAnchorConfirmed(rawAnchor []byte, confirmations []string) bool {
+	if len(rawAnchor) == 0 || len(confirmations) == 0 {
+		return false
+	}
+	actual := AgentRunnerFrozenPolicyAnchorDigest(rawAnchor)
+	for _, confirmed := range confirmations {
+		digest := strings.TrimSpace(confirmed)
+		if evidence.ValidHash(digest) && strings.EqualFold(digest, actual) {
+			return true
+		}
+	}
+	return false
+}
 
 // agentRunnerFrozenPolicy is the store-local freeze of the policy a run was
 // previewed under. PolicyBody is the canonical structure of
@@ -202,6 +232,98 @@ type agentRunnerFrozenPolicyAnchor struct {
 	// the S1 production path can never prove a writable-by-this-user policy domain,
 	// so no such anchor exists outside test fixtures.
 	ManagedWriteProofShape string `json:"managedWriteProofShape"`
+	// IdentityWriteProof is the assembly-time digest of the identity observation
+	// domain (:1, managed identities only). omitempty keeps the payload of a
+	// current-identity run and of every historical anchor byte-identical: existing
+	// anchors are never migrated or retroactively re-signed (CONTRACTS.md three-state).
+	IdentityWriteProof string `json:"identityWriteProof,omitempty"`
+	// IdentityWiring is the INDEPENDENT, PERSISTED declaration of the identity
+	// wiring state the assembly froze this attempt under: agentRunnerIdentityWiringCurrent
+	// for an attempt sealed with no identity-domain observation, or the managed
+	// identity kind (restricted/dedicated) for an attempt sealed with one.
+	//
+	// Why this field exists (P127 r1 review finding 2): the four-slot write-proof
+	// digest cannot reveal whether a managed identity was ever wired, and the
+	// identityWriteProof field is optional - so a stripped proof re-entered as
+	// current would look like "confirmed not wired". The declaration is written by
+	// the assembly for every NEW anchor and never backfilled: an anchor without a
+	// recognized declaration (including every pre-field anchor) is unconfirmable by
+	// default and refused fail-closed instead of being adopted as the state-one
+	// path.
+	//
+	// P127 r2 finding 2 (A2, CONTRACTS.md:231 state one): a pre-wiring (legacy)
+	// anchor has neither field. State one may be entered for such an anchor ONLY
+	// through the explicit, auditable assembly confirmation
+	// (AgentRunnerAssemblyOptions.ConfirmLegacyIdentityNotWiredAnchors): absence
+	// of the field alone is never read as confirmation. The rule is: (a) the
+	// anchor has no IdentityWiring and no IdentityWriteProof, (b) the run identity
+	// is current, and (c) the confirmation names the digest of THIS anchor's exact
+	// bytes. Without (c) the anchor stays state three (unconfirmable,
+	// fail-closed). Anchors WITH a declaration keep the strict three-state rules
+	// and the confirmation never applies to them.
+	IdentityWiring string `json:"identityWiring,omitempty"`
+}
+
+// agentRunnerIdentityWiringCurrent is the persisted identity-wiring declaration of
+// an attempt sealed with NO identity-domain observation wired (current identity).
+const agentRunnerIdentityWiringCurrent = "current"
+
+// agentRunnerAnchorIdentityWiring renders the identity-wiring declaration the
+// assembly persists for one attempt. current identities are positively declared
+// "current"; managed identities declare their kind (restricted/dedicated) so a
+// cross-identity re-entry is refused instead of matching a four-slot digest alone.
+func agentRunnerAnchorIdentityWiring(spec guard.ProcessIdentitySpec) (string, error) {
+	if agentRunnerIdentitySpecIsCurrent(spec) {
+		return agentRunnerIdentityWiringCurrent, nil
+	}
+	switch spec.Kind {
+	case guard.IdentityRestricted, guard.IdentityDedicated:
+		return string(spec.Kind), nil
+	default:
+		return "", fmt.Errorf("%w: the identity wiring of %q cannot be declared", ErrInvalidConfig, spec.Kind)
+	}
+}
+
+// agentRunnerValidateAnchorIdentityWiring requires the anchor's persisted
+// declaration to match the identity wiring this attempt would seal, and returns
+// that expected declaration.
+//
+// A missing declaration (a legacy pre-wiring anchor) is state three (unconfirmable,
+// fail-closed) by default: absence is never read as "not wired" (P127 r1 hole).
+// P127 r2 finding 2 (A2, CONTRACTS.md:231 state one) adds the explicit positive
+// confirmation path: a legacy anchor may enter state one ONLY when
+//
+//	(a) it has no IdentityWiring and no IdentityWriteProof,
+//	(b) the run identity is current, and
+//	(c) the caller named THIS anchor's exact digest in
+//	    AgentRunnerAssemblyOptions.ConfirmLegacyIdentityNotWiredAnchors.
+//
+// P127 r5 finding 3 binds that confirmation to the anchor bytes, not to a
+// run-wide boolean: the caller computes legacyConfirmed from the raw anchor
+// bytes before calling this function, so a confirmation naming one anchor never
+// covers a different or stripped anchor. Without (c) the anchor refuses as state
+// three. Anchors WITH a declaration keep the strict three-state rules.
+func agentRunnerValidateAnchorIdentityWiring(anchor agentRunnerFrozenPolicyAnchor, spec guard.ProcessIdentitySpec, legacyConfirmed bool) (string, error) {
+	wiring, err := agentRunnerAnchorIdentityWiring(spec)
+	if err != nil {
+		return "", err
+	}
+	if anchor.IdentityWiring == "" {
+		if anchor.IdentityWriteProof != "" {
+			return "", fmt.Errorf("%w: the frozen policy anchor declares no identity wiring but carries an identity-domain write proof; refusing (fail-closed)", ErrInvalidConfig)
+		}
+		if wiring != agentRunnerIdentityWiringCurrent {
+			return "", fmt.Errorf("%w: the frozen policy anchor declares no identity wiring while the run identity is %q; refusing (fail-closed)", ErrInvalidConfig, wiring)
+		}
+		if !legacyConfirmed {
+			return "", fmt.Errorf("%w: the frozen policy anchor declares no identity wiring; the legacy identity-not-wired confirmation is absent, so the legacy state is unconfirmable; refusing (fail-closed)", ErrInvalidConfig)
+		}
+		return wiring, nil
+	}
+	if anchor.IdentityWiring != wiring {
+		return "", fmt.Errorf("%w: the frozen policy anchor declares the %q identity wiring while the run identity is %q; refusing (fail-closed)", ErrInvalidConfig, anchor.IdentityWiring, wiring)
+	}
+	return wiring, nil
 }
 
 // agentRunnerFrozenPolicyAnchorPayload is the exact byte payload of one anchor:
@@ -328,7 +450,7 @@ func agentRunnerValidateFrozenPolicyBody(body previewPolicy, definition chain.De
 // before the engine exists. Any refusal is fail-closed for the whole run - no
 // dispatch, no spawn, no terminal - which is the same shape as a C6 prebuild
 // failure.
-func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agentRunnerPlannedTask, store *adapters.AgentRunnerReplayStore) error {
+func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agentRunnerPlannedTask, store *adapters.AgentRunnerReplayStore, managedToken uintptr) error {
 	if options.PolicySnapshot == nil {
 		return fmt.Errorf("%w: the AgentRunner assembly requires the run policy the operator previewed and approved; no dispatch happens without a frozen policy", ErrInvalidConfig)
 	}
@@ -336,6 +458,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
 	if err := agentRunnerValidateFrozenPolicyBody(body, options.Definition); err != nil {
 		return err
 	}
+	spec := copyAgentRunnerProcessIdentity(options.AgentCLI.Identity)
 	policyDirectory := agentRunnerPolicyDirectory(options.RunRoot)
 	if err := agentRunnerRejectUnsafePolicyDirectory(store, policyDirectory); err != nil {
 		return err
@@ -344,8 +467,10 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
 		if err := agentRunnerRejectPolicyWorkspaceOverlap(policyDirectory, task.workspaceRoot); err != nil {
 			return err
 		}
-		if _, err := persistAgentRunnerFrozenPolicyProven(store, options.RunRoot, options.RunID, task.binding.TaskID, task.binding.StepID, task.record.Request.Attempt, body, options.managedWriteProof); err != nil {
-			return fmt.Errorf("%w: freeze the policy of task %q step %q: %v", ErrInvalidConfig, task.binding.TaskID, task.binding.StepID, err)
+		if _, err := persistAgentRunnerFrozenPolicyProven(store, options.RunRoot, options.RunID, task.binding.TaskID, task.binding.StepID, task.record.Request.Attempt, body, options.managedWriteProof, spec, managedToken, options.ConfirmLegacyIdentityNotWiredAnchors...); err != nil {
+			// %w preserves the refusal chain (including a structured identity refusal
+			// digest) on the assembly error while ErrInvalidConfig stays wrapped.
+			return fmt.Errorf("%w: freeze the policy of task %q step %q: %w", ErrInvalidConfig, task.binding.TaskID, task.binding.StepID, err)
 		}
 	}
 	return nil
@@ -370,13 +495,20 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
 // substitute a well-formed digest at all (P85 F01, design rev 3 section 1). The
 // proof is recorded into the anchor of THIS assembly's policy directory in both
 // cases, so the directory binding is unchanged.
-func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, body previewPolicy, managedWriteProof string) (agentRunnerFrozenPolicy, error) {
+func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, body previewPolicy, managedWriteProof string, spec guard.ProcessIdentitySpec, token uintptr, confirmLegacyAnchors ...string) (agentRunnerFrozenPolicy, error) {
 	if err := agentRunnerRejectUnsafePolicyIdentity(taskID, stepID, attempt); err != nil {
 		return agentRunnerFrozenPolicy{}, err
 	}
 	policyDirectory := agentRunnerPolicyDirectory(runRoot)
 	if err := agentRunnerRejectUnsafePolicyDirectory(store, policyDirectory); err != nil {
 		return agentRunnerFrozenPolicy{}, err
+	}
+	// The identity-wiring declaration is rendered from the attempt's own identity
+	// once, here: every new anchor carries it, and a reuse must find the identical
+	// declaration on disk (a stripped or mismatched one refuses fail-closed).
+	wiring, wiringErr := agentRunnerAnchorIdentityWiring(spec)
+	if wiringErr != nil {
+		return agentRunnerFrozenPolicy{}, wiringErr
 	}
 	policyHash, err := agentRunnerFrozenPolicyHash(body)
 	if err != nil {
@@ -441,6 +573,10 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
 		if err := agentRunnerValidateAnchorShape(onDisk); err != nil {
 			return agentRunnerFrozenPolicy{}, err
 		}
+		legacyConfirmed := agentRunnerLegacyAnchorConfirmed(rawAnchor, confirmLegacyAnchors)
+		if _, wiringErr := agentRunnerValidateAnchorIdentityWiring(onDisk, spec, legacyConfirmed); wiringErr != nil {
+			return agentRunnerFrozenPolicy{}, wiringErr
+		}
 		// P85 design rev 4, section 2: the sealed domain is rebuilt from the SHAPE the
 		// anchor declares, so an unchanged creation anchor is not refused merely
 		// because the artifact and its anchor exist now.
@@ -453,12 +589,29 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
 		// anything. The digest comparison decides "was this anchor written by this
 		// domain", never "is the domain still closed"; the two questions are
 		// independent and both must be true.
-		if _, err := chain.observeDomain(chain.currentDomainFiles(), managedWriteProof); err != nil {
-			return agentRunnerFrozenPolicy{}, err
+		if _, err := chain.observeDomain(chain.currentDomainFiles(), spec, token, managedWriteProof); err != nil {
+			return agentRunnerFrozenPolicy{}, agentRunnerIdentityRefusalForDomain(chain, chain.currentDomainFiles(), spec, token, err)
 		}
-		proof, err := chain.observeDomain(sealed, managedWriteProof)
+		proof, err := chain.observeDomain(sealed, spec, token, managedWriteProof)
 		if err != nil {
-			return agentRunnerFrozenPolicy{}, err
+			return agentRunnerFrozenPolicy{}, agentRunnerIdentityRefusalForDomain(chain, sealed, spec, token, err)
+		}
+		current := agentRunnerIdentitySpecIsCurrent(spec)
+		if current && onDisk.IdentityWriteProof != "" {
+			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor %s carries an identity-domain write proof while the run identity is current; refusing (fail-closed)", ErrInvalidConfig, anchorPath)
+		}
+		if !current && onDisk.IdentityWriteProof == "" {
+			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor %s carries no identity-domain write proof while the run identity is not current; refusing (fail-closed)", ErrInvalidConfig, anchorPath)
+		}
+		identityProof := ""
+		if !current {
+			identityProof, err = chain.observeIdentityDomain(sealed, spec, token)
+			if err != nil {
+				return agentRunnerFrozenPolicy{}, err
+			}
+			if !evidence.ValidHash(identityProof) {
+				return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the identity-domain write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
+			}
 		}
 		// The anchor's own fields must still describe THIS attempt and THIS payload,
 		// and its recorded proof must be the fresh observation of the sealed domain.
@@ -472,6 +625,13 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
 		expected.PolicyHash = policyHash
 		expected.ArtifactFileDigest = agentRunnerFrozenPolicyFileDigest(payload)
 		expected.ManagedWriteProof = proof
+		expected.IdentityWriteProof = identityProof
+		if onDisk.IdentityWiring != "" {
+			expected.IdentityWiring = wiring
+		}
+		// P127 r5 finding 3: a confirmed legacy anchor has no IdentityWiring field;
+		// the expected payload keeps it absent, so the read-only reuse converges
+		// without migrating or rewriting the anchor bytes.
 		if err := confirmAgentRunnerFrozenPolicyAnchorFrom(chain.anchor, anchorPath, expected); err != nil {
 			return agentRunnerFrozenPolicy{}, err
 		}
@@ -527,9 +687,19 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
 	// observation is recorded in the anchor below. The creation branch has no
 	// artifact and no anchor, so its sealed domain is the directory and its parent
 	// with both file slots empty (P85 design rev 4, section 2).
-	proof, err := chain.observeDomain(nil, managedWriteProof)
+	proof, err := chain.observeDomain(nil, spec, token, managedWriteProof)
 	if err != nil {
-		return agentRunnerFrozenPolicy{}, err
+		return agentRunnerFrozenPolicy{}, agentRunnerIdentityRefusalForDomain(chain, nil, spec, token, err)
+	}
+	identityProof := ""
+	if !agentRunnerIdentitySpecIsCurrent(spec) {
+		identityProof, err = chain.observeIdentityDomain(nil, spec, token)
+		if err != nil {
+			return agentRunnerFrozenPolicy{}, err
+		}
+		if !evidence.ValidHash(identityProof) {
+			return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the identity-domain write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
+		}
 	}
 	anchor := agentRunnerFrozenPolicyAnchor{
 		RunID:                  runID,
@@ -540,6 +710,8 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
 		ArtifactFileDigest:     agentRunnerFrozenPolicyFileDigest(payload),
 		ManagedWriteProof:      proof,
 		ManagedWriteProofShape: agentRunnerPolicyWriteProofShapeCreation,
+		IdentityWriteProof:     identityProof,
+		IdentityWiring:         wiring,
 	}
 	anchorPayload, err := agentRunnerFrozenPolicyAnchorPayload(anchor)
 	if err != nil {
@@ -765,16 +937,33 @@ func (chain *agentRunnerPolicyDomainChain) sealedDomainFiles(shape string) ([]ad
 // seam: the production path must judge the platform, and an in-package test
 // injects through the same option the production assembly reads (which is empty
 // there), never by substituting the observation the load path performs.
-func (chain *agentRunnerPolicyDomainChain) observeDomain(files []adapters.ManagedPolicyDomainBoundFile, injected string) (string, error) {
+func (chain *agentRunnerPolicyDomainChain) observeDomain(files []adapters.ManagedPolicyDomainBoundFile, spec guard.ProcessIdentitySpec, token uintptr, injected string) (string, error) {
+	current := agentRunnerIdentitySpecIsCurrent(spec)
 	if injected != "" {
+		if !current || token != 0 {
+			return "", fmt.Errorf("%w: the injected managed-identity write proof must not coexist with a managed identity of the frozen policy directory %s", ErrInvalidConfig, chain.directory)
+		}
 		if !evidence.ValidHash(injected) {
 			return "", fmt.Errorf("%w: the injected managed-identity write proof of the frozen policy directory %s is not a valid proof digest", ErrInvalidConfig, chain.directory)
 		}
 		return injected, nil
 	}
-	proof, err := adapters.VerifyManagedAgentCannotWritePolicyDomainHandles(chain.dir, chain.dirID, chain.parent, chain.parentID, files)
+	if current {
+		if token != 0 {
+			return "", fmt.Errorf("%w: the %q identity must not carry a managed identity token handle", ErrInvalidConfig, spec.Kind)
+		}
+		proof, err := adapters.VerifyManagedAgentCannotWritePolicyDomainHandles(chain.dir, chain.dirID, chain.parent, chain.parentID, files)
+		if err != nil {
+			return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed agent identity: %v", ErrInvalidConfig, chain.directory, err)
+		}
+		if !evidence.ValidHash(proof) {
+			return "", fmt.Errorf("%w: the managed-identity write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
+		}
+		return proof, nil
+	}
+	proof, err := agentRunnerObserveIdentityAwareWriteProof(chain, files, spec, token)
 	if err != nil {
-		return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed agent identity: %v", ErrInvalidConfig, chain.directory, err)
+		return "", fmt.Errorf("%w: the frozen policy domain of %s cannot be proven unwritable by the managed identity: %v", ErrInvalidConfig, chain.directory, err)
 	}
 	if !evidence.ValidHash(proof) {
 		return "", fmt.Errorf("%w: the managed-identity write guard of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
@@ -843,6 +1032,9 @@ func agentRunnerReassertNameIdentity(path string, expected evidence.FileID, labe
 // shape is missing or unknown (P85 design rev 4, section 2). The rule is
 // fail-closed: an old anchor carries no shape, and "cannot tell" is "refuse".
 func agentRunnerValidateAnchorShape(anchor agentRunnerFrozenPolicyAnchor) error {
+	if anchor.IdentityWriteProof != "" && !evidence.ValidHash(anchor.IdentityWriteProof) {
+		return fmt.Errorf("%w: the frozen policy anchor carries no valid identity-domain write proof", ErrInvalidConfig)
+	}
 	switch anchor.ManagedWriteProofShape {
 	case agentRunnerPolicyWriteProofShapeCreation, agentRunnerPolicyWriteProofShapeReuse:
 		return nil
@@ -877,7 +1069,7 @@ func agentRunnerConvergeFrozenPolicy(path string, existingRaw, payload []byte) e
 // and re-asserted BEFORE the artifact is decoded or adopted, so "the object whose
 // write protection was judged" and "the object whose bytes were adopted" are the
 // same handle set.
-func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int) (agentRunnerFrozenPolicy, error) {
+func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot, runID, taskID, stepID string, attempt int, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (*guard.ManagedIdentityLease, error), confirmLegacyAnchors ...string) (agentRunnerFrozenPolicy, error) {
 	if err := agentRunnerRejectUnsafePolicyIdentity(taskID, stepID, attempt); err != nil {
 		return agentRunnerFrozenPolicy{}, err
 	}
@@ -919,10 +1111,23 @@ func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot
 	if err := agentRunnerValidateAnchorShape(anchor); err != nil {
 		return agentRunnerFrozenPolicy{}, err
 	}
+	// R2-2: the anchor must be the CANONICAL payload, exactly like the reuse path
+	// (confirmAgentRunnerFrozenPolicyAnchorFrom). Comparing only the decoded
+	// structure would accept an anchor with an explicit empty identityWriteProof
+	// field or reordered keys as state-one ("current"), while the intended
+	// semantics is that only a canonical anchor is readable. Fail closed.
+	canonicalAnchor, canonicalErr := agentRunnerFrozenPolicyAnchorPayload(anchor)
+	if canonicalErr != nil {
+		return agentRunnerFrozenPolicy{}, canonicalErr
+	}
+	if !bytes.Equal(rawAnchor, canonicalAnchor) {
+		return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor %s is not in canonical form; refusing (fail-closed)", ErrInvalidConfig, anchorPath)
+	}
 	if anchor.RunID != runID || anchor.TaskID != taskID || anchor.StepID != stepID || anchor.Attempt != attempt {
 		return agentRunnerFrozenPolicy{}, fmt.Errorf("%w: the frozen policy anchor is bound to another task attempt", ErrInvalidConfig)
 	}
-	if err := agentRunnerReverifyManagedWriteProof(chain, anchor); err != nil {
+	legacyConfirmed := agentRunnerLegacyAnchorConfirmed(rawAnchor, confirmLegacyAnchors)
+	if err := agentRunnerReverifyManagedWriteProof(chain, anchor, spec, derive, legacyConfirmed); err != nil {
 		return agentRunnerFrozenPolicy{}, err
 	}
 	if err := chain.ReassertIdentities(); err != nil {
@@ -1006,10 +1211,44 @@ var agentRunnerObserveManagedWriteProof = func(chain *agentRunnerPolicyDomainCha
 // objects it refused on; the two checks are independent and neither can stand in
 // for the other. (Design rev 4 §2.3 lists the digest comparison first; the swap
 // changes no verdict, because both must pass on every path.)
-func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor) error {
+func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (*guard.ManagedIdentityLease, error), legacyConfirmed bool) error {
 	if !evidence.ValidHash(anchor.ManagedWriteProof) {
 		return fmt.Errorf("%w: the frozen policy anchor carries no valid managed-identity write proof", ErrInvalidConfig)
 	}
+	if anchor.IdentityWriteProof != "" && !evidence.ValidHash(anchor.IdentityWriteProof) {
+		return fmt.Errorf("%w: the frozen policy anchor %s carries an invalid identity-domain write proof; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath)
+	}
+	// P127 r1 finding 2 / r2 finding 2: the state-one path (four-slot
+	// reverification without an identity token) is allowed ONLY when the anchor's
+	// INDEPENDENT, persisted identity-wiring declaration positively confirms this
+	// attempt was sealed with no identity wiring, or - for a legacy pre-wiring
+	// anchor with neither field - the explicit legacy confirmation was supplied by
+	// the assembly. A missing or mismatched declaration without that confirmation
+	// is unconfirmable and fails closed (state three): the four-slot digest cannot
+	// prove an anchor was never wired, because restricted and current may share
+	// the same user SID.
+	wiring, wiringErr := agentRunnerValidateAnchorIdentityWiring(anchor, spec, legacyConfirmed)
+	if wiringErr != nil {
+		return wiringErr
+	}
+	switch {
+	case wiring == agentRunnerIdentityWiringCurrent && anchor.IdentityWriteProof == "":
+		// State one: the persisted declaration positively confirms "not wired" and
+		// the anchor carries no identity proof; existing four-slot reverification
+		// stays byte-identical and never derives an identity token.
+		return agentRunnerReverifyCurrentManagedWriteProof(chain, anchor)
+	case wiring == agentRunnerIdentityWiringCurrent && anchor.IdentityWriteProof != "":
+		return fmt.Errorf("%w: the frozen policy anchor %s carries an identity-domain write proof while the run identity is current; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath)
+	case anchor.IdentityWriteProof == "":
+		return fmt.Errorf("%w: the frozen policy anchor %s carries no identity-domain write proof while the run identity %q is not current; refusing (fail-closed)", ErrInvalidConfig, chain.anchorPath, spec.Kind)
+	default:
+		return agentRunnerReverifyIdentityAwareManagedWriteProof(chain, anchor, spec, derive)
+	}
+}
+
+// agentRunnerReverifyCurrentManagedWriteProof is the state-one (confirmed not
+// wired) four-slot reverification, unchanged from the pre-wiring path.
+func agentRunnerReverifyCurrentManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor) error {
 	sealed, err := chain.sealedDomainFiles(anchor.ManagedWriteProofShape)
 	if err != nil {
 		return err
@@ -1023,6 +1262,53 @@ func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, a
 	}
 	if observed != anchor.ManagedWriteProof {
 		return fmt.Errorf("%w: the frozen policy anchor's managed-identity write proof is not the proof of the domain %s it is stored in", ErrInvalidConfig, chain.directory)
+	}
+	return nil
+}
+
+// agentRunnerReverifyIdentityAwareManagedWriteProof is the state-two (wired and
+// confirmed) reverification: it derives a fresh same-source token, re-observes
+// the four-slot managed-subject domain and the identity domain, compares each
+// digest byte for byte, and closes the fresh token when the observation ends.
+func agentRunnerReverifyIdentityAwareManagedWriteProof(chain *agentRunnerPolicyDomainChain, anchor agentRunnerFrozenPolicyAnchor, spec guard.ProcessIdentitySpec, derive func(guard.ProcessIdentitySpec) (*guard.ManagedIdentityLease, error)) error {
+	sealed, err := chain.sealedDomainFiles(anchor.ManagedWriteProofShape)
+	if err != nil {
+		return err
+	}
+	if derive == nil {
+		derive = guard.DeriveManagedIdentityToken
+	}
+	lease, err := derive(spec)
+	if err != nil {
+		return fmt.Errorf("%w: refresh the managed identity token for the frozen policy domain %s: %v", ErrInvalidConfig, chain.directory, err)
+	}
+	if lease == nil || lease.Handle() == 0 {
+		return fmt.Errorf("%w: the managed identity token refresh returned no handle for the frozen policy domain %s", ErrInvalidConfig, chain.directory)
+	}
+	defer guard.CloseManagedIdentityToken(lease)
+	token := lease.Handle()
+	if _, err := agentRunnerObserveIdentityAwareWriteProof(chain, chain.currentDomainFiles(), spec, token); err != nil {
+		cause := fmt.Errorf("%w: the current frozen policy domain %s is not closed to the managed identity: %v", ErrInvalidConfig, chain.directory, err)
+		return agentRunnerIdentityRefusalForDomain(chain, chain.currentDomainFiles(), spec, token, cause)
+	}
+	observed, err := agentRunnerObserveIdentityAwareWriteProof(chain, sealed, spec, token)
+	if err != nil {
+		cause := fmt.Errorf("%w: the managed-identity write proof of the frozen policy domain %s cannot be re-observed: %v", ErrInvalidConfig, chain.directory, err)
+		return agentRunnerIdentityRefusalForDomain(chain, sealed, spec, token, cause)
+	}
+	if observed != anchor.ManagedWriteProof {
+		return fmt.Errorf("%w: the frozen policy anchor's managed-identity write proof is not the proof of the domain %s it is stored in", ErrInvalidConfig, chain.directory)
+	}
+	observedIdentity, err := chain.observeIdentityDomain(sealed, spec, token)
+	if err != nil {
+		// %w keeps the structured refusal error (and its digest) in the chain.
+		return fmt.Errorf("%w: the identity-domain write proof of the frozen policy domain %s cannot be re-observed: %w", ErrInvalidConfig, chain.directory, err)
+	}
+	if !evidence.ValidHash(observedIdentity) {
+		return fmt.Errorf("%w: the identity-domain write observation of %s produced no valid proof digest", ErrInvalidConfig, chain.directory)
+	}
+	if observedIdentity != anchor.IdentityWriteProof {
+		return fmt.Errorf("%w: the frozen policy anchor's identity-domain write proof is not the proof of the domain %s it is stored in", ErrInvalidConfig, chain.directory)
 	}
 	return nil
 }

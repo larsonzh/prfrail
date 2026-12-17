@@ -34,6 +34,7 @@ import (
 
 	"github.com/larsonzh/prfrail/internal/adapters"
 	"github.com/larsonzh/prfrail/internal/chain"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 // p85R4FrozenCreationRuntime freezes one creation-shaped anchor for the task
@@ -53,7 +54,7 @@ func p85R4FrozenCreationRuntime(t *testing.T) *agentRunnerRuntime {
 // p85R4LoadFrozen runs the production load path of the fixture's one attempt.
 func p85R4LoadFrozen(t *testing.T, runtime *agentRunnerRuntime) (agentRunnerFrozenPolicy, error) {
 	t.Helper()
-	return loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1)
+	return loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, guard.ProcessIdentitySpec{}, guard.DeriveManagedIdentityToken)
 }
 
 // p85R4ReplaceArtifact retires the artifact and puts a byte-identical stand-in at

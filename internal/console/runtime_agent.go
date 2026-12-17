@@ -140,6 +140,19 @@ type AgentRunnerAssemblyOptions struct {
 	// (CONTRACTS.md 7.2 (d)).
 	SandboxEnforced bool
 
+	// ConfirmLegacyIdentityNotWiredAnchors is the explicit, auditable positive
+	// confirmation of CONTRACTS.md:231 state one (P127 r2 finding 2, A2). Each
+	// entry is the digest of the EXACT bytes of one legacy (pre-wiring) frozen
+	// policy anchor - computed with AgentRunnerFrozenPolicyAnchorDigest - that the
+	// caller declares was really sealed while identity observation wiring was not
+	// in effect for this attempt. The default is empty, so a legacy anchor stays
+	// state three (unconfirmable, fail-closed). P127 r5 finding 3 binds the
+	// confirmation to those anchor bytes: a digest naming one anchor never covers
+	// a different or stripped anchor, and the list ONLY covers anchors with no
+	// IdentityWiring on a current-identity run. A confirmed legacy anchor is
+	// reverified read-only; it is never migrated or rewritten.
+	ConfirmLegacyIdentityNotWiredAnchors []string
+
 	Clock func() time.Time
 	IDs   func() string
 
@@ -198,6 +211,13 @@ type AgentRunnerAssemblyOptions struct {
 // leaves no live process and no terminal.
 func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptions) (RunSummary, error) {
 	if err := ctx.Err(); err != nil {
+		return RunSummary{}, err
+	}
+	// C1 production identity selection boundary: evaluate the three prerequisites
+	// before Step 0 so a refused selection has zero footprint (no probe permit,
+	// no run-root marker, no disk state). The gate reads the spec and never
+	// rewrites it, so a refusal can never silently downgrade to current.
+	if err := agentRunnerValidateIdentitySelection(options.AgentCLI.Identity, runtime.GOOS); err != nil {
 		return RunSummary{}, err
 	}
 	clock := options.Clock
@@ -292,6 +312,29 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 		}
 	}
 
+	// A4 single run-level lease: a non-current identity derives its opaque managed
+	// identity lease once, before any run-root state exists, and the same borrowed
+	// lease serves the Step 6b observation and every serial spawn until the run
+	// ends. Derivation failure is fail-closed and never falls back to the operator
+	// token. The lease is opaque (guard.ManagedIdentityLease): it carries the
+	// derivation-source binding, so a spawn cannot be handed an arbitrary token.
+	var managedLease *guard.ManagedIdentityLease
+	if !agentRunnerIdentitySpecIsCurrent(options.AgentCLI.Identity) {
+		derived, err := guard.DeriveManagedIdentityToken(copyAgentRunnerProcessIdentity(options.AgentCLI.Identity))
+		if err != nil {
+			return RunSummary{}, fmt.Errorf("%w: derive the managed identity token (fail-closed; no run state was created): %w", guard.ErrSpawnOwnership, err)
+		}
+		if derived == nil || derived.Handle() == 0 {
+			return RunSummary{}, fmt.Errorf("%w: the managed identity token derivation returned no handle (fail-closed; no run state was created)", guard.ErrSpawnOwnership)
+		}
+		managedLease = derived
+	}
+	defer guard.CloseManagedIdentityToken(managedLease)
+	managedToken := uintptr(0)
+	if managedLease != nil {
+		managedToken = managedLease.Handle()
+	}
+
 	// The probe permit quota is claimed only after every precondition passed: a
 	// configuration refusal must not burn the one-shot quota. The release defers
 	// Complete so the quota is spent on every path past this point, success or
@@ -337,13 +380,14 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 	// identity mirror are run-level (CONTRACTS.md A6): each task's launch rotates
 	// them one launch at a time, which is exactly why the driver below is serial.
 	launcher, err := adapters.NewAgentRunnerPinnedCLILauncher(adapters.AgentRunnerPinnedCLIConfig{
-		Executable:   options.AgentCLI.Executable,
-		Version:      options.AgentCLI.Version,
-		VersionArgs:  append([]string(nil), options.AgentCLI.VersionArgs...),
-		RunArgs:      append([]string(nil), options.AgentCLI.RunArgs...),
-		EnvAllow:     append([]string(nil), options.AgentCLI.EnvAllow...),
-		CheckTimeout: options.AgentCLI.CheckTimeout,
-		Grace:        options.AgentCLI.Grace,
+		Executable:    options.AgentCLI.Executable,
+		Version:       options.AgentCLI.Version,
+		VersionArgs:   append([]string(nil), options.AgentCLI.VersionArgs...),
+		RunArgs:       append([]string(nil), options.AgentCLI.RunArgs...),
+		EnvAllow:      append([]string(nil), options.AgentCLI.EnvAllow...),
+		CheckTimeout:  options.AgentCLI.CheckTimeout,
+		Grace:         options.AgentCLI.Grace,
+		IdentityLease: managedLease,
 		// The spawn template is frozen here, at assembly time: executable, argv,
 		// closed environment key set and stop bound. The launcher reconciles every
 		// launch against it, so nothing between this point and the spawn can change
@@ -377,7 +421,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 	// policy fails closed with zero launches (same shape as a C6 prebuild
 	// failure). The review and publish ports re-read these artifacts instead of
 	// trusting an in-memory copy.
-	if err := agentRunnerFreezeRunPolicy(options, tasks, store); err != nil {
+	if err := agentRunnerFreezeRunPolicy(options, tasks, store, managedToken); err != nil {
 		return RunSummary{}, err
 	}
 
@@ -419,6 +463,12 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 		acceptedEntries: make(map[string][]snapshot.Entry, len(tasks)),
 		clock:           clock,
 		ids:             ids,
+		identitySpec:    copyAgentRunnerProcessIdentity(options.AgentCLI.Identity),
+		// P127 r2 finding 2 (A2) / r5 finding 3: the explicit legacy-anchor
+		// confirmation digests are plumbed to the frozen-policy verify path; an
+		// empty list keeps the fail-closed default (state three) for every legacy
+		// anchor.
+		confirmLegacyIdentityNotWiredAnchors: append([]string(nil), options.ConfirmLegacyIdentityNotWiredAnchors...),
 
 		authorizationLedgerPath: options.AuthorizationLedgerPath,
 		authorizationLedger:     options.AuthorizationLedger,
@@ -701,6 +751,20 @@ type agentRunnerRuntime struct {
 	dispatchedStepID  string
 	dispatchedAttempt int
 	dispatched        bool
+
+	// identitySpec is the assembly identity plumbed to the frozen-policy load path
+	// so the review and publish ports re-verify the identity half with the same
+	// spec the freeze sealed under.
+	identitySpec guard.ProcessIdentitySpec
+
+	// confirmLegacyIdentityNotWiredAnchors is the explicit state-one confirmation
+	// for legacy (pre-wiring) frozen policy anchors (CONTRACTS.md:231, P127 r2 A2
+	// / r5 finding 3). Each entry names one anchor by the digest of its exact
+	// file bytes, so the confirmation cannot cover a different or stripped anchor.
+	// It is copied from AgentRunnerAssemblyOptions and defaults to empty, so a
+	// legacy anchor stays state three unless the assembly explicitly confirmed
+	// identity observation wiring was not in effect for THAT anchor.
+	confirmLegacyIdentityNotWiredAnchors []string
 
 	// stub is the in-package test seam of the production entry; nil in production.
 	// It only ever replaces chain ports and the two terminal calls the driver
@@ -1002,9 +1066,11 @@ func (runtime *agentRunnerRuntime) verifyFrozenPolicyArtifact(runID, taskID, ste
 	if !evidence.ValidHash(expected) {
 		return fmt.Errorf("%w: the approved policy hash of task %q attempt %d is not a valid hash", ErrInvalidConfig, taskID, attempt)
 	}
-	artifact, err := loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, runID, taskID, stepID, attempt)
+	artifact, err := loadAgentRunnerFrozenPolicy(runtime.store, runtime.runRoot, runID, taskID, stepID, attempt, runtime.identitySpec, guard.DeriveManagedIdentityToken, runtime.confirmLegacyIdentityNotWiredAnchors...)
 	if err != nil {
-		return fmt.Errorf("%w: the frozen policy of task %q step %q attempt %d cannot be proven: %v", ErrInvalidConfig, taskID, stepID, attempt, err)
+		// %w keeps the refusal chain (including a structured identity refusal digest)
+		// retrievable on the assembly error.
+		return fmt.Errorf("%w: the frozen policy of task %q step %q attempt %d cannot be proven: %w", ErrInvalidConfig, taskID, stepID, attempt, err)
 	}
 	derived, err := agentRunnerFrozenPolicyHash(artifact.PolicyBody)
 	if err != nil {
@@ -1027,7 +1093,7 @@ func (runtime *agentRunnerRuntime) Publish(ctx context.Context, request chain.Pr
 	// revoked grant or a drifted evidence root refuses the promotion instead of
 	// completing it on the earlier verdict.
 	if err := runtime.verifyReviewPolicyBinding(request); err != nil {
-		return runtime.blockedPromotion(err.Error()), nil
+		return runtime.blockedPromotionForError(err), nil
 	}
 	freshEvidenceRoot, err := runtime.evidenceRootHash(request.TaskID, request.Attempt)
 	if err != nil {
@@ -1112,7 +1178,7 @@ func (runtime *agentRunnerRuntime) Publish(ctx context.Context, request chain.Pr
 	// from disk and re-derives its digest (verifyFrozenPolicyArtifact), so an
 	// artifact replaced in that window blocks the promotion with zero publication.
 	if err := runtime.verifyReviewPolicyBinding(request); err != nil {
-		return runtime.blockedPromotion(err.Error()), nil
+		return runtime.blockedPromotionForError(err), nil
 	}
 	return chain.PromotionDecision{
 		ReceiptID:            runtime.nextEventID(),
@@ -1129,11 +1195,38 @@ func (runtime *agentRunnerRuntime) Publish(ctx context.Context, request chain.Pr
 // explicit failed outcome with no accepted snapshot and no lease evidence, so no
 // caller can read it as a completed promotion.
 func (runtime *agentRunnerRuntime) blockedPromotion(reason string) chain.PromotionDecision {
+	return runtime.blockedPromotionEvidence(reason, "")
+}
+
+// blockedPromotionForError is the publish-refusal answer for an error chain that
+// may carry a structured identity-domain refusal digest (P127 r2 finding 4,
+// A3/A5). The refusal digest is preserved as its own ErrorEvidence entry (not
+// only inside the flattened reason text), so a receipt consumer can extract the
+// original identity-domain (:1) digest from the publish refusal.
+func (runtime *agentRunnerRuntime) blockedPromotionForError(err error) chain.PromotionDecision {
+	if err == nil {
+		return runtime.blockedPromotion("promotion refused")
+	}
+	refusalDigest, ok := AgentRunnerIdentityRefusalDigest(err)
+	if !ok || !evidence.ValidHash(refusalDigest) {
+		refusalDigest = ""
+	}
+	return runtime.blockedPromotionEvidence(err.Error(), refusalDigest)
+}
+
+// blockedPromotionEvidence builds the failed promotion decision; refusalDigest,
+// when present, is appended to ErrorEvidence so the structured digest survives
+// the receipt verbatim (every entry is a valid hash).
+func (runtime *agentRunnerRuntime) blockedPromotionEvidence(reason, refusalDigest string) chain.PromotionDecision {
+	errorEvidence := []string{digest(agentRunnerPromotionBlockedDomain, reason)}
+	if refusalDigest != "" {
+		errorEvidence = append(errorEvidence, refusalDigest)
+	}
 	return chain.PromotionDecision{
 		ReceiptID:     runtime.nextEventID(),
 		OccurredAt:    runtime.clock().UTC().Format(timestampLayout),
 		Outcome:       "failed",
-		ErrorEvidence: []string{digest(agentRunnerPromotionBlockedDomain, reason)},
+		ErrorEvidence: errorEvidence,
 	}
 }
 

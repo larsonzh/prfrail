@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implement-fix9-dc-gate",
+  "startedAt": "2026-12-17T14:54:27+08:00",
+  "reason": "P127 remediation of ③ r3 Medium (NetSetupDomainController enum does not exist; DC returns NetSetupDomainName so the DC gate does not close) + Low (managedPolicyUTF16ZText fixed-256 slice); ② back on Flash per ruling (M2 Pro upgrade completed, not inherited)",
+  "retryOf": "02-implement"
+}

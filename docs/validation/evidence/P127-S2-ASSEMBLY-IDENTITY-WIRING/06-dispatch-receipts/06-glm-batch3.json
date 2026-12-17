@@ -1,0 +1,8 @@
+{
+  "role": "GLM 批量 3",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-17T16:02:00+08:00",
+  "reason": "P127 GLM batch3: ledger and snapshot consistency check",
+  "retryOf": null
+}

@@ -1,0 +1,68 @@
+== gofmt ==
+
+== go build ==
+
+EXIT=0
+== go vet ==
+
+EXIT=0
+== go test ==
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	5.135s
+ok  	github.com/larsonzh/prfrail/internal/adapters	76.264s
+ok  	github.com/larsonzh/prfrail/internal/applier	5.635s
+ok  	github.com/larsonzh/prfrail/internal/chain	5.916s
+ok  	github.com/larsonzh/prfrail/internal/console	49.210s
+ok  	github.com/larsonzh/prfrail/internal/evidence	10.231s
+--- FAIL: TestGuardExecutorUsesArgvWithoutShell (5.08s)
+    executor_test.go:23: argv was not preserved: {StartedAt:2026-12-17 02:52:47.4762126 +0000 UTC FinishedAt:2026-12-17 02:52:52.5465156 +0000 UTC Outcome:timed-out ExitCode:<nil> Stdout:[] Stderr:[] OutputTruncated:false RunnerEvidence:[sha256:a9d12e869517fb36f9b80211239a3372a147a048265e79f05851f9a76b4668ab] TerminationEvidence:[sha256:5e858ecc742e4cd8e279238d3737f8ab5d52c851367d60715ab0601c21b9cacd] ErrorEvidence:[sha256:ebf2c04ac97aee0d3a4ff441bc1330903fc4406f5088b492ae49fb834d4354fc]}
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/gates	12.414s
+ok  	github.com/larsonzh/prfrail/internal/guard	19.604s
+ok  	github.com/larsonzh/prfrail/internal/release	24.241s
+ok  	github.com/larsonzh/prfrail/internal/repair	5.442s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	2.656s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	1.484s
+ok  	github.com/larsonzh/prfrail/internal/tickets	6.784s
+?   	github.com/larsonzh/prfrail/tmp/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	3.576s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	10.000s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+FAIL
+
+EXIT=1
+== GOOS=linux vet ==
+
+EXIT=0
+== GOOS=linux build ==
+
+EXIT=0
+== npm contracts ==
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+鉁?all schemas compile and every catalog matches its independent expectation (1313.6567ms)
+鉁?canonical vectors reproduce the frozen bytes and digests (7.9462ms)
+鉁?AgentRunner mapping constants stay aligned across vectors and request fixtures (3.9075ms)
+鉁?AgentRunner effect mapping fails closed and permits grant supersets (5.4811ms)
+鈩?tests 4
+鈩?suites 0
+鈩?pass 4
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 1964.8464
+
+EXIT=0
+== gate selftest ==
+
+GATES SELFTEST (in-process; fixtures under tools/gates/testdata/)
+ok   T51 the selftest ctx and lib/ctx agree on changedMarkdown (no local re-derivation drift)
+SELFTEST: PASS 849/849
+
+

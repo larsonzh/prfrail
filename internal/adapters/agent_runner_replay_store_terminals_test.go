@@ -276,24 +276,24 @@ func TestAgentRunnerReplayStoreTerminalUnprovenReplayOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	intent := terminalIntentRecordFor(t, request, "completion-one")
-	store.publicationDurability = PublishDurabilityUnproven
+	store.terminalPublicationDurability = PublishDurabilityUnproven
 	if _, err := store.RecordTerminalIntent(intent); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate for new intent, got %v", err)
 	}
-	store.publicationDurability = PublishDurabilityProven
+	store.terminalPublicationDurability = PublishDurabilityProven
 	if _, err := store.RecordTerminalIntent(intent); err != nil {
 		t.Fatal(err)
 	}
 	closure := terminalClosureRecordFor(t, intent)
-	store.publicationDurability = PublishDurabilityUnproven
+	store.terminalPublicationDurability = PublishDurabilityUnproven
 	if _, err := store.RecordTerminalClosure(closure); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate for new closure, got %v", err)
 	}
-	store.publicationDurability = PublishDurabilityProven
+	store.terminalPublicationDurability = PublishDurabilityProven
 	if _, err := store.RecordTerminalClosure(closure); err != nil {
 		t.Fatal(err)
 	}
-	store.publicationDurability = PublishDurabilityUnproven
+	store.terminalPublicationDurability = PublishDurabilityUnproven
 	if replayed, err := store.RecordTerminalClosure(closure); err != nil || !replayed {
 		t.Fatalf("expected unproven store to allow exact closure replay, got replayed=%v err=%v", replayed, err)
 	}

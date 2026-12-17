@@ -1,0 +1,167 @@
+=== internal/adapters/agent_runner_launch_receipt_test.go ===
+--- a/internal/adapters/agent_runner_launch_receipt_test.go
++++ b/internal/adapters/agent_runner_launch_receipt_test.go
+@@ -184,11 +184,11 @@ func TestAgentRunnerReplayStoreLaunchReceiptUnprovenStoreBlocksPublication(t *te
+@@ -311,16 +311,16 @@ func TestAgentRunnerReplayStoreLaunchIdentityUnprovenReplayOnly(t *testing.T) {
+
+=== internal/adapters/agent_runner_pinned_cli.go ===
+--- a/internal/adapters/agent_runner_pinned_cli.go
++++ b/internal/adapters/agent_runner_pinned_cli.go
+@@ -110,6 +110,17 @@ type AgentRunnerPinnedCLIConfig struct {
+@@ -291,6 +302,13 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
+@@ -303,7 +321,8 @@ func (launcher *AgentRunnerPinnedCLILauncher) StartAgentRunnerProcess(ctx contex
+
+=== internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go ===
+--- a/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go
++++ b/internal/adapters/agent_runner_policy_write_guard_identity_domain_windows_test.go
+@@ -15,9 +15,13 @@ package adapters
+@@ -52,3 +56,102 @@ func TestManagedPolicyIdentityDomainRejectsKindTokenMismatchWindows(t *testing.T
+
+=== internal/adapters/agent_runner_policy_write_guard_windows.go ===
+--- a/internal/adapters/agent_runner_policy_write_guard_windows.go
++++ b/internal/adapters/agent_runner_policy_write_guard_windows.go
+@@ -86,6 +86,22 @@ func managedAgentPolicyDomainWriteProofSlotsForIdentity(slots []managedAgentPoli
+@@ -100,6 +116,21 @@ func VerifyManagedAgentCannotWritePolicyDomainHandlesForIdentity(directory *evid
+@@ -541,12 +572,20 @@ func managedPolicyAccountSIDText(account string) (string, error) {
+@@ -608,7 +647,7 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
+@@ -626,7 +665,15 @@ func managedAgentPolicyDomainWriteProofSlotsForSubject(slots []managedAgentPolic
+@@ -651,13 +698,24 @@ func managedAgentPolicyDomainWriteProofBody(slots []managedAgentPolicyDomainSlot
+
+=== internal/adapters/agent_runner_replay_dispatcher_test.go ===
+--- a/internal/adapters/agent_runner_replay_dispatcher_test.go
++++ b/internal/adapters/agent_runner_replay_dispatcher_test.go
+@@ -857,9 +857,11 @@ func TestAgentRunnerReplayDispatcherReclaimsRealProcessWhenIdentityPublicationFa
+
+=== internal/adapters/agent_runner_replay_root_test.go ===
+--- a/internal/adapters/agent_runner_replay_root_test.go
++++ b/internal/adapters/agent_runner_replay_root_test.go
+@@ -34,6 +34,8 @@ func replayRootTestStore(t *testing.T, runRoot, runID string) *AgentRunnerReplay
+
+=== internal/adapters/agent_runner_replay_store.go ===
+--- a/internal/adapters/agent_runner_replay_store.go
++++ b/internal/adapters/agent_runner_replay_store.go
+@@ -41,6 +41,77 @@ const (
+@@ -205,12 +276,14 @@ const (
+@@ -239,8 +312,10 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
+@@ -320,7 +395,8 @@ func (store *AgentRunnerReplayStore) readBoundEvidence(requestID, rel string, bo
+@@ -328,6 +404,26 @@ func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+
+=== internal/adapters/agent_runner_replay_store_launches.go ===
+--- a/internal/adapters/agent_runner_replay_store_launches.go
++++ b/internal/adapters/agent_runner_replay_store_launches.go
+@@ -84,7 +84,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
+@@ -202,7 +202,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchIdentity(identity AgentRunnerLa
+
+=== internal/adapters/agent_runner_replay_store_terminals.go ===
+--- a/internal/adapters/agent_runner_replay_store_terminals.go
++++ b/internal/adapters/agent_runner_replay_store_terminals.go
+@@ -83,7 +83,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
+@@ -203,7 +203,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalClosure(closure AgentRunnerTe
+
+=== internal/adapters/agent_runner_replay_store_terminals_test.go ===
+--- a/internal/adapters/agent_runner_replay_store_terminals_test.go
++++ b/internal/adapters/agent_runner_replay_store_terminals_test.go
+@@ -276,24 +276,24 @@ func TestAgentRunnerReplayStoreTerminalUnprovenReplayOnly(t *testing.T) {
+
+=== internal/adapters/agent_runner_replay_store_test.go ===
+--- a/internal/adapters/agent_runner_replay_store_test.go
++++ b/internal/adapters/agent_runner_replay_store_test.go
+@@ -64,6 +64,8 @@ func replayStoreMustNew(t *testing.T, root string) *AgentRunnerReplayStore {
+
+=== internal/adapters/agent_runner_replay_store_unix.go ===
+--- a/internal/adapters/agent_runner_replay_store_unix.go
++++ b/internal/adapters/agent_runner_replay_store_unix.go
+@@ -8,6 +8,19 @@ func replayStorePublicationDurability() PublishDurability {
+
+=== internal/adapters/agent_runner_replay_store_windows.go ===
+--- a/internal/adapters/agent_runner_replay_store_windows.go
++++ b/internal/adapters/agent_runner_replay_store_windows.go
+@@ -2,8 +2,25 @@
+
+=== internal/adapters/agent_runner_terminal_publisher.go ===
+--- a/internal/adapters/agent_runner_terminal_publisher.go
++++ b/internal/adapters/agent_runner_terminal_publisher.go
+@@ -131,7 +131,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+@@ -250,7 +250,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+@@ -268,7 +268,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+
+=== internal/adapters/agent_runner_terminal_publisher_test.go ===
+--- a/internal/adapters/agent_runner_terminal_publisher_test.go
++++ b/internal/adapters/agent_runner_terminal_publisher_test.go
+@@ -443,7 +443,7 @@ func TestAgentRunnerTerminalPublisherUnprovenRejectsBeforeSettlement(t *testing.
+@@ -649,7 +649,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t
+@@ -678,7 +678,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t
+@@ -718,7 +718,7 @@ func TestAgentRunnerTerminalPublisherUnprovenCompleteChainIsWriteFree(t *testing
+
+=== internal/console/agent_runner_policy.go ===
+--- a/internal/console/agent_runner_policy.go
++++ b/internal/console/agent_runner_policy.go
+@@ -41,6 +41,7 @@ import (
+@@ -202,6 +203,11 @@ type agentRunnerFrozenPolicyAnchor struct {
+@@ -328,7 +334,7 @@ func agentRunnerValidateFrozenPolicyBody(body previewPolicy, definition chain.De
+@@ -336,6 +342,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+@@ -344,7 +351,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+@@ -370,7 +377,7 @@ func agentRunnerFreezeRunPolicy(options AgentRunnerAssemblyOptions, tasks []agen
+@@ -453,13 +460,30 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+@@ -472,6 +496,7 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+@@ -527,10 +552,20 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+@@ -540,6 +575,7 @@ func persistAgentRunnerFrozenPolicyProven(store *adapters.AgentRunnerReplayStore
+@@ -765,16 +801,33 @@ func (chain *agentRunnerPolicyDomainChain) sealedDomainFiles(shape string) ([]ad
+@@ -843,6 +896,9 @@ func agentRunnerReassertNameIdentity(path string, expected evidence.FileID, labe
+@@ -877,7 +933,7 @@ func agentRunnerConvergeFrozenPolicy(path string, existingRaw, payload []byte) e
+@@ -922,7 +978,7 @@ func loadAgentRunnerFrozenPolicy(store *adapters.AgentRunnerReplayStore, runRoot
+@@ -1006,10 +1062,31 @@ var agentRunnerObserveManagedWriteProof = func(chain *agentRunnerPolicyDomainCha
+@@ -1027,6 +1104,49 @@ func agentRunnerReverifyManagedWriteProof(chain *agentRunnerPolicyDomainChain, a
+
+=== internal/console/p85_f01_domain_tester_test.go ===
+--- a/internal/console/p85_f01_domain_tester_test.go
++++ b/internal/console/p85_f01_domain_tester_test.go
+@@ -28,6 +28,7 @@ import (
+@@ -83,7 +84,7 @@ func TestP85F01PolicyDomainObservesEachExistingFile(t *testing.T) {
+@@ -166,7 +167,7 @@ func TestP85F01PolicyDomainObservesTheParentIdentity(t *testing.T) {
+
+=== internal/console/p85_r4_m13_chain_tester_test.go ===
+--- a/internal/console/p85_r4_m13_chain_tester_test.go
++++ b/internal/console/p85_r4_m13_chain_tester_test.go
+@@ -34,6 +34,7 @@ import (
+@@ -53,7 +54,7 @@ func p85R4FrozenCreationRuntime(t *testing.T) *agentRunnerRuntime {
+
+=== internal/console/p85_t2_frozen_policy_tester_test.go ===
+--- a/internal/console/p85_t2_frozen_policy_tester_test.go
++++ b/internal/console/p85_t2_frozen_policy_tester_test.go
+@@ -37,6 +37,7 @@ import (
+@@ -97,7 +98,7 @@ func p85FreezeAgentRunnerPolicy(t *testing.T, runtime *agentRunnerRuntime, taskI
+@@ -707,7 +708,7 @@ func TestP85T2PublishRefusesAnchorRewrittenAlone(t *testing.T) {
+
+=== internal/console/runtime_agent.go ===
+--- a/internal/console/runtime_agent.go
++++ b/internal/console/runtime_agent.go
+@@ -200,6 +200,13 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+@@ -292,6 +299,23 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+@@ -337,13 +361,14 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+@@ -377,7 +402,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+@@ -419,6 +444,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
+@@ -702,6 +728,11 @@ type agentRunnerRuntime struct {
+@@ -1002,7 +1033,7 @@ func (runtime *agentRunnerRuntime) verifyFrozenPolicyArtifact(runID, taskID, ste
+
+=== internal/guard/process.go ===
+--- a/internal/guard/process.go
++++ b/internal/guard/process.go
+@@ -134,6 +134,28 @@ type ProcessSpec struct {
+
+=== internal/guard/process_linux.go ===
+--- a/internal/guard/process_linux.go
++++ b/internal/guard/process_linux.go
+@@ -51,9 +51,32 @@ func preparePlatformProcess() (*platformProcess, error) {
+
+=== internal/guard/process_unsupported.go ===
+--- a/internal/guard/process_unsupported.go
++++ b/internal/guard/process_unsupported.go
+@@ -14,7 +14,29 @@ type platformProcess struct{}
+
+=== internal/guard/process_windows.go ===
+--- a/internal/guard/process_windows.go
++++ b/internal/guard/process_windows.go
+@@ -283,6 +283,25 @@ func buildCreationAttributes(job syscall.Handle, inherited []syscall.Handle) (ui
+@@ -636,13 +655,25 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error
+@@ -650,10 +681,10 @@ func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error

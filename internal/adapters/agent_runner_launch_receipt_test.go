@@ -184,11 +184,11 @@ func TestAgentRunnerReplayStoreLaunchReceiptUnprovenStoreBlocksPublication(t *te
 		t.Fatal(err)
 	}
 	receipt := launchReceiptRecordFor(t, record)
-	store.publicationDurability = PublishDurabilityUnproven
+	store.launchPublicationDurability = PublishDurabilityUnproven
 	if _, err := store.RecordLaunchReceipt(receipt); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate, got %v", err)
 	}
-	store.publicationDurability = PublishDurabilityProven
+	store.launchPublicationDurability = PublishDurabilityProven
 	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
 		t.Fatalf("expected publication after durability restore, got decision=%v err=%v", decision, err)
 	}
@@ -311,16 +311,16 @@ func TestAgentRunnerReplayStoreLaunchIdentityUnprovenReplayOnly(t *testing.T) {
 	if _, err := store.RecordLaunchReceipt(receipt); err != nil {
 		t.Fatal(err)
 	}
-	store.publicationDurability = PublishDurabilityUnproven
+	store.launchPublicationDurability = PublishDurabilityUnproven
 	identity := launchIdentityRecordFor(t, receipt)
 	if _, err := store.RecordLaunchIdentity(identity); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate for new identity, got %v", err)
 	}
-	store.publicationDurability = PublishDurabilityProven
+	store.launchPublicationDurability = PublishDurabilityProven
 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || replay {
 		t.Fatalf("expected publication after durability restore, got replay=%v err=%v", replay, err)
 	}
-	store.publicationDurability = PublishDurabilityUnproven
+	store.launchPublicationDurability = PublishDurabilityUnproven
 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || !replay {
 		t.Fatalf("expected unproven store to allow exact identity replay, got replay=%v err=%v", replay, err)
 	}

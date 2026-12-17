@@ -41,6 +41,77 @@ const (
 	PublishDurabilityUnproven PublishDurability = "unproven"
 )
 
+// AgentRunnerReplayRecordClass names one publication record class of the replay
+// store. The set is closed (CONTRACTS.md, record-class coverage boundary): C6
+// evidence covers the request/completion class only and never extrapolates to the
+// launch or terminal classes.
+type AgentRunnerReplayRecordClass string
+
+const (
+	// RecordClassRequestCompletion covers the R and C record files.
+	RecordClassRequestCompletion AgentRunnerReplayRecordClass = "request-completion"
+	// RecordClassLaunch covers launch-intent and process-identity records.
+	RecordClassLaunch AgentRunnerReplayRecordClass = "launch"
+	// RecordClassTerminal covers terminal-intent and terminal-closure records and
+	// the terminal publisher gates.
+	RecordClassTerminal AgentRunnerReplayRecordClass = "terminal"
+)
+
+// publicationDurabilityEvidence is one evidence entry of the publication
+// durability decision (CONTRACTS.md, publication-durability upgrade conditions).
+// A verdict requires all three requirements on the SAME (platform, premise,
+// record class) unit and no attributable counterexample.
+type publicationDurabilityEvidence struct {
+	Platform           string
+	Premise            string
+	RecordClass        AgentRunnerReplayRecordClass
+	InjectionEvidence  bool
+	DiscriminatingGate bool
+	MechanismEvidence  bool
+	Counterexample     bool
+}
+
+// publicationDurabilityProductionEvidence is the production evidence set. It is
+// EMPTY in this slice: no reproducible injection/control round, discriminating
+// gate and mechanism evidence exist, so every (platform, premise, record class)
+// resolves to unproven. There is deliberately no registration surface: the
+// resolver is pure and tests exercise it through resolvePublicationDurability.
+var publicationDurabilityProductionEvidence []publicationDurabilityEvidence
+
+// PublicationDurabilityFor resolves the publication durability of one
+// (platform, premise, record class) unit. It is proven ONLY when an evidence entry
+// matching the unit satisfies all three requirements (reproducible
+// injection/control evidence, discriminating gate, mechanism evidence) and no
+// matching entry carries an attributable counterexample. Production evidence is
+// empty, so this resolver is unproven on every platform and class today;
+// unresolved and disproven both behave as unproven at runtime (CONTRACTS.md B1).
+func PublicationDurabilityFor(platform, premise string, recordClass AgentRunnerReplayRecordClass) PublishDurability {
+	return resolvePublicationDurability(platform, premise, recordClass, publicationDurabilityProductionEvidence)
+}
+
+// resolvePublicationDurability is the pure resolver behind PublicationDurabilityFor.
+// It carries no global state: a test passes its own evidence slice to exercise the
+// falsifiable matrix directly.
+func resolvePublicationDurability(platform, premise string, recordClass AgentRunnerReplayRecordClass, evidenceSet []publicationDurabilityEvidence) PublishDurability {
+	for _, entry := range evidenceSet {
+		if entry.Platform != platform || entry.Premise != premise || entry.RecordClass != recordClass {
+			continue
+		}
+		if entry.Counterexample {
+			return PublishDurabilityUnproven
+		}
+	}
+	for _, entry := range evidenceSet {
+		if entry.Platform != platform || entry.Premise != premise || entry.RecordClass != recordClass {
+			continue
+		}
+		if entry.InjectionEvidence && entry.DiscriminatingGate && entry.MechanismEvidence {
+			return PublishDurabilityProven
+		}
+	}
+	return PublishDurabilityUnproven
+}
+
 var (
 	replayStoreLoadRequestRecord    = loadRequestRecord
 	replayStoreLoadCompletionRecord = loadCompletionRecord
@@ -205,12 +276,14 @@ const (
 
 // AgentRunnerReplayStore persists request/completion replay records under one absolute root.
 type AgentRunnerReplayStore struct {
-	root                   string
-	runID                  string
-	runRoot                string
-	publicationDurability  PublishDurability
-	mu                     sync.Mutex
-	afterRequestReadLocked func()
+	root                          string
+	runID                         string
+	runRoot                       string
+	publicationDurability         PublishDurability
+	launchPublicationDurability   PublishDurability
+	terminalPublicationDurability PublishDurability
+	mu                            sync.Mutex
+	afterRequestReadLocked        func()
 	// slotsActive records whether this store instance's own PrebuildReplaySlots
 	// completed (first prebuild or reopen verification), which is what puts this
 	// store - and only this store - on the C6 slot path (CONTRACTS.md §7
@@ -239,8 +312,10 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
 		return nil, fmt.Errorf("%w: replay root must be absolute", ErrInvalidAgentRunnerReplayStore)
 	}
 	store := &AgentRunnerReplayStore{
-		root:                  cleanRoot,
-		publicationDurability: replayStorePublicationDurability(),
+		root:                          cleanRoot,
+		publicationDurability:         replayStorePublicationDurability(),
+		launchPublicationDurability:   replayStoreLaunchPublicationDurability(),
+		terminalPublicationDurability: replayStoreTerminalPublicationDurability(),
 	}
 	if store.publicationDurability == PublishDurabilityProven {
 		if err := bootstrapReplayStoreRoot(cleanRoot); err != nil {
@@ -320,9 +395,30 @@ func (store *AgentRunnerReplayStore) readBoundEvidence(requestID, rel string, bo
 }
 
 // PublicationDurability reports whether this platform-specific replay-store
-// implementation can prove request/completion publication durability.
+// implementation can prove request/completion publication durability (the R/C
+// record class).
 func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
 	if store == nil || store.publicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
+// LaunchPublicationDurability reports the launch record-class durability of this
+// store instance. It is tracked separately so R/C evidence can never make the
+// launch class proven by extrapolation.
+func (store *AgentRunnerReplayStore) LaunchPublicationDurability() PublishDurability {
+	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
+// TerminalPublicationDurability reports the terminal record-class durability of
+// this store instance. It is tracked separately so R/C evidence can never make the
+// terminal class proven by extrapolation.
+func (store *AgentRunnerReplayStore) TerminalPublicationDurability() PublishDurability {
+	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
 		return PublishDurabilityUnproven
 	}
 	return PublishDurabilityProven
@@ -695,6 +791,54 @@ func (store *AgentRunnerReplayStore) validatePersistedCompletionBinding(requestI
 		return replayStoreCorruption(path, "request/completion binding mismatch on disk", err)
 	}
 	return nil
+}
+
+// verifyRecoveryCompletionBinding is the READ-ONLY B2 pre-settlement check
+// (P127 r5 finding 4). Before a terminal recovery books a settlement on the
+// strength of an already-present C, it proves that the persisted completion
+// record is exactly the completion the terminal intent names and that it still
+// binds the persisted request record. A missing, unreadable or mismatched C
+// fails closed with no write.
+func (store *AgentRunnerReplayStore) verifyRecoveryCompletionBinding(request AgentRunnerRequestRecord, expected AgentRunnerCompletionRecord) error {
+	if store == nil {
+		return fmt.Errorf("%w: nil replay store", ErrInvalidAgentRunnerReplayStore)
+	}
+	if err := ValidateAgentRunnerRequestRecord(request); err != nil {
+		return err
+	}
+	if err := ValidateAgentRunnerCompletionRecord(expected); err != nil {
+		return err
+	}
+	if err := ValidateAgentRunnerCompletionBinding(request, expected); err != nil {
+		return err
+	}
+	requestID := request.Request.RequestID
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if err := store.verifyPathSafetyLocked(); err != nil {
+		return err
+	}
+	persisted, foundRequest, completion, foundCompletion, err := store.loadConvergedRecordsLocked(requestID)
+	if err != nil {
+		return err
+	}
+	if !foundRequest {
+		return fmt.Errorf("%w: terminal recovery requires the persisted request record for requestId %s", ErrAgentRunnerRequestConflict, requestID)
+	}
+	path, pathErr := store.completionPath(requestID)
+	if pathErr != nil {
+		return pathErr
+	}
+	if !foundCompletion {
+		return replayStoreCorruption(path, "terminal recovery expected a persisted completion record but none was present", nil)
+	}
+	if persisted.RecordHash != request.RecordHash {
+		return fmt.Errorf("%w: requestId %s", ErrAgentRunnerRequestConflict, requestID)
+	}
+	if completion.RecordHash != expected.RecordHash {
+		return replayStoreCorruption(path, "persisted completion does not bind the terminal intent completion", nil)
+	}
+	return store.validatePersistedCompletionBinding(requestID, persisted, completion)
 }
 
 func (store *AgentRunnerReplayStore) requestPath(requestID string) (string, error) {

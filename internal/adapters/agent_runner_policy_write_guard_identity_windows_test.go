@@ -941,6 +941,147 @@ func identityTestSealDirectoryForManagedSubject(t *testing.T, path string) {
 	t.Cleanup(func() { identityTestCleanupResetACL(t, path) })
 }
 
+// TestManagedPolicySubjectValidationStandardUserAndEmptyDedicatedAccountWindows
+// pins P127 r5 finding 1: the observation-side subject binding aligns with the
+// guard derivation. A restricted token legitimately lacks the Administrators
+// group for a standard user, and a dedicated token whose account was resolved from
+// the credential (empty spec.Account) is accepted when its user SID is a distinct
+// local account; mismatches still refuse.
+func TestManagedPolicySubjectValidationStandardUserAndEmptyDedicatedAccountWindows(t *testing.T) {
+	caller, err := installSourceCurrentUserSIDText()
+	if err != nil {
+		t.Fatalf("read the operator SID: %v", err)
+	}
+	standardGroups := map[string]uint32{
+		strings.ToUpper(identityTestAuthenticatedUsersSID): 0x00000004, // SE_GROUP_ENABLED
+	}
+	standard := managedPolicySubjectTokenShape{
+		primary:         true,
+		userSID:         caller,
+		userAttributes:  managedPolicyGroupUseForDenyOnly,
+		restrictingSIDs: []string{identityTestRestrictedEveryoneSID, identityTestRestrictedUsersSID, identityTestRestrictedLocalSID},
+		groupAttributes: standardGroups,
+	}
+	restrictedSpec := guard.ProcessIdentitySpec{Kind: guard.IdentityRestricted}
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, standard, caller); err != nil {
+		t.Fatalf("a standard-user-shaped restricted token without Administrators must be accepted, got %v", err)
+	}
+	// A4 (P127 r6 finding 2): the token user SID is not a TOKEN_GROUPS entry, so an
+	// absent optional group must stay skippable while the user SID's own deny-only
+	// marking is mandatory.
+	userEnabled := standard
+	userEnabled.userAttributes = 0
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, userEnabled, caller); err == nil {
+		t.Fatal("a restricted token whose user SID is not marked deny-only must be refused")
+	}
+	// The caller's own SID, when the token carries it as a group, must be deny-only.
+	callerAsGroup := standard
+	callerAsGroup.groupAttributes = map[string]uint32{
+		strings.ToUpper(caller): 0x00000004,
+	}
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, callerAsGroup, caller); err == nil {
+		t.Fatal("a restricted token carrying the caller SID as an enabled group must be refused")
+	}
+	// Administrators present as an enabled group is refused; deny-only is accepted.
+	adminEnabled := standard
+	adminEnabled.groupAttributes = map[string]uint32{strings.ToUpper(identityTestRestrictedDenyAdminSID): 0x00000004}
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, adminEnabled, caller); err == nil {
+		t.Fatal("a restricted token carrying Administrators as an enabled group must be refused")
+	}
+	adminDenied := standard
+	adminDenied.groupAttributes = map[string]uint32{strings.ToUpper(identityTestRestrictedDenyAdminSID): managedPolicyGroupUseForDenyOnly}
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, adminDenied, caller); err != nil {
+		t.Fatalf("a restricted token carrying Administrators as deny-only must be accepted, got %v", err)
+	}
+	// A configured deny-only SID that the token carries must be deny-only.
+	denySpec := guard.ProcessIdentitySpec{Kind: guard.IdentityRestricted, DenyOnlySIDs: []string{identityTestAuthenticatedUsersSID}}
+	if err := managedPolicyValidateRestrictedSubjectShape(denySpec, standard, caller); err == nil {
+		t.Fatal("a restricted token whose configured deny-only SID is enabled must be refused")
+	}
+	denyShape := standard
+	denyShape.groupAttributes = map[string]uint32{strings.ToUpper(identityTestAuthenticatedUsersSID): managedPolicyGroupUseForDenyOnly}
+	if err := managedPolicyValidateRestrictedSubjectShape(denySpec, denyShape, caller); err != nil {
+		t.Fatalf("a restricted token whose configured deny-only SID is deny-only must be accepted, got %v", err)
+	}
+	// A restricting list outside the expected closed set is still refused.
+	wrongList := standard
+	wrongList.restrictingSIDs = []string{identityTestRestrictedEveryoneSID}
+	if err := managedPolicyValidateRestrictedSubjectShape(restrictedSpec, wrongList, caller); err == nil {
+		t.Fatal("a restricted token with a different restricting set must be refused")
+	}
+
+	localSID := "S-1-5-21-1111111111-2222222222-3333333333-1001"
+	if strings.EqualFold(localSID, caller) {
+		localSID = "S-1-5-21-1111111111-2222222222-3333333333-1002"
+	}
+	localChecker := func(sid string) error {
+		if strings.EqualFold(sid, localSID) {
+			return nil
+		}
+		return errors.New("not a local account")
+	}
+	dedicatedSpec := guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated}
+	dedicated := managedPolicySubjectTokenShape{primary: true, userSID: localSID, groupAttributes: map[string]uint32{}}
+	if err := managedPolicyValidateDedicatedSubjectShape(dedicatedSpec, dedicated, caller, localChecker); err != nil {
+		t.Fatalf("a dedicated token with empty Account and a distinct local account SID must be accepted, got %v", err)
+	}
+	operatorDedicated := dedicated
+	operatorDedicated.userSID = caller
+	if err := managedPolicyValidateDedicatedSubjectShape(dedicatedSpec, operatorDedicated, caller, localChecker); err == nil {
+		t.Fatal("a dedicated token whose user is the current operator must be refused")
+	}
+	restrictedDedicated := dedicated
+	restrictedDedicated.restrictingSIDs = []string{identityTestRestrictedEveryoneSID}
+	if err := managedPolicyValidateDedicatedSubjectShape(dedicatedSpec, restrictedDedicated, caller, localChecker); err == nil {
+		t.Fatal("a dedicated token carrying restricting SIDs must be refused")
+	}
+	nonLocal := func(string) error { return errors.New("not a local account") }
+	if err := managedPolicyValidateDedicatedSubjectShape(dedicatedSpec, dedicated, caller, nonLocal); err == nil {
+		t.Fatal("a dedicated token whose user is not a local account must be refused")
+	}
+	pinnedMismatch := managedPolicyValidateDedicatedSubjectShape(
+		guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: "pfrail_absent_" + identityTestRandomHex(t, 4)},
+		dedicated, caller, localChecker)
+	if pinnedMismatch == nil {
+		t.Fatal("a dedicated token that does not match the pinned account must be refused")
+	}
+
+	// Live-token control: the production-shaped restricted token still binds.
+	liveRestricted := identityTestRestrictedToken(t)
+	if err := managedPolicyRequireRestrictedSubject(restrictedSpec, liveRestricted); err != nil {
+		t.Fatalf("the production-shaped restricted live token must be accepted, got %v", err)
+	}
+}
+
+// TestManagedPolicySubjectValidationDedicatedEmptyAccountLiveTokenWindows pins the
+// live-token half when the host permits a local probe account: a batch-logon token
+// of a distinct local account is accepted with an empty spec.Account. The test
+// SKIPS when the host cannot create a local account or grant batch logon.
+func TestManagedPolicySubjectValidationDedicatedEmptyAccountLiveTokenWindows(t *testing.T) {
+	if !identityTestHasElevatedAdmin(t) {
+		t.Skipf("%s: the operator token is not an elevated local administrator", skipReasonDedicatedAccount)
+	}
+	if !identityTestLSAAvailable(t) {
+		t.Skipf("%s: the LSA policy cannot be opened", skipReasonDedicatedBatchLogon)
+	}
+	account := "pfrail_e_" + identityTestRandomHex(t, 5)
+	password := identityTestRandomPassword(t)
+	identityTestCreateLocalAccount(t, account, password)
+	accountSID := identityTestAccountSIDText(t, account)
+	identityTestGrantBatchLogon(t, accountSID)
+	token := identityTestBatchLogonToken(t, account, password)
+	t.Cleanup(func() { _ = token.Close() })
+	if err := managedPolicyRequireDedicatedSubject(guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated}, token); err != nil {
+		t.Fatalf("a distinct local account's batch-logon token must be accepted with empty Account, got %v", err)
+	}
+	if err := managedPolicyRequireDedicatedSubject(guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: account}, token); err != nil {
+		t.Fatalf("the same token must match its pinned account, got %v", err)
+	}
+	if err := managedPolicyRequireDedicatedSubject(guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: account + "_x"}, token); err == nil {
+		t.Fatal("a pinned account mismatch must be refused")
+	}
+}
+
 // TestManagedPolicyProofAcceptedForRestrictedSubjectWithoutMutationRightsWindows is
 // the POSITIVE case the refusal-only suite was missing: the subject is a restricted
 // (managed) identity that can only READ the policy directory and its parent, so the

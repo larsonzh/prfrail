@@ -439,11 +439,176 @@ func TestAgentRunnerTerminalPublisherRefusesDifferentOutcomeSameRequest(t *testi
 	}
 }
 
-func TestAgentRunnerTerminalPublisherUnprovenRejectsBeforeSettlement(t *testing.T) {
+// TestAgentRunnerTerminalPublisherRefusesUnprovenRCClassBeforeIntent pins B2
+// (P127 r1 finding 3): the terminal record class is proven but the R/C class is
+// not. A new terminal decision writes the terminal intent now and C later, so the
+// publication must refuse before writing the intent and before settling instead of
+// settling first and only failing on the later C publication.
+func TestAgentRunnerTerminalPublisherRefusesUnprovenRCClassBeforeIntent(t *testing.T) {
 	publisher, admission := terminalPublisherFixture(t)
 	request := publisher.RequestRecord
 	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
 	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("expected the R/C durability gate, got %v", err)
+	}
+	if _, found, err := publisher.Store.TerminalIntent(request.Request.RequestID); err != nil || found {
+		t.Fatalf("an R/C-unproven refusal must not publish a terminal intent: found=%v err=%v", found, err)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("an R/C-unproven refusal must not publish a closure: found=%v err=%v", found, err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != 2 {
+		t.Fatalf("an R/C-unproven refusal must not settle, entries=%d", entries)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("the reservation must stay outstanding after the refusal: %v", err)
+	}
+}
+
+// TestAgentRunnerTerminalPublisherRecoveryRefusesUnprovenRCClassBeforeSettle pins
+// the recovery half of B2: an existing intent with no published C must not settle
+// when the R/C class is unproven, because C still has to be written after settling.
+func TestAgentRunnerTerminalPublisherRecoveryRefusesUnprovenRCClassBeforeSettle(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	sentinel := errors.New("crash after intent")
+	publisher.afterIntentWrite = func() error { return sentinel }
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, sentinel) {
+		t.Fatalf("expected injected crash, got %v", err)
+	}
+	publisher.afterIntentWrite = nil
+	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	publisher.beforeSettle = func() error {
+		t.Fatal("recovery must not reach settlement when the R/C class is unproven")
+		return nil
+	}
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("expected the recovery R/C durability gate, got %v", err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != 2 {
+		t.Fatalf("recovery on an unproven R/C class must not settle, entries=%d", entries)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("recovery must publish no closure: found=%v err=%v", found, err)
+	}
+}
+
+// TestAgentRunnerTerminalPublisherCompleteChainReplayUnprovenRCClassReadOnly
+// pins B2 (P127 r2 finding 3): a complete chain (intent + completion + closure)
+// replayed while the R/C record class is unproven must stay strictly read-only -
+// no Settle call, no ledger entry added - while the terminal class remains
+// proven. HEAD returned the stored evidence directly in that case.
+func TestAgentRunnerTerminalPublisherCompleteChainReplayUnprovenRCClassReadOnly(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); err != nil {
+		t.Fatalf("initial complete-chain publication: %v", err)
+	}
+	before := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	publisher.beforeSettle = func() error {
+		t.Fatal("a complete-chain replay on an unproven R/C class must not call Settle")
+		return nil
+	}
+	replay, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("a complete-chain replay on an unproven R/C class must replay read-only, got %v", err)
+	}
+	if !replay.Replayed {
+		t.Fatalf("the complete-chain replay must be reported as a replay, got %+v", replay)
+	}
+	if after := terminalLedgerEntryCount(t, admission.CostLedger); after != before {
+		t.Fatalf("a complete-chain replay on an unproven R/C class must not add a settlement entry: entries %d -> %d", before, after)
+	}
+}
+
+// TestAgentRunnerTerminalPublisherRecoveryRefusesMismatchedCBeforeSettle pins
+// P127 r5 finding 4: with terminal=proven and R/C=unproven, an existing C that
+// does not bind the terminal intent must refuse BEFORE settlement, leaving the
+// ledger untouched and publishing no closure.
+func TestAgentRunnerTerminalPublisherRecoveryRefusesMismatchedCBeforeSettle(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	sentinel := errors.New("crash after intent")
+	publisher.afterIntentWrite = func() error { return sentinel }
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, sentinel) {
+		t.Fatalf("expected injected crash, got %v", err)
+	}
+	publisher.afterIntentWrite = nil
+	// A different but internally valid completion record for the same request.
+	otherOutcome := terminalOutcomeFor(t, request, "completion-two", terminalObservedSettlement())
+	otherCompletion, err := NewAgentRunnerCompletionRecord(otherOutcome.Completion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := publisher.Store.RecordCompletion(request, otherCompletion); err != nil {
+		t.Fatal(err)
+	}
+	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	publisher.beforeSettle = func() error {
+		t.Fatal("recovery must not settle before verifying the on-disk C binding")
+		return nil
+	}
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
+		t.Fatalf("a C that does not bind the terminal intent must refuse before settlement, got %v", err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
+		t.Fatalf("a mismatched-C refusal must not touch the ledger, entries=%d want %d", entries, entriesBefore)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("the reservation must stay outstanding after a mismatched-C refusal: %v", err)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("a mismatched-C refusal must publish no closure: found=%v err=%v", found, err)
+	}
+}
+
+// TestAgentRunnerTerminalPublisherRecoverySettlesMatchingCUnderUnprovenRCClass
+// documents the durability rule for the matching half of finding 4: a C that
+// already exists is replayed without writing the R/C class, so an unproven R/C
+// class still permits settling that recovery - only after the read-only binding
+// check passes.
+func TestAgentRunnerTerminalPublisherRecoverySettlesMatchingCUnderUnprovenRCClass(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	sentinel := errors.New("crash after intent")
+	publisher.afterIntentWrite = func() error { return sentinel }
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, sentinel) {
+		t.Fatalf("expected injected crash, got %v", err)
+	}
+	publisher.afterIntentWrite = nil
+	intent, found, err := publisher.Store.TerminalIntent(request.Request.RequestID)
+	if err != nil || !found {
+		t.Fatalf("intent must survive the crash: found=%v err=%v", found, err)
+	}
+	if _, err := publisher.Store.RecordCompletion(request, intent.Intent.Completion); err != nil {
+		t.Fatal(err)
+	}
+	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	result, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil || !result.Replayed {
+		t.Fatalf("a matching C must settle and converge under an unproven R/C class, got replayed=%v err=%v", result.Replayed, err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore+1 {
+		t.Fatalf("matching-C recovery must settle exactly once, entries %d -> %d", entriesBefore, entries)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || !found {
+		t.Fatalf("matching-C recovery must publish the closure: found=%v err=%v", found, err)
+	}
+}
+
+func TestAgentRunnerTerminalPublisherUnprovenRejectsBeforeSettlement(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
 	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate, got %v", err)
 	}
@@ -649,7 +814,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t 
 			t.Fatalf("expected injected crash, got %v", err)
 		}
 		publisher.afterIntentWrite = nil
-		publisher.Store.publicationDurability = PublishDurabilityUnproven
+		publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
 		if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 			t.Fatalf("expected durability gate on the recovery path, got %v", err)
 		}
@@ -678,7 +843,7 @@ func TestAgentRunnerTerminalPublisherConvergeUnprovenRefusesWithoutSettlement(t 
 			t.Fatal(err)
 		}
 		entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
-		publisher.Store.publicationDurability = PublishDurabilityUnproven
+		publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
 		if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 			t.Fatalf("expected durability gate on the recovery path, got %v", err)
 		}
@@ -718,7 +883,7 @@ func TestAgentRunnerTerminalPublisherUnprovenCompleteChainIsWriteFree(t *testing
 		t.Fatal(err)
 	}
 	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
-	publisher.Store.publicationDurability = PublishDurabilityUnproven
+	publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
 	// Both probes are wired to the single settlement choke point and the
 	// post-settlement point, so any branch that touches the ledger is caught.
 	publisher.beforeSettle = func() error {
@@ -777,6 +942,66 @@ func TestAgentRunnerTerminalPublisherClosureBindingMismatchIsCorruption(t *testi
 	}
 	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
 		t.Fatalf("binding mismatch must not settle: %v", err)
+	}
+}
+
+// TestAgentRunnerTerminalPublisherClosureReplayRefusesMismatchedC pins B2
+// (P127 r6 finding 1): the closure replay branch must prove the on-disk C is the
+// completion the intent names. State only proves the C binds the request, so a
+// different legitimate C for the same request must still refuse before returning
+// evidence or settling.
+func TestAgentRunnerTerminalPublisherClosureReplayRefusesMismatchedC(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); err != nil {
+		t.Fatalf("initial complete-chain publication: %v", err)
+	}
+	// Matching-C control: the complete chain replays while the on-disk C is the
+	// completion the intent names.
+	control, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil || !control.Replayed {
+		t.Fatalf("a matching complete chain must replay, got replayed=%v err=%v", control.Replayed, err)
+	}
+	// Replace the on-disk C with another legitimate completion record for the same
+	// request; it still binds the persisted request, but it is not the one the
+	// stored terminal intent names.
+	completionPath, err := publisher.Store.completionPath(request.Request.RequestID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(completionPath); err != nil {
+		t.Fatal(err)
+	}
+	otherOutcome := terminalOutcomeFor(t, request, "completion-two", terminalObservedSettlement())
+	otherCompletion, err := NewAgentRunnerCompletionRecord(otherOutcome.Completion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := publisher.Store.RecordCompletion(request, otherCompletion); err != nil {
+		t.Fatal(err)
+	}
+	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.beforeSettle = func() error {
+		t.Fatal("a closure replay must not settle when the on-disk C is not the completion the intent names")
+		return nil
+	}
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
+		t.Fatalf("a closure replay whose on-disk C does not bind the intent must refuse, got %v", err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
+		t.Fatalf("the mismatched-C closure refusal must not touch the ledger, entries=%d want %d", entries, entriesBefore)
+	}
+
+	// The same refusal must hold on the write-free replay branch (unproven record
+	// class): it must not return evidence inconsistent with the on-disk C.
+	publisher.beforeSettle = nil
+	publisher.Store.terminalPublicationDurability = PublishDurabilityUnproven
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
+		t.Fatalf("a closure replay on an unproven record class must still refuse a mismatched on-disk C, got %v", err)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
+		t.Fatalf("the unproven mismatched-C refusal must not touch the ledger, entries=%d want %d", entries, entriesBefore)
 	}
 }
 

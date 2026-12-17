@@ -8,6 +8,19 @@ func replayStorePublicationDurability() PublishDurability {
 	return PublishDurabilityProven
 }
 
+// replayStoreLaunchPublicationDurability keeps the local Unix filesystem premise
+// instance proven for the launch record class (the same premise the R/C class
+// already satisfies: new link created and parent directory fsync succeeded).
+func replayStoreLaunchPublicationDurability() PublishDurability {
+	return PublishDurabilityProven
+}
+
+// replayStoreTerminalPublicationDurability keeps the local Unix filesystem premise
+// instance proven for the terminal record class.
+func replayStoreTerminalPublicationDurability() PublishDurability {
+	return PublishDurabilityProven
+}
+
 func syncReplayStoreParentDirectory(path string) error {
 	directory, err := os.Open(path)
 	if err != nil {

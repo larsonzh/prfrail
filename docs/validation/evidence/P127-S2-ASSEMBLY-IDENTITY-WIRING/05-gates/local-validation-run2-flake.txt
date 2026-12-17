@@ -1,0 +1,68 @@
+== gofmt ==
+
+== go build ==
+
+EXIT=0
+== go vet ==
+
+EXIT=0
+== go test ==
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	5.130s
+ok  	github.com/larsonzh/prfrail/internal/adapters	69.952s
+ok  	github.com/larsonzh/prfrail/internal/applier	5.623s
+ok  	github.com/larsonzh/prfrail/internal/chain	5.816s
+ok  	github.com/larsonzh/prfrail/internal/console	42.663s
+ok  	github.com/larsonzh/prfrail/internal/evidence	18.343s
+--- FAIL: TestGuardExecutorCleansDescendantsAfterParentExit (2.01s)
+    executor_test.go:63: descendant identity was not observed
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/gates	20.393s
+ok  	github.com/larsonzh/prfrail/internal/guard	21.832s
+ok  	github.com/larsonzh/prfrail/internal/release	20.697s
+ok  	github.com/larsonzh/prfrail/internal/repair	5.088s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	5.383s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	3.635s
+ok  	github.com/larsonzh/prfrail/internal/tickets	11.141s
+?   	github.com/larsonzh/prfrail/tmp/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.929s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	8.589s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+FAIL
+
+EXIT=1
+== GOOS=linux vet ==
+
+EXIT=0
+== GOOS=linux build ==
+
+EXIT=0
+== npm contracts ==
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+鉁?all schemas compile and every catalog matches its independent expectation (1345.0398ms)
+鉁?canonical vectors reproduce the frozen bytes and digests (7.9934ms)
+鉁?AgentRunner mapping constants stay aligned across vectors and request fixtures (4.5236ms)
+鉁?AgentRunner effect mapping fails closed and permits grant supersets (5.8451ms)
+鈩?tests 4
+鈩?suites 0
+鈩?pass 4
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 1993.301
+
+EXIT=0
+== gate selftest ==
+
+GATES SELFTEST (in-process; fixtures under tools/gates/testdata/)
+ok   T51 the selftest ctx and lib/ctx agree on changedMarkdown (no local re-derivation drift)
+SELFTEST: PASS 849/849
+
+

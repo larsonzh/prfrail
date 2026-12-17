@@ -1,0 +1,8 @@
+{
+  "role": "GLM 批量 1",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-17T15:58:48+08:00",
+  "reason": "P127 GLM batch1: coverage matrix and conservation verification of the report pair against CONTRACTS",
+  "retryOf": null
+}

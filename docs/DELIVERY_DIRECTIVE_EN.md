@@ -1337,6 +1337,11 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
 > P126: ① dual-proposal comparison (V4 Pro main + K3.1 Pro comparison) = the 1st ① instance (slice P126 / role ① / exception form = dual-proposal comparison (V4 Pro main + K3.1 Pro comparison) / same-class instance 1 / disposition = this block charge account)
 > **Same-class count chain (⑦ budget rounds, ADR-050 caliber)**: P97=1 / P108=2 / P111=3 / P113=4 / P115=5 / P117=9; the 6th–8th instances are truthfully marked "to be verified" (suspected P112 / P114, unverified).
 
+> P127: ⑦ r5 narrow read (extra quota, directly ruled by the user 2026-12-17, F-17, not a precedent) = the 2nd instance in the new window (slice P127 / role ⑦ / exception form = out-of-quota narrowed re-review r5 / same-class instance 2 / disposition = this block charge account).
+
+> **This slice (P127 `S2-ASSEMBLY-IDENTITY-WIRING`) §7.5 table-tail escalation user ruling (§1.7.4 five elements; takes no OB number)**: trigger = Sol r5 left M2 (domain-controller identity-ownership boundary) while the two Flash remediation rounds on ② did not close it; arbiter = user; date = 2026-12-17; reason = M2 is a security-semantics-level single-point fix and the tier upgrade raises boundary completeness; basis = the user 2026-12-17 third-round ruling text (`02-stop1-ruling-3.md`); carrier = `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`; scope = the M2 single task only (ADR-054); reverted to Flash on completion, valid for this single task only, not a precedent.
+> **Pending revision charge account (§7.5 table tail)**: the formal §7.5 revision duty of the next revision slice remains charged under the P119 disposition pointer; it does not block this slice and does not count against this slice's gates.
+
 ### 12.5 Gaps and Future Extensions
 
 | Gap | Suggested timing |

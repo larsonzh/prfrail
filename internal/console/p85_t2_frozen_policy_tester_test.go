@@ -37,6 +37,7 @@ import (
 	"github.com/larsonzh/prfrail/internal/adapters"
 	"github.com/larsonzh/prfrail/internal/chain"
 	"github.com/larsonzh/prfrail/internal/evidence"
+	"github.com/larsonzh/prfrail/internal/guard"
 )
 
 // p85PolicyBody builds the policy body of the shape preview.go produces, so a
@@ -97,7 +98,7 @@ func p85FreezeAgentRunnerPolicy(t *testing.T, runtime *agentRunnerRuntime, taskI
 	// cases below keep measuring their own property instead of the shared-identity
 	// host; the real primitive is exercised by the M1/M2/M10 counterexamples.
 	p85StubManagedWriteProofObservation(t, assemblyManagedWriteProof)
-	persisted, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, taskID, stepID, attempt, body, assemblyManagedWriteProof)
+	persisted, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, runtime.runID, taskID, stepID, attempt, body, assemblyManagedWriteProof, guard.ProcessIdentitySpec{}, 0)
 	if err != nil {
 		t.Fatalf("freeze the policy of task %q step %q attempt %d: %v", taskID, stepID, attempt, err)
 	}
@@ -707,7 +708,7 @@ func TestP85T2PublishRefusesAnchorRewrittenAlone(t *testing.T) {
 		if string(original) == string(rewritten) {
 			t.Fatal("the fixture never changed the anchor")
 		}
-		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, body, assemblyManagedWriteProof)
+		_, err := persistAgentRunnerFrozenPolicyProven(runtime.store, runtime.runRoot, p83RunID, p83TaskID, p83StepID, 1, body, assemblyManagedWriteProof, guard.ProcessIdentitySpec{}, 0)
 		if !errors.Is(err, ErrInvalidConfig) {
 			t.Fatalf("a reopened assembly must refuse a rewritten anchor, got %v", err)
 		}

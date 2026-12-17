@@ -51,9 +51,37 @@ func preparePlatformProcess() (*platformProcess, error) {
 	return &platformProcess{}, nil
 }
 
+// deriveManagedIdentityTokenForLease keeps the Linux half fail-closed: only the
+// current identity is observable/derivable (returns a nil lease), and every
+// non-current kind refuses with ErrSpawnOwnership without ever falling back.
+func deriveManagedIdentityTokenForLease(identity ProcessIdentitySpec) (*ManagedIdentityLease, error) {
+	switch identity.Kind {
+	case "", IdentityCurrent:
+		spec := identity
+		if err := managedCurrentIdentityOptionsRefused(&spec); err != nil {
+			return nil, err
+		}
+		return nil, nil
+	default:
+		return nil, fmt.Errorf("%w: managed identity kind %q is unsupported on this platform", ErrSpawnOwnership, identity.Kind)
+	}
+}
+
+// closeManagedIdentityLease is a no-op on Linux because only a nil lease is
+// ever derived, but it still marks any shared lease state closed.
+func closeManagedIdentityLease(lease *ManagedIdentityLease) {
+	_ = takeManagedIdentityLeaseHandle(lease)
+}
+
 // start creates the process in its own process group. Linux has no suspend step,
 // so the group is the ownership anchor and the child runs from the first instant.
 func (process *platformProcess) start(spec *ProcessSpec) (*managedCommand, error) {
+	// Every declared kind is refused here, which is strictly stronger than the
+	// closed-set validation of the Windows borrowed branch: no kind has an
+	// accepted borrowed-lease path on this platform.
+	if spec.IdentityLease != nil {
+		return nil, fmt.Errorf("%w: a borrowed identity token lease is not supported on this platform", ErrSpawnOwnership)
+	}
 	// S2 keeps the managed-identity derivation Windows-only: any request for
 	// another identity is refused here instead of silently running as the operator.
 	// G-6 (R2-5) applies on this platform too: the current identity carries no

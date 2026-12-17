@@ -84,7 +84,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
 		}
 		return AgentRunnerLaunchDecisionAlreadyLaunched, nil
 	}
-	if store.PublicationDurability() != PublishDurabilityProven {
+	if store.LaunchPublicationDurability() != PublishDurabilityProven {
 		return "", fmt.Errorf("%w: launch receipt publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	// No launch intent exists yet: the request binding must hold before the
@@ -202,7 +202,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchIdentity(identity AgentRunnerLa
 		}
 		return true, nil
 	}
-	if store.PublicationDurability() != PublishDurabilityProven {
+	if store.LaunchPublicationDurability() != PublishDurabilityProven {
 		return false, fmt.Errorf("%w: process identity publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	// No identity exists yet: the launch intent must exist and bind before the
