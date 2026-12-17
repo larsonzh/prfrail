@@ -320,9 +320,30 @@ INDEPENDENT SCAN: FINDINGS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 本片停于 ⑩ 报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee）；主提交与回填提交均未执行（未 commit、未 push）。
-- 回填槽（授权后写入）：主提交 hash、主提交 CI run 号与 ubuntu-latest / windows-latest 双腿结论、双腿包级 `ok` 读数、回填提交 hash。
-- 当前状态：`git status` 显示工作区改动与新增文件；`git add` 仅用于 ⑨ 门禁读数（§13 末注），未做任何 commit。
+- 主提交：`262594f` — `feat: implement the S2 identity wiring and durability evidence path (P127)`；已推送 origin（SSH，未推 gitee）。
+- 主提交 CI：run `50054728334`；ubuntu-latest 与 windows-latest 双腿均 `success`，两腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=118`、`TOTAL_FAIL=0`。
+- 双腿 Test 步包级 `ok` 读数（各 15 包）：
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- 报告对命名口径注记：本片报告对为 `docs/validation/s2-assembly-identity-wiring-2{,_EN}.md`（`-2` 后缀因 P123 已占用无后缀名；P123 报告对零改动）。
+- 回填提交：报告对 §12 回填槽 + 台账 P127 完成记录；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
 
 ## 13 门禁结果
 

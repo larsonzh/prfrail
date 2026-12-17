@@ -320,9 +320,30 @@ INDEPENDENT SCAN: FINDINGS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- This slice stopped at ⑩ reporting the "2 commits + 2 pushes" authorization (origin SSH only, never gitee); neither the main commit nor the backfill commit was executed (no commit, no push).
-- Backfill slot (to be written after authorization): main commit hash, main commit CI run id and the ubuntu-latest / windows-latest two-leg conclusion, two-leg package-level `ok` readings, backfill commit hash.
-- Current state: `git status` shows worktree changes and new files; `git add` was used only for the ⑨ gate readings (§13 closing note); no commit was made.
+- Main commit: `262594f` — `feat: implement the S2 identity wiring and durability evidence path (P127)`; pushed to origin (SSH, not gitee).
+- Main commit CI: run `50054728334`; both legs `success` (ubuntu-latest and windows-latest), both `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=118`, `TOTAL_FAIL=0`.
+- Two-leg Test step package-level `ok` readings (15 packages each):
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- Report pair naming note: this slice's report pair is `docs/validation/s2-assembly-identity-wiring-2{,_EN}.md` (the `-2` suffix because P123 already owns the unsuffixed name; the P123 report pair is unchanged).
+- Backfill commit: report pair §12 backfill slot + ledger P127 completion record; its own CI run is observation-only and adds no further commit (§11.2).
 
 ## 13 Gate results
 
