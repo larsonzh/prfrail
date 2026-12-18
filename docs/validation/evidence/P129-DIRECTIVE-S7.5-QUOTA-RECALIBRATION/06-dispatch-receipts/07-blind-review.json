@@ -1,0 +1,8 @@
+{
+  "role": "⑦-blind",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review",
+  "startedAt": "2026-12-19T04:43:38+08:00",
+  "reason": "P129 proportional blind review (1 draw): slice definition + stop-1 ruling + directive/ADR diff; no prior checklist attached",
+  "retryOf": null
+}

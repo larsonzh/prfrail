@@ -3292,6 +3292,32 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-18）：停点 1 五项全采（a 四议题处置 / b 双语守恒 / c 波及面与文档同步 / d 环境 / e 试点与模型轮次 + 三处补充）；准则 v1.96→v1.97（R-1–R-7）；P1.9 按 §1.8.2 / §11.2 不登记，冲突已在报告与回执如实登记；D = 1 自愈接受；议题 ②③④ 只评估（Astra ① 对照实付 496.4 credits 为用户 UI 实读、不自动入场、不出白名单结论）；审查链 ③ TEST: DONE → ⑤ r1/r2 PASS WITH FIXES → ⑥ r1 FINDINGS → r2 PASS → ⑦ Sol r1 7M+2L → r2 1M+2L → r3 PASS → Neon 3M+4L → r4 PASS（M1–M3 闭合）；GLM batch1/2/3 均 COMPLETE；证据包 59 件载荷 / 61 件证据文件；派单回执件 17 件（`retryOf` 非空 5 件）；停于 ⑩ 报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee），未执行提交或推送；R = 0、D = 1；探针 0；非试点、无顺延。提交与 CI（2026-12-18）：主提交 `0eb9294` 已推 origin（SSH，未推 gitee），CI run `50229993993` 双腿绿（`SELFTEST: PASS 849/849`、`scope=ci changed=67`、`TOTAL_FAIL=0`、Test 各 15 包 ok）；回填提交仅观察记录、不再新增提交（§11.2）。
 
+### P129 — `DIRECTIVE-S7.5-QUOTA-RECALIBRATION`（§7.5 额度分层修订治理片 · docs-only）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `DIRECTIVE-S7.5-QUOTA-RECALIBRATION`（台账编号 = P129；来源 = v109 快照 §四/§六 选项②（§7.5 修订治理片，P119 处置指向）） |
+| 状态 | ✅ 已完成（2026-12-19；停点 1 五项全采；v1.98 / ADR-055 / ADR-056 已落地；ADR max 54→56；R = 0、D = 0；停于 ⑩ 待「2 commit + 2 push」授权，未提交 / 未推送） |
+| 类型 / 规模 / 风险 | 治理片（docs-only；准则 §7.5 额度分层修订，触规则语义）；M；中高（触准则语义） |
+| 目标 | 按 P97–P128 实证收敛轮次校准 §7.5 治理片 / 高风险行额度（与「额度分层被突破后的修订触发」段联动更新），一次性收口 §7.5 修订义务挂账（P111 / P113 / P115 挂账句 + P119 处置指向 + §12.4 同类额度例外处置记录块 P124 / P126 / P127 / P128 四条）；不出白名单结论、不新增判据；验收：目标行为 1+4，第 4 次复审只核第 3 次复审残余 Medium+ 的闭合路径，架构师仍为 ≤1 |
+| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-18；理由 = v109 §四/§六 选项② 点名（§7.5 修订治理片，P119 处置指向）；依据 = 本起跑消息 + v109 快照 §四/§六；范围 = 准则对（§7.5 额度表修订 + 修订触发段联动 + 版本包 v1.97→v1.98 + §12.4 按需 + 附录 C.0bj）+ 报告对 `docs/validation/p129-directive-s7.5-quota-recalibration{,_EN}.md` + 证据包 `docs/validation/evidence/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/` + 本台账 + `docs/ADR_REGISTER{,_EN}.md`（按需）+ `tools/gates/cjk-newwords.txt`（按需）；代价 = ① V4 Pro 1+1 + ③ Flash 必派 + ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 + 盲审按 §7.7 判定 + ⑦ Sol Max 1+3 + Neon 交叉 1 + ⑧ Flash + GLM ×3 + 探针 0；边界 = 不出白名单结论、不新增判据、不改门表 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` / 生产代码、不 commit/push（停于 ⑩ 报授权）、不做 gitee |
+| 停点 1 | ① 方案书完成后报用户五项候选（a 额度校准方案 / b 双语等价与守恒计划 / c 波及面与文档同步清单逐项核对 / d 环境确认 / e 试点确认 + 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 方案书（额度校准方案）→ 停点 1（校准方案裁定）→ ②（仅当停点 1 含实现，预期不派）→ ③ 事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审按 §7.7 判定 → ⑦ Sol Max 1+3 + Neon Extra High 交叉 1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P129 段；准则 `docs/DELIVERY_DIRECTIVE{,_EN}.md`（§7.5 额度表修订 + 修订触发段联动 + 版本包 v1.97→v1.98 + §0.3 行 + §12.4 按需新增 P129 条目 + 附录 C.0bj，按停点 1 裁定）；报告对 `docs/validation/p129-directive-s7.5-quota-recalibration{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/`（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` 按 §13.3.9 治理片不回写（P128 先例）；`docs/ADR_REGISTER{,_EN}.md`（实际：ADR 新增 2 条（ADR-055 + ADR-056），ADR max 54→56；体例 ADR-052）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 校准按停点 1 裁定方案执行；§7.5 既有句按 §11.1 只改校准面、不重写历史；每处修订附固化证据（hunk + 改前/改后 SHA256）；零门表、零 CONTRACTS、schemas/fixtures（157）零改动、`tools/gates/**` 判据本体零改动（若发现判据引用额度数值 ⇒ 停报）；§2.2 / §2.4 白名单零改动；不出白名单结论；DR-23 观察中（同断言串只如实登记、不主动修）；探针 0；本片不宣称解锁、不改门表 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档；起跑消息同轮授权；唯一安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`（仅当停点 1 含实现，预期不派）；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档主读 1+3 + `Gemini 4 Neon (copilot)` Extra High 交叉复核 1 读（§5.2 组合触发；计数按两轮、双腿同环）；盲审 = 起跑预期按 §7.7 比例窗口判定（非必抽窗口第 4 片、预期抽 1 次）；实际判定（2026-12-19）：已收尾非必抽切片 3 片未满 4 片，停点 1 e 同轮裁定抽 1 次（非普通比例选片命中、如实记 ADR-056；⑦ 前、不附清单、另计 +1、常规档 Codex）；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3；探针 0 |
+| 起跑条件 | 用户点名（2026-12-18，本起跑消息）；四要素留痕；v109 快照闭环 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/`（⑧c 前只增不删） |
+
+起跑登记（2026-12-18）：步骤 0 锚点核对通过（HEAD = origin/main = `f62c9b8`；准则 v1.97；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`、ci changed=4；tmp 顶层 `.gitkeep` + `gates-cache`；ADR max 54 / OB max 164 / DR max 23 / 顺延 33）；停点 1 已由用户 2026-12-19 裁定（五项全采）；执行中。
+
+完成记录（2026-12-19）：停点 1 五项全采；准则 v1.97→v1.98（R-1–R-10）；ADR 新增 2 条（ADR-055 + ADR-056），ADR max 54→56；报告对 `docs/validation/p129-directive-s7.5-quota-recalibration{,_EN}.md`；证据包 58 件载荷 / 60 件证据文件（MANIFEST 58 条 = SHA256SUMS 58 条，0 失配）；审查链 ① 1 读 `DESIGN: DONE` → ③ `TEST: FINDINGS` 1 Medium + 3 Low + 7 Info 全闭合 → ⑤ r1 0 Medium / 2 Low → r2 `RE-PREVIEW: PASS` → ⑥ r1 1 Medium + 2 Low → r2 `INDEPENDENT SCAN: PASS`（2/3）→ 盲审 1 Medium + 0 Low `PASS WITH FIXES`（登记 ADR-056；未证实 §7.7 豁免、计数归类交用户裁定）→ ⑦ Sol r1 3 Medium + 4 Low → r2 4 Medium + 2 Low → r3 1 Medium + 1 Low → r4 收窄 `RE-REVIEW: PASS`（4/4；在飞 1+3，未援引 1+4）+ Neon `CROSS-REVIEW: PASS`（0 Medium / 3 Low / 3 Info）；全部闭合；GLM batch1/2/3 完成；⑧a + ⑧b；⑨ 终态门禁：三作用域 `TOTAL_FAIL=0`、G4b `unknown=[]`（白名单 65 不变）、`SELFTEST: PASS 849/849`、`SHA256SUMS` 58 件载荷 0 失配（原始日志在 `05-gates/`）；R = 0、D = 0；派单回执件 17 件（`retryOf` 非空 1 件）；停于 ⑩ 报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee），未提交或推送；探针 0；非试点、无顺延。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

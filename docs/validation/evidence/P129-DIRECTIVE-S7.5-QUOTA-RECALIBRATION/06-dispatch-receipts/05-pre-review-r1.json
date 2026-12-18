@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-19T04:11:33+08:00",
+  "reason": "P129 pre-review r1: v1.98 §7.5/§12.4/§0.3/C.0bj/ADR-055/ledger vs stop-1 ruling, bilingual equivalence, convergence facts, scope boundaries",
+  "retryOf": null
+}

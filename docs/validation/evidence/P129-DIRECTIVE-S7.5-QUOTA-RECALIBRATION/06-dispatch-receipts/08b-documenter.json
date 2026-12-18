@@ -1,0 +1,8 @@
+{
+  "role": "⑧-docs",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08b-documenter",
+  "startedAt": "2026-12-19T06:27:59+08:00",
+  "reason": "P129 ⑧b final backfill: report pair final counters and GLM batch2/3 fixes, ledger completion record",
+  "retryOf": null
+}

@@ -1,0 +1,8 @@
+{
+  "role": "①",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "01-proposal",
+  "startedAt": "2026-12-19T03:09:00+08:00",
+  "reason": "P129 §7.5 quota-tier recalibration proposal: P97–P128 convergence evidence, tier calibration options, bilingual revision plan, stop point 1 candidates",
+  "retryOf": null
+}

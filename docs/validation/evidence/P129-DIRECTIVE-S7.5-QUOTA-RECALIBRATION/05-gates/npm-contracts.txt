@@ -1,0 +1,18 @@
+# P129 npm contracts (tools/contracts)
+
+exit=0
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+✔ all schemas compile and every catalog matches its independent expectation (1103.1116ms)
+✔ canonical vectors reproduce the frozen bytes and digests (8.6963ms)
+✔ AgentRunner mapping constants stay aligned across vectors and request fixtures (2.7927ms)
+✔ AgentRunner effect mapping fails closed and permits grant supersets (6.943ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1431.5283

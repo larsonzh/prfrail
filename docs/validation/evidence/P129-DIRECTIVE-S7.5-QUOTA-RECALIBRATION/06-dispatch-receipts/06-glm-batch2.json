@@ -1,0 +1,8 @@
+{
+  "role": "GLM-batch",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch2",
+  "startedAt": "2026-12-19T05:53:49+08:00",
+  "reason": "P129 GLM batch2: report pair bilingual mirror and fact comparison (read-only)",
+  "retryOf": null
+}

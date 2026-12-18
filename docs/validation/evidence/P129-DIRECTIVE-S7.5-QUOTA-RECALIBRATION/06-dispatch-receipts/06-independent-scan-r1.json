@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-19T04:27:00+08:00",
+  "reason": "P129 independent scan r1: v1.98 §7.5/§12.4/§0.3/C.0bj/ADR-055/ledger vs stop-1 ruling, window reset scope, evidence time points",
+  "retryOf": null
+}

@@ -1,0 +1,63 @@
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail changed=68
+PASS  G1-a table structure :: no `||` on added rows
+PASS  G1-b version metadata :: docs/DELIVERY_DIRECTIVE.md header=v1.98 last=v1.98 2026-12-19/2026-12-19 rows=99 OK | docs/DELIVERY_DIRECTIVE_EN.md header=v1.98 last=v1.98 2026-12-19/2026-12-19 rows=99 OK
+PASS  G1(c) status marker c :: closed set respected (530 cells)
+PASS  G1(d) status marker d :: heading and status table agree
+PASS  G1(e) status marker e :: completion rows imply completed (72 bound, 34 unbound)
+PASS  G1(e2) in-block completion rows imply completed :: 0 judged, 0 skipped, 66 historical (v1.64)
+INFO  G1(e-info) completion keys without a binding :: 34 completion row(s) have no heading to bind to (their slice heading was removed); G1(e) judges bound rows only
+PASS  G1(f) status marker f :: no in-progress wording in added completion rows
+PASS  G2 placeholder residue :: none  fence-exempt 64
+PASS  G3(a) symmetry + mirror parity :: docs/ADR_REGISTER.md +2/-0 vs _EN +2/-0 OK || docs/DELIVERY_DIRECTIVE.md +24/-4 vs _EN +24/-4 OK || docs/t027/REMAINING_SLICES.md +26/-0 vs _EN +26/-0 OK || docs/validation/p129-directive-s7.5-quota-recalibration.md +495/-0 vs _EN +495/-0 OK ;; docs/ADR_REGISTER.md {"lines":false,"head":false,"bold":false,"bars":true,"blank":false,"backticks":false} ;; docs/DELIVERY_DIRECTIVE.md {"lines":true,"head":true,"bold":true,"bars":true,"blank":true,"backticks":true} ;; docs/t027/REMAINING_SLICES.md {"lines":false,"head":false,"bold":false,"bars":false,"blank":false,"backticks":false} ;; docs/validation/p129-directive-s7.5-quota-recalibration.md {"lines":true,"head":true,"bold":true,"bars":true,"blank":true,"backticks":true}
+PASS  G3(b) key-field alignment :: hash 0/0 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 0/0 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 1/1 OK | run 0/0 OK | glyph 2/2 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 2/2 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK
+PASS  G4a BOM+LF :: 68 file(s) OK (60 excluded: evidence tree)
+INFO  G4b-cache G4b cache :: hit bcbb52b195c1 corpus=1519
+PASS  G4b CJK diff minus whitelist :: newCjk=570 unknown=[] (whitelist=65 whitelist-source=worktree) fence-exempt 64
+PASS  G5-a(1) no model key in prfrail-* :: 0 hits
+PASS  G5-a(2) no empty model :: 0 hits / 14 files
+PASS  G5-b closed-set model value :: checked 0 file(s)
+PASS  G5-c appendix-B call strings in the 2.2 qualified-name set :: call strings OK (2 file(s), scanned 0 changed carrier line(s))
+INFO  G5-d role-file frontmatter contract :: no changed `.github/agents/*.agent.md` in scope
+PASS  G5(d) staged is a subset of declared :: 68 path(s) declared (scope=tree) ; addMode=explicit (derived label, not a command-history assertion)
+PASS  G5(e) evidence references resolve :: no added completion row (nothing to resolve)
+PASS  G5(e2) in-block completion-row evidence resolves :: no added in-block completion row (nothing to resolve)
+INFO  G5(f) index hygiene :: scope=tree: staging is not part of this scope
+PASS  R2.5 header-note position :: distinct=1 uniform 14/14
+PASS  G6-1 status tense :: no pending/completion conflict on added lines (scanned 1094) whitelist-source=worktree
+PASS  G6-2 cost clause :: no realized cost clause on added lines (scanned 1094) whitelist-source=worktree
+PASS  G6-3 run-id format :: no malformed run id on added lines (scanned 1094) whitelist-source=worktree
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 1030, fence-exempt 64) whitelist-source=worktree
+PASS  G6-5 section-reference resolution :: no unresolved section reference on added ledger/changelog lines (scanned 34, refs 40) whitelist-source=worktree
+PASS  G6-6 ledger status closed set :: every added ledger row opens with a closed-set status word (scanned 0) whitelist-source=worktree
+PASS  G6-7 declaration/ledger reconciliation :: every declared ID on an added section 0.3 line exists in the 12.4 / appendix-C ledger (scanned 2, declarations 2) whitelist-source=worktree
+PASS  G6-8 DR number uniqueness and membership :: registered DR set {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23}; no DR collision or dangling reference on added lines (scanned 1042, refs 2) whitelist-source=worktree
+PASS  G7-a artifacts block present :: 2 report(s) OK
+PASS  G7-b artifact path/disposition resolvable :: 136 artifact row(s) OK (repo check: git ls-files --error-unmatch + worktree presence)
+PASS  G7-c finding row disposition cell :: 0 changed finding row(s) with disposition
+PASS  G7-d stopped state marked incomplete :: no stopped-state row missing the incomplete mark
+PASS  G7-e verdict line closed set :: every verdict line on added report lines is inside the 4.1 closed set (scanned 987)
+PASS  G7-f sixstage transcript contract :: 2 changed ```sixstage fence(s) complete (A→B→C→D→E, closed-set conclusion, SEVERITY consistency)
+PASS  G7-g ③ dispatch existence :: 2 changed report(s) carry a ③ dispatch row (`prfrail-tester`)
+PASS  G8-a evidence-tree path shape :: 60 path(s) OK
+PASS  G8-b pack self-consistency :: 1 pack(s) self-consistent
+PASS  G8-c encoding-normalization record :: 0 pack(s) checked (1 exempt: no `## 后缀与编码映射` section)
+PASS  G8-d rebuilt-archive note :: 60 changed file(s) OK
+PASS  G9 临时件与 tmp/ 引用 :: 68 path(s) OK (60 excluded) (whitelist=worktree)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES.md:3315 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES_EN.md:3302 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:123 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:131 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:251 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/02-directive/directive-revision-record.md :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:252 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/04-reviews/REVIEW-SNAPSHOT-NOTES.md :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:260 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/02-directive/pre-change-sha256.txt :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:349 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration.md:420 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:123 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:131 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:251 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/02-directive/directive-revision-record.md :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:252 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/04-reviews/REVIEW-SNAPSHOT-NOTES.md :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:260 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION/02-directive/pre-change-sha256.txt :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:349 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/validation/p129-directive-s7.5-quota-recalibration_EN.md:420 tmp/P129-DIRECTIVE-S7.5-QUOTA-RECALIBRATION :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference summary :: scanned 1094 added line(s), 20 reference(s), 16 unresolvable
+TOTAL_FAIL=0

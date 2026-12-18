@@ -1,0 +1,8 @@
+{
+  "role": "GLM-批量",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-19T03:16:00+08:00",
+  "reason": "P129 GLM batch1: verify ① proposal clause/ledger facts, convergence counts, P108 attribution, pointer/no-gate check, ledger and evidence-pack consistency",
+  "retryOf": null
+}

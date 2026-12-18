@@ -1,0 +1,24 @@
+# P129 dispatch receipt audit (2026-12-19)
+
+files=17
+parseErrors=0
+retryOfNonEmpty=1
+requiredKeys=role,model,stage,startedAt,reason,retryOf
+
+OK  01-proposal.json  ① | DeepSeek V4 Pro (deepseek) | 01-proposal
+OK  03-verify.json  ③ | DeepSeek V4.1 Flash (deepseek) | 03-verify
+OK  05-pre-review-r1.json  ⑤ | DeepSeek V4 Pro (deepseek) | 05-pre-review-r1
+OK  05-pre-review-r2.json  ⑤ | DeepSeek V4 Pro (deepseek) | 05-pre-review-r2
+OK  06-glm-batch1.json  GLM-批量 | GLM-5.3-Flash (glm) | 06-glm-batch1
+OK  06-glm-batch2.json  GLM-batch | GLM-5.3-Flash (glm) | 06-glm-batch2
+OK  06-glm-batch3.json  GLM-batch | GLM-5.3-Flash (glm) | 06-glm-batch3
+OK  06-independent-scan-r1.json  ⑥ | MAI Code 2 Flash (copilot) | 06-independent-scan-r1
+OK  06-independent-scan-r2.json  ⑥ | MAI Code 2 Flash (copilot) | 06-independent-scan-r2
+OK  07-blind-review.json  ⑦-blind | GPT-5.3-Codex (copilot) | 07-blind-review
+OK  07-cross-review-neon.json  ⑦-cross | Gemini 4 Neon (copilot) | 07-cross-review-neon
+OK  07-final-review-sol-r1.json  ⑦ | GPT-6.2 Sol (copilot) | 07-final-review-sol-r1
+OK  07-final-review-sol-r2.json  ⑦ | GPT-6.2 Sol (copilot) | 07-final-review-sol-r2
+OK  07-final-review-sol-r3.json  ⑦ | GPT-6.2 Sol (copilot) | 07-final-review-sol-r3
+OK  07-final-review-sol-r4.json  ⑦ | GPT-6.2 Sol (copilot) | 07-final-review-sol-r4
+OK  08a-documenter.json  ⑧-docs | DeepSeek V4.1 Flash (deepseek) | 08a-documenter
+OK  08b-documenter.json  ⑧-docs | DeepSeek V4.1 Flash (deepseek) | 08b-documenter

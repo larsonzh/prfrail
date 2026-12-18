@@ -1,0 +1,55 @@
+### gofmt -l .
+COMMAND: gofmt -l .
+EXIT: 0
+
+### go build ./...
+COMMAND: go build ./...
+EXIT: 0
+
+### go vet ./...
+COMMAND: go vet ./...
+EXIT: 0
+
+### go test ./...
+COMMAND: go test ./...
+EXIT: 0
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	1.081s
+ok  	github.com/larsonzh/prfrail/internal/adapters	64.618s
+ok  	github.com/larsonzh/prfrail/internal/applier	1.685s
+ok  	github.com/larsonzh/prfrail/internal/chain	1.749s
+ok  	github.com/larsonzh/prfrail/internal/console	41.017s
+ok  	github.com/larsonzh/prfrail/internal/evidence	6.417s
+ok  	github.com/larsonzh/prfrail/internal/gates	1.789s
+ok  	github.com/larsonzh/prfrail/internal/guard	13.205s
+ok  	github.com/larsonzh/prfrail/internal/release	19.637s
+ok  	github.com/larsonzh/prfrail/internal/repair	0.466s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	4.499s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	3.079s
+ok  	github.com/larsonzh/prfrail/internal/tickets	8.154s
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	3.491s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	9.360s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+
+### npm test (tools/contracts)
+COMMAND: npm.cmd test
+EXIT: 0
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+✔ all schemas compile and every catalog matches its independent expectation (1005.0845ms)
+✔ canonical vectors reproduce the frozen bytes and digests (7.6785ms)
+✔ AgentRunner mapping constants stay aligned across vectors and request fixtures (3.0009ms)
+✔ AgentRunner effect mapping fails closed and permits grant supersets (3.8534ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1417.9488
