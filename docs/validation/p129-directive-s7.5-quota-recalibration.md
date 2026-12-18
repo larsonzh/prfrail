@@ -276,7 +276,7 @@ INDEPENDENT SCAN: PASS
 
 ## 8 ⑧b 自查
 
-1. 双语镜像：两文件行数相等（495/495）、逐行结构全等（竖线 781/781、加粗 12/12、反引号 844/844、空行 82/82；标题行号序列全等、围栏位置一致）；编码 `.md` = UTF-8 with BOM + LF；六阶段围栏 33 行（含 2 条围栏标记行，内容行 31；围栏内系 ⑥ r2 引文转录），结论行 `INDEPENDENT SCAN: PASS`；`artifacts` 围栏 68 条逐行 `<路径>\t<repo>` 同形且 ASCII 排序（8 件文档 + 60 件证据文件）。
+1. 双语镜像：两文件行数相等（514/514）、逐行结构全等（竖线 781/781、加粗 12/12、反引号 864/864、空行 84/84；标题行号序列全等、围栏位置一致）；编码 `.md` = UTF-8 with BOM + LF；六阶段围栏 33 行（含 2 条围栏标记行，内容行 31；围栏内系 ⑥ r2 引文转录），结论行 `INDEPENDENT SCAN: PASS`；`artifacts` 围栏 68 条逐行 `<路径>\t<repo>` 同形且 ASCII 排序（8 件文档 + 60 件证据文件）。
 2. 实际读数：SHA256、字节、六形状、numstat、门禁读数、审查结论均取自证据包与磁盘实读；证据包 `SHA256SUMS.txt` 58 条全量复算 0 失配（60 件证据文件；MANIFEST 58 条）。
 3. G2 规避：扫描 0 命中（四类保留字面均未出现）；§12 按「停于 ⑩ 报授权」口径书写（保留回填槽、写明「授权后回填」）。
 4. G6-4 规避（0 命中）：未使用「数字 + 行」措辞；计数以「条 / 项 / 处 / 件」或「行数 N」表述；G6-1 相邻形态 0 命中（§3.2 已改为「⑨ 终态门禁复核」）。
@@ -327,10 +327,29 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 主提交：授权后回填（本片停于 ⑩；未执行提交或推送）。
-- 主提交 CI：授权后回填（本报告不写不存在的 CI 读数）。
-- 双腿包级 `ok` 读数：授权后回填。
-- 回填提交：报告对 §12 回填槽 + 台账 P129 完成记录（含 ADR-056 与 ADR max 54→56）；授权后回填；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
+- 主提交：`4b75168` — `docs: recalibrate S7.5 quota tiers and archive P129 governance evidence`；已推送 origin（SSH，未推 gitee）。
+- 主提交 CI：run `50405445631`；ubuntu-latest 与 windows-latest 双腿均 `success`，两腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=68`、`TOTAL_FAIL=0`。
+- 双腿 Test 步包级 `ok` 读数（各 15 包）：
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- 回填提交：报告对 §12 回填槽（本段）；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
 - 最终 R / D 与证据包：R = 0、D = 0；证据包 58 件载荷 / 60 件证据文件；派单回执件 17 件（`retryOf` 非空 1 件）。
 
 ## 13 门禁结果

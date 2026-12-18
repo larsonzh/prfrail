@@ -276,7 +276,7 @@ INDEPENDENT SCAN: PASS
 
 ## 8 ⑧b self-check
 
-1. Bilingual mirror: the two files have equal line counts (495/495) and identical per-line structure (pipes 781/781, bold 12/12, backticks 844/844, blank lines 82/82; identical heading line-number sequence and fence positions); encoding `.md` = UTF-8 with BOM + LF; the sixstage fence has 33 lines (including 2 fence marker rows, content rows 31; the fence body is a ⑥ r2 quotation transcript), conclusion line `INDEPENDENT SCAN: PASS`; the `artifacts` fence has 68 entries, each `<path>\t<repo>` in the same shape and ASCII-sorted (8 docs + 60 evidence files).
+1. Bilingual mirror: the two files have equal line counts (514/514) and identical per-line structure (pipes 781/781, bold 12/12, backticks 864/864, blank lines 84/84; identical heading line-number sequence and fence positions); encoding `.md` = UTF-8 with BOM + LF; the sixstage fence has 33 lines (including 2 fence marker rows, content rows 31; the fence body is a ⑥ r2 quotation transcript), conclusion line `INDEPENDENT SCAN: PASS`; the `artifacts` fence has 68 entries, each `<path>\t<repo>` in the same shape and ASCII-sorted (8 docs + 60 evidence files).
 2. Actual readings: SHA256, bytes, six shapes, numstat, gate readings and review conclusions all come from the evidence pack and on-disk reads; the evidence pack `SHA256SUMS.txt` recomputes all 58 entries with 0 mismatch (60 evidence files; MANIFEST 58 entries).
 3. G2 avoidance: scan finds 0 hits (none of the four reserved literals appears); §12 is written in the "stopped at ⑩, reporting authorization" caliber (backfill slot retained, "backfilled after authorization" stated).
 4. G6-4 avoidance (0 hits): the "number + 行" wording is not used; counts are phrased as "条 / 项 / 处 / 件" or "line count N"; G6-1 adjacent form 0 hits (§3.2 changed to "⑨ final gate re-check").
@@ -327,10 +327,29 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- Main commit: backfilled after authorization (this slice stopped at ⑩; no commit or push executed).
-- Main-commit CI: backfilled after authorization (this report does not write non-existent CI readings).
-- Two-leg package-level `ok` readings: backfilled after authorization.
-- Backfill commit: report pair §12 backfill slot + ledger P129 completion record (including ADR-056 and ADR max 54→56); backfilled after authorization; its own CI run is observation only, with no further commit (§11.2).
+- Main commit: `4b75168` — `docs: recalibrate S7.5 quota tiers and archive P129 governance evidence`; pushed to origin (SSH, gitee not pushed).
+- Main-commit CI: run `50405445631`; ubuntu-latest and windows-latest legs both `success`, both with `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=68` and `TOTAL_FAIL=0`.
+- Two-leg Test-step package-level `ok` readings (15 packages each):
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- Backfill commit: report pair §12 backfill slot (this section); its own CI run is observation only, with no further commit (§11.2).
 - Final R / D and evidence pack: R = 0, D = 0; the evidence pack holds 58 payloads / 60 evidence files; dispatch receipts 17 files (`retryOf` non-empty 1).
 
 ## 13 Gate results
