@@ -254,7 +254,7 @@ INDEPENDENT SCAN: PASS
 
 ## 8 ⑧b self-check
 
-1. Bilingual mirror: the two files have equal line counts (472/472) and identical per-line structure (pipes 747/747, bold 13/13, backticks 814/814, blank lines 76/76; `#` heading positions, `|` pipes, `**` bold, blank lines, backtick counts identical); encoding `.md` = UTF-8 with BOM + LF; the `artifacts` fence has 67 entries, line-by-line `<path>\t<disposition>` in the same shape.
+1. Bilingual mirror: the two files have equal line counts (492/492) and identical per-line structure (pipes 747/747, bold 13/13, backticks 836/836, blank lines 78/78; `#` heading positions, `|` pipes, `**` bold, blank lines, backtick counts identical); encoding `.md` = UTF-8 with BOM + LF; the `artifacts` fence has 67 entries, line-by-line `<path>\t<disposition>` in the same shape.
 2. Actual readings: SHA256, bytes, six shapes, numstat, gate readings and review conclusions all come from the evidence pack and on-disk reads; the evidence pack `SHA256SUMS.txt` recomputes all 59 payloads successfully at the final state (61 evidence files, 0 mismatch), with the MANIFEST rebuilt to the final state.
 3. G2 avoidance: the four G2 placeholder patterns do not appear in the text; §12 is written in the "stopped at ⑩, reporting authorization" caliber (no placeholder wording).
 4. G6-4 avoidance: the "number + 行" wording is not used; counts are phrased as "条 / 项 / 处 / 件" or "lines N".
@@ -303,10 +303,30 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- Main commit: not executed (stopped at ⑩ reporting the "2 commits + 2 pushes" authorization); after authorization execute "main commit + §11.2 backfill commit", origin SSH only, never gitee; this section is reserved as the backfill slot, with commit hashes and CI readings backfilled from actual evidence after authorization, never prefilled or estimated.
-- CI: not executed (not pushed); CI two-leg readings and package-level `ok` lines will be registered from actual evidence after authorization; no CI run reading is written now.
-- Backfill commit: §12 backfill slot + ledger P128 completion record (P1.9 not registered per the ruling); its own CI is observation only, with no further commit (§11.2).
-- Backfill slot fields: main commit hash, main-commit CI two-leg readings, backfill commit hash, final R/D and evidence-pack counts (all backfilled from actual reads after authorization, not prefilled in this draft).
+- Main commit: `0eb9294` — `docs: codify P128 script-action triage and archive governance evidence`; pushed to origin (SSH, not gitee).
+- Main-commit CI: run `50229993993`; both ubuntu-latest and windows-latest legs `success`, both with `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=67`, `TOTAL_FAIL=0`.
+- Package-level `ok` lines from the Test step (15 packages per leg):
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- Backfill commit: report §12 backfill slot + ledger P128 completion record; its own CI run is observation only, with no further commit (§11.2).
+- Final R / D and evidence pack: R = 0, D = 1; evidence pack 59 payloads / 61 evidence files; dispatch receipts 17 files (`retryOf` non-null 5).
 
 ## 13 Gate results
 
