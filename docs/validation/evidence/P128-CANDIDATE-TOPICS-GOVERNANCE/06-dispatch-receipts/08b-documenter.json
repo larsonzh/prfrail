@@ -1,0 +1,8 @@
+{
+  "role": "⑧-文档",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08b-documenter",
+  "startedAt": "2026-12-18T04:24:00+08:00",
+  "reason": "P128 ⑧b report and ledger finalization (GLM fixes, final counts, artifacts fence)",
+  "retryOf": null
+}

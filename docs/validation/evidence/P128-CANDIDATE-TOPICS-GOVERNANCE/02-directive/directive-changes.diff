@@ -1,0 +1,172 @@
+diff --git a/docs/DELIVERY_DIRECTIVE.md b/docs/DELIVERY_DIRECTIVE.md
+index fb50c53..d0820b7 100644
+--- a/docs/DELIVERY_DIRECTIVE.md
++++ b/docs/DELIVERY_DIRECTIVE.md
+@@ -1,6 +1,6 @@
+ ﻿# ProofRail 交付执行准则（DELIVERY_DIRECTIVE）
+ 
+-版本：v1.96。日期：2026-12-10。状态：**CN 正文冻结**（ `_EN` 镜像见 `docs/DELIVERY_DIRECTIVE_EN.md`）。
++版本：v1.97。日期：2026-12-18。状态：**CN 正文冻结**（ `_EN` 镜像见 `docs/DELIVERY_DIRECTIVE_EN.md`）。
+ 
+ > **多语言说明**：本文件为中文权威版；`docs/DELIVERY_DIRECTIVE_EN.md` 为严格同位镜像（与 CN 同步维护；CN 冻结后同步更新，避免评审期双语返工）。**语言标识**：`lang:zh`（G6-6 词表选取依据，见 §6.3）。
+ > **编码**：本文及 `_EN` 必须保持 UTF-8 **with BOM** + **LF**。
+@@ -142,6 +142,7 @@
+ | v1.94 | 2026-12-03 | **切片 P110 `PILOT-PASS-RECORD` 落地（治理记录片 `[SLICE]`，S 档；docs-only；用户 2026-12-03 点名起跑）**：① §12.4 的 OB-14 处置列追加 P110 注记（P109 试点通过 ⇒ DR-FIX 复评转为记录项、挂账义务销项）；② §12.2 双轨① 落地记录句（本准则视为通过试点、回退不触发、顺延序列终结）；③ §0.2 增试点通过注记（可声明条件达成）；④ 新增 ADR-051（决策记录，非临时授权例外）；⑤ 版本升 v1.94 = MINOR。**零规则语义变更、零判据改动、不改 §12.1 指标表、不新增 OB / DR**；`tools/gates/**` 零改动、SELFTEST 820/820 不变。 | `P110 PILOT-PASS-RECORD`（本片） |
+ | v1.95 | 2026-12-04 | **切片 P111 `S2-ARGV-EVIDENCE` 落地（协议先行 + 实现一体 `[SLICE]`，M 档，高风险 · 触协议语义；用户 2026-12-04 点名起跑，停点 1 五个候选全采纳 A）**：① 兑现 `CONTRACTS.md:230` 的 run 侧 argv 脱敏摘要义务——契约四处改写（CN `:230`/`:251`、EN `:224`/`:245`）并新增摘要域 `proofrail:agent-runner-launch-argv:1`；② 实现 = launch-intent `requestArgv*` 与 process-identity `spawnArgv*`（指针 presence、仅显式携带时记录、计数上界 0..2^53-1）+ 有效 argv 单点派生 + 错误面脱敏；③ `schemas/**` 与 `testdata/contracts/**` 零改动（两记录为 store-local）；④ §12.4 登记 **OB-157**（⑦ 第 5 读收窄授权与 §7.5 修订义务）。 | `P111 S2-ARGV-EVIDENCE`（本片） |
+ | v1.96 | 2026-12-10 | **切片 P119 `DIRECTIVE-REVIEW-DISPATCH` 落地（治理片 `[SLICE]`；用户 2026-12-10 点名）**：① §7.5 增「额度分层被突破后的修订触发」段（OB-157 触发链收编，§1.7.4 (ii) 口径）；② §11.3 派单表段补「缺件按结构缺陷判」句与 §13.2（13.2.2 条目）配套括注；③ §6.3 新增 G7-g（③ 派单存在性）+ §11.3 派单表五列形态 + §13.1（13.1.9 条目）指针，SELFTEST 820→849；④ §11.3 增「子代理结果正文落盘义务」段；⑤ §1.8.2 增产品任务登记口径句，DEV_PLAN 增 P1.9（产品任务补登，非治理片回写）；⑥ §1.7 增 1.7.5 停点代裁禁令；⑦ §11.3 增「改动范围声明的审计证据形态」段；⑧ §12.4 表尾增「同类额度例外处置记录」块并登记 OB-158；⑨ 附录 C 增 C.0bh。 | P119（本片） |
++| v1.97 | 2026-12-18 | **切片 P128 `CANDIDATE-TOPICS-GOVERNANCE` 落地（治理 + 评估混合 `[SLICE]`；docs-only；用户 2026-12-18 点名起跑，停点 1 五项全采）**：① §3.2 增「脚本手段判定」三分类条款（工具类 / 语义创作类 / 入库脚本类，加法式，既有句逐字不动）+ 附录 C.0bi 例举闭集；② §12.4 登记 **OB-164**（`GPT-6.3 Astra (copilot)` ① 对照位临时授权，§1.7.4 五要素，性质如实标注、不得作先例、不入白名单）+ 同类额度例外处置块 P128 条目（① 双案对照，同类第 2 例）+ 按比例抽查记录块 P128 条目（盲审不抽）；③ ②③④ 议题只评估 + 数据点归档（OB-161 维持「待议」；不落工具、不改 R7.1）；④ 不新增 G 判据、零门表 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` / 生产代码改动；`SELFTEST` 849/849 不变。 | `P128 CANDIDATE-TOPICS-GOVERNANCE`（本片） |
+ ---
+ 
+ ## 1. 适用范围与切片模型
+@@ -421,6 +422,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ - **例外（编排工件，允许且必须由主控产出）**：任务包、状态表、证据文件（diff/日志落盘）、异常与兜底记录、报告**装配**（把子代理产出与门禁结果汇总成报告，不改写其结论）、台账与状态标记回写。
+ - **机械集成豁免**：把子代理产出的补丁落到文件属**机械集成**，不算"写代码"，但必须过三重校验：① 落盘前后 diff 行数一致；② 涉及 `.md` 时编码门禁通过；③ 落盘后立刻跑聚焦门禁。
+ - **例外扩展（准则治理切片，2026-09-23 用户裁定）**：**附录 C 条目**的验证报告由主控直接产出，属**编排工件例外**；① **仅限**附录 C 条目（其他切片的验证报告仍按本节原规则执行）；② **不豁免** ⑤⑥⑦ 审查；③ **不改**其他切片的规则。
++- **脚本手段判定（v1.97）**：主控经临时脚本执行的动作按产出物是否新增或改写**产品语义**三分——① **工具类**：只读查询与机械变换（检索、计数、哈希、编码 / 行尾归一、差异提取等），不新增或改写产品语义，对既有文件的机械落盘仍须满足本节「机械集成豁免」三重校验，脚本置 `tmp/` 用完清除；② **语义创作类**：脚本产出承载新语义或改写产品语义的工件（规则文本、报告正文、判据措辞、结论 / 发现文本等），按本节派对应角色，主控不得原创；③ **入库脚本类**：脚本本身须纳入版本控制，按实现处理，走 ② 与审查链。原样落盘可追溯的子代理补丁仍属本节「机械集成豁免」，须过上述三重校验；仅当脚本改写补丁语义时才转为语义创作类。语义创作不得因经标准输出或仅写 `tmp/` 而转为工具类；本节既有编排工件例外（任务包、状态表、证据文件、报告装配等）与附录 C 例外（含不豁免 ⑤⑥⑦ 审查的义务）不受影响。三类归属按上述「是否新增 / 改写产品语义」与「是否入库」口径判定；涉及是否须向用户升级裁决时按 §1.7.3 三支，边界模糊时按 §1.7.2 的「判定“这是扩范围还是执行自由度”有歧义时」项停下升级。例举闭集见附录 C.0bi。
+ 
+ ### 3.3 主控的自检义务
+ 
+@@ -1309,6 +1311,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ | OB-161 | 2026-12-16 | **R7.1 六字段逐次会话调用回执在现有 transcript 形态下机械不可得（首例 P125 ⑦ r4 R4-02）**：`{role, model, stage, startedAt, reason, retryOf}` 六字段无法逐次登记；汇总与最终消息不能替代逐次回执，无法区分重发与整改复审；候选修复 = 主控派单即时落盘六字段回执件，或扩展 transcript 解析；自下一 `[SLICE]` 起跑消息须含「回执件逐次落盘」执行项。**四要素**：裁决人 = 用户；日期 = 2026-12-16；理由 = R4-02 结构性计量缺口留痕；依据 = 本裁定消息。OB max 160→161（v106 快照复核）。 | **待议** |
+ | OB-162 | 2026-12-16 | **Kimi K3.1 Pro (copilot) ① 对照位临时授权（P126；§1.7.4 五要素 / OB-83 模板）**：触发 = 用户提议对 K3.1 Pro 做真实能力与成本体验；裁决人 = 用户；日期 = 2026-12-16；理由 = K3.1 Pro 定价优于已弃用 K3、仅 ① 对照位 1 读评估；依据 = P126 起跑消息同轮授权；范围 = 仅本片 ①-对照 1 读（①-主仍为 DeepSeek V4 Pro）；代价 = 不占 Copilot 预算另计。**性质如实标注**：超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单；不扩展 ⑤⑥⑦。OB max 161→162（v107 快照复核）。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-16；理由 = ① 对照位能力与成本体验；依据 = 本起跑消息；附性质标注「超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单」） |
+ | OB-163 | 2026-12-17 | **P126 ⑦ 主读复审链停止（§7.8.5 停止决策登记；用户 2026-12-17 裁定）**：五字段 = 对象 = ⑦ 主读复审链停止（r4）；轮次 = 4；依据 = §7.8.5 + 用户 2026-12-17 裁定；结论行 = `RE-REVIEW: FINDINGS`（Medium-1 残留：证据归档件时序）；额度计数 = R7.1 逐字段（主读 1+3 用尽、无加轮）。用户裁定类、不得作先例；OB max 162→163（v107 快照复核）。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-17；理由 = ⑦ 主读 1+3 用尽仍残留 Medium-1，停止并升级用户裁决；依据 = 用户 2026-12-17 裁定原文） |
++| OB-164 | 2026-12-18 | **GPT-6.3 Astra (copilot) ① 对照位临时授权（P128；§1.7.4 五要素 / OB-83 模板）**：触发 = 用户提议对 Astra 做 ① 位载体实测；裁决人 = 用户；日期 = 2026-12-18；理由 = Astra 为新可用模型，做质量 / 成本实测数据点；依据 = P128 起跑消息同轮授权；范围 = 仅本片 ①-对照 1 读（①-主仍为 `DeepSeek V4 Pro (deepseek)`）；成本口径 = 用户 2026-12-18 UI 实读 272K = 输入 800 / 输出 4000 / 缓存读 40 / 缓存写 1000、1M = 输入 1600 / 输出 6000 / 缓存读 80 / 缓存写 2000 Credits per 1M（标「极高成本」），本次实付 496.4 credits（来源 = 用户 UI 实读），单列、不与 USD 换算，数据点入报告 §8。**性质如实标注**：超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单；不扩展 ⑤⑥⑦。OB max 163→164（v108 快照基线复核）。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-18；理由 = ① 对照位质量与成本实测数据点；依据 = P128 起跑消息；附性质标注「超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单」） |
+ 
+ > **编号溯源说明（切片 `DIRECTIVE-DESIGN-LOOPBACK`；不占 OB 号）**：本片切片定义引述的『OB-71』『OB-76』两项在本台账与本仓受版本控制文档中**均无登记**（本片逐字检索为空）；上表本行按台账顺序占用 **OB-71**，两处外部引述号的映射待用户裁定。
+ 
+@@ -1325,6 +1328,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ > ② 自 P67 起恢复逐片登记：P67 盲审 = 主控主动加 1 次（不计 §7.7 必抽 +1；理由见 P67 报告 §7 与起跑消息【一】）。③ 原时点句「本片为窗口首片，窗口未满 4 片，按比例抽查不适用」由本清账登记取代（该句为 v1.32 时点句，时点已过）。
+ > ④ §一 滚动窗口口径（坑 7 落点，用户 2026-11-12 ⑩ 补正指令）：快照 §一 的行数锚点滚动窗口 = 最近 3 版（v51/v52/v53，CN/EN 对称按 LF 计数），v55 起按 §13.5 结构模板继承；本块不做快照行数承诺。
+ > ⑤ P119 判定（2026-12-10）：不抽——必抽三触发词不成立；按比例窗口按「最近已收尾 30 片」口径，P113–P118 已满一窗、P119 为下一窗首片。理由随本片报告 §7 记录。
++> ⑥ P128 判定（2026-12-18）：不抽——必抽三触发词（所有权 / 停机 / 身份）不成立；按 §7.7「除必抽外，每 4 片抽 1 片」分列两类：P120/P121/P123/P124/P125/P126/P127 的 7 次盲审均为身份语义「必抽」，不计入按比例分子；最近四个已收尾正式切片 P124–P127 全属必抽，按比例候选为 0；按 P119 新窗首片口径，窗口内非必抽切片为 P119（不抽）、P122（不抽）、P128（本片第 3 片），未满 4 片 ⇒ 本片不抽。理由随本片报告 §7 记录。
+ 
+ > **同类额度例外处置记录（§7.5 修订触发挂账；不占 OB 号）**：本块是 §7.5「额度分层被突破后的修订触发」段的**计数挂账位置**；字段 = 片号 / 角色 / 例外形态 / 同类第 N 例 / 去向；只增不删。
+ > P97 / P108 / P111：⑦ 额度加轮例外第 1 / 2 / 3 例（见 OB-157 现象列；触发本片 §7.5 修订）。
+@@ -1339,6 +1343,8 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ 
+ > P127：⑦ r5 收窄读（额度外、用户 2026-12-17 直接裁定、F-17、不得作先例）= 新窗口第 2 例（片号 P127 / 角色 ⑦ / 例外形态 = 额度外收窄复审 r5 / 同类第 2 例 / 去向 = 本块挂账）。
+ 
++> P128：① 双案对照（V4 Pro 主 + GPT-6.3 Astra 对照）= ① 第 2 例（片号 P128 / 角色 ① / 例外形态 = 双案对照（V4 Pro 主 + GPT-6.3 Astra 对照）/ 同类第 2 例 / 去向 = 本块挂账）
++
+ > **本片（P127 `S2-ASSEMBLY-IDENTITY-WIRING`）§7.5 表尾升级用户裁决（§1.7.4 五要素；不占 OB 号）**：触发 = Sol r5 余 M2（域控制器身份归属边界）且 ② Flash 两轮整改未闭环；裁决人 = 用户；日期 = 2026-12-17；理由 = M2 为安全语义级单点修复，升档提高边界完整性；依据 = 用户 2026-12-17 第三轮裁定原文（`02-stop1-ruling-3.md`）；载体 = `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`；范围 = 仅 M2 单单任务（ADR-054）；完成即回退 Flash、仅本单有效、不得作先例。
+ > **待修订挂账（§7.5 表尾）**：下一修订片的 §7.5 正式修订义务仍按 P119 处置指向挂账；不阻断本片，不计入本片门禁。
+ 
+@@ -2696,6 +2702,32 @@ SLICE: READY_FOR_REVIEW | SLICE: BLOCKED
+ | 审查 | 按该片 ⑩ 回执与报告为准；本块不复述审查读数与模型名单 |
+ | 版本 | v1.96（头部版本行与 §0.3 最新行一致，G1-b） |
+ | 附注 | 本块只做指针；条款正文以准则对应节为准，本块不复述 |
++### C.0bi P128 CANDIDATE-TOPICS-GOVERNANCE（v1.97）
++
++> **作用域声明：本块元信息表（留痕）无正文效力；下文「例举闭集」表为 §3.2 引用的分类示例闭集附表，承接 §3.2 的示例与分流，不独立增设规则语义。**
++
++| 项 | 内容 |
++|---|---|
++| 切片 / 规模 | P128 `CANDIDATE-TOPICS-GOVERNANCE`（治理 + 评估混合 `[SLICE]`；M-L 档；探针 0） |
++| 触发 | v108 快照 §四/§六候选议题治理片选项 + 用户 2026-12-18 点名起跑 + 停点 1 五项全采 |
++| 目标 | ① §3.2 增脚本手段判定三分类条款 + 附录 C.0bi 例举闭集（v1.97 MINOR）；② Flash 1214 ①⑤ 对照只评估；③ OB-161 回执件机制只评估 + 数据点归档；④ GPT-6.3 Astra ① 位对照实测归档、不入白名单 |
++| 交付物 | 报告对 `docs/validation/p128-candidate-topics-governance{,_EN}.md`；台账 P128 段；证据包 `docs/validation/evidence/P128-CANDIDATE-TOPICS-GOVERNANCE/` |
++| 范围 | 只改准则 §3.2 / §12.4（OB-164 + 例外块 + 抽查块）/ 版本包 / 附录 C.0bi；零门表 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` / 生产代码 |
++| 审查 | ⑤ 预审（V4 Pro 1+1）、⑥ 独立扫描（MAI Code 2 Flash ≤3，必做）、⑦ 深度档（Sol Max 1+3 + Neon Extra High 交叉 1）；盲审不抽；读数以该片报告为准 |
++| 版本 | v1.97（头部版本行与 §0.3 最新行一致，G1-b） |
++| 附注 | 元信息表只做留痕；条款正文以准则 §3.2 为准；文末例举闭集表为 §3.2 的分类示例附表，不独立增设规则语义 |
++
++**例举闭集（§3.2 分类示例附表；C.0bi）**：
++
++| 类 | 例（闭集） | 处置 |
++|---|---|---|
++| 工具类 | 检索与计数；哈希与字节口径读数；编码 / 行尾归一；差异与 numstat 提取；行数与形状计数；门禁输出落盘；派单表机械读取脚本（§11.3） | 脚本置 `tmp/` 用完清除；stdout 结果可入报告（注明时点，§11.3 粘贴读数时点口径）；既有文件编码 / 行尾归一属机械落盘，须过三重校验 |
++| 语义创作类 | 生成或改写产品语义文本（规则条款、报告正文、判据措辞、结论 / 发现文本等） | 派对应角色（②③⑧ 或审查方），主控不得原创 |
++| 入库脚本类 | `tools/gates/**`；`tools/` 下须入库的脚本 | 走 ② 实现 + ③ 测试 + ⑤⑥⑦ 审查链；判据本体变更另按 §6.3 与治理片纪律 |
++| 边界例 | 脚本对既有文件做编码 / 行尾归一属机械变换（须过三重校验）；原样落盘可追溯子代理补丁属机械集成（须过三重校验），脚本改写补丁语义才属创作类；改写语义内容即越入创作类，不得因 stdout 或仅写 tmp/ 改判；脚本生成报告新段落文字 = 创作类 ⇒ 派 ⑧；脚本要入库 = 实现类 ⇒ 走 ② | 歧义 ⇒ §1.7.2「判定“这是扩范围还是执行自由度”有歧义时」项停下升级 |
++
++> 注：本表按是否新增或改写产品语义判定；§3.2 既有编排工件例外（任务包、状态表、证据文件、报告装配等）与附录 C 例外（含不豁免 ⑤⑥⑦ 审查的义务）不变。原样落盘可追溯子代理补丁属 §3.2「机械集成豁免」（须过三重校验）；脚本改写补丁语义才属语义创作类。
++
+ ### C.1 v3.1 节号 → 本准则
+ 
+ | v3.1 原节 | 内容 | 本准则位置 |
+diff --git a/docs/DELIVERY_DIRECTIVE_EN.md b/docs/DELIVERY_DIRECTIVE_EN.md
+index a556fba..1e48631 100644
+--- a/docs/DELIVERY_DIRECTIVE_EN.md
++++ b/docs/DELIVERY_DIRECTIVE_EN.md
+@@ -1,6 +1,6 @@
+ ﻿# ProofRail Delivery Execution Directive (DELIVERY_DIRECTIVE)
+ 
+-Version: v1.96. Date: 2026-12-10. Status: **CN body frozen** ( `_EN` mirror in `docs/DELIVERY_DIRECTIVE_EN.md`).
++Version: v1.97. Date: 2026-12-18. Status: **CN body frozen** ( `_EN` mirror in `docs/DELIVERY_DIRECTIVE_EN.md`).
+ 
+ > **Multilingual note**: this file is a strict positional mirror of the CN body, maintained in step with it (updated after CN is frozen, to avoid bilingual rework during review); `docs/DELIVERY_DIRECTIVE.md` is authoritative and wins on any conflict (see §11.1). **Language tag**: `lang:en` (the G6-6 word-table selection key, see §6.3).
+ > **Encoding**: this document and its `_EN` mirror must stay UTF-8 **with BOM** + **LF**.
+@@ -142,6 +142,7 @@ Version: v1.96. Date: 2026-12-10. Status: **CN body frozen** ( `_EN` mirror in `
+ | v1.94 | 2026-12-03 | **Slice P110 `PILOT-PASS-RECORD` landing (governance record `[SLICE]`, tier S; docs-only; named by the user on 2026-12-03)**: (1) a P110 note is appended to the OB-14 disposition cell in §12.4 (the P109 pilot pass ⇒ the DR-FIX re-evaluation becomes a record item and the pending obligation is discharged); (2) the dual-track ① record sentence lands in §12.2 (this directive counts as having passed the pilot, no rollback, the deferral sequence ends); (3) a pilot-pass note is added in §0.2 (the claimability condition is met); (4) ADR-051 is added (a decision record, not a temporary-authorization exception); (5) the version moves to v1.94 = MINOR. **Zero rule-semantics change, zero criterion change, the §12.1 metric table unchanged, no new OB / DR**; `tools/gates/**` unchanged and SELFTEST 820/820 unchanged. | `P110 PILOT-PASS-RECORD` (this slice) |
+ | v1.95 | 2026-12-04 | **Slice P111 `S2-ARGV-EVIDENCE` landed (protocol-first plus implementation `[SLICE]`, tier M, high risk · touches protocol semantics; user named the kickoff on 2026-12-04 and stop 1 adopted A for all five candidates)**: (1) discharged the run-side redacted argv digest obligation of `CONTRACTS.md:230` — four contract edits (CN `:230`/`:251`, EN `:224`/`:245`) plus the new digest domain `proofrail:agent-runner-launch-argv:1`; (2) implementation = launch-intent `requestArgv*` and process-identity `spawnArgv*` (pointer presence, recorded only when explicitly carried, count bound 0..2^53-1) plus single-source effective argv derivation plus error-surface redaction; (3) `schemas/**` and `testdata/contracts/**` unchanged (both records are store-local); (4) §12.4 registered **OB-157** (the ⑦ fifth-read narrowed authorization and the §7.5 revision obligation). | `P111 S2-ARGV-EVIDENCE` (this slice) |
+ | v1.96 | 2026-12-10 | **Slice P119 `DIRECTIVE-REVIEW-DISPATCH` landed (governance `[SLICE]`; named by the user on 2026-12-10)**: ① a new §7.5 paragraph "revision trigger after the quota tiers are breached" (absorbing the OB-157 trigger chain, per §1.7.4 (ii)); ② the §11.3 dispatch-table paragraph gains the "missing part is judged a structural defect" sentence plus the §13.2 (item 13.2.2) supporting parenthetical; ③ a new §6.3 G7-g (③ dispatch existence) + the five-column dispatch-table form in §11.3 + the §13.1 (item 13.1.9) pointer, SELFTEST 820→849; ④ a new §11.3 "duty to persist subagent result bodies"; ⑤ a product-task registration sentence in §1.8.2 and a P1.9 section in DEV_PLAN (a product-task backfill, not a governance write-back); ⑥ a new 1.7.5 stop-point no-proxy-decision ban in §1.7; ⑦ a new §11.3 "audit-evidence form for change-scope declarations"; ⑧ a "same-class quota-exception disposition record" block at the §12.4 table tail plus OB-158 registered; ⑨ appendix C gains C.0bh. | P119 (this slice) |
++| v1.97 | 2026-12-18 | **Slice P128 `CANDIDATE-TOPICS-GOVERNANCE` landed (governance + assessment hybrid `[SLICE]`; docs-only; named by the user on 2026-12-18, stop-1 five-candidate adoption)**: ① §3.2 gains the "script-action triage" three-class clause (tool class / semantic-authoring class / repository-script class, additive, existing sentences untouched verbatim) + the appendix C.0bi example closed set; ② §12.4 registers **OB-164** (`GPT-6.3 Astra (copilot)` ① comparison-slot temporary authorization, §1.7.4 five elements, nature stated truthfully, not a precedent, not added to the allow-list) + a P128 row in the same-class quota-exception disposition record (① dual-proposal comparison, same-class instance 2) + a P128 row in the proportional spot-check record (blind review not drawn); ③ topics ②③④ are assessment only + data-point archive (OB-161 stays pending; no tool landing, no R7.1 change); ④ no new G criterion, zero gate table / CONTRACTS / schemas / fixtures (157) / `tools/gates/**` / production-code changes; `SELFTEST` 849/849 unchanged. | `P128 CANDIDATE-TOPICS-GOVERNANCE` (this slice) |
+ ---
+ 
+ ## 1. Scope and Slice Model
+@@ -421,6 +422,7 @@ Every role file must contain: `name` / `description` / `tools` / `user-invocable
+ - **Exception (orchestration artifacts, allowed and required from the master)**: task packages, status tables, evidence files (persisted diffs/logs), exception and fallback records, report **assembly** (aggregating subagent outputs and gate results into a report without rewriting their conclusions), ledger and status-marker write-back.
+ - **Mechanical integration exemption**: applying a subagent-produced patch to files counts as **mechanical integration**, not "writing code", but it must pass three checks: ① the diff line count is identical before and after persistence; ② for `.md` files the encoding gate passes; ③ focused gates are run immediately after persistence.
+ - **Exemption extension (directive-governance slices, user ruling 2026-09-23)**: the validation report of an **Appendix C entry** is produced directly by the master, as an **orchestration-artifact exemption**; ① it is **limited to** Appendix C entries (other slices' validation reports still follow this section's original rule); ② it **does not exempt** ⑤⑥⑦ review; ③ it **does not change** the rules for other slices.
++- **Script-action triage (v1.97)**: actions the master performs through throwaway scripts are divided by whether the output adds or rewrites **product semantics** into three classes — ① **tool class**: read-only queries and mechanical transforms (search, counting, hashing, encoding / line-ending normalization, diff extraction, and the like) that neither add nor rewrite product semantics; mechanical writes to existing files must still satisfy the three checks of this section's "mechanical integration exemption"; the script is placed under `tmp/` and removed after use; ② **semantic-authoring class**: the script produces an artifact carrying new or rewritten semantic content (rule text, report prose, criterion wording, conclusion / finding text, and the like); dispatch to the corresponding role per this section, and the master must not author it; ③ **repository-script class**: the script itself must enter version control; it is treated as implementation and goes through ② and the review chain. Verbatim application of a traceable subagent patch remains this section's "mechanical integration exemption" and must pass the above three checks; only when a script rewrites the patch semantics does it become semantic-authoring class. Semantic authoring does not become tool use by going through standard output or writing only under `tmp/`; the orchestration-artifact exceptions in this section (task packages, status tables, evidence files, report assembly, etc.) and the appendix C exception (including its non-exemption of ⑤⑥⑦ review) remain unaffected. The three-class assignment follows the criteria above (whether product semantics are added / rewritten and whether the script enters the repository); whether escalation to the user is required follows the three-branch test of §1.7.3, and where the boundary is unclear, stop and escalate per the §1.7.2 item: ambiguity in deciding "is this scope expansion or execution freedom". The example closed set is in appendix C.0bi.
+ 
+ ### 3.3 The master's self-check obligation
+ 
+@@ -1309,6 +1311,7 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
+ | OB-161 | 2026-12-16 | **R7.1 six-field per-call session-call receipts are mechanically unavailable in the current transcript shape (first case: P125 ⑦ r4 R4-02)**: `{role, model, stage, startedAt, reason, retryOf}` cannot be recorded per call; summaries and final messages cannot replace per-call receipts and cannot distinguish resends from post-fix re-reviews; candidate fixes = immediately persist six-field receipt artifacts when the orchestrator dispatches, or extend transcript parsing; starting from the next `[SLICE]`, the start-up message must include the execution item "persist receipt artifacts per call". **Four elements**: adjudicator = user; date = 2026-12-16; reason = record the R4-02 structural metering gap; basis = this ruling message. OB max 160→161 (v106 snapshot re-check). | **To be discussed** |
+ | OB-162 | 2026-12-16 | **Kimi K3.1 Pro (copilot) ① comparison-slot temporary authorization (P126; §1.7.4 five elements / OB-83 template)**: trigger = the user proposed a real capability and cost experience for K3.1 Pro; arbiter = user; date = 2026-12-16; reason = K3.1 Pro pricing is better than the retired K3, only one read in the ① comparison slot for evaluation; basis = the same-turn P126 start-up message authorization; scope = this slice ①-comparison read only (①-main remains DeepSeek V4 Pro); cost = not counted against the Copilot budget. **Nature stated truthfully**: beyond the literal §2.2 allow-list closed set, a direct user ruling, not a precedent, evaluation only and not added to the allow-list; does not extend ⑤⑥⑦. OB max 161→162 (v107 snapshot re-check). | **Registered** (four elements: arbiter = user; date = 2026-12-16; reason = ① comparison-slot capability and cost experience; basis = this start-up message; with the nature annotation "beyond the literal §2.2 allow-list closed set, a direct user ruling, not a precedent, evaluation only and not added to the allow-list") |
+ | OB-163 | 2026-12-17 | **P126 ⑦ main-read re-review chain stop (§7.8.5 stop-decision registration; user ruling of 2026-12-17)**: five fields = object = ⑦ main-read re-review chain stop (r4); round = 4; basis = §7.8.5 + user ruling of 2026-12-17; conclusion line = `RE-REVIEW: FINDINGS` (Medium-1 residue: evidence-pack artifact timing); quota count = R7.1 field by field (main read 1+3 exhausted, no extra round). User-ruling class, not a precedent; OB max 162→163 (v107 snapshot re-check). | **Registered** (four elements: arbiter = user; date = 2026-12-17; reason = ⑦ main read 1+3 exhausted with Medium-1 residue, stop and escalate to the user; basis = the user 2026-12-17 ruling text) |
++| OB-164 | 2026-12-18 | **GPT-6.3 Astra (copilot) ① comparison-slot temporary authorization (P128; §1.7.4 five elements / OB-83 template)**: trigger = user proposal to measure Astra at the ① position; arbiter = user; date = 2026-12-18; reason = Astra is a newly available model, gather quality / cost measurement data; basis = same-turn authorization in the P128 start-up message; scope = this slice's ①-comparison 1 read only (①-main remains `DeepSeek V4 Pro (deepseek)`); cost caliber = user UI reading 2026-12-18: 272K = input 800 / output 4000 / cache read 40 / cache write 1000, 1M = input 1600 / output 6000 / cache read 80 / cache write 2000 Credits per 1M (marked "extremely high cost"); actual charge = 496.4 credits (source = user UI reading), listed separately, no conversion to USD, data point recorded in report §8. **Nature stated truthfully**: beyond the literal §2.2 allow-list closed set, a direct user ruling, not a precedent, assessment only and not added to the allow-list; does not extend ⑤⑥⑦. OB max 163→164 (v108 snapshot baseline re-check). | **Registered** (four elements: arbiter = user; date = 2026-12-18; reason = ① comparison-slot quality and cost measurement data point; basis = P128 start-up message; nature note attached: "beyond the literal §2.2 allow-list closed set, direct user ruling, not a precedent, assessment only and not added to the allow-list") |
+ 
+ > **Numbering-provenance note (slice `DIRECTIVE-DESIGN-LOOPBACK`; takes no OB number)**: the "OB-71" and "OB-76" cited by this slice definition are **registered nowhere** in this ledger or in any version-controlled document of this repository (a literal search by this slice returned nothing); the row above takes **OB-71** in ledger order, and the mapping of the two external citations awaits a user ruling.
+ 
+@@ -1325,6 +1328,7 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
+ > ② per-slice registration resumes from P67: P67's blind review = 1 proactively added by the controller (not counted as the §7.7 mandatory +1; reason in the P67 report §7 and briefing 【一】). ③ the original time-point sentence "this slice is the first slice of the window, the window has not reached 4 slices, and proportional sampling does not apply" is replaced by this settlement register (that sentence was the v1.32 time-point sentence, whose time has passed).
+ > ④ the §一 rolling-window rule (pitfall-7 landing, user ⑩ correction instruction 2026-11-12): the §一 line-count-anchor rolling window of a snapshot = the latest 3 versions (v51/v52/v53, CN/EN symmetric, counted by LF), inherited from v55 on per the §13.5 structure template; this block makes no snapshot line-count promise.
+ > ⑤ P119 judgement (2026-12-10): not drawn - the three mandatory triggers do not hold; by the "latest 30 closed slices" window caliber, P113–P118 have filled one window and P119 starts the next. The reason is recorded in this slice's report §7.
++> ⑥ P128 judgement (2026-12-18): not drawn - the three mandatory triggers (ownership / shutdown / identity) do not hold; under §7.7 "apart from mandatory cases, 1 in every 4 slices", the two classes are listed separately: the 7 blind reviews in P120/P121/P123/P124/P125/P126/P127 are all identity-semantics "mandatory" reviews and do not count toward the proportional numerator; the latest four closed formal slices P124–P127 are all mandatory, leaving 0 proportional candidates; under the P119 new-window-first-slice caliber, the non-mandatory slices in the window are P119 (not drawn), P122 (not drawn), P128 (this slice, the 3rd), fewer than 4 ⇒ not drawn for this slice. The reason is recorded in this slice's report §7.
+ 
+ > **Same-class quota-exception disposition record (the §7.5 revision-trigger charge account; takes no OB number)**: this block is the **counting charge-account position** of the §7.5 "revision trigger after the quota tiers are breached" paragraph; fields = slice id / role / exception form / same-class Nth instance / disposition; append-only.
+ > P97 / P108 / P111: the 1st / 2nd / 3rd ⑦ budget-round exceptions (see the OB-157 observation cell; they triggered this slice's §7.5 revision).
+@@ -1339,6 +1343,8 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
+ 
+ > P127: ⑦ r5 narrow read (extra quota, directly ruled by the user 2026-12-17, F-17, not a precedent) = the 2nd instance in the new window (slice P127 / role ⑦ / exception form = out-of-quota narrowed re-review r5 / same-class instance 2 / disposition = this block charge account).
+ 
++> P128: ① dual-proposal comparison (V4 Pro main + GPT-6.3 Astra comparison) = the 2nd ① instance (slice P128 / role ① / exception form = dual-proposal comparison (V4 Pro main + GPT-6.3 Astra comparison) / same-class instance 2 / disposition = this block charge account)
++
+ > **This slice (P127 `S2-ASSEMBLY-IDENTITY-WIRING`) §7.5 table-tail escalation user ruling (§1.7.4 five elements; takes no OB number)**: trigger = Sol r5 left M2 (domain-controller identity-ownership boundary) while the two Flash remediation rounds on ② did not close it; arbiter = user; date = 2026-12-17; reason = M2 is a security-semantics-level single-point fix and the tier upgrade raises boundary completeness; basis = the user 2026-12-17 third-round ruling text (`02-stop1-ruling-3.md`); carrier = `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`; scope = the M2 single task only (ADR-054); reverted to Flash on completion, valid for this single task only, not a precedent.
+ > **Pending revision charge account (§7.5 table tail)**: the formal §7.5 revision duty of the next revision slice remains charged under the P119 disposition pointer; it does not block this slice and does not count against this slice's gates.
+ 
+@@ -2696,6 +2702,32 @@ The following files **only get a supersede pointer added to the file header and
+ | Review | per that slice's ⑩ receipt and report; this block does not restate review readings or the model list |
+ | Version | v1.96 (the header version line agrees with the latest §0.3 row, G1-b) |
+ | Note | this block is a pointer only; the clause text lives in the corresponding directive sections and is not restated here |
++### C.0bi P128 CANDIDATE-TOPICS-GOVERNANCE (v1.97)
++
++> **Scope statement: the metadata/record table in this block has no normative force; the "Example closed set" table below is the illustrative classification closed-set appendix referenced by §3.2; it illustrates and routes per §3.2 without independently adding rule semantics.**
++
++| Item | Content |
++|---|---|
++| Slice / tier | P128 `CANDIDATE-TOPICS-GOVERNANCE` (governance + assessment hybrid `[SLICE]`; tier M-L; zero probes) |
++| Trigger | the v108 snapshot §4/§6 candidate-topic governance slice option + user naming on 2026-12-18 + stop-1 five-candidate adoption |
++| Goal | ① a three-class script-action triage clause in §3.2 + the C.0bi example closed set (v1.97 MINOR); ② Flash 1214 ①⑤ comparison assessment only; ③ OB-161 receipt-artifact mechanism assessment only + data-point archive; ④ GPT-6.3 Astra ① comparison measurement archive, not added to the allow-list |
++| Deliverables | report pair `docs/validation/p128-candidate-topics-governance{,_EN}.md`; ledger P128 section; evidence pack `docs/validation/evidence/P128-CANDIDATE-TOPICS-GOVERNANCE/` |
++| Scope | only directive §3.2 / §12.4 (OB-164 + exception block + spot-check block) / version package / appendix C.0bi; zero gate table / CONTRACTS / schemas / fixtures (157) / `tools/gates/**` / production code |
++| Review | ⑤ pre-review (V4 Pro 1+1), ⑥ independent scan (MAI Code 2 Flash ≤3, mandatory), ⑦ deep tier (Sol Max 1+3 + Neon Extra High cross 1); blind review not drawn; readings per that slice's report |
++| Version | v1.97 (the header version line agrees with the latest §0.3 row, G1-b) |
++| Note | the metadata table is record only; the clause text lives in directive §3.2; the example closed-set table below is an illustrative classification appendix to §3.2 and does not independently add rule semantics |
++
++**Example closed set (§3.2 illustrative classification appendix; C.0bi)**:
++
++| Class | Examples (closed set) | Disposition |
++|---|---|---|
++| Tool class | search and counting; hashing and byte-caliber readings; encoding / line-ending normalization; diff and numstat extraction; line-count and shape counting; gate-output persistence; dispatch-table mechanical-reading scripts (§11.3) | place the script under `tmp/` and remove it after use; stdout results may enter reports (mark the time point, per the §11.3 pasted-reading time-point caliber); mechanical normalization of an existing file's encoding / line endings is a mechanical write and must pass the three checks |
++| Semantic-authoring class | generate or rewrite product-semantic text (rule clauses, report body, criterion wording, conclusion / finding text, etc.) | dispatch to the corresponding role (②③⑧ or a reviewer); the master must not author it |
++| Repository-script class | `tools/gates/**`; scripts under `tools/` that must enter version control | go through ② implementation + ③ testing + ⑤⑥⑦ review chain; criterion-body changes additionally follow §6.3 and the governance-slice discipline |
++| Boundary examples | normalizing encoding / line endings of an existing file is a mechanical transform (must pass the three checks); verbatim application of a traceable subagent patch is mechanical integration (must pass the three checks), and only a script that rewrites patch semantics enters authoring; rewriting semantic content crosses into authoring, and does not change class by using stdout or writing only tmp/; script-generated new report paragraphs = authoring ⇒ dispatch ⑧; a script to be committed = implementation ⇒ go through ② | ambiguity ⇒ stop and escalate per the §1.7.2 item: ambiguity in deciding "is this scope expansion or execution freedom" |
++
++> Note: this table classifies by whether product semantics are added or rewritten; the orchestration-artifact exceptions in §3.2 (task packages, status tables, evidence files, report assembly, etc.) and the appendix C exception (including its non-exemption of ⑤⑥⑦ review) remain unchanged. Verbatim application of a traceable subagent patch falls under §3.2 "mechanical integration exemption" (must pass the three checks); only when a script rewrites patch semantics does it enter semantic-authoring class.
++
+ ### C.1 v3.1 section numbers → this directive
+ 
+ | Original v3.1 section | Content | Location in this directive |

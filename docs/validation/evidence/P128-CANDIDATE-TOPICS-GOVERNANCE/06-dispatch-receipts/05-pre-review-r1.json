@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-18T02:10:03+08:00",
+  "reason": "P128 pre-review r1: v1.97 directive amendments, bilingual mirror, eval evidence, ledger and boundaries",
+  "retryOf": null
+}

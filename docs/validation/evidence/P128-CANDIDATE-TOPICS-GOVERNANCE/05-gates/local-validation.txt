@@ -1,0 +1,46 @@
+== gofmt -l . ==
+EXIT=0
+== go build ./... ==
+EXIT=0
+== go vet ./... ==
+EXIT=0
+== go test ./... ==
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	(cached)
+ok  	github.com/larsonzh/prfrail/internal/adapters	56.674s
+ok  	github.com/larsonzh/prfrail/internal/applier	(cached)
+ok  	github.com/larsonzh/prfrail/internal/chain	(cached)
+ok  	github.com/larsonzh/prfrail/internal/console	33.903s
+ok  	github.com/larsonzh/prfrail/internal/evidence	(cached)
+ok  	github.com/larsonzh/prfrail/internal/gates	4.686s
+ok  	github.com/larsonzh/prfrail/internal/guard	13.145s
+ok  	github.com/larsonzh/prfrail/internal/release	15.028s
+ok  	github.com/larsonzh/prfrail/internal/repair	(cached)
+ok  	github.com/larsonzh/prfrail/internal/snapshot	(cached)
+ok  	github.com/larsonzh/prfrail/internal/taskdef	(cached)
+ok  	github.com/larsonzh/prfrail/internal/tickets	(cached)
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	(cached)
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	(cached)
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+EXIT=0
+== GOOS=linux go vet ./... ==
+EXIT=0
+== GOOS=linux go build ./... ==
+EXIT=0
+== npm contracts (TAP, see npm-contracts.txt) ==
+tests 4
+pass 4
+fail 0
+fixtureCount=157 (asserted at tools/contracts/contracts.test.js:89; test 1 PASS)
+EXIT=0
+== gate selftest ==
+ok   T189 G7-g mutation applied: the heading-scan fence block matched g7.js
+ok   T189 G7-g load-bearing proof: dropping the heading-scan fence skip makes the fenced heading pass
+ok   T189 restore: g7.js is byte-identical after the heading-fence mutation window
+ok   F1 every declared fixture mutation applied (a stale mutation would weaken the suite silently)
+ok   F1 mutation coverage floor (>= 8 fixture mutations exercised)
+SELFTEST: PASS 849/849
+EXIT=0

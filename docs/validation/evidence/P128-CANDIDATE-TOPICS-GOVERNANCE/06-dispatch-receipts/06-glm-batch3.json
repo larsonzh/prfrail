@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-18T04:02:00+08:00",
+  "reason": "P128 GLM batch3: ledger/snapshot/boundary consistency check",
+  "retryOf": null
+}

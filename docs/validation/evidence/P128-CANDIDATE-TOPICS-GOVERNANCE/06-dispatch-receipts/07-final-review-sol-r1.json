@@ -1,0 +1,8 @@
+{
+  "role": "⑦-主读",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-final-review-sol-r1",
+  "startedAt": "2026-12-18T02:40:24+08:00",
+  "reason": "P128 final review r1 (Sol Max): v1.97 directive amendments, evidence pack, ledger and boundaries",
+  "retryOf": null
+}

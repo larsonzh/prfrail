@@ -1,0 +1,8 @@
+{
+  "role": "⑧-文档",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08a-documenter",
+  "startedAt": "2026-12-18T03:44:00+08:00",
+  "reason": "P128 ⑧a report pair drafting (bilingual governance report)",
+  "retryOf": null
+}

@@ -1,0 +1,8 @@
+{
+  "role": "GLM-批量",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-18T01:47:27+08:00",
+  "reason": "P128 GLM batch1: clause wording vs ruling, bilingual mirror, OB-164 / exception / spot-check rows, ledger P128 and no-touch check",
+  "retryOf": null
+}
