@@ -1,0 +1,2 @@
+# old-phrasing grep (G2 placeholder patterns + G6-4 counting wording)
+g2Hits=0 (fence-exempt sixstage body skipped)

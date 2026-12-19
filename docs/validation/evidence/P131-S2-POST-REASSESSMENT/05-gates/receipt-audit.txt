@@ -1,0 +1,19 @@
+# dispatch receipt audit (OB-161 six fields)
+file	role	model	stage	startedAt	reason	retryOf
+01-proposal-r1.json	deep-reasoner	DeepSeek V4 Pro (deepseek)	01-proposal-r1	2026-12-19T19:33:00+08:00	P131 ① reassessment plan (S-G5 step two 	null
+03-verify.json	prfrail-tester	DeepSeek V4.1 Flash (deepseek)	03-verify	2026-12-19T19:40:57+08:00	P131 G7-g fact check: criterion formula 	null
+05-pre-review-r1.json	deep-reasoner	DeepSeek V4 Pro (deepseek)	05-pre-review-r1	2026-12-19T19:55:38+08:00	P131 ⑤ pre-review r1 of the reassessment	null
+05-pre-review-r2.json	deep-reasoner	DeepSeek V4 Pro (deepseek)	05-pre-review-r2	2026-12-19T20:09:20+08:00	P131 ⑤ pre-review r2 re-check after rect	null
+06-glm-batch1.json	deep-reasoner	GLM-5.3-Flash (glm)	06-glm-batch1	2026-12-19T21:12:00+08:00	P131 GLM batch1: criterion and gate-tabl	null
+06-glm-batch2.json	deep-reasoner	GLM-5.3-Flash (glm)	06-glm-batch2	2026-12-19T21:20:00+08:00	P131 GLM batch2: bilingual mirror compar	null
+06-glm-batch3.json	deep-reasoner	GLM-5.3-Flash (glm)	06-glm-batch3	2026-12-19T21:38:00+08:00	P131 GLM batch3: ledger / DEV_PLAN consi	null
+06-independent-scan-r1.json	independent-reviewer	MAI Code 2 Flash (copilot)	06-independent-scan-r1	2026-12-19T20:13:00+08:00	P131 ⑥ independent scan r1 (mandatory, ≤	null
+07-blind-review.json	independent-reviewer	GPT-5.3-Codex (copilot)	07-blind-review	2026-12-19T20:20:00+08:00	P131 mandatory blind review (touches ide	null
+07-cross-review-neon.json	independent-reviewer	Gemini 4 Neon (copilot)	07-cross-review-neon	2026-12-19T20:48:00+08:00	P131 ⑦ cross review (Neon Extra High, 1 	null
+07-final-review-sol-r1.json	independent-reviewer	GPT-6.2 Sol (copilot)	07-final-review-sol-r1	2026-12-19T20:25:00+08:00	P131 ⑦ main final review r1 (Sol Max dee	null
+07-final-review-sol-r2.json	independent-reviewer	GPT-6.2 Sol (copilot)	07-final-review-sol-r2	2026-12-19T20:33:00+08:00	P131 ⑦ main re-review r2 (narrowed: clos	null
+07-final-review-sol-r3.json	independent-reviewer	GPT-6.2 Sol (copilot)	07-final-review-sol-r3	2026-12-19T20:40:00+08:00	P131 ⑦ main re-review r3 (narrowed: clos	null
+07-final-review-sol-r4.json	independent-reviewer	GPT-6.2 Sol (copilot)	07-final-review-sol-r4	2026-12-19T20:57:00+08:00	P131 ⑦ main re-review r4 (narrowed: clos	null
+07-final-review-sol-r5.json	independent-reviewer	GPT-6.2 Sol (copilot)	07-final-review-sol-r5	2026-12-19T21:05:00+08:00	P131 ⑦ main re-review r5 (narrowed: clos	null
+08-documenter.json	prfrail-documenter	DeepSeek V4.1 Flash (deepseek)	08-documenter	2026-12-19T21:28:00+08:00	P131 ⑧a documenter check: report pair st	null
+count=16 missingFieldFiles=0 retryOfNonEmpty=0

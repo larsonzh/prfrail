@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "Gemini 4 Neon (copilot)",
+  "stage": "07-cross-review-neon",
+  "startedAt": "2026-12-19T20:48:00+08:00",
+  "reason": "P131 ⑦ cross review (Neon Extra High, 1 read, same ring as Sol main)",
+  "retryOf": null
+}

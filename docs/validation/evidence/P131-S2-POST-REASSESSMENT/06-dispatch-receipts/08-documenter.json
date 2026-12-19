@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-documenter",
+  "startedAt": "2026-12-19T21:28:00+08:00",
+  "reason": "P131 ⑧a documenter check: report pair structure, ruling consistency, ⑧b sync list",
+  "retryOf": null
+}

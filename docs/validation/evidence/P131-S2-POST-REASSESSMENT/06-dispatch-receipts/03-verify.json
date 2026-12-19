@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify",
+  "startedAt": "2026-12-19T19:40:57+08:00",
+  "reason": "P131 G7-g fact check: criterion formula and gate-table facts (mandatory tester dispatch)",
+  "retryOf": null
+}

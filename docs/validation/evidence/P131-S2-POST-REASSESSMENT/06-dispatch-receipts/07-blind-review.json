@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review",
+  "startedAt": "2026-12-19T20:20:00+08:00",
+  "reason": "P131 mandatory blind review (touches identity semantics; before ⑦; no checklist; regular tier; +1 separate)",
+  "retryOf": null
+}

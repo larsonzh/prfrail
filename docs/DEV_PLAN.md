@@ -231,6 +231,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-GATE-REASSESSMENT（P125）[Plan:P1.9]：S2 前重评 · S-G1/S-G8 最终判定建议（评估类 docs-only；S-G1 维持「不通过」建议、S-G8 维持 blocked 建议，判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false；门表零改动、不自行解锁；协议先行子片立项建议 `S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL` 建议态；候选议题余项待用户裁定；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环事实见台账 P125 完成记录；报告 `docs/validation/s2-gate-reassessment{,_EN}.md`。
 - [x] S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL（P126）[Plan:P1.9]：S2 协议先行 · CONTRACTS 修订（docs-only；身份观测域 `:1` 接入语义 / Windows 发布耐久升级路径 / 生产选择面边界；身份域 `:1` 不升版、四槽域 `:2` 恒等、既有锚不迁移；schemas 与 fixtures 零改动；停点 1 裁定采纳 V4 Pro 主案、登记 ADR-052、OB-162 + ① 例外块；探针 0、非试点无顺延）；闭环事实见台账 P126 完成记录；报告 `docs/validation/s2-identity-observation-durability-protocol{,_EN}.md`。
 - [x] S2-ASSEMBLY-IDENTITY-WIRING（P127）[Plan:P1.9]：S2 三缺口实现（internal 生产代码 + Windows 平台原语证据；CONTRACTS 零修订：生产选择面边界 C1 门禁 + 管道 / Step 6b 身份感知观测接入 A1–A5 + 单一 run 级令牌租约 / Windows 发布耐久证据驱动解析 + 记录类分档；生产构造保持 `current`，三前置未全成立恒拒绝；停点 1 三子项裁定、ADR-053 与 ADR-054、F-17；⑦ Sol Max 1+3 用尽后 r5 收窄读为额度外用户裁定、不得作先例；探针 0、非试点无顺延、不宣称解锁）；闭环事实见台账 P127 完成记录；报告 `docs/validation/s2-assembly-identity-wiring-2{,_EN}.md`。
+- [x] S2-POST-REASSESSMENT（P131）[Plan:P1.9]：S2 后重评（评估类 docs-only；S-G5 第二步维持第一步 / S-G7 不重评维持不可达 / S-G8 判定式 false 维持 blocked；门表零改动、不宣称解锁；停点 1 五项全采、代裁无效登记 D = 1；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环事实见台账 P131 完成记录；报告 `docs/validation/p131-s2-post-reassessment{,_EN}.md`。
 
 ## 3. 需求映射
 
