@@ -269,9 +269,30 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 主提交：本节回填槽由 ⑩ 授权后的 §11.2 回填提交补入；主提交 hash、提交信息、CI run、双腿结论文本与包级 `ok` 读数届时写入本槽。
-- 回填提交：§12 回填槽（本段）；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
-- 最终 R / D 与证据包：R = 0、D = 0；证据包终态计数见 §10 / §13；派单回执件见 §15。
+- 主提交：`aefc1c2` — `docs: unify the S7.7 blind-review sampling window counting caliber (P130, v1.99)`；已推送 origin（SSH，未推 gitee）。
+- 主提交 CI：run `50469413606`；ubuntu-latest 与 windows-latest 双腿均 `success`，两腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=63`、`TOTAL_FAIL=0`。
+- 双腿 Test 步包级 `ok` 读数（各 15 包）：
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- 回填提交：报告对 §12 回填槽（本段）；其自身 CI run 仅观察记录、不再新增提交（§11.2）。
+- 最终 R / D 与证据包：R = 0、D = 0；证据包 53 件载荷 / 55 件证据文件；派单回执件 14 件（`retryOf` 非空 0 件）。
 
 ## 13 门禁结果
 

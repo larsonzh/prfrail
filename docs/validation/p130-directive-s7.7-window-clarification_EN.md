@@ -269,9 +269,30 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 Backfill Slot)
 
-- Main commit: this section's backfill slot is filled by the §11.2 backfill commit after ⑩ authorization; the main commit hash, commit message, CI run, dual-leg conclusion text and package-level `ok` readings will be written into this slot at that time.
-- Backfill commit: the §12 backfill slot (this paragraph); its own CI run is observed and recorded only, with no further commits added (§11.2).
-- Final R / D and evidence pack: R = 0, D = 0; final evidence-pack counts see §10 / §13; dispatch receipts see §15.
+- Main commit: `aefc1c2` — `docs: unify the S7.7 blind-review sampling window counting caliber (P130, v1.99)`; pushed to origin (SSH, not gitee).
+- Main commit CI: run `50469413606`; both ubuntu-latest and windows-latest legs are `success`, and both legs report `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=63`, `TOTAL_FAIL=0`.
+- Package-level `ok` readings from the Test step on both legs (15 packages each):
+
+```text
+ok github.com/larsonzh/prfrail/examples/whois-shadow
+ok github.com/larsonzh/prfrail/internal/adapters
+ok github.com/larsonzh/prfrail/internal/applier
+ok github.com/larsonzh/prfrail/internal/chain
+ok github.com/larsonzh/prfrail/internal/console
+ok github.com/larsonzh/prfrail/internal/evidence
+ok github.com/larsonzh/prfrail/internal/gates
+ok github.com/larsonzh/prfrail/internal/guard
+ok github.com/larsonzh/prfrail/internal/release
+ok github.com/larsonzh/prfrail/internal/repair
+ok github.com/larsonzh/prfrail/internal/snapshot
+ok github.com/larsonzh/prfrail/internal/taskdef
+ok github.com/larsonzh/prfrail/internal/tickets
+ok github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy
+ok github.com/larsonzh/prfrail/tools/agent-stub
+```
+
+- Backfill commit: the report pair §12 backfill slot (this paragraph); its own CI run is observed and recorded only, with no further commits added (§11.2).
+- Final R / D and evidence pack: R = 0, D = 0; evidence pack 53 payloads / 55 evidence files; dispatch receipts 14 files (`retryOf` non-empty 0).
 
 ## 13 Gate Results
 
