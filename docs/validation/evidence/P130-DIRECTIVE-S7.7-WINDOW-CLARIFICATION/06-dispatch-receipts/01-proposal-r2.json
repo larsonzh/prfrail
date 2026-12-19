@@ -1,0 +1,8 @@
+{
+  "role": "①",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "01-proposal-r2",
+  "startedAt": "2026-12-19T08:29:27+08:00",
+  "reason": "P130 stop-1 ruling post-review: final CN/EN wording for §7.7 and §12.4, ADR-057 draft, version package, mechanical preflight",
+  "retryOf": null
+}

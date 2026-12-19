@@ -1,0 +1,8 @@
+{
+  "role": "GLM-batch",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-19T09:28:00+08:00",
+  "reason": "P130 GLM batch1: clause and ledger cross-check (directive/ADR/ledger vs ruling and historical rows)",
+  "retryOf": null
+}

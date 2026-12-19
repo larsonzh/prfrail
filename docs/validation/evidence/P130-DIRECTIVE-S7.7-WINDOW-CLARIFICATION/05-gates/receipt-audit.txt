@@ -1,0 +1,21 @@
+# P130 dispatch receipt audit (2026-12-19)
+
+files=14
+parseErrors=0
+retryOfNonEmpty=0
+requiredKeys=role,model,stage,startedAt,reason,retryOf
+
+OK  01-proposal-r2.json  ① | DeepSeek V4 Pro (deepseek) | 01-proposal-r2
+OK  01-proposal.json  ① | DeepSeek V4 Pro (deepseek) | 01-proposal
+OK  03-verify.json  ③ | DeepSeek V4.1 Flash (deepseek) | 03-verify
+OK  05-pre-review-r1.json  ⑤ | DeepSeek V4 Pro (deepseek) | 05-pre-review-r1
+OK  05-pre-review-r2.json  ⑤ | DeepSeek V4 Pro (deepseek) | 05-pre-review-r2
+OK  06-glm-batch1.json  GLM-batch | GLM-5.3-Flash (glm) | 06-glm-batch1
+OK  06-glm-batch2.json  GLM-batch | GLM-5.3-Flash (glm) | 06-glm-batch2
+OK  06-glm-batch3.json  GLM-batch | GLM-5.3-Flash (glm) | 06-glm-batch3
+OK  06-independent-scan-r1.json  ⑥ | MAI Code 2 Flash (copilot) | 06-independent-scan-r1
+OK  07-final-review-r1.json  ⑦ | GPT-5.3-Codex (copilot) | 07-final-review-r1
+OK  07-re-review-r2.json  ⑦ | GPT-5.3-Codex (copilot) | 07-re-review-r2
+OK  07-re-review-r3.json  ⑦ | GPT-5.3-Codex (copilot) | 07-re-review-r3
+OK  08a-documenter.json  ⑧ | DeepSeek V4.1 Flash (deepseek) | 08a-documenter
+OK  08b-documenter.json  ⑧ | DeepSeek V4.1 Flash (deepseek) | 08b-documenter

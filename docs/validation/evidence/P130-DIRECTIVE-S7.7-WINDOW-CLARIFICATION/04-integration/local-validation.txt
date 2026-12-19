@@ -1,0 +1,8 @@
+P130 ④ local validation (2026-12-19)
+gofmt -l . => [] exit=0
+go build ./... exit=0
+go vet ./... exit=0
+go test ./... exit=0
+go test ok=15 FAIL=0
+npm test (tools/contracts) exit=0 | tests 4 | pass 4 | fail 0 (clean raw capture in npm-contracts.txt)
+

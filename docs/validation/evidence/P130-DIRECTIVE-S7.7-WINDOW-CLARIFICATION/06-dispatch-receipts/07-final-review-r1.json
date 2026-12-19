@@ -1,0 +1,8 @@
+{
+  "role": "⑦",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-final-review-r1",
+  "startedAt": "2026-12-19T09:15:27+08:00",
+  "reason": "P130 final review r1 (regular tier, first slice under v1.98 governance 1+4): slice definition + diff + contract originals, read-only",
+  "retryOf": null
+}

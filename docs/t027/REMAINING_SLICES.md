@@ -3318,6 +3318,32 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
 
 完成记录（2026-12-19）：停点 1 五项全采；准则 v1.97→v1.98（R-1–R-10）；ADR 新增 2 条（ADR-055 + ADR-056），ADR max 54→56；报告对 `docs/validation/p129-directive-s7.5-quota-recalibration{,_EN}.md`；证据包 58 件载荷 / 60 件证据文件（MANIFEST 58 条 = SHA256SUMS 58 条，0 失配）；审查链 ① 1 读 `DESIGN: DONE` → ③ `TEST: FINDINGS` 1 Medium + 3 Low + 7 Info 全闭合 → ⑤ r1 0 Medium / 2 Low → r2 `RE-PREVIEW: PASS` → ⑥ r1 1 Medium + 2 Low → r2 `INDEPENDENT SCAN: PASS`（2/3）→ 盲审 1 Medium + 0 Low `PASS WITH FIXES`（登记 ADR-056；未证实 §7.7 豁免、计数归类交用户裁定）→ ⑦ Sol r1 3 Medium + 4 Low → r2 4 Medium + 2 Low → r3 1 Medium + 1 Low → r4 收窄 `RE-REVIEW: PASS`（4/4；在飞 1+3，未援引 1+4）+ Neon `CROSS-REVIEW: PASS`（0 Medium / 3 Low / 3 Info）；全部闭合；GLM batch1/2/3 完成；⑧a + ⑧b；⑨ 终态门禁：三作用域 `TOTAL_FAIL=0`、G4b `unknown=[]`（白名单 65 不变）、`SELFTEST: PASS 849/849`、`SHA256SUMS` 58 件载荷 0 失配（原始日志在 `05-gates/`）；R = 0、D = 0；派单回执件 17 件（`retryOf` 非空 1 件）；停于 ⑩ 报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee），未提交或推送；探针 0；非试点、无顺延。
 
+### P130 — `DIRECTIVE-S7.7-WINDOW-CLARIFICATION`（§7.7 盲审抽样窗口口径澄清治理片 · docs-only）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `DIRECTIVE-S7.7-WINDOW-CLARIFICATION`（台账编号 = P130；来源 = v110 快照 §六 候选②（§7.7 口径澄清片；P129 报告 §7 盲审小节 + ADR-056）） |
+| 状态 | ✅ 完成（2026-12-19；停点 1 五项全采；v1.99 / ADR-057 已落地；ADR max 56→57；R = 0、D = 0；停于 ⑩ 待「2 commit + 2 push」授权，未提交 / 未推送） |
+| 类型 / 规模 / 风险 | 治理片（docs-only；§7.7 计数锚点口径修正，触规则语义）；S-M；低-中（触 §7.7 规则语义） |
+| 目标 | 统一 §7.7 按比例抽查窗口的计数锚点口径（现行字面「只计已收尾的正式切片」与 P128 注记「含在飞片计数」的差异）；按停点 1 裁定修正 §7.7 计数锚点句与 §12.4 抽查块字段句，升 v1.98→v1.99 MINOR；ADR-056 归类已由用户 ⑩ 裁定（主动抽取、不得作先例），本片不追改、只在统一口径后加注记；不新增判据、不出白名单结论 |
+| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-19；理由 = v110 §六 候选② 点名（§7.7 口径澄清片）；依据 = 本起跑消息 + v110 快照 §六；范围 = 准则对（§7.7 计数锚点句 + §12.4 抽查块字段句 + 版本包 v1.98→v1.99 + §0.3 行 + 附录 C.0bk + 抽查块口径注记）+ 报告对 `docs/validation/p130-directive-s7.7-window-clarification{,_EN}.md` + 证据包 `docs/validation/evidence/P130-DIRECTIVE-S7.7-WINDOW-CLARIFICATION/` + 本台账 + `docs/ADR_REGISTER{,_EN}.md`（实际：ADR 新增 1 条（ADR-057），ADR max 56→57；体例 ADR-052）+ `tools/gates/cjk-newwords.txt`（按需）；代价 = ① V4 Pro 1+1 + ③ Flash 必派 + ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 + ⑦ Codex 常规档 1+4（v1.98 治理片行首个适用片）+ ⑧ Flash + GLM ×3 + 探针 0；边界 = 不出白名单结论、不新增判据、不改门表 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` / 生产代码、不 commit/push（停于 ⑩ 报授权）、不做 gitee |
+| 停点 1 | ① 方案书完成后报用户五项候选（a 口径方案 / b 双语等价与守恒计划 / c 波及面与文档同步清单逐项核对 / d 环境确认 / e 试点确认 + 模型与轮次确认）；回执给推荐 + 风险标注，不得自行决定 |
+| 步骤与产出 | 0 → ① 方案书（口径方案）→ 停点 1（口径方案裁定）→ ②（仅当停点 1 含实现，预期不派）→ ③ 事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → ⑦ Codex 常规档 1+4 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 暂存不提交 |
+| 文档同步 | 本台账 P130 段；准则 `docs/DELIVERY_DIRECTIVE{,_EN}.md`（§7.7 计数锚点句 + §12.4 抽查块字段句 + 版本包 v1.98→v1.99 + §0.3 行 + 附录 C.0bk + 抽查块口径注记，按停点 1 裁定）；报告对 `docs/validation/p130-directive-s7.7-window-clarification{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P130-DIRECTIVE-S7.7-WINDOW-CLARIFICATION/`（MANIFEST.md + SHA256SUMS.txt 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` 按 §13.3.9 治理片不回写（P128 / P129 先例）；`docs/ADR_REGISTER{,_EN}.md`（实际：ADR 新增 1 条（ADR-057），ADR max 56→57；体例 ADR-052）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报） |
+| 编码纪律 | `.md` = UTF-8 with BOM + LF；`.json` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 口径修正按停点 1 裁定方案执行；OB-82 句与 §12.4 抽查块字段句同改（两处同形措辞不得单边）；§11.1 历史不改写原则：只改现行口径句、变更记录走 §0.3；每处修订附固化证据（hunk + 改前/改后 SHA256）；ADR-056 不追改、仅在统一口径后于 §12.4 抽查块加注记；零门表、零 CONTRACTS、schemas/fixtures（157）零改动、`tools/gates/**` 判据本体零改动（若发现判据引用 §7.7 句 ⇒ 停报）；§2.2 / §2.4 白名单零改动；DR-23 观察中（同断言串只如实登记、不主动修）；探针 0；本片不宣称解锁、不改门表 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档；起跑消息同轮授权；唯一安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)`（仅当停点 1 含实现，预期不派）；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+4（§5.2 选型矩阵唯一权威；v1.98 治理片行首个适用片；第 4 次复审只核第 3 次复审 Medium+ 闭合路径；不升档、不派 Sol / Neon）；盲审 = 启动前按 §7.7 现行字面判定：三触发词不成立；判定时点已收尾非必抽 P119/P122/P128/P129 共 4 片（满 4 片；纯 a1 字面下抽位触发而候选均为已过 ⑦ 的历史片 ⇒ 补抽不可行）；停点 1 a-1 裁定：P129 的用户裁定抽视为窗口消费 ⇒ P130 为新窗首片、不抽（修正后口径自 v1.99 生效，本片自身按 v1.98 字面经 a-1 消解执行）；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3；探针 0 |
+| 起跑条件 | 用户点名（2026-12-19，本起跑消息）；四要素留痕；v110 快照闭环 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P130-DIRECTIVE-S7.7-WINDOW-CLARIFICATION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P130-DIRECTIVE-S7.7-WINDOW-CLARIFICATION/`（⑧c 前只增不删） |
+
+起跑登记（2026-12-19）：步骤 0 锚点核对通过（HEAD = origin/main = `1eda20c`；准则 v1.98；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`、ci changed=2；tmp 顶层 `.gitkeep` + `gates-cache`；ADR max 56 / OB max 164 / DR max 23 / 顺延 33）；停点 1 已裁定（五项全采）；执行中。
+
+完成记录（2026-12-19）：停点 1 五项全采；准则 v1.98→v1.99（R-1–R-7）；ADR 新增 1 条（ADR-057），ADR max 56→57；报告对 `docs/validation/p130-directive-s7.7-window-clarification{,_EN}.md`；证据包 53 件载荷 / 55 件证据文件（MANIFEST 53 条 = SHA256SUMS 53 条，0 失配）；审查链 ① 1+1（无闭集结论行，已登记 Info）→ ③ `TEST: PASS`（0 发现）→ ⑤ r1 1 Medium + 3 Info → r2 `PRE-REVIEW: PASS`（2 Low + 1 Info 全闭合）→ ⑥ 1 读 `INDEPENDENT SCAN: PASS`（1/3）→ ⑦ Codex 常规档 r1 `FINAL REVIEW: PASS WITH FIXES`（1 Low）→ r2 收窄 `RE-REVIEW: PASS` → GLM batch1 F-1 Medium + F-2 Low 修复 → r3 收窄 `RE-REVIEW: PASS`（1+4 用 1+2）→ GLM batch2 `GLM-BATCH2: COMPLETE`（Info ×3）→ GLM batch3 `GLM-BATCH3: COMPLETE`（台账 / 快照一致性复核，Info ×2）；⑧a + ⑧b；⑨ 终态门禁：三作用域 `TOTAL_FAIL=0`、G4b `unknown=[]`（白名单 65 不变）、`SELFTEST: PASS 849/849`、`SHA256SUMS` 53 件载荷 0 失配（原始日志在 `05-gates/`）；R = 0、D = 0；派单回执件 14 件（`retryOf` 非空 0 件）；停于 ⑩ 报「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee），未提交或推送；探针 0；非试点、无顺延。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。

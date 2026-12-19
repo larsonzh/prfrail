@@ -1,0 +1,8 @@
+{
+  "role": "GLM-batch",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-19T10:16:07+08:00",
+  "reason": "P130 GLM batch3: ledger / snapshot consistency check (ledger P130 completion record vs report, evidence pack, CHECKLIST_v110, directive citations)",
+  "retryOf": null
+}

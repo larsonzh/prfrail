@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-19T09:08:50+08:00",
+  "reason": "P130 independent scan r1: §7.2.2 Section A–E scan of directive/ADR/ledger changes and evidence precheck",
+  "retryOf": null
+}
