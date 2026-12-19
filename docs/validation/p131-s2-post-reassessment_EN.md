@@ -253,8 +253,9 @@ INDEPENDENT SCAN: PASS
 
 ## 13 Commit and CI (directive §11.2 backfill slot)
 
-- To stop at ⑩ reporting the "2 commit + 2 push" authorization (main commit + directive §11.2 backfill commit, origin SSH only, never gitee); this slice has not committed or pushed.
-- This backfill slot is filled after authorization and push by the directive §11.2 docs-only backfill commit with the commit id, CI run and both-leg readings; the CI run of that backfill commit itself is observational only.
+- Both pushes of this slice target origin only (SSH, never gitee); no gitee action was taken.
+- Main commit (2026-12-19): `a73e361` (docs, 62 paths, +4211/−0) pushed to origin (SSH, not gitee); CI run `50504264932` both legs `success` (`Go ubuntu-latest` 2m43s / `Go windows-latest` 2m42s) - both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=62`, `TOTAL_FAIL=0`; package-level ok: ubuntu Test 15 packages + Race 6 packages, windows Test 15 packages, `FAIL` 0; ubuntu `Contract fixtures` npm test 4/4 (fail 0); conditional jobs skipped by design.
+- Backfill (2026-12-19): this section was filled by the directive §11.2 docs-only backfill commit; the CI run of that backfill commit itself is an observation record only, with no further commit.
 
 ## 14 Change list (artifacts)
 
