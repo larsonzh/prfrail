@@ -1,0 +1,1132 @@
+diff --git a/internal/adapters/p133_admission_proof_windows_test.go b/internal/adapters/p133_admission_proof_windows_test.go
+index 85c1b56..8c08b48 100644
+--- a/internal/adapters/p133_admission_proof_windows_test.go
++++ b/internal/adapters/p133_admission_proof_windows_test.go
+@@ -240,6 +240,19 @@ func p133WriteRawJSONFile(t *testing.T, path string, raw []byte) {
+ 	}
+ }
+ 
++// p133WriteProofAndCaptureDigest writes one admission proof through the
++// production byte path and returns the SHA-256 of the exact bytes written.
++// The elevated leg captures its witness digest this way and the witness
++// regression reuses the same helper, so a producer that hashes the file after
++// writing (instead of the written bytes) or a broken capture path turns the
++// regression red.
++func p133WriteProofAndCaptureDigest(t *testing.T, proofPath string, proof p133AdmissionProofRecord) string {
++	t.Helper()
++	raw := p133ProofRawJSON(t, proof)
++	p133WriteRawJSONFile(t, proofPath, raw)
++	return p133BytesSHA256Hex(raw)
++}
++
+ // p133ContractLocalAccountSubject picks one existing local SAM user account that
+ // is not the current operator for non-elevated contract tests that need an
+ // otherwise valid admission proof. It never requires elevation and reports false
+@@ -602,14 +615,15 @@ func p133DecodeScriptOutput(t *testing.T, output string) map[string]any {
+ }
+ 
+ // p133RequireRefusalProofError asserts a -Set refusal carries the exact
+-// refusal-proof diagnostic (Sol r2 #7): the decoded error field must contain
+-// the dedicated sentence verbatim rather than any loose "refusal" substring.
++// refusal-proof diagnostic (Sol r2 #7): the decoded error field must equal the
++// dedicated sentence whole (case-sensitive), so an error that embeds any extra
++// content is refused as well.
+ func p133RequireRefusalProofError(t *testing.T, output string) {
+ 	t.Helper()
+ 	const want = "a refusal proof is refusal evidence only; it can never be installed as admission state"
+ 	result := p133DecodeScriptOutput(t, output)
+-	if reason, _ := result["error"].(string); !strings.Contains(reason, want) {
+-		t.Fatalf("the refusal-proof rejection must name the exact refusal-proof diagnostic %q, got %v", want, result)
++	if reason, _ := result["error"].(string); reason != want {
++		t.Fatalf("the refusal-proof rejection must carry the exact refusal-proof diagnostic %q, got %v", want, result)
+ 	}
+ }
+ 
+@@ -1007,6 +1021,27 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 				},
+ 				want: "takenAtUtc",
+ 			},
++			{
++				name: "takenAtUtc offset past plus fourteen hours",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.TakenAtUtc = "2026-12-20T10:00:00+14:01"
++				},
++				want: "takenAtUtc",
++			},
++			{
++				name: "takenAtUtc offset plus fifteen hours",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.TakenAtUtc = "2026-12-20T10:00:00+15:00"
++				},
++				want: "takenAtUtc",
++			},
++			{
++				name: "takenAtUtc offset minus fifteen hours",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.TakenAtUtc = "2026-12-20T10:00:00-15:00"
++				},
++				want: "takenAtUtc",
++			},
+ 			{
+ 				name: "runRoot carries a question mark",
+ 				mutate: func(p *p133AdmissionProofRecord) {
+@@ -1209,6 +1244,66 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 			t.Fatalf("the status statePath = %v, want %q", statusResult["statePath"], expectedStatusPath)
+ 		}
+ 
++		// P133 r3 #4: the timestamp closed set accepts the ±14:00 offset
++		// boundaries and the path relation uses the ASCII-only fold: a
++		// non-ASCII path that matches exactly (with ASCII-only case variants)
++		// is accepted while a non-ASCII case variant is refused by the
++		// relation subtest below.
++		acceptedOffsetProofs := []struct {
++			name    string
++			takenAt string
++			runRoot string
++			slots   []p133AdmissionProofSlot
++		}{
++			{
++				name:    "offset plus fourteen with a non-ASCII path",
++				takenAt: "2026-12-20T13:14:15+14:00",
++				runRoot: `D:\Ä\run-root`,
++				slots: []p133AdmissionProofSlot{
++					{Role: "parent directory", Path: `d:\Ä\RUN-ROOT`, Kind: "dir", RightsProbed: 7, Granted: 0},
++					{Role: "policy directory", Path: `D:\Ä\Run-Root\Agent-Runner-Policy`, Kind: "dir", RightsProbed: 7, Granted: 0},
++					{Role: "artifact", Path: `d:\Ä\RUN-ROOT\AGENT-RUNNER-POLICY\T.S.1.POLICY.JSON`, Kind: "file", RightsProbed: 7, Granted: 0},
++					{Role: "anchor", Path: `D:\Ä\run-root\agent-runner-policy\t.s.1.ANCHOR.json`, Kind: "file", RightsProbed: 7, Granted: 0},
++				},
++			},
++			{
++				name:    "offset minus fourteen",
++				takenAt: "2026-12-20T13:14:15-14:00",
++				runRoot: validProof.RunRoot,
++				slots:   validProof.SlotResults,
++			},
++		}
++		for _, accepted := range acceptedOffsetProofs {
++			offsetProof := validProof
++			offsetProof.TakenAtUtc = accepted.takenAt
++			offsetProof.RunRoot = accepted.runRoot
++			offsetProof.SlotResults = accepted.slots
++			offsetProofPath := filepath.Join(t.TempDir(), "offset-proof.json")
++			offsetDigest := p133WriteProofAndCaptureDigest(t, offsetProofPath, offsetProof)
++			offsetWitnessPath := filepath.Join(t.TempDir(), "offset-witness.json")
++			p133WriteAdmissionWitnessDigest(t, offsetDigest, offsetWitnessPath)
++			offsetState := filepath.Join(t.TempDir(), "offset-state.json")
++			offsetCode, offsetOutput, offsetErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", offsetProofPath, "-WitnessPath", offsetWitnessPath, "-StatePath", offsetState})
++			if offsetErr != nil {
++				t.Fatalf("%s: run -Set with an accepted offset proof: %v (%s)", accepted.name, offsetErr, strings.TrimSpace(offsetOutput))
++			}
++			if offsetCode != 0 {
++				t.Fatalf("%s: -Set must accept the proof (exit %d): %s", accepted.name, offsetCode, strings.TrimSpace(offsetOutput))
++			}
++			offsetSetResult := p133DecodeScriptOutput(t, offsetOutput)
++			if offsetSetResult["written"] != true {
++				t.Fatalf("%s: the accepted proof must report written=true, got %v", accepted.name, offsetSetResult)
++			}
++			offsetStatusCode, offsetStatusOutput, offsetStatusErr := p133RunAdmissionStateStatus(scriptDir, offsetState)
++			if offsetStatusErr != nil || offsetStatusCode != 0 {
++				t.Fatalf("%s: -Status on the accepted state must succeed (exit %d err=%v): %s", accepted.name, offsetStatusCode, offsetStatusErr, strings.TrimSpace(offsetStatusOutput))
++			}
++			offsetStatusResult := p133DecodeScriptOutput(t, offsetStatusOutput)
++			if offsetStatusResult["exists"] != true || offsetStatusResult["valid"] != true {
++				t.Fatalf("%s: the accepted state must read back exists=true valid=true, got %v", accepted.name, offsetStatusResult)
++			}
++		}
++
+ 		mismatchWitness := p133AdmissionWitnessForProof(t, validProofPath)
+ 		mismatchWitness.ProofSha256 = strings.Repeat("0", 64)
+ 		mismatchWitnessPath := filepath.Join(t.TempDir(), "mismatch-witness.json")
+@@ -1229,18 +1324,24 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 			t.Fatalf("-Set with a mismatched witness digest must not create the state file, stat error = %v", statErr)
+ 		}
+ 
+-		// P133 r2 #1 install-side regression: a witness written for proof A must
+-		// not authorize an install of proof B (valid JSON, different digest/time)
+-		// even when both files exist.
++		// P133 r2 #1 install-side regression reusing the real producer path: a
++		// witness captured for proof A through p133WriteProofAndCaptureDigest
++		// must not authorize an install after the same proof path is overwritten
++		// with proof B (valid JSON, different timestamp/digests).
+ 		t.Run("witness for proof A refuses proof B", func(t *testing.T) {
++			proofPath := filepath.Join(t.TempDir(), "captured-proof.json")
++			digestA := p133WriteProofAndCaptureDigest(t, proofPath, validProof)
++			witnessPath := filepath.Join(t.TempDir(), "captured-witness.json")
++			p133WriteAdmissionWitnessDigest(t, digestA, witnessPath)
++
+ 			changedProof := validProof
+ 			changedProof.TakenAtUtc = "2026-12-20T12:34:56.7654321Z"
+ 			changedProof.IdentityDomainDigest = "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+ 			changedProof.FourSlotDomainDigest = "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+-			changedProofPath := filepath.Join(t.TempDir(), "changed-proof.json")
+-			p133WriteJSONFile(t, changedProofPath, changedProof)
++			p133WriteRawJSONFile(t, proofPath, p133ProofRawJSON(t, changedProof))
++
+ 			changedState := filepath.Join(t.TempDir(), "changed-proof-state.json")
+-			code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", changedProofPath, "-WitnessPath", validWitnessPath, "-StatePath", changedState})
++			code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", proofPath, "-WitnessPath", witnessPath, "-StatePath", changedState})
+ 			if runErr != nil {
+ 				t.Fatalf("run -Set with a witness bound to a different proof: %v (%s)", runErr, strings.TrimSpace(output))
+ 			}
+@@ -1517,6 +1618,13 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 			{name: "dotdot slot path", mutate: func(p *p133AdmissionProofRecord) {
+ 				p.SlotResults[3].Path = `D:\p133\run-root\agent-runner-policy\..\t.s.1.anchor.json`
+ 			}, want: "canonical Windows absolute path"},
++			{name: "non-ASCII case variant parent path", mutate: func(p *p133AdmissionProofRecord) {
++				p.RunRoot = `D:\Ä\run-root`
++				p.SlotResults[0].Path = `D:\ä\run-root`
++				p.SlotResults[1].Path = `D:\Ä\run-root\agent-runner-policy`
++				p.SlotResults[2].Path = `D:\Ä\run-root\agent-runner-policy\t.s.1.policy.json`
++				p.SlotResults[3].Path = `D:\Ä\run-root\agent-runner-policy\t.s.1.anchor.json`
++			}, want: "parent directory"},
+ 		}
+ 		for _, testCase := range cases {
+ 			t.Run(testCase.name, func(t *testing.T) {
+@@ -1663,11 +1771,35 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	var preserveScene bool
+ 	var removedByTest bool
+ 
++	// realTreeOwnedByThisRun proves the real tree still belongs to this run: the
++	// owner marker must equal markerContent byte for byte. Every cleanup entry
++	// that modifies the tree (ACL reset, failure-path revert and removal) calls
++	// this immediately before acting; a preserved scene or a tree already removed
++	// by the test short-circuits before the marker is read. A read failure or any
++	// content difference reports an error and returns false so the caller never
++	// modifies a scene it does not own.
++	realTreeOwnedByThisRun := func() bool {
++		if preserveScene || removedByTest {
++			return false
++		}
++		markerRaw, readErr := os.ReadFile(markerPath)
++		if readErr != nil {
++			t.Errorf("refusing to modify the P133 real tree %q: cannot read the owner marker: %v", realTree, readErr)
++			return false
++		}
++		if string(markerRaw) != markerContent {
++			t.Errorf("refusing to modify the P133 real tree %q: the owner marker does not match this run's content", realTree)
++			return false
++		}
++		return true
++	}
++
+ 	// Registered first and runs last: after the revert and the seal-reset
+ 	// cleanups, every non-preserved failure path leaves no real tree behind.
+-	// Removal requires the owner marker to carry this run's token, so a scene
+-	// that does not belong to this run is never touched. A preserved scene or a
+-	// tree already removed by the test is never touched again.
++	// Removal requires the owner marker to match this run's content byte for
++	// byte, so a scene that does not belong to this run is never touched. A
++	// preserved scene or a tree already removed by the test is never touched
++	// again.
+ 	t.Cleanup(func() {
+ 		if preserveScene || removedByTest {
+ 			return
+@@ -1675,13 +1807,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		if _, statErr := os.Stat(realTree); errors.Is(statErr, os.ErrNotExist) {
+ 			return
+ 		}
+-		markerRaw, readErr := os.ReadFile(markerPath)
+-		if readErr != nil {
+-			t.Errorf("refusing to remove the P133 real tree %q: cannot read the owner marker: %v", realTree, readErr)
+-			return
+-		}
+-		if !strings.Contains(string(markerRaw), runToken) {
+-			t.Errorf("refusing to remove the P133 real tree %q: the owner marker does not carry this run's token", realTree)
++		if !realTreeOwnedByThisRun() {
+ 			return
+ 		}
+ 		if err := os.RemoveAll(realTree); err != nil {
+@@ -1736,6 +1862,9 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 			if _, statErr := os.Stat(path); errors.Is(statErr, os.ErrNotExist) {
+ 				return
+ 			}
++			if !realTreeOwnedByThisRun() {
++				return
++			}
+ 			identityTestCleanupResetACL(t, path)
+ 		})
+ 	}
+@@ -1748,7 +1877,8 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 
+ 	// Failure-path restore: if anything fails while the tree may still be
+ 	// provisioned, restore the baseline; if the revert itself fails, keep the
+-	// scene and report it.
++	// scene and report it. A tree whose owner marker does not match this run is
++	// never reverted and the scene is preserved untouched.
+ 	t.Cleanup(func() {
+ 		if removedByTest || !provisioned || preserveScene {
+ 			return
+@@ -1756,6 +1886,10 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		if _, statErr := os.Stat(filepath.Join(stateDir, "baseline.json")); statErr != nil {
+ 			return
+ 		}
++		if !realTreeOwnedByThisRun() {
++			preserveScene = true
++			return
++		}
+ 		code, output, runErr := p133RunPowerShell(scriptDir, "revert-policy-acl.ps1", revertArgs)
+ 		if runErr != nil || code != 0 {
+ 			preserveScene = true
+@@ -1882,9 +2016,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		Refusal:              false,
+ 	}
+ 	proofPath := filepath.Join(outDir, "admission-proof.json")
+-	proofRaw := p133ProofRawJSON(t, proof)
+-	proofDigest := p133BytesSHA256Hex(proofRaw)
+-	p133WriteRawJSONFile(t, proofPath, proofRaw)
++	proofDigest := p133WriteProofAndCaptureDigest(t, proofPath, proof)
+ 
+ 	// Step 4: refusal legs. Every injection must turn both observations into
+ 	// ErrManagedAgentPolicyWriteProof with non-empty valid digests; the refusal
+@@ -2040,6 +2172,9 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	_ = policy.Close()
+ 	_ = parent.Close()
+ 
++	if !realTreeOwnedByThisRun() {
++		t.Fatalf("refusing to remove the P133 real tree %q: the owner marker is not owned by this run", realTree)
++	}
+ 	if err := os.RemoveAll(realTree); err != nil {
+ 		t.Fatalf("remove the P133 real tree %q: %v", realTree, err)
+ 	}
+diff --git a/internal/console/agent_runner_admission_state.go b/internal/console/agent_runner_admission_state.go
+index 40c16ca..ef64db0 100644
+--- a/internal/console/agent_runner_admission_state.go
++++ b/internal/console/agent_runner_admission_state.go
+@@ -52,10 +52,12 @@ const (
+ var (
+ 	agentRunnerAdmissionStateUserSIDPattern = regexp.MustCompile(`^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$`)
+ 	// agentRunnerAdmissionStateTakenAtUtcPattern is the explicit closed set of
+-	// the serialized RFC3339 timestamp shape: uppercase Z or a numeric offset,
+-	// and at most seven fractional digits. time.Parse(time.RFC3339Nano) then
+-	// validates the calendar and clock ranges.
+-	agentRunnerAdmissionStateTakenAtUtcPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})$`)
++	// the serialized RFC3339 timestamp shape: uppercase Z, an offset of
++	// ±(00..13):00..59, or ±14:00, and at most seven fractional digits.
++	// Offsets beyond ±14:00 (for example +14:01 or +15:00) are refused by the
++	// closed set before time.Parse(time.RFC3339Nano) validates the calendar and
++	// clock ranges.
++	agentRunnerAdmissionStateTakenAtUtcPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)$`)
+ )
+ 
+ // agentRunnerAdmissionStateReservedDeviceNames is the Windows reserved device
+@@ -468,6 +470,23 @@ func agentRunnerAdmissionStateIsASCIILetter(value byte) bool {
+ 	return (value >= 'a' && value <= 'z') || (value >= 'A' && value <= 'Z')
+ }
+ 
++// agentRunnerAdmissionStateFoldASCIIPath maps only the ASCII letters a-z to
++// A-Z and leaves every other rune unchanged. Proof path relations are compared
++// with this fold on both ends (Go and Set-P133AdmissionState.ps1): unlike
++// strings.EqualFold / OrdinalIgnoreCase it never folds non-ASCII case variants
++// such as U+00C4/U+00E4, and unlike simple-fold it never folds U+017F to "S".
++func agentRunnerAdmissionStateFoldASCIIPath(s string) string {
++	var builder strings.Builder
++	builder.Grow(len(s))
++	for _, r := range s {
++		if r >= 'a' && r <= 'z' {
++			r = r - ('a' - 'A')
++		}
++		builder.WriteRune(r)
++	}
++	return builder.String()
++}
++
+ // agentRunnerAdmissionStateValidPathSegment is the explicit Windows path
+ // segment rule shared with Set-P133AdmissionState.ps1: control characters
+ // (< 0x20, including NUL), the reserved characters < > " | ? * and ':' are
+@@ -656,22 +675,22 @@ func agentRunnerAdmissionStateCheckSlots(runRoot string, slots []agentRunnerAdmi
+ 			return errors.New("admission state: slotResults granted must be 0")
+ 		}
+ 	}
+-	if !strings.EqualFold(normalizedPaths[0], normalizedRunRoot) {
++	if agentRunnerAdmissionStateFoldASCIIPath(normalizedPaths[0]) != agentRunnerAdmissionStateFoldASCIIPath(normalizedRunRoot) {
+ 		return errors.New("admission state: the parent directory slot path must equal runRoot")
+ 	}
+ 	policyParent, ok := agentRunnerAdmissionStateWindowsParentDir(normalizedPaths[1])
+-	if !ok || !strings.EqualFold(policyParent, normalizedRunRoot) {
++	if !ok || agentRunnerAdmissionStateFoldASCIIPath(policyParent) != agentRunnerAdmissionStateFoldASCIIPath(normalizedRunRoot) {
+ 		return errors.New("admission state: the policy directory slot path must be a direct child of runRoot")
+ 	}
+ 	artifactParent, ok := agentRunnerAdmissionStateWindowsParentDir(normalizedPaths[2])
+-	if !ok || !strings.EqualFold(artifactParent, normalizedPaths[1]) {
++	if !ok || agentRunnerAdmissionStateFoldASCIIPath(artifactParent) != agentRunnerAdmissionStateFoldASCIIPath(normalizedPaths[1]) {
+ 		return errors.New("admission state: the artifact slot path must be a direct child of the policy directory")
+ 	}
+ 	anchorParent, ok := agentRunnerAdmissionStateWindowsParentDir(normalizedPaths[3])
+-	if !ok || !strings.EqualFold(anchorParent, normalizedPaths[1]) {
++	if !ok || agentRunnerAdmissionStateFoldASCIIPath(anchorParent) != agentRunnerAdmissionStateFoldASCIIPath(normalizedPaths[1]) {
+ 		return errors.New("admission state: the anchor slot path must be a direct child of the policy directory")
+ 	}
+-	if strings.EqualFold(normalizedPaths[2], normalizedPaths[3]) {
++	if agentRunnerAdmissionStateFoldASCIIPath(normalizedPaths[2]) == agentRunnerAdmissionStateFoldASCIIPath(normalizedPaths[3]) {
+ 		return errors.New("admission state: the artifact and anchor slot paths must differ")
+ 	}
+ 	return nil
+diff --git a/internal/console/agent_runner_admission_state_test.go b/internal/console/agent_runner_admission_state_test.go
+index cad7020..5856fe0 100644
+--- a/internal/console/agent_runner_admission_state_test.go
++++ b/internal/console/agent_runner_admission_state_test.go
+@@ -467,6 +467,10 @@ func TestAgentRunnerAdmissionStateTakenAtUtcClosedSet(t *testing.T) {
+ 		"2026-12-20T10:00:00.1234567Z",
+ 		"2026-12-20T10:00:00.1234567+08:00",
+ 		"2024-02-29T23:59:59.9999999-11:00",
++		"2026-12-20T10:00:00+13:59",
++		"2026-12-20T10:00:00-13:59",
++		"2026-12-20T10:00:00+14:00",
++		"2026-12-20T10:00:00-14:00",
+ 	}
+ 	for _, timestamp := range valid {
+ 		state := p133ValidAdmissionState()
+@@ -482,6 +486,10 @@ func TestAgentRunnerAdmissionStateTakenAtUtcClosedSet(t *testing.T) {
+ 		"2026-12-20T10:00:00",
+ 		"2026-12-20T10:00:00+0800",
+ 		"2026-12-20T10:00:00.Z",
++		"2026-12-20T10:00:00+14:01",
++		"2026-12-20T10:00:00-14:01",
++		"2026-12-20T10:00:00+15:00",
++		"2026-12-20T10:00:00-15:00",
+ 		"2026-02-30T10:00:00Z",
+ 		"2026-13-01T10:00:00Z",
+ 		"2026-12-20T24:00:00Z",
+@@ -547,3 +555,35 @@ func TestAgentRunnerAdmissionStatePathClosedSet(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestAgentRunnerAdmissionStateFoldASCIIPath pins the ASCII-only path fold
++// shared with Set-P133AdmissionState.ps1: ASCII case variants fold to the same
++// key while non-ASCII case variants such as U+00C4/U+00E4 stay distinct on
++// both sides of the validator.
++func TestAgentRunnerAdmissionStateFoldASCIIPath(t *testing.T) {
++	if agentRunnerAdmissionStateFoldASCIIPath(`D:\RUN`) != agentRunnerAdmissionStateFoldASCIIPath(`d:\run`) {
++		t.Fatal("ASCII case variants of a path must fold to the same key")
++	}
++	if agentRunnerAdmissionStateFoldASCIIPath(`D:\Ä`) == agentRunnerAdmissionStateFoldASCIIPath(`D:\ä`) {
++		t.Fatal("non-ASCII case variants must not fold to the same key")
++	}
++
++	// End-to-end: an ASCII case variant is accepted.
++	asciiState := p133ValidAdmissionState()
++	asciiState.RunRoot = `D:\REAL-TREE\Run-Root`
++	if err := agentRunnerAdmissionStateValidate(p133AdmissionStateRaw(t, asciiState), p133AdmissionStateDeps()); err != nil {
++		t.Fatalf("an ASCII case variant of the path relation must be accepted, got %v", err)
++	}
++
++	// End-to-end: a non-ASCII case variant is rejected because the two slots no
++	// longer compare equal under the ASCII-only fold.
++	nonASCIIState := p133ValidAdmissionState()
++	nonASCIIState.RunRoot = `D:\real-tree\Ä-run`
++	nonASCIIState.SlotResults = append([]agentRunnerAdmissionSlotResult(nil), asciiState.SlotResults...)
++	nonASCIIState.SlotResults[0].Path = `D:\real-tree\ä-run`
++	if err := agentRunnerAdmissionStateValidate(p133AdmissionStateRaw(t, nonASCIIState), p133AdmissionStateDeps()); err == nil {
++		t.Fatal("a non-ASCII case variant of the path relation must be rejected")
++	} else if !strings.Contains(err.Error(), "parent directory") {
++		t.Fatalf("the non-ASCII case variant refusal must name the parent directory, got %v", err)
++	}
++}
+diff --git a/internal/console/agent_runner_admission_state_windows.go b/internal/console/agent_runner_admission_state_windows.go
+index d8e3005..8430179 100644
+--- a/internal/console/agent_runner_admission_state_windows.go
++++ b/internal/console/agent_runner_admission_state_windows.go
+@@ -238,9 +238,9 @@ func agentRunnerAdmissionStateHandleFinalPath(file *os.File) (string, error) {
+ // ancestor up to the volume root are checked with os.Lstat; any symlink or
+ // reparse point (junction) is refused fail-closed. After opening, the handle
+ // must be a regular file and its final path (GetFinalPathNameByHandleW) must
+-// match the expected path (filepath.Clean, case-insensitive); any mismatch or
+-// API failure is refused, so a redirected handle cannot supply a state file
+-// outside the fixed location.
++// match the expected path (filepath.Clean, ASCII-only case fold shared with the
++// proof path relation); any mismatch or API failure is refused, so a redirected
++// handle cannot supply a state file outside the fixed location.
+ func readAgentRunnerAdmissionStateFileBounded(path string) ([]byte, error) {
+ 	if err := agentRunnerAdmissionStateRequireNoReparseChain(path); err != nil {
+ 		return nil, err
+@@ -261,7 +261,7 @@ func readAgentRunnerAdmissionStateFileBounded(path string) ([]byte, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if !strings.EqualFold(filepath.Clean(finalPath), filepath.Clean(path)) {
++	if agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(finalPath)) != agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(path)) {
+ 		return nil, errors.New("the opened admission state handle does not match the expected path")
+ 	}
+ 	return io.ReadAll(io.LimitReader(file, agentRunnerAdmissionStateByteBound+1))
+diff --git a/internal/console/agent_runner_admission_state_windows_test.go b/internal/console/agent_runner_admission_state_windows_test.go
+index 64b24e3..8c8801e 100644
+--- a/internal/console/agent_runner_admission_state_windows_test.go
++++ b/internal/console/agent_runner_admission_state_windows_test.go
+@@ -778,8 +778,8 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 	const wantOperatorRefusal = "admission state: subjectSid names the current operator"
+ 	if err := agentRunnerAdmissionStateValidate(raw, deps); err == nil {
+ 		t.Fatal("an admission state whose subject SID is the current operator SID must be refused")
+-	} else if !strings.Contains(err.Error(), wantOperatorRefusal) {
+-		t.Fatalf("the operator-SID refusal must name %q, got %v", wantOperatorRefusal, err)
++	} else if err.Error() != wantOperatorRefusal {
++		t.Fatalf("the operator-SID refusal must be exactly %q, got %q", wantOperatorRefusal, err.Error())
+ 	}
+ 	// Control: changing ONLY the current operator SID (to another well-formed
+ 	// SID) flips the same record and the same resolution chain to accepted. This
+@@ -802,19 +802,29 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 	previousRead := agentRunnerAdmissionStateReadFile
+ 	previousResolve := agentRunnerAdmissionStateResolveAccountSID
+ 	previousOperator := agentRunnerAdmissionStateCurrentOperatorSID
++	previousLocalProof := agentRunnerAdmissionStateRequireLocalAccountSID
+ 	reads := 0
++	var lastReadErr error
++	lastReadLen := -1
+ 	agentRunnerAdmissionStatePath = func() (string, error) { return statePath, nil }
+ 	agentRunnerAdmissionStateReadFile = func(name string) ([]byte, error) {
+ 		reads++
+-		return readAgentRunnerAdmissionStateFileBounded(name)
++		data, readErr := readAgentRunnerAdmissionStateFileBounded(name)
++		lastReadErr = readErr
++		lastReadLen = len(data)
++		return data, readErr
+ 	}
+ 	agentRunnerAdmissionStateResolveAccountSID = lookupLocalAccountSIDText
+ 	agentRunnerAdmissionStateCurrentOperatorSID = currentOperatorUserSIDText
++	// agentRunnerAdmissionStateRequireLocalAccountSID stays at its production
++	// default (adapters.RequireLocalManagedAgentAccountSID): the local operator
++	// SID must pass the real local SAM proof for the control below to authorize.
+ 	t.Cleanup(func() {
+ 		agentRunnerAdmissionStatePath = previousPath
+ 		agentRunnerAdmissionStateReadFile = previousRead
+ 		agentRunnerAdmissionStateResolveAccountSID = previousResolve
+ 		agentRunnerAdmissionStateCurrentOperatorSID = previousOperator
++		agentRunnerAdmissionStateRequireLocalAccountSID = previousLocalProof
+ 	})
+ 	spec := guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: shortName}
+ 	if agentRunnerAdmissionStateAuthorizes(spec) {
+@@ -823,6 +833,32 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 	if reads != 1 {
+ 		t.Fatalf("the operator-subject admission check must read the state file exactly once (proving the on-disk operator-SID refusal instead of the account-shape short circuit), got %d reads", reads)
+ 	}
++	if lastReadErr != nil {
++		t.Fatalf("the operator-subject admission check must prove a successful bounded read, got error %v", lastReadErr)
++	}
++	if lastReadLen != len(raw) {
++		t.Fatalf("the operator-subject admission check must read exactly %d bytes through the bounded reader, got %d", len(raw), lastReadLen)
++	}
++
++	// Control: switching ONLY the operator SID seam flips the same record and
++	// the same production entry to accepted, again with exactly one successful
++	// bounded read of the same state file.
++	agentRunnerAdmissionStateCurrentOperatorSID = func() (string, error) { return controlOperatorSID, nil }
++	reads = 0
++	lastReadErr = nil
++	lastReadLen = -1
++	if !agentRunnerAdmissionStateAuthorizes(spec) {
++		t.Fatal("the same record with a different current operator SID must authorize through the production entry")
++	}
++	if reads != 1 {
++		t.Fatalf("the control admission check must read the state file exactly once, got %d reads", reads)
++	}
++	if lastReadErr != nil {
++		t.Fatalf("the control admission check must prove a successful bounded read, got error %v", lastReadErr)
++	}
++	if lastReadLen != len(raw) {
++		t.Fatalf("the control admission check must read exactly %d bytes through the bounded reader, got %d", len(raw), lastReadLen)
++	}
+ }
+ 
+ // TestAgentRunnerAdmissionStateDedicatedAccountShapeZeroReadsWindows pins the
+diff --git a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1 b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+index 579fa82..5e8bf93 100644
+--- a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
++++ b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+@@ -43,8 +43,12 @@ function Resolve-P133StatePath {
+ # P133 r2 object binding: the final path of an opened object is resolved with
+ # CreateFileW + GetFinalPathNameByHandleW so a junction, symlink or reparse
+ # redirect at any level cannot make the script touch a different object than
+-# the expected GetFullPath. The helper is fail-closed: if Add-Type fails or the
+-# final path disagrees with the expected path, the caller throws.
++# the expected GetFullPath. P133 fix11a extends the helper to handle-bound
++# create, atomic replace and delete: the parent directory handle is opened,
++# verified against the expected final path and used as the NtCreateFile /
++# NtSetInformationFile RootDirectory, so no path-based replacement or cleanup
++# window remains. The helper is fail-closed: if Add-Type fails, any API call
++# fails or a final path disagrees with the expected path, the caller throws.
+ function Initialize-P133PathBinding {
+     if ('P133.PathBinding' -as [type]) {
+         return
+@@ -60,9 +64,90 @@ public static extern uint GetFinalPathNameByHandleW(IntPtr hFile, System.Text.St
+ [DllImport("kernel32.dll", SetLastError = true)]
+ public static extern bool CloseHandle(IntPtr hObject);
+ 
++[DllImport("kernel32.dll", SetLastError = true)]
++public static extern bool GetFileInformationByHandle(IntPtr hFile, out BY_HANDLE_FILE_INFORMATION lpFileInformation);
++
++[DllImport("kernel32.dll", SetLastError = true)]
++public static extern bool WriteFile(IntPtr hFile, IntPtr lpBuffer, uint nNumberOfBytesToWrite, out uint lpNumberOfBytesWritten, IntPtr lpOverlapped);
++
++[DllImport("kernel32.dll", SetLastError = true)]
++public static extern bool FlushFileBuffers(IntPtr hFile);
++
++[DllImport("kernel32.dll", SetLastError = true)]
++public static extern bool SetFileInformationByHandle(IntPtr hFile, int FileInformationClass, IntPtr lpFileInformation, uint dwBufferSize);
++
++[DllImport("ntdll.dll")]
++public static extern int NtCreateFile(out IntPtr FileHandle, uint DesiredAccess, ref OBJECT_ATTRIBUTES ObjectAttributes, out IO_STATUS_BLOCK IoStatusBlock, IntPtr AllocationSize, uint FileAttributes, uint ShareAccess, uint CreateDisposition, uint CreateOptions, IntPtr EaBuffer, uint EaLength);
++
++[DllImport("ntdll.dll")]
++public static extern int NtSetInformationFile(IntPtr FileHandle, out IO_STATUS_BLOCK IoStatusBlock, IntPtr FileInformation, uint Length, int FileInformationClass);
++
++[DllImport("ntdll.dll")]
++public static extern uint RtlNtStatusToDosError(int status);
++
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct UNICODE_STRING {
++    public ushort Length;
++    public ushort MaximumLength;
++    public IntPtr Buffer;
++}
++
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct OBJECT_ATTRIBUTES {
++    public int Length;
++    public IntPtr RootDirectory;
++    public IntPtr ObjectName;
++    public uint Attributes;
++    public IntPtr SecurityDescriptor;
++    public IntPtr SecurityQualityOfService;
++}
++
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct IO_STATUS_BLOCK {
++    public IntPtr Status;
++    public IntPtr Information;
++}
++
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct FILETIME {
++    public uint dwLowDateTime;
++    public uint dwHighDateTime;
++}
++
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct BY_HANDLE_FILE_INFORMATION {
++    public uint dwFileAttributes;
++    public FILETIME ftCreationTime;
++    public FILETIME ftLastAccessTime;
++    public FILETIME ftLastWriteTime;
++    public uint dwVolumeSerialNumber;
++    public uint nFileSizeHigh;
++    public uint nFileSizeLow;
++    public uint nNumberOfLinks;
++    public uint nFileIndexHigh;
++    public uint nFileIndexLow;
++}
++
++private const uint GENERIC_READ_ACCESS = 0x80000000u;
++private const uint GENERIC_WRITE_ACCESS = 0x40000000u;
++private const uint DELETE_ACCESS = 0x00010000u;
++private const uint SYNCHRONIZE_ACCESS = 0x00100000u;
++private const uint FILE_READ_ATTRIBUTES_ACCESS = 0x00000080u;
++private const uint FILE_SHARE_ALL = 0x00000007u;
++private const uint OPEN_EXISTING_DISPOSITION = 3u;
++private const uint FILE_FLAG_BACKUP_SEMANTICS_FLAG = 0x02000000u;
++private const uint FILE_ATTRIBUTE_NORMAL_VALUE = 0x00000080u;
++private const uint FILE_ATTRIBUTE_DIRECTORY_VALUE = 0x00000010u;
++private const uint FILE_ATTRIBUTE_REPARSE_POINT_VALUE = 0x00000400u;
++private const uint FILE_CREATE_DISPOSITION = 2u;
++private const uint FILE_NON_DIRECTORY_FILE_OPTION = 0x00000040u;
++private const uint FILE_SYNCHRONOUS_IO_NONALERT_OPTION = 0x00000020u;
++private const int FILE_DISPOSITION_INFO_CLASS = 4;
++private const int FILE_RENAME_INFORMATION_CLASS = 10;
++
+ public static string GetFinalPath(string path, bool isDirectory) {
+-    uint flags = isDirectory ? 0x02000000u : 0u;
+-    IntPtr handle = CreateFileW(path, 0x0080u, 0x00000007u, IntPtr.Zero, 3u, flags, IntPtr.Zero);
++    uint flags = isDirectory ? FILE_FLAG_BACKUP_SEMANTICS_FLAG : 0u;
++    IntPtr handle = CreateFileW(path, FILE_READ_ATTRIBUTES_ACCESS, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING_DISPOSITION, flags, IntPtr.Zero);
+     if (handle == new IntPtr(-1)) {
+         throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+     }
+@@ -90,7 +175,7 @@ public static string GetFinalPathFromHandle(IntPtr handle) {
+ }
+ 
+ public static string NormalizeFinalPath(string path) {
+-    if (path.StartsWith(@"\\?\UNC\", System.StringComparison.OrdinalIgnoreCase)) {
++    if (FoldASCIIPath(path).StartsWith(@"\\?\UNC\", System.StringComparison.Ordinal)) {
+         return @"\\" + path.Substring(8);
+     }
+     if (path.StartsWith(@"\\?\", System.StringComparison.Ordinal)) {
+@@ -98,12 +183,314 @@ public static string NormalizeFinalPath(string path) {
+     }
+     return path;
+ }
++
++private static bool IsInvalidHandle(IntPtr handle) {
++    return handle == IntPtr.Zero || handle == new IntPtr(-1);
++}
++
++private static string FoldASCIIPath(string path) {
++    if (path == null) {
++        return null;
++    }
++    char[] chars = path.ToCharArray();
++    for (int index = 0; index < chars.Length; index++) {
++        char value = chars[index];
++        if (value >= 'a' && value <= 'z') {
++            chars[index] = (char)(value - 32);
++        }
++    }
++    return new string(chars);
++}
++
++private static bool PathsEqual(string left, string right) {
++    return System.String.Equals(FoldASCIIPath(left), FoldASCIIPath(right), System.StringComparison.Ordinal);
++}
++
++private static string NormalizeExpectedPath(string path) {
++    string full = System.IO.Path.GetFullPath(path);
++    string root = System.IO.Path.GetPathRoot(full);
++    if (!System.String.IsNullOrEmpty(root)) {
++        string trimmed = full.TrimEnd('\\', '/');
++        string rootTrimmed = root.TrimEnd('\\', '/');
++        if (!System.String.Equals(trimmed, rootTrimmed, System.StringComparison.Ordinal)) {
++            full = trimmed;
++        }
++    }
++    return NormalizeFinalPath(full);
++}
++
++private static void RequireLeafName(string name, string label) {
++    if (System.String.IsNullOrEmpty(name)) {
++        throw new System.ArgumentException("the " + label + " is required");
++    }
++    if (name == "." || name == "..") {
++        throw new System.ArgumentException("the " + label + " is not a file name");
++    }
++    for (int index = 0; index < name.Length; index++) {
++        char value = name[index];
++        if (value == '\\' || value == '/' || value == ':' || value == '\0') {
++            throw new System.ArgumentException("the " + label + " must be a relative file name");
++        }
++    }
++}
++
++private static System.Exception NtStatusException(string operation, int status) {
++    uint code = RtlNtStatusToDosError(status);
++    string detail = operation + " failed with NTSTATUS 0x" + status.ToString("X8");
++    if (code != 0u) {
++        System.ComponentModel.Win32Exception mapped = new System.ComponentModel.Win32Exception(unchecked((int)code));
++        return new System.ComponentModel.Win32Exception(unchecked((int)code), detail + ": " + mapped.Message);
++    }
++    return new System.InvalidOperationException(detail);
++}
++
++private static IntPtr OpenVerifiedParent(string expectedParent) {
++    uint access = GENERIC_READ_ACCESS | GENERIC_WRITE_ACCESS | DELETE_ACCESS | SYNCHRONIZE_ACCESS;
++    IntPtr handle = CreateFileW(expectedParent, access, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING_DISPOSITION, FILE_FLAG_BACKUP_SEMANTICS_FLAG, IntPtr.Zero);
++    if (handle == new IntPtr(-1)) {
++        throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++    }
++    try {
++        BY_HANDLE_FILE_INFORMATION info;
++        if (!GetFileInformationByHandle(handle, out info)) {
++            throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++        }
++        if ((info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY_VALUE) == 0u) {
++            throw new System.InvalidOperationException("the admission state parent path is not a directory");
++        }
++        if ((info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT_VALUE) != 0u) {
++            throw new System.InvalidOperationException("the admission state parent directory is a reparse point");
++        }
++        string actual = NormalizeFinalPath(GetFinalPathFromHandle(handle));
++        if (!PathsEqual(actual, expectedParent)) {
++            throw new System.InvalidOperationException("the admission state parent directory final path does not match the expected path");
++        }
++        return handle;
++    } catch {
++        CloseHandle(handle);
++        throw;
++    }
++}
++
++private static IntPtr CreateTempRelative(IntPtr parentHandle, string tempFileName) {
++    IntPtr nameBuffer = IntPtr.Zero;
++    IntPtr unicodePointer = IntPtr.Zero;
++    try {
++        nameBuffer = System.Runtime.InteropServices.Marshal.StringToHGlobalUni(tempFileName);
++        UNICODE_STRING unicodeName = new UNICODE_STRING();
++        unicodeName.Length = (ushort)(tempFileName.Length * 2);
++        unicodeName.MaximumLength = (ushort)((tempFileName.Length + 1) * 2);
++        unicodeName.Buffer = nameBuffer;
++        unicodePointer = System.Runtime.InteropServices.Marshal.AllocHGlobal(System.Runtime.InteropServices.Marshal.SizeOf(typeof(UNICODE_STRING)));
++        System.Runtime.InteropServices.Marshal.StructureToPtr(unicodeName, unicodePointer, false);
++        OBJECT_ATTRIBUTES attributes = new OBJECT_ATTRIBUTES();
++        attributes.Length = System.Runtime.InteropServices.Marshal.SizeOf(typeof(OBJECT_ATTRIBUTES));
++        attributes.RootDirectory = parentHandle;
++        attributes.ObjectName = unicodePointer;
++        attributes.Attributes = 0u;
++        attributes.SecurityDescriptor = IntPtr.Zero;
++        attributes.SecurityQualityOfService = IntPtr.Zero;
++        IO_STATUS_BLOCK ioStatus;
++        IntPtr created = IntPtr.Zero;
++        uint access = GENERIC_READ_ACCESS | GENERIC_WRITE_ACCESS | DELETE_ACCESS | SYNCHRONIZE_ACCESS;
++        uint options = FILE_NON_DIRECTORY_FILE_OPTION | FILE_SYNCHRONOUS_IO_NONALERT_OPTION;
++        int status = NtCreateFile(out created, access, ref attributes, out ioStatus, IntPtr.Zero, FILE_ATTRIBUTE_NORMAL_VALUE, FILE_SHARE_ALL, FILE_CREATE_DISPOSITION, options, IntPtr.Zero, 0u);
++        if (status != 0) {
++            throw NtStatusException("NtCreateFile", status);
++        }
++        if (IsInvalidHandle(created)) {
++            throw new System.InvalidOperationException("NtCreateFile returned an invalid handle");
++        }
++        return created;
++    } finally {
++        if (unicodePointer != IntPtr.Zero) {
++            System.Runtime.InteropServices.Marshal.FreeHGlobal(unicodePointer);
++        }
++        if (nameBuffer != IntPtr.Zero) {
++            System.Runtime.InteropServices.Marshal.FreeHGlobal(nameBuffer);
++        }
++    }
++}
++
++private static void WriteAllBytesToHandle(IntPtr handle, byte[] content) {
++    if (content == null) {
++        throw new System.ArgumentNullException("content");
++    }
++    if (content.Length == 0) {
++        return;
++    }
++    System.Runtime.InteropServices.GCHandle pinned = System.Runtime.InteropServices.GCHandle.Alloc(content, System.Runtime.InteropServices.GCHandleType.Pinned);
++    try {
++        long offset = 0;
++        while (offset < content.Length) {
++            int remaining = content.Length - (int)offset;
++            uint written = 0u;
++            IntPtr address = new IntPtr(System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(content, 0).ToInt64() + offset);
++            if (!WriteFile(handle, address, (uint)remaining, out written, IntPtr.Zero)) {
++                throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++            }
++            if (written == 0u) {
++                throw new System.IO.IOException("WriteFile wrote no bytes");
++            }
++            offset += (long)written;
++        }
++    } finally {
++        pinned.Free();
++    }
++}
++
++private static void FlushHandle(IntPtr handle) {
++    if (!FlushFileBuffers(handle)) {
++        throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++    }
++}
++
++private static void RenameRelative(IntPtr tempHandle, IntPtr parentHandle, string stateFileName) {
++    int pointerSize = IntPtr.Size;
++    int rootOffset = pointerSize;
++    int nameLengthOffset = pointerSize * 2;
++    int fileNameOffset = pointerSize * 2 + 4;
++    byte[] nameBytes = System.Text.Encoding.Unicode.GetBytes(stateFileName);
++    int totalSize = fileNameOffset + nameBytes.Length;
++    IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal(totalSize);
++    try {
++        for (int index = 0; index < fileNameOffset; index++) {
++            System.Runtime.InteropServices.Marshal.WriteByte(buffer, index, 0);
++        }
++        System.Runtime.InteropServices.Marshal.WriteByte(buffer, 0, 1);
++        System.Runtime.InteropServices.Marshal.WriteIntPtr(buffer, rootOffset, parentHandle);
++        System.Runtime.InteropServices.Marshal.WriteInt32(buffer, nameLengthOffset, nameBytes.Length);
++        if (nameBytes.Length > 0) {
++            System.Runtime.InteropServices.Marshal.Copy(nameBytes, 0, new IntPtr(buffer.ToInt64() + fileNameOffset), nameBytes.Length);
++        }
++        IO_STATUS_BLOCK ioStatus;
++        int status = NtSetInformationFile(tempHandle, out ioStatus, buffer, (uint)totalSize, FILE_RENAME_INFORMATION_CLASS);
++        if (status != 0) {
++            throw NtStatusException("NtSetInformationFile", status);
++        }
++    } finally {
++        System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
++    }
++}
++
++private static void MarkDeleteOnClose(IntPtr handle) {
++    IntPtr buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal(1);
++    try {
++        System.Runtime.InteropServices.Marshal.WriteByte(buffer, 0, 1);
++        if (!SetFileInformationByHandle(handle, FILE_DISPOSITION_INFO_CLASS, buffer, 1u)) {
++            throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++        }
++    } finally {
++        System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
++    }
++}
++
++public static void WriteStateAtomically(string parentDir, string stateFileName, string tempFileName, byte[] content) {
++    RequireLeafName(stateFileName, "admission state file name");
++    RequireLeafName(tempFileName, "admission state temporary file name");
++    if (System.String.Equals(stateFileName, tempFileName, System.StringComparison.Ordinal)) {
++        throw new System.ArgumentException("the admission state temporary file name must differ from the state file name");
++    }
++    string expectedParent = NormalizeExpectedPath(parentDir);
++    string expectedTemp = NormalizeExpectedPath(System.IO.Path.Combine(expectedParent, tempFileName));
++    IntPtr parentHandle = IntPtr.Zero;
++    IntPtr tempHandle = IntPtr.Zero;
++    bool renamed = false;
++    try {
++        parentHandle = OpenVerifiedParent(expectedParent);
++        tempHandle = CreateTempRelative(parentHandle, tempFileName);
++        string tempActual = NormalizeFinalPath(GetFinalPathFromHandle(tempHandle));
++        if (!PathsEqual(tempActual, expectedTemp)) {
++            throw new System.InvalidOperationException("the admission state temporary file final path does not match the expected path");
++        }
++        WriteAllBytesToHandle(tempHandle, content);
++        FlushHandle(tempHandle);
++        RenameRelative(tempHandle, parentHandle, stateFileName);
++        renamed = true;
++    } finally {
++        if (!IsInvalidHandle(tempHandle)) {
++            if (!renamed) {
++                try {
++                    MarkDeleteOnClose(tempHandle);
++                } catch {
++                }
++            }
++            CloseHandle(tempHandle);
++        }
++        if (!IsInvalidHandle(parentHandle)) {
++            CloseHandle(parentHandle);
++        }
++    }
++}
++
++public static bool DeleteVerifiedFile(string path) {
++    if (System.String.IsNullOrEmpty(path)) {
++        throw new System.ArgumentException("the admission state path is required");
++    }
++    string expected = NormalizeExpectedPath(path);
++    uint access = DELETE_ACCESS | SYNCHRONIZE_ACCESS | FILE_READ_ATTRIBUTES_ACCESS;
++    IntPtr handle = CreateFileW(expected, access, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING_DISPOSITION, 0u, IntPtr.Zero);
++    if (handle == new IntPtr(-1)) {
++        int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
++        if (error == 2) {
++            return false;
++        }
++        throw new System.ComponentModel.Win32Exception(error);
++    }
++    try {
++        string actual = NormalizeFinalPath(GetFinalPathFromHandle(handle));
++        if (!PathsEqual(actual, expected)) {
++            throw new System.InvalidOperationException("the admission state file final path does not match the expected path");
++        }
++        BY_HANDLE_FILE_INFORMATION info;
++        if (!GetFileInformationByHandle(handle, out info)) {
++            throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++        }
++        if ((info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY_VALUE) != 0u || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT_VALUE) != 0u) {
++            throw new System.InvalidOperationException("the admission state path is not a regular file");
++        }
++        MarkDeleteOnClose(handle);
++        return true;
++    } finally {
++        if (!IsInvalidHandle(handle)) {
++            CloseHandle(handle);
++        }
++    }
++}
+ '@
+     } catch {
+         throw ('the P133 final-path binding helper could not be loaded: ' + $_.Exception.Message)
+     }
+ }
+ 
++# ASCII-only case fold shared with the Go path comparison key: only a-z maps to
++# A-Z; every other character is preserved, so non-ASCII case variants such as
++# U+00C4/U+00E4 stay distinct on both sides of the validator.
++function ConvertTo-P133PathComparisonKey {
++    param([string]$Path)
++    if ($null -eq $Path) {
++        return ''
++    }
++    $builder = New-Object System.Text.StringBuilder $Path.Length
++    for ($index = 0; $index -lt $Path.Length; $index++) {
++        $code = [int]$Path[$index]
++        if ($code -ge 0x61 -and $code -le 0x7A) {
++            $code = $code - 0x20
++        }
++        $null = $builder.Append([char]$code)
++    }
++    return $builder.ToString()
++}
++
++function Assert-P133PathKeyEquals {
++    param([string]$Left, [string]$Right, [string]$Message)
++    $leftKey = ConvertTo-P133PathComparisonKey -Path $Left
++    $rightKey = ConvertTo-P133PathComparisonKey -Path $Right
++    if (-not ($leftKey -ceq $rightKey)) {
++        throw $Message
++    }
++}
++
+ function Assert-P133FinalPathMatches {
+     param([string]$Path, [string]$Label, [switch]$IsDirectory)
+     Initialize-P133PathBinding
+@@ -116,7 +503,7 @@ function Assert-P133FinalPathMatches {
+     }
+     $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
+     $expectedNormalized = [P133.PathBinding]::NormalizeFinalPath($expected)
+-    if (-not [string]::Equals($actual, $expectedNormalized, [System.StringComparison]::OrdinalIgnoreCase)) {
++    if (-not ((ConvertTo-P133PathComparisonKey -Path $actual) -ceq (ConvertTo-P133PathComparisonKey -Path $expectedNormalized))) {
+         throw ('the {0} final path does not match the expected path' -f $Label)
+     }
+ }
+@@ -132,7 +519,7 @@ function Assert-P133HandleFinalPathMatches {
+         throw ('the {0} handle final path could not be resolved: {1}' -f $Label, $_.Exception.Message)
+     }
+     $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
+-    if (-not [string]::Equals($actual, $expected, [System.StringComparison]::OrdinalIgnoreCase)) {
++    if (-not ((ConvertTo-P133PathComparisonKey -Path $actual) -ceq (ConvertTo-P133PathComparisonKey -Path $expected))) {
+         throw ('the {0} handle final path does not match the expected path' -f $Label)
+     }
+ }
+@@ -160,7 +547,7 @@ function Assert-P133StateChainNotReparse {
+             Assert-P133NotReparse -Path $current
+         }
+         $next = [System.IO.Path]::GetDirectoryName($current)
+-        if ([string]::IsNullOrEmpty($next) -or [string]::Equals($next, $current, [System.StringComparison]::OrdinalIgnoreCase)) {
++        if ([string]::IsNullOrEmpty($next) -or ((ConvertTo-P133PathComparisonKey -Path $next) -ceq (ConvertTo-P133PathComparisonKey -Path $current))) {
+             break
+         }
+         $current = $next
+@@ -563,6 +950,8 @@ function Get-P133BytesSha256 {
+ # of 262145 bytes (one byte past the 256 KiB bound); the same byte array feeds
+ # decoding, parsing and the returned Bytes, and the stream is always closed in
+ # finally. The opened handle's final path must match the expected GetFullPath.
++# P133 fix11a: the FileStream is constructed with an explicit buffer size of 1
++# (r3 Low) so the single-stream read shape is pinned on both hosts.
+ function Read-P133JsonDocumentWithBytes {
+     param([string]$Path)
+     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+@@ -573,7 +962,7 @@ function Read-P133JsonDocumentWithBytes {
+     $bytes = $null
+     $stream = $null
+     try {
+-        $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
++        $stream = New-Object System.IO.FileStream($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read, 1, [System.IO.FileOptions]::None)
+         if ($null -eq $stream) {
+             throw 'the JSON file could not be opened'
+         }
+@@ -762,7 +1151,7 @@ function ConvertTo-P133CanonicalWindowsPath {
+     $root = [System.IO.Path]::GetPathRoot($full)
+     if (-not [string]::IsNullOrEmpty($root)) {
+         $trimmed = $full.TrimEnd('\')
+-        if ([string]::Equals($trimmed, $root.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase)) {
++        if ((ConvertTo-P133PathComparisonKey -Path $trimmed) -ceq (ConvertTo-P133PathComparisonKey -Path $root.TrimEnd('\'))) {
+             if ($trimmed.Length -eq 0) {
+                 $full = $root
+             }
+@@ -788,7 +1177,7 @@ function Assert-P133AdmissionProof {
+         throw 'the admission proof takenAtUtc is required'
+     }
+     $takenAt = [string]$Proof.takenAtUtc
+-    if (-not ($takenAt -cmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})\z')) {
++    if (-not ($takenAt -cmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-](0[0-9]|1[0-3]):[0-5][0-9]|[+-]14:00)\z')) {
+         throw 'the admission proof takenAtUtc is not an RFC3339 timestamp'
+     }
+     $parsed = [System.DateTimeOffset]::MinValue
+@@ -876,22 +1265,23 @@ function Assert-P133AdmissionProof {
+             throw 'an admission proof slotResult granted must be 0'
+         }
+     }
+-    if (-not [string]::Equals($normalizedPaths[0], $normalizedRunRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+-        throw 'the admission proof parent directory slot path must equal runRoot'
+-    }
++    Assert-P133PathKeyEquals -Left $normalizedPaths[0] -Right $normalizedRunRoot -Message 'the admission proof parent directory slot path must equal runRoot'
+     $policyParent = [System.IO.Path]::GetDirectoryName($normalizedPaths[1])
+-    if ([string]::IsNullOrEmpty($policyParent) -or (-not [string]::Equals($policyParent, $normalizedRunRoot, [System.StringComparison]::OrdinalIgnoreCase))) {
++    if ([string]::IsNullOrEmpty($policyParent)) {
+         throw 'the admission proof policy directory slot path must be a direct child of runRoot'
+     }
++    Assert-P133PathKeyEquals -Left $policyParent -Right $normalizedRunRoot -Message 'the admission proof policy directory slot path must be a direct child of runRoot'
+     $artifactParent = [System.IO.Path]::GetDirectoryName($normalizedPaths[2])
+-    if ([string]::IsNullOrEmpty($artifactParent) -or (-not [string]::Equals($artifactParent, $normalizedPaths[1], [System.StringComparison]::OrdinalIgnoreCase))) {
++    if ([string]::IsNullOrEmpty($artifactParent)) {
+         throw 'the admission proof artifact slot path must be a direct child of the policy directory'
+     }
++    Assert-P133PathKeyEquals -Left $artifactParent -Right $normalizedPaths[1] -Message 'the admission proof artifact slot path must be a direct child of the policy directory'
+     $anchorParent = [System.IO.Path]::GetDirectoryName($normalizedPaths[3])
+-    if ([string]::IsNullOrEmpty($anchorParent) -or (-not [string]::Equals($anchorParent, $normalizedPaths[1], [System.StringComparison]::OrdinalIgnoreCase))) {
++    if ([string]::IsNullOrEmpty($anchorParent)) {
+         throw 'the admission proof anchor slot path must be a direct child of the policy directory'
+     }
+-    if ([string]::Equals($normalizedPaths[2], $normalizedPaths[3], [System.StringComparison]::OrdinalIgnoreCase)) {
++    Assert-P133PathKeyEquals -Left $anchorParent -Right $normalizedPaths[1] -Message 'the admission proof anchor slot path must be a direct child of the policy directory'
++    if ((ConvertTo-P133PathComparisonKey -Path $normalizedPaths[2]) -ceq (ConvertTo-P133PathComparisonKey -Path $normalizedPaths[3])) {
+         throw 'the admission proof artifact and anchor slot paths must differ'
+     }
+     $bindingFields = @('source', 'accountMatchesSpec', 'elevated')
+@@ -1031,7 +1421,6 @@ if ($Set) {
+         Write-P133JsonLine ([pscustomobject]@{ ok = $false; action = 'set'; error = 'the witness file does not exist' })
+         exit 1
+     }
+-    $tempPath = ''
+     try {
+         $witness = Read-P133WitnessDocument -Path $witnessFile
+         $proofRead = Read-P133JsonDocumentWithBytes -Path $proofFile
+@@ -1057,21 +1446,18 @@ if ($Set) {
+                 throw 'the admission state path exists but is not a regular file'
+             }
+         }
+-        $tempPath = Join-Path $parent ('.agent-runner-admission.' + [System.Guid]::NewGuid().ToString('N') + '.tmp')
+         $parentFull = [System.IO.Path]::GetFullPath($parent)
+-        $tempFull = [System.IO.Path]::GetFullPath($tempPath)
+-        if (-not [string]::Equals([System.IO.Path]::GetDirectoryName($tempFull), $parentFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+-            throw 'the admission state temporary path is not inside the bound parent directory'
++        $stateFileName = [System.IO.Path]::GetFileName($stateFull)
++        if ([string]::IsNullOrWhiteSpace($stateFileName)) {
++            throw 'the admission state path has no file name'
+         }
+-        Write-P116JsonFile -Path $tempPath -Object $proof
+-        Assert-P133FinalPathMatches -Path $tempPath -Label 'admission state temporary file'
+-        $null = Read-P133StateDocument -Path $tempPath
+-        if (Test-Path -LiteralPath $stateFull) {
+-            [System.IO.File]::Replace($tempPath, $stateFull, [System.Management.Automation.Language.NullString]::Value)
+-        } else {
+-            [System.IO.File]::Move($tempPath, $stateFull)
+-        }
+-        $tempPath = ''
++        $tempFileName = '.agent-runner-admission.' + [System.Guid]::NewGuid().ToString('N') + '.tmp'
++        $stateJson = ($proof | ConvertTo-Json -Depth 8)
++        $stateJson = $stateJson.Replace("`r`n", "`n")
++        $stateEncoding = New-Object System.Text.UTF8Encoding($false)
++        $stateBytes = $stateEncoding.GetBytes($stateJson)
++        Initialize-P133PathBinding
++        [P133.PathBinding]::WriteStateAtomically($parentFull, $stateFileName, $tempFileName, $stateBytes)
+         Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+         $null = Read-P133StateDocument -Path $stateFull
+         Write-P133JsonLine ([pscustomobject]@{
+@@ -1085,16 +1471,7 @@ if ($Set) {
+         })
+         exit 0
+     } catch {
+-        $failure = $_.Exception.Message
+-        if (-not [string]::IsNullOrWhiteSpace($tempPath)) {
+-            if (Test-Path -LiteralPath $tempPath) {
+-                try {
+-                    Remove-Item -LiteralPath $tempPath -Force -ErrorAction Stop
+-                } catch {
+-                }
+-            }
+-        }
+-        Write-P133JsonLine ([pscustomobject]@{ ok = $false; action = 'set'; error = $failure })
++        Write-P133JsonLine ([pscustomobject]@{ ok = $false; action = 'set'; error = $_.Exception.Message })
+         exit 1
+     }
+ }
+@@ -1111,7 +1488,12 @@ if ($Clear) {
+             throw 'the admission state path exists but is not a regular file'
+         }
+         Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+-        Remove-Item -LiteralPath $stateFull -Force -ErrorAction Stop
++        Initialize-P133PathBinding
++        $deleted = [bool][P133.PathBinding]::DeleteVerifiedFile($stateFull)
++        if (-not $deleted) {
++            Write-P133JsonLine ([pscustomobject]@{ ok = $true; action = 'clear'; cleared = $false; exists = $false; statePath = $stateFull })
++            exit 0
++        }
+         if (Test-Path -LiteralPath $stateFull) {
+             throw 'the admission state file still exists after deletion'
+         }

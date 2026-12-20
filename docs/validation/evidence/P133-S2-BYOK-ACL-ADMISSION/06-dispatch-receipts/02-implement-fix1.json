@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-implementer",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implement-fix1",
+  "startedAt": "2026-12-20T21:20:15+08:00",
+  "reason": "P133: fix1 - make the elevated admission proof test rerun-safe via an owned output marker and require SidTypeUser in the Windows account SID resolver",
+  "retryOf": "02-implement-r1"
+}

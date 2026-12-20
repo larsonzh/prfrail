@@ -1,0 +1,32 @@
+﻿# P133 independent scan input r1 (diff scope only; no review history)
+
+- Repo: prfrail
+- Baseline HEAD: 7b6c7d87bc70925069a09b00d2499a52b802f3ac
+- Changed paths: 12
+
+## Changed files (read directly; sha256)
+
+`	ext
+docs/t027/REMAINING_SLICES.md	25B46B31CFDFF2446D46AFAF9BBF3089F11A87AAAF6121CD0FB3C0156845CA3F
+docs/t027/REMAINING_SLICES_EN.md	291AACC0B3BB3B7FB592F3C72ABAC1134D5C770A1A3E5B9D93D445E0F9F9E21C
+internal/console/agent_runner_identity_selection.go	8A0735B04E9C5167A1417B747E2DC53F5B9365D655E6E4C9DA608B7BA8CDA3B5
+internal/console/agent_runner_identity_selection_test.go	EB36BE58B4A40B7E50B5D87A9F8DBC1F0D641B370D2E9B12DEEBC775494318F0
+internal/adapters/p133_admission_proof_windows_test.go	D6F753D1A96B062F1794D310ABD1332B664626220D4F04A7D382C3365F9A2544
+internal/console/agent_runner_admission_state.go	674AACCD069416574BFC16FC61605C440E041AF5D159CC58A71E3A19A39AF04D
+internal/console/agent_runner_admission_state_other.go	8D44EEADA6F37DEE4537C76F90AE3817D4CE8A65E53B4BBDA49FDC87013232EC
+internal/console/agent_runner_admission_state_other_test.go	C196FC835FEBB41095EAB0412DAF187DE7F9479C326C2537A8E9095D8568FE81
+internal/console/agent_runner_admission_state_test.go	2F55867E48D90F92BA92FBB87E3BB6A0AE746C4EB68FEA8EF3F71BF089875239
+internal/console/agent_runner_admission_state_windows.go	66C03D89FAA4CB495DFC4CC96505382C5AE4EB75B703256A3BD3A85C93DB7203
+internal/console/agent_runner_admission_state_windows_test.go	6B66007AD45A87003AB8F962A1748E62D26E1380D3F9FA90657887026B86F47A
+tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1	752F166746C233F66F5ADE038C4563FCDBC79319BB38DBC8309604D9DF956420
+`
+
+## Contract original sentences
+
+Read docs/CONTRACTS.md A5 and C1 sections (and EN counterpart if needed).
+
+## Review scope
+
+- Implementation surface: internal/console/agent_runner_identity_selection.go, internal/console/agent_runner_admission_state.go, internal/console/agent_runner_admission_state_windows.go, internal/console/agent_runner_admission_state_other.go.
+- Tests/scripts: internal/console/agent_runner_admission_state_test.go, internal/console/agent_runner_admission_state_windows_test.go, internal/console/agent_runner_admission_state_other_test.go, internal/console/agent_runner_identity_selection_test.go, internal/adapters/p133_admission_proof_windows_test.go, 	ools/agent-probe/s2-acl/Set-P133AdmissionState.ps1.
+- Ledger/doc changes: docs/t027/REMAINING_SLICES.md, docs/t027/REMAINING_SLICES_EN.md (not core code).

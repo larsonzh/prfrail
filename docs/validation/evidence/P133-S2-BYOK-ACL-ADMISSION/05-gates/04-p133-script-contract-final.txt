@@ -1,0 +1,78 @@
+=== RUN   TestP133AdmissionStateScriptContractWindows
+=== RUN   TestP133AdmissionStateScriptContractWindows/missing_witness_is_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/absent_witness_file_is_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/witness_false_flag_is_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/top-level_duplicate_kind
+=== RUN   TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/nested_duplicate_tokenBinding_source
+=== RUN   TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/case_variant_duplicate_kind
+=== RUN   TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/unicode_long-s_duplicate_subjectSid
+=== RUN   TestP133AdmissionStateScriptContractWindows/escaped_string_content_reaches_field_validation
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_eight_fractional_digits
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_missing_offset
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_past_plus_fourteen_hours
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_plus_fifteen_hours
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_minus_fifteen_hours
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_a_question_mark
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_an_asterisk
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_a_mid-segment_colon
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_segment_ends_with_a_space
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_segment_ends_with_a_dot
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_uses_a_reserved_device_name
+=== RUN   TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/slot_path_uses_a_reserved_device_name_with_extension
+=== RUN   TestP133AdmissionStateScriptContractWindows/witness_hash_mismatch_is_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/witness_hash_mismatch_is_refused/witness_for_proof_A_refuses_proof_B
+=== RUN   TestP133AdmissionStateScriptContractWindows/clear_refuses_a_junction_parent
+=== RUN   TestP133AdmissionStateScriptContractWindows/junction_ancestors_are_refused_for_status_and_clear
+=== RUN   TestP133AdmissionStateScriptContractWindows/clear_refuses_a_directory_target
+=== RUN   TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused
+=== RUN   TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused/empty_array
+=== RUN   TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused/single-element_object_array
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/parent_differs_from_runRoot
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/policy_not_direct_child_of_runRoot
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/artifact_not_direct_child_of_policy
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/dotdot_slot_path
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/non-ASCII_case_variant_parent_path
+=== RUN   TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/precomposed_and_decomposed_non-ASCII_parent_path
+--- PASS: TestP133AdmissionStateScriptContractWindows (530.81s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/missing_witness_is_refused (7.56s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/absent_witness_file_is_refused (6.81s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/witness_false_flag_is_refused (9.94s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused (34.86s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/top-level_duplicate_kind (9.36s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/nested_duplicate_tokenBinding_source (8.49s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/case_variant_duplicate_kind (8.65s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/duplicate_proof_keys_are_refused/unicode_long-s_duplicate_subjectSid (8.36s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/escaped_string_content_reaches_field_validation (10.23s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused (96.16s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_eight_fractional_digits (12.10s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_missing_offset (8.33s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_past_plus_fourteen_hours (6.76s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_plus_fifteen_hours (7.98s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/takenAtUtc_offset_minus_fifteen_hours (9.12s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_a_question_mark (6.90s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_an_asterisk (7.70s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_carries_a_mid-segment_colon (8.92s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_segment_ends_with_a_space (6.88s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_segment_ends_with_a_dot (7.67s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/runRoot_uses_a_reserved_device_name (7.82s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/timestamp_and_path_closed-set_boundaries_are_refused/slot_path_uses_a_reserved_device_name_with_extension (5.98s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/witness_hash_mismatch_is_refused (112.31s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/witness_hash_mismatch_is_refused/witness_for_proof_A_refuses_proof_B (8.66s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/clear_refuses_a_junction_parent (6.76s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/junction_ancestors_are_refused_for_status_and_clear (45.88s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/clear_refuses_a_directory_target (7.77s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused (16.98s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused/empty_array (7.37s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/top-level_array_proof_is_refused/single-element_object_array (9.61s)
+    --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated (63.37s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/parent_differs_from_runRoot (9.25s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/policy_not_direct_child_of_runRoot (11.58s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/artifact_not_direct_child_of_policy (9.04s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/dotdot_slot_path (7.66s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/non-ASCII_case_variant_parent_path (13.03s)
+        --- PASS: TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/precomposed_and_decomposed_non-ASCII_parent_path (12.81s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	531.157s

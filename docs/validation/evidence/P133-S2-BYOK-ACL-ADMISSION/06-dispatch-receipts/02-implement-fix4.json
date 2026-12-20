@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-implementer",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implement-fix4",
+  "startedAt": "2026-12-20T22:26:41+08:00",
+  "reason": "P133: fix4 - simple-fold duplicate-key normalization plus Unicode fold test and PowerShell lowercase-z negative test",
+  "retryOf": "02-implement-fix3"
+}

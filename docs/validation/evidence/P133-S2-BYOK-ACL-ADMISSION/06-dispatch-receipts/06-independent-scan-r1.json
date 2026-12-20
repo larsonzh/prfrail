@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-20T23:14:36+08:00",
+  "reason": "P133: ⑥ independent scan r1; INDEPENDENT SCAN: FINDINGS (1 Major script trust/observation, 2 Medium C1 dedicated account and local SAM SID proof)",
+  "retryOf": null
+}

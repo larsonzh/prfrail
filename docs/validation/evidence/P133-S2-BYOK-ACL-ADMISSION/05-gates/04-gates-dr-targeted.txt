@@ -1,0 +1,4 @@
+=== RUN   TestGuardExecutorCleansDescendantsAfterParentExit
+--- PASS: TestGuardExecutorCleansDescendantsAfterParentExit (0.12s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/gates	1.288s

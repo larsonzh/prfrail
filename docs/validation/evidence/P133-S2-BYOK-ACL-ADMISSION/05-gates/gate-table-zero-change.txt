@@ -1,0 +1,8 @@
+P133 gate-table zero-change proof (2026-12-21)
+
+docs/validation/s1-exit.md sha256=0786414927BE3685B725F4C49AD1C7AD2AE6B88A3F21850954ABD62F5E20A4FC bytes=10221 lf=76
+docs/validation/s1-exit_EN.md sha256=6CF72DCA8DC4EB633EF07E4136E4DF0BBC245A2330287DBE13708851B4339C8A bytes=11792 lf=76
+
+git diff -- docs/validation/s1-exit.md docs/validation/s1-exit_EN.md => (empty)
+git diff --cached -- docs/validation/s1-exit.md docs/validation/s1-exit_EN.md => (empty)
+name-only hits=0 []

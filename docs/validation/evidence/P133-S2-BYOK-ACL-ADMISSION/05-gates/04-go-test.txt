@@ -1,0 +1,24 @@
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	1.010s
+ok  	github.com/larsonzh/prfrail/internal/adapters	121.774s
+ok  	github.com/larsonzh/prfrail/internal/applier	1.667s
+ok  	github.com/larsonzh/prfrail/internal/chain	1.895s
+ok  	github.com/larsonzh/prfrail/internal/console	41.336s
+ok  	github.com/larsonzh/prfrail/internal/evidence	6.035s
+--- FAIL: TestGuardExecutorCleansDescendantsAfterParentExit (2.05s)
+    executor_test.go:63: descendant identity was not observed
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/gates	9.126s
+ok  	github.com/larsonzh/prfrail/internal/guard	18.963s
+ok  	github.com/larsonzh/prfrail/internal/release	22.759s
+ok  	github.com/larsonzh/prfrail/internal/repair	2.565s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	5.104s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	3.175s
+ok  	github.com/larsonzh/prfrail/internal/tickets	7.752s
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	2.491s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	12.331s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+FAIL

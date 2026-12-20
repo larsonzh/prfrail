@@ -1,0 +1,132 @@
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	1.393s
+panic: test timed out after 10m0s
+	running tests:
+		TestP133AdmissionStateScriptContractWindows (8m25s)
+		TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated (4s)
+		TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/parent_differs_from_runRoot (4s)
+
+goroutine 2008 [running]:
+testing.(*M).startAlarm.func1()
+	C:/Program Files/Go/src/testing/testing.go:2959 +0x34a
+created by time.goFunc
+	C:/Program Files/Go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive, 8 minutes]:
+testing.(*T).Run(0x211a4cd0600, {0x7ff68497db6b?, 0x211a4edfaa8?}, 0x7ff684d1aed0)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+testing.runTests.func1(0x211a4cd0600)
+	C:/Program Files/Go/src/testing/testing.go:2742 +0x37
+testing.tRunner(0x211a4cd0600, 0x211a4edfbc8)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+testing.runTests({0x7ff68496c78a, 0x1b}, {0x7ff68498049e, 0x2d}, 0x211a4cd8378, {0x7ff684d529b0, 0x1ee, 0x1ee}, {0xc2c230bd5dec6810, 0x8bb304d5dd, ...})
+	C:/Program Files/Go/src/testing/testing.go:2740 +0x505
+testing.(*M).Run(0x211a4d494a0)
+	C:/Program Files/Go/src/testing/testing.go:2600 +0x6af
+main.main()
+	_testmain.go:1032 +0x9b
+
+goroutine 1818 [chan receive]:
+testing.(*T).Run(0x211a4f44800, {0x7ff684970e56?, 0x7ff684d17550?}, 0x211a4d372a0)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows(0x211a4f44800)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1631 +0x2f25
+testing.tRunner(0x211a4f44800, 0x7ff684d1aed0)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 1
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+
+goroutine 2078 [syscall]:
+syscall.syscalln(0x0?, 0x0?, {0x211a4d01af0?, 0x211a4f888f0?, 0x0?})
+	C:/Program Files/Go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x4?, {0x211a4d01af0?, 0x1000000000001?, 0x39?})
+	C:/Program Files/Go/src/syscall/dll_windows.go:99 +0x1e
+syscall.WaitForSingleObject(0x6f8, 0xffffffff)
+	C:/Program Files/Go/src/syscall/zsyscall_windows.go:1159 +0x69
+os.(*Process).wait(0x211a4e7b300)
+	C:/Program Files/Go/src/os/exec_windows.go:28 +0x89
+os.(*Process).Wait(...)
+	C:/Program Files/Go/src/os/exec.go:347
+os/exec.(*Cmd).Wait(0x211a4ee6d00)
+	C:/Program Files/Go/src/os/exec/exec.go:944 +0x45
+os/exec.(*Cmd).Run(0x211a4ee6d00)
+	C:/Program Files/Go/src/os/exec/exec.go:643 +0x2d
+os/exec.(*Cmd).CombinedOutput(0x211a4ee6d00)
+	C:/Program Files/Go/src/os/exec/exec.go:1061 +0x8f
+github.com/larsonzh/prfrail/internal/adapters.p133RunPowerShell({0x211a50b88a0?, 0x211a4f95200?}, {0x7ff68496bf33?, 0x211a4f95300?}, {0x211a4d01ed0, 0x7, 0x7ff68464ecad?})
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:124 +0x191
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows.func12.7(0x211a5165200)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1679 +0x505
+testing.tRunner(0x211a5165200, 0x211a4eaa190)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 2077
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+
+goroutine 2079 [syscall]:
+syscall.syscalln(0x0?, 0x0?, {0x211a4de9a40?, 0x7ff6845b868f?, 0x0?})
+	C:/Program Files/Go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x211a4f24090?, {0x211a4de9a40?, 0x7ff6845b8989?, 0x7ff6845b87b1?})
+	C:/Program Files/Go/src/syscall/dll_windows.go:99 +0x1e
+syscall.readFile(0x630, {0x211a5136e00?, 0x200, 0x1?}, 0x7ff684c93cd8?, 0x1?)
+	C:/Program Files/Go/src/syscall/zsyscall_windows.go:1030 +0xb9
+syscall.ReadFile(...)
+	C:/Program Files/Go/src/syscall/syscall_windows.go:510
+internal/poll.(*FD).Read.func1(0x7ff684d49ce0?)
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:597 +0x4a
+internal/poll.(*FD).execIO(0x211a504fbc0, 0x72, 0x211a4de9c90, {0x211a4de9c60, 0x1, 0x200?})
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:303 +0x1ed
+internal/poll.(*FD).Read(0x211a504fbc0, {0x211a5136e00, 0x200, 0x200})
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:596 +0x2e5
+os.(*File).read(...)
+	C:/Program Files/Go/src/os/file_posix.go:30
+os.(*File).Read(0x211a4cd4968, {0x211a5136e00?, 0x211a4de9d88?, 0x0?})
+	C:/Program Files/Go/src/os/file.go:144 +0x4f
+bytes.(*Buffer).ReadFrom(0x211a4dc3e90, {0x7ff684d174d0, 0x211a4cd4968})
+	C:/Program Files/Go/src/bytes/buffer.go:229 +0x98
+io.copyBuffer({0x7ff684d17750, 0x211a4dc3e90}, {0x7ff684d174d0, 0x211a4cd4968}, {0x0, 0x0, 0x0})
+	C:/Program Files/Go/src/io/io.go:415 +0x151
+io.Copy(...)
+	C:/Program Files/Go/src/io/io.go:388
+os.genericWriteTo(0x0?, {0x7ff684d17750?, 0x211a4dc3e90?})
+	C:/Program Files/Go/src/os/file.go:295 +0x35
+os.(*File).WriteTo(0x7ff684d44ec0?, {0x7ff684d17750?, 0x211a4dc3e90?})
+	C:/Program Files/Go/src/os/file.go:273 +0x49
+io.copyBuffer({0x7ff684d17750, 0x211a4dc3e90}, {0x7ff684d17590, 0x211a4cd4968}, {0x0, 0x0, 0x0})
+	C:/Program Files/Go/src/io/io.go:411 +0x9d
+io.Copy(...)
+	C:/Program Files/Go/src/io/io.go:388
+os/exec.(*Cmd).writerDescriptor.func1()
+	C:/Program Files/Go/src/os/exec/exec.go:613 +0x34
+os/exec.(*Cmd).Start.func2(0x211a5052240?)
+	C:/Program Files/Go/src/os/exec/exec.go:768 +0x2c
+created by os/exec.(*Cmd).Start in goroutine 2078
+	C:/Program Files/Go/src/os/exec/exec.go:767 +0x9b7
+
+goroutine 2077 [chan receive]:
+testing.(*T).Run(0x211a5165000, {0x7ff68496cd06?, 0x7ff684c1b1dc?}, 0x211a4eaa190)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows.func12(0x211a5165000)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1668 +0x22c
+testing.tRunner(0x211a5165000, 0x211a4d372a0)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 1818
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+FAIL	github.com/larsonzh/prfrail/internal/adapters	601.498s
+ok  	github.com/larsonzh/prfrail/internal/applier	2.356s
+ok  	github.com/larsonzh/prfrail/internal/chain	7.861s
+ok  	github.com/larsonzh/prfrail/internal/console	57.872s
+ok  	github.com/larsonzh/prfrail/internal/evidence	7.981s
+ok  	github.com/larsonzh/prfrail/internal/gates	7.434s
+ok  	github.com/larsonzh/prfrail/internal/guard	16.413s
+ok  	github.com/larsonzh/prfrail/internal/release	28.068s
+ok  	github.com/larsonzh/prfrail/internal/repair	2.823s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	5.499s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	3.863s
+ok  	github.com/larsonzh/prfrail/internal/tickets	12.386s
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	4.322s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	9.135s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+FAIL

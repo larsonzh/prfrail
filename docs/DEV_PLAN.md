@@ -233,6 +233,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-ASSEMBLY-IDENTITY-WIRING（P127）[Plan:P1.9]：S2 三缺口实现（internal 生产代码 + Windows 平台原语证据；CONTRACTS 零修订：生产选择面边界 C1 门禁 + 管道 / Step 6b 身份感知观测接入 A1–A5 + 单一 run 级令牌租约 / Windows 发布耐久证据驱动解析 + 记录类分档；生产构造保持 `current`，三前置未全成立恒拒绝；停点 1 三子项裁定、ADR-053 与 ADR-054、F-17；⑦ Sol Max 1+3 用尽后 r5 收窄读为额度外用户裁定、不得作先例；探针 0、非试点无顺延、不宣称解锁）；闭环事实见台账 P127 完成记录；报告 `docs/validation/s2-assembly-identity-wiring-2{,_EN}.md`。
 - [x] S2-POST-REASSESSMENT（P131）[Plan:P1.9]：S2 后重评（评估类 docs-only；S-G5 第二步维持第一步 / S-G7 不重评维持不可达 / S-G8 判定式 false 维持 blocked；门表零改动、不宣称解锁；停点 1 五项全采、代裁无效登记 D = 1；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环事实见台账 P131 完成记录；报告 `docs/validation/p131-s2-post-reassessment{,_EN}.md`。
 - [x] S2-REAL-DISPATCH-STARTUP（P132）[Plan:P1.9]：真实候选装配启动（评估类 docs-only；三子项 = 生产选择面启用范围 / BYOK 供给执行方案 / 真实 dispatch 试点口径；停点 1 五项全采、子项 3 破环路径 = b 另立独立协议 / 评估前片、主线顺序 A2 → 耐久前片 → A3；门表零改动、不宣称解锁；D = 1 步骤 0 改冻结快照已恢复；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环（2026-12-20）；闭环事实见台账 P132 完成记录；报告 `docs/validation/p132-s2-real-dispatch-startup{,_EN}.md`。
+- [x] S2-BYOK-ACL-ADMISSION（P133）[Plan:P1.9]：BYOK/ACL 供给与准入（实现类；准入状态与 C1 主体绑定、PS 句柄绑定安装器、提升态 ACL/准入证明测试；r5 `RE-REVIEW: FINDINGS` 按用户 A″ 路径 B 登记残余、不宣称通过 / 解锁；提升与 BYOK 腿用户执行 UNCOVERED、正式状态未安装、② 生产仍 false；门表零改动；R = 0、D = 0；探针 0、非试点无顺延；停于 ⑩ 请求授权未提交）；闭环事实见台账 P133 完成记录；报告 `docs/validation/p133-s2-byok-acl-admission{,_EN}.md`。
 
 ## 3. 需求映射
 

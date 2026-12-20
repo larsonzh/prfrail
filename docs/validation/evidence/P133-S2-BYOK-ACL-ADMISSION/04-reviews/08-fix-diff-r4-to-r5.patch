@@ -1,0 +1,391 @@
+diff --git a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1 b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+index 5e8bf93..1d3000e 100644
+--- a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
++++ b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+@@ -486,7 +486,10 @@ function Assert-P133PathKeyEquals {
+     param([string]$Left, [string]$Right, [string]$Message)
+     $leftKey = ConvertTo-P133PathComparisonKey -Path $Left
+     $rightKey = ConvertTo-P133PathComparisonKey -Path $Right
+-    if (-not ($leftKey -ceq $rightKey)) {
++    # P133 fix12: every folded path comparison is an explicit ordinal string
++    # comparison; PowerShell -ceq is ordinal too, but the explicit form pins the
++    # closed set on both hosts.
++    if (-not [string]::Equals($leftKey, $rightKey, [System.StringComparison]::Ordinal)) {
+         throw $Message
+     }
+ }
+@@ -503,7 +506,9 @@ function Assert-P133FinalPathMatches {
+     }
+     $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
+     $expectedNormalized = [P133.PathBinding]::NormalizeFinalPath($expected)
+-    if (-not ((ConvertTo-P133PathComparisonKey -Path $actual) -ceq (ConvertTo-P133PathComparisonKey -Path $expectedNormalized))) {
++    $actualKey = ConvertTo-P133PathComparisonKey -Path $actual
++    $expectedKey = ConvertTo-P133PathComparisonKey -Path $expectedNormalized
++    if (-not [string]::Equals($actualKey, $expectedKey, [System.StringComparison]::Ordinal)) {
+         throw ('the {0} final path does not match the expected path' -f $Label)
+     }
+ }
+@@ -519,7 +524,9 @@ function Assert-P133HandleFinalPathMatches {
+         throw ('the {0} handle final path could not be resolved: {1}' -f $Label, $_.Exception.Message)
+     }
+     $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
+-    if (-not ((ConvertTo-P133PathComparisonKey -Path $actual) -ceq (ConvertTo-P133PathComparisonKey -Path $expected))) {
++    $actualKey = ConvertTo-P133PathComparisonKey -Path $actual
++    $expectedKey = ConvertTo-P133PathComparisonKey -Path $expected
++    if (-not [string]::Equals($actualKey, $expectedKey, [System.StringComparison]::Ordinal)) {
+         throw ('the {0} handle final path does not match the expected path' -f $Label)
+     }
+ }
+@@ -547,7 +554,12 @@ function Assert-P133StateChainNotReparse {
+             Assert-P133NotReparse -Path $current
+         }
+         $next = [System.IO.Path]::GetDirectoryName($current)
+-        if ([string]::IsNullOrEmpty($next) -or ((ConvertTo-P133PathComparisonKey -Path $next) -ceq (ConvertTo-P133PathComparisonKey -Path $current))) {
++        if ([string]::IsNullOrEmpty($next)) {
++            break
++        }
++        $nextKey = ConvertTo-P133PathComparisonKey -Path $next
++        $currentKey = ConvertTo-P133PathComparisonKey -Path $current
++        if ([string]::Equals($nextKey, $currentKey, [System.StringComparison]::Ordinal)) {
+             break
+         }
+         $current = $next
+@@ -952,7 +964,10 @@ function Get-P133BytesSha256 {
+ # finally. The opened handle's final path must match the expected GetFullPath.
+ # P133 fix11a: the FileStream is constructed with an explicit buffer size of 1
+ # (r3 Low) so the single-stream read shape is pinned on both hosts.
+-function Read-P133JsonDocumentWithBytes {
++# P133 fix12: the read phase is split from the byte-to-document validation so
++# the pending admission state bytes are validated by the exact same
++# ConvertFrom-P133JsonBytes helper before an atomic replace.
++function Read-P133JsonBytes {
+     param([string]$Path)
+     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+         throw ('the file {0} does not exist' -f $Path)
+@@ -1000,24 +1015,44 @@ function Read-P133JsonDocumentWithBytes {
+     if ($null -eq $bytes -or $bytes.Length -le 0 -or $bytes.Length -gt $maxBytes) {
+         throw 'the JSON file must be between 1 byte and 256 KiB'
+     }
+-    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+-        throw 'the JSON file must not carry a UTF-8 BOM'
++    return ,$bytes
++}
++
++# P133 fix12: shared bounded byte-to-document validator. It enforces the same
++# 1..262144 byte bound, no UTF-8 BOM, strict UTF-8 decoding and the custom
++# strict JSON parser (duplicate keys) for JSON file reads and for the pending
++# admission state bytes before an atomic replace; callers apply the exact
++# field closed set (Assert-P133AdmissionProof / Assert-P133AdmissionWitness).
++function ConvertFrom-P133JsonBytes {
++    param([byte[]]$Bytes, [string]$Label = 'JSON file')
++    $maxBytes = 262144
++    if ($null -eq $Bytes -or $Bytes.Length -le 0 -or $Bytes.Length -gt $maxBytes) {
++        throw ('the {0} must be between 1 byte and 256 KiB' -f $Label)
++    }
++    if ($Bytes.Length -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF) {
++        throw ('the {0} must not carry a UTF-8 BOM' -f $Label)
+     }
+     $encoding = New-Object System.Text.UTF8Encoding($false, $true)
+     try {
+-        $text = $encoding.GetString($bytes)
++        $text = $encoding.GetString($Bytes)
+     } catch {
+-        throw 'the JSON file is not valid UTF-8'
++        throw ('the {0} is not valid UTF-8' -f $Label)
+     }
+     if ([string]::IsNullOrWhiteSpace($text)) {
+-        throw 'the JSON file is empty'
++        throw ('the {0} is empty' -f $Label)
+     }
+     try {
+         $document = ConvertFrom-P133JsonText -Text $text
+     } catch {
+-        throw ('the JSON file is not valid JSON: ' + $_.Exception.Message)
++        throw ('the {0} is not valid JSON: {1}' -f $Label, $_.Exception.Message)
+     }
+-    return [pscustomobject]@{ Document = $document; Bytes = $bytes }
++    return [pscustomobject]@{ Document = $document; Bytes = $Bytes }
++}
++
++function Read-P133JsonDocumentWithBytes {
++    param([string]$Path)
++    $bytes = Read-P133JsonBytes -Path $Path
++    return (ConvertFrom-P133JsonBytes -Bytes $bytes -Label 'JSON file')
+ }
+ 
+ function Read-P133JsonDocument {
+@@ -1151,7 +1186,9 @@ function ConvertTo-P133CanonicalWindowsPath {
+     $root = [System.IO.Path]::GetPathRoot($full)
+     if (-not [string]::IsNullOrEmpty($root)) {
+         $trimmed = $full.TrimEnd('\')
+-        if ((ConvertTo-P133PathComparisonKey -Path $trimmed) -ceq (ConvertTo-P133PathComparisonKey -Path $root.TrimEnd('\'))) {
++        $trimmedKey = ConvertTo-P133PathComparisonKey -Path $trimmed
++        $rootKey = ConvertTo-P133PathComparisonKey -Path $root.TrimEnd('\')
++        if ([string]::Equals($trimmedKey, $rootKey, [System.StringComparison]::Ordinal)) {
+             if ($trimmed.Length -eq 0) {
+                 $full = $root
+             }
+@@ -1281,7 +1318,9 @@ function Assert-P133AdmissionProof {
+         throw 'the admission proof anchor slot path must be a direct child of the policy directory'
+     }
+     Assert-P133PathKeyEquals -Left $anchorParent -Right $normalizedPaths[1] -Message 'the admission proof anchor slot path must be a direct child of the policy directory'
+-    if ((ConvertTo-P133PathComparisonKey -Path $normalizedPaths[2]) -ceq (ConvertTo-P133PathComparisonKey -Path $normalizedPaths[3])) {
++    $artifactKey = ConvertTo-P133PathComparisonKey -Path $normalizedPaths[2]
++    $anchorKey = ConvertTo-P133PathComparisonKey -Path $normalizedPaths[3]
++    if ([string]::Equals($artifactKey, $anchorKey, [System.StringComparison]::Ordinal)) {
+         throw 'the admission proof artifact and anchor slot paths must differ'
+     }
+     $bindingFields = @('source', 'accountMatchesSpec', 'elevated')
+@@ -1436,8 +1475,12 @@ if ($Set) {
+             throw 'the admission state path has no parent directory'
+         }
+         Assert-P133StateChainNotReparse -StatePath $stateFull
++        # P133 fix12: the script never creates directories. A missing parent
++        # directory is refused before any directory or file is created; the
++        # parent is then opened, verified by handle and used as the relative
++        # root for the atomic create/replace.
+         if (-not (Test-Path -LiteralPath $parent -PathType Container)) {
+-            New-Item -ItemType Directory -Force -Path $parent | Out-Null
++            throw 'the admission state parent directory does not exist; refusing to create any directory or file'
+         }
+         Assert-P133StateChainNotReparse -StatePath $stateFull
+         Assert-P133FinalPathMatches -Path $parent -Label 'admission state parent directory' -IsDirectory
+@@ -1456,6 +1499,12 @@ if ($Set) {
+         $stateJson = $stateJson.Replace("`r`n", "`n")
+         $stateEncoding = New-Object System.Text.UTF8Encoding($false)
+         $stateBytes = $stateEncoding.GetBytes($stateJson)
++        # P133 fix12: validate the exact pending bytes before the atomic
++        # replace: 1..262144 byte bound, no BOM, strict UTF-8, the custom JSON
++        # parser (duplicate keys) and the admission proof validator. A pending
++        # document that fails any check never touches the existing state file.
++        $pendingState = ConvertFrom-P133JsonBytes -Bytes $stateBytes -Label 'admission state JSON'
++        Assert-P133AdmissionProof -Proof $pendingState.Document
+         Initialize-P133PathBinding
+         [P133.PathBinding]::WriteStateAtomically($parentFull, $stateFileName, $tempFileName, $stateBytes)
+         Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+diff --git a/internal/adapters/p133_admission_proof_windows_test.go b/internal/adapters/p133_admission_proof_windows_test.go
+index 8c08b48..716fbad 100644
+--- a/internal/adapters/p133_admission_proof_windows_test.go
++++ b/internal/adapters/p133_admission_proof_windows_test.go
+@@ -1172,6 +1172,28 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		if _, statErr := os.Stat(validState); statErr != nil {
+ 			t.Fatalf("the valid admission state file must exist after -Set: %v", statErr)
+ 		}
++		// P133 fix12: -Set never creates the parent directory. A state path
++		// whose parent is missing must be refused before any directory or file
++		// exists anywhere along the path.
++		absentParent := filepath.Join(t.TempDir(), "absent-parent")
++		missingParentState := filepath.Join(absentParent, "nested", "admission-state.json")
++		code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", validProofPath, "-WitnessPath", validWitnessPath, "-StatePath", missingParentState})
++		if runErr != nil {
++			t.Fatalf("run -Set with a missing parent directory: %v (%s)", runErr, strings.TrimSpace(output))
++		}
++		if code == 0 {
++			t.Fatalf("-Set with a missing parent directory must exit non-zero: %s", strings.TrimSpace(output))
++		}
++		missingParentResult := p133DecodeScriptOutput(t, output)
++		if reason, _ := missingParentResult["error"].(string); !strings.Contains(reason, "parent directory") {
++			t.Fatalf("the missing-parent refusal must name the parent directory, got %v", missingParentResult)
++		}
++		if _, statErr := os.Stat(absentParent); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("-Set with a missing parent directory must not create any directory, stat error = %v", statErr)
++		}
++		if _, statErr := os.Stat(missingParentState); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("-Set with a missing parent directory must not create the state file, stat error = %v", statErr)
++		}
+ 		// P133 r2 #8: a second -Set over the existing state passes a DIFFERENT
+ 		// valid proof (different takenAtUtc and digests, same subject and
+ 		// four-slot paths) plus its matching witness, exercises the atomic
+@@ -1331,15 +1353,21 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		t.Run("witness for proof A refuses proof B", func(t *testing.T) {
+ 			proofPath := filepath.Join(t.TempDir(), "captured-proof.json")
+ 			digestA := p133WriteProofAndCaptureDigest(t, proofPath, validProof)
+-			witnessPath := filepath.Join(t.TempDir(), "captured-witness.json")
+-			p133WriteAdmissionWitnessDigest(t, digestA, witnessPath)
+ 
++			// P133 fix12 (r4 #4 / r2 #1): overwrite the same proof path with proof B
++			// immediately after the digest capture and BEFORE the witness is
++			// written. The witness binds captured digest A while the install reads
++			// proof B, pinning the Step 3 -> Step 7 replacement window: a witness
++			// producer that re-reads the proof path after capture turns this red.
+ 			changedProof := validProof
+ 			changedProof.TakenAtUtc = "2026-12-20T12:34:56.7654321Z"
+ 			changedProof.IdentityDomainDigest = "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+ 			changedProof.FourSlotDomainDigest = "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+ 			p133WriteRawJSONFile(t, proofPath, p133ProofRawJSON(t, changedProof))
+ 
++			witnessPath := filepath.Join(t.TempDir(), "captured-witness.json")
++			p133WriteAdmissionWitnessDigest(t, digestA, witnessPath)
++
+ 			changedState := filepath.Join(t.TempDir(), "changed-proof-state.json")
+ 			code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", proofPath, "-WitnessPath", witnessPath, "-StatePath", changedState})
+ 			if runErr != nil {
+@@ -1625,6 +1653,16 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 				p.SlotResults[2].Path = `D:\Ä\run-root\agent-runner-policy\t.s.1.policy.json`
+ 				p.SlotResults[3].Path = `D:\Ä\run-root\agent-runner-policy\t.s.1.anchor.json`
+ 			}, want: "parent directory"},
++			// P133 fix12: precomposed U+00C9 and decomposed U+0045 U+0301 are
++			// distinct under the ASCII-only fold, so a parent/runRoot pair that
++			// differs only by Unicode normalization must be refused.
++			{name: "precomposed and decomposed non-ASCII parent path", mutate: func(p *p133AdmissionProofRecord) {
++				p.RunRoot = "D:\\\u00C9\\run-root"
++				p.SlotResults[0].Path = "D:\\E\u0301\\run-root"
++				p.SlotResults[1].Path = "D:\\E\u0301\\run-root\\agent-runner-policy"
++				p.SlotResults[2].Path = "D:\\E\u0301\\run-root\\agent-runner-policy\\t.s.1.policy.json"
++				p.SlotResults[3].Path = "D:\\E\u0301\\run-root\\agent-runner-policy\\t.s.1.anchor.json"
++			}, want: "parent directory"},
+ 		}
+ 		for _, testCase := range cases {
+ 			t.Run(testCase.name, func(t *testing.T) {
+@@ -1750,6 +1788,12 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	runToken := p133NewRunOwnershipToken(t)
+ 	markerContent := p133RealTreeMarkerPrefix + runToken + "\n"
+ 
++	// preserveScene is declared before the owner marker write so a marker write
++	// failure preserves the scene before any cleanup is registered.
++	var provisioned bool
++	var preserveScene bool
++	var removedByTest bool
++
+ 	// Create the real tree exclusively: an existing tree is never deleted or
+ 	// rewritten, whatever its owner marker says. This run owns only the tree it
+ 	// created, proven by the unique token in its owner marker.
+@@ -1763,19 +1807,20 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		t.Fatalf("create the P133 real tree %q: %v", realTree, err)
+ 	}
+ 	if err := os.WriteFile(markerPath, []byte(markerContent), 0o600); err != nil {
+-		_ = os.RemoveAll(realTree)
+-		t.Fatalf("write the P133 real-tree owner marker: %v", err)
++		// P133 fix12: a tree without the owner marker is not provably owned by
++		// this run, so the marker write failure never deletes the scene. The
++		// outermost cleanup is registered after this write, and preserveScene
++		// also short-circuits it defensively.
++		preserveScene = true
++		t.Fatalf("write the P133 real-tree owner marker (the real tree %q is preserved for inspection): %v", realTree, err)
+ 	}
+ 
+-	var provisioned bool
+-	var preserveScene bool
+-	var removedByTest bool
+-
+ 	// realTreeOwnedByThisRun proves the real tree still belongs to this run: the
+-	// owner marker must equal markerContent byte for byte. Every cleanup entry
+-	// that modifies the tree (ACL reset, failure-path revert and removal) calls
+-	// this immediately before acting; a preserved scene or a tree already removed
+-	// by the test short-circuits before the marker is read. A read failure or any
++	// owner marker must equal markerContent byte for byte. Every scene-modifying
++	// entry (apply, seal, ACL reset cleanup, failure-path revert, normal-path
++	// revert, normal-path removal and the outermost cleanup) calls this
++	// immediately before acting; a preserved scene or a tree already removed by
++	// the test short-circuits before the marker is read. A read failure or any
+ 	// content difference reports an error and returns false so the caller never
+ 	// modifies a scene it does not own.
+ 	realTreeOwnedByThisRun := func() bool {
+@@ -1794,6 +1839,16 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		return true
+ 	}
+ 
++	// requireOwnedTree refuses a scene-modifying entry before it acts: a marker
++	// mismatch preserves the scene and fails the test without executing the
++	// modification. Every entry that can mutate the real tree calls this first.
++	requireOwnedTree := func(action string) {
++		if !realTreeOwnedByThisRun() {
++			preserveScene = true
++			t.Fatalf("refusing to %s on the P133 real tree %q: the owner marker is not owned by this run", action, realTree)
++		}
++	}
++
+ 	// Registered first and runs last: after the revert and the seal-reset
+ 	// cleanups, every non-preserved failure path leaves no real tree behind.
+ 	// Removal requires the owner marker to match this run's content byte for
+@@ -1808,6 +1863,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 			return
+ 		}
+ 		if !realTreeOwnedByThisRun() {
++			preserveScene = true
+ 			return
+ 		}
+ 		if err := os.RemoveAll(realTree); err != nil {
+@@ -1847,6 +1903,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	// non-preserved path the reset still runs while the directory exists.
+ 	sealDirectoryForDedicatedSubject := func(t *testing.T, path, operatorSID string) {
+ 		t.Helper()
++		requireOwnedTree("seal the directory ACLs")
+ 		identityTestRunICACLS(t, path,
+ 			"/inheritance:r",
+ 			"/grant:r",
+@@ -1863,6 +1920,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 				return
+ 			}
+ 			if !realTreeOwnedByThisRun() {
++				preserveScene = true
+ 				return
+ 			}
+ 			identityTestCleanupResetACL(t, path)
+@@ -1903,6 +1961,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 
+ 	runApply := func() {
+ 		t.Helper()
++		requireOwnedTree("run apply-policy-acl.ps1")
+ 		provisioned = true
+ 		code, output, runErr := p133RunPowerShell(scriptDir, "apply-policy-acl.ps1", applyArgs)
+ 		if runErr != nil || code != 0 {
+@@ -1916,6 +1975,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	}
+ 	runRevert := func() {
+ 		t.Helper()
++		requireOwnedTree("run revert-policy-acl.ps1")
+ 		code, output, runErr := p133RunPowerShell(scriptDir, "revert-policy-acl.ps1", revertArgs)
+ 		if runErr != nil || code != 0 {
+ 			preserveScene = true
+@@ -2098,6 +2158,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	}
+ 
+ 	// Leg 1: the P116 3b competing-grant shape on all four slots.
++	requireOwnedTree("inject the leg 1 competing grants")
+ 	identityTestRunICACLS(t, runRoot, "/grant", "*"+shape.userSID+":(OI)(CI)M")
+ 	identityTestRunICACLS(t, policyDirectory, "/grant", "*"+shape.userSID+":(OI)(CI)M")
+ 	identityTestRunICACLS(t, artifactPath, "/grant", "*"+shape.userSID+":M")
+@@ -2112,6 +2173,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 
+ 	// Leg 2: break the artifact inheritance, remove its deny and grant Modify so
+ 	// the single variable (the artifact slot) is writable.
++	requireOwnedTree("inject the leg 2 artifact mutation")
+ 	identityTestRunICACLS(t, artifactPath, "/inheritance:r", "/remove:d", "*"+shape.userSID, "/grant", "*"+shape.userSID+":M")
+ 	leg2IdentityDigest, leg2FourDigest := verifyRefusal("artifact deny removed", "artifact")
+ 	leg2RefusalPath := writeRefusal("refusal-artifact-deny-removed.json", leg2IdentityDigest, leg2FourDigest)
+@@ -2173,6 +2235,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	_ = parent.Close()
+ 
+ 	if !realTreeOwnedByThisRun() {
++		preserveScene = true
+ 		t.Fatalf("refusing to remove the P133 real tree %q: the owner marker is not owned by this run", realTree)
+ 	}
+ 	if err := os.RemoveAll(realTree); err != nil {
+diff --git a/internal/console/agent_runner_admission_state_test.go b/internal/console/agent_runner_admission_state_test.go
+index 5856fe0..7ab5c5b 100644
+--- a/internal/console/agent_runner_admission_state_test.go
++++ b/internal/console/agent_runner_admission_state_test.go
+@@ -586,4 +586,22 @@ func TestAgentRunnerAdmissionStateFoldASCIIPath(t *testing.T) {
+ 	} else if !strings.Contains(err.Error(), "parent directory") {
+ 		t.Fatalf("the non-ASCII case variant refusal must name the parent directory, got %v", err)
+ 	}
++
++	// P133 fix12: precomposed U+00C9 and decomposed U+0045 U+0301 are distinct
++	// under the ASCII-only fold, so a parent/runRoot pair that differs only by
++	// Unicode normalization must be rejected.
++	precomposed := "D:\\\u00C9\\run-root"
++	decomposed := "D:\\E\u0301\\run-root"
++	if agentRunnerAdmissionStateFoldASCIIPath(precomposed) == agentRunnerAdmissionStateFoldASCIIPath(decomposed) {
++		t.Fatal("precomposed and decomposed non-ASCII path segments must not fold to the same key")
++	}
++	decomposedState := p133ValidAdmissionState()
++	decomposedState.RunRoot = precomposed
++	decomposedState.SlotResults = append([]agentRunnerAdmissionSlotResult(nil), decomposedState.SlotResults...)
++	decomposedState.SlotResults[0].Path = decomposed
++	if err := agentRunnerAdmissionStateValidate(p133AdmissionStateRaw(t, decomposedState), p133AdmissionStateDeps()); err == nil {
++		t.Fatal("a precomposed/decomposed path relation must be rejected")
++	} else if !strings.Contains(err.Error(), "parent directory") {
++		t.Fatalf("the precomposed/decomposed refusal must name the parent directory, got %v", err)
++	}
+ }

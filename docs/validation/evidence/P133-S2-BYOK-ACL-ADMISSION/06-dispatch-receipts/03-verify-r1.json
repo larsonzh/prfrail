@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r1",
+  "startedAt": "2026-12-20T21:28:18+08:00",
+  "reason": "P133: contract fact check of the admission state gate, Set-P133AdmissionState.ps1, and the elevated admission proof test leg; result TEST: BLOCKED (F-1 Medium: spec.Kind not checked)",
+  "retryOf": null
+}

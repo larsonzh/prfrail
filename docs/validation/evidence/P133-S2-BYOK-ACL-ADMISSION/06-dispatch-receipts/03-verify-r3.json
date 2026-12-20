@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r3",
+  "startedAt": "2026-12-20T22:20:11+08:00",
+  "reason": "P133: ③ r3 closing check after fix3; L-1..L-3 closed; TEST: DONE with two residual Low notes (Unicode simple-fold duplicate key and missing script lower-z negative test)",
+  "retryOf": "03-verify-r2"
+}

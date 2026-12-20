@@ -1,0 +1,1401 @@
+diff --git a/internal/adapters/p133_admission_proof_windows_test.go b/internal/adapters/p133_admission_proof_windows_test.go
+index 718041f..85c1b56 100644
+--- a/internal/adapters/p133_admission_proof_windows_test.go
++++ b/internal/adapters/p133_admission_proof_windows_test.go
+@@ -17,6 +17,7 @@ package adapters
+ // non-elevated session SKIPS with a classified reason; it never reports green.
+ 
+ import (
++	"crypto/rand"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
+@@ -41,7 +42,7 @@ const (
+ 	skipReasonP133Credential = "the production dedicated credential (proofrail/agent-runner) is unavailable"
+ 	p133ElevatedOptInEnv     = "PROOFRAIL_P133_ELEVATED_ADMISSION"
+ 	p133RealTreeMarkerName   = ".p133-real-tree-owner"
+-	p133RealTreeMarkerText   = "P133 S2-BYOK-ACL-ADMISSION real-tree owner\n"
++	p133RealTreeMarkerPrefix = "P133 S2-BYOK-ACL-ADMISSION real-tree owner\n"
+ 	p133AdmissionSchemaVer   = 1
+ )
+ 
+@@ -147,6 +148,13 @@ func p133WriteJSONFile(t *testing.T, path string, value any) {
+ 	}
+ }
+ 
++// p133BytesSHA256Hex returns the lowercase hexadecimal SHA-256 of raw bytes,
++// matching the witness binding checked by Set-P133AdmissionState.ps1.
++func p133BytesSHA256Hex(raw []byte) string {
++	sum := sha256.Sum256(raw)
++	return hex.EncodeToString(sum[:])
++}
++
+ // p133FileSHA256Hex returns the lowercase hexadecimal SHA-256 of one file's
+ // bytes, matching the witness binding checked by Set-P133AdmissionState.ps1.
+ func p133FileSHA256Hex(t *testing.T, path string) string {
+@@ -155,18 +163,29 @@ func p133FileSHA256Hex(t *testing.T, path string) string {
+ 	if err != nil {
+ 		t.Fatalf("read the P133 proof file %q for hashing: %v", path, err)
+ 	}
+-	sum := sha256.Sum256(raw)
+-	return hex.EncodeToString(sum[:])
++	return p133BytesSHA256Hex(raw)
+ }
+ 
+-// p133AdmissionWitnessForProof builds the witness record for one admission
+-// proof file with every elevated leg outcome marked true.
+-func p133AdmissionWitnessForProof(t *testing.T, proofPath string) p133AdmissionWitness {
++// p133NewRunOwnershipToken returns a fresh per-run token for the real-tree owner
++// marker so one run never deletes a tree created by another.
++func p133NewRunOwnershipToken(t *testing.T) string {
+ 	t.Helper()
++	var random [16]byte
++	if _, err := rand.Read(random[:]); err != nil {
++		t.Fatalf("generate the P133 run ownership token: %v", err)
++	}
++	return hex.EncodeToString(random[:])
++}
++
++// p133AdmissionWitnessForDigest builds the witness record for one admission
++// proof digest with every elevated leg outcome marked true. The digest comes
++// straight from the caller - the producer hashes the exact bytes it writes - so
++// a proof that changes on disk after capture can never be matched.
++func p133AdmissionWitnessForDigest(digest string) p133AdmissionWitness {
+ 	return p133AdmissionWitness{
+ 		SchemaVersion:            1,
+ 		Kind:                     "admission-proof-witness",
+-		ProofSha256:              p133FileSHA256Hex(t, proofPath),
++		ProofSha256:              digest,
+ 		Elevated:                 true,
+ 		ManagedTokenBound:        true,
+ 		IdentityDomainObserved:   true,
+@@ -178,6 +197,21 @@ func p133AdmissionWitnessForProof(t *testing.T, proofPath string) p133AdmissionW
+ 	}
+ }
+ 
++// p133WriteAdmissionWitnessDigest writes the matching witness for one proof
++// digest without re-reading the proof file.
++func p133WriteAdmissionWitnessDigest(t *testing.T, digest, witnessPath string) {
++	t.Helper()
++	p133WriteJSONFile(t, witnessPath, p133AdmissionWitnessForDigest(digest))
++}
++
++// p133AdmissionWitnessForProof builds the witness record for one admission
++// proof file with every elevated leg outcome marked true. Contract tests use it
++// when the proof file is the fixture under test.
++func p133AdmissionWitnessForProof(t *testing.T, proofPath string) p133AdmissionWitness {
++	t.Helper()
++	return p133AdmissionWitnessForDigest(p133FileSHA256Hex(t, proofPath))
++}
++
+ // p133WriteAdmissionWitness writes the matching witness for one proof file.
+ func p133WriteAdmissionWitness(t *testing.T, proofPath, witnessPath string) {
+ 	t.Helper()
+@@ -567,13 +601,43 @@ func p133DecodeScriptOutput(t *testing.T, output string) map[string]any {
+ 	return nil
+ }
+ 
+-// p133RequireRefusalProofError asserts a -Set refusal names the refusal-proof
+-// rule in its decoded error field.
++// p133RequireRefusalProofError asserts a -Set refusal carries the exact
++// refusal-proof diagnostic (Sol r2 #7): the decoded error field must contain
++// the dedicated sentence verbatim rather than any loose "refusal" substring.
+ func p133RequireRefusalProofError(t *testing.T, output string) {
+ 	t.Helper()
++	const want = "a refusal proof is refusal evidence only; it can never be installed as admission state"
+ 	result := p133DecodeScriptOutput(t, output)
+-	if reason, _ := result["error"].(string); !strings.Contains(strings.ToLower(reason), "refusal") {
+-		t.Fatalf("the refusal-proof rejection must name the refusal evidence rule, got %v", result)
++	if reason, _ := result["error"].(string); !strings.Contains(reason, want) {
++		t.Fatalf("the refusal-proof rejection must name the exact refusal-proof diagnostic %q, got %v", want, result)
++	}
++}
++
++// TestP133AdmissionWitnessForDigestWindows pins the producer-side witness helper:
++// ProofSha256 is taken directly from the supplied digest parameter (never from a
++// proof file read) while all eight elevated leg outcomes stay true.
++func TestP133AdmissionWitnessForDigestWindows(t *testing.T) {
++	const digest = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
++	witness := p133AdmissionWitnessForDigest(digest)
++	if witness.ProofSha256 != digest {
++		t.Fatalf("the witness digest must come from the parameter, got %q want %q", witness.ProofSha256, digest)
++	}
++	if witness.SchemaVersion != p133AdmissionSchemaVer || witness.Kind != "admission-proof-witness" {
++		t.Fatalf("unexpected witness header: %+v", witness)
++	}
++	for name, value := range map[string]bool{
++		"elevated":                 witness.Elevated,
++		"managedTokenBound":        witness.ManagedTokenBound,
++		"identityDomainObserved":   witness.IdentityDomainObserved,
++		"fourSlotDomainObserved":   witness.FourSlotDomainObserved,
++		"refusalInjectionsRefused": witness.RefusalInjectionsRefused,
++		"applyIdempotent":          witness.ApplyIdempotent,
++		"revertZeroDifference":     witness.RevertZeroDifference,
++		"residueZero":              witness.ResidueZero,
++	} {
++		if !value {
++			t.Fatalf("the witness leg %q must be true", name)
++		}
+ 	}
+ }
+ 
+@@ -919,6 +983,116 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		}
+ 	})
+ 
++	// P133 r2 #4: the proof timestamp and path closed sets must match the Go
++	// validator, so malformed timestamps and Windows-illegal path segments are
++	// refused before any state is produced. (The lowercase-z timestamp is
++	// already covered by the top-level contract case above.)
++	t.Run("timestamp and path closed-set boundaries are refused", func(t *testing.T) {
++		cases := []struct {
++			name   string
++			mutate func(*p133AdmissionProofRecord)
++			want   string
++		}{
++			{
++				name: "takenAtUtc eight fractional digits",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.TakenAtUtc = "2026-12-20T10:00:00.12345678Z"
++				},
++				want: "takenAtUtc",
++			},
++			{
++				name: "takenAtUtc missing offset",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.TakenAtUtc = "2026-12-20T10:00:00"
++				},
++				want: "takenAtUtc",
++			},
++			{
++				name: "runRoot carries a question mark",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\run?root`
++					p.SlotResults[0].Path = `D:\p133\run?root`
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "runRoot carries an asterisk",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\run*root`
++					p.SlotResults[0].Path = `D:\p133\run*root`
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "runRoot carries a mid-segment colon",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\run:root`
++					p.SlotResults[0].Path = `D:\p133\run:root`
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "runRoot segment ends with a space",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\run-root `
++					p.SlotResults[0].Path = `D:\p133\run-root `
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "runRoot segment ends with a dot",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\run-root.`
++					p.SlotResults[0].Path = `D:\p133\run-root.`
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "runRoot uses a reserved device name",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.RunRoot = `D:\p133\CON`
++					p.SlotResults[0].Path = `D:\p133\CON`
++				},
++				want: "canonical Windows absolute path",
++			},
++			{
++				name: "slot path uses a reserved device name with extension",
++				mutate: func(p *p133AdmissionProofRecord) {
++					p.SlotResults[3].Path = `D:\p133\run-root\agent-runner-policy\NUL.json`
++				},
++				want: "canonical Windows absolute path",
++			},
++		}
++		for _, testCase := range cases {
++			t.Run(testCase.name, func(t *testing.T) {
++				proof := refusalProof
++				proof.SlotResults = append([]p133AdmissionProofSlot(nil), refusalProof.SlotResults...)
++				proof.TakenAtUtc = "2026-12-20T10:00:00.1234567Z"
++				proof.Refusal = false
++				testCase.mutate(&proof)
++				proofPath := filepath.Join(t.TempDir(), "closed-set-proof.json")
++				witnessPath := filepath.Join(t.TempDir(), "closed-set-witness.json")
++				p133WriteJSONFile(t, proofPath, proof)
++				p133WriteAdmissionWitness(t, proofPath, witnessPath)
++				statePath := filepath.Join(t.TempDir(), "closed-set-state.json")
++				code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", proofPath, "-WitnessPath", witnessPath, "-StatePath", statePath})
++				if runErr != nil {
++					t.Fatalf("run -Set with a closed-set counterexample: %v (%s)", runErr, strings.TrimSpace(output))
++				}
++				if code == 0 {
++					t.Fatalf("-Set with a closed-set counterexample must exit non-zero: %s", strings.TrimSpace(output))
++				}
++				result := p133DecodeScriptOutput(t, output)
++				if reason, _ := result["error"].(string); !strings.Contains(reason, testCase.want) {
++					t.Fatalf("the closed-set refusal must name %q, got %v", testCase.want, result)
++				}
++				if _, statErr := os.Stat(statePath); !errors.Is(statErr, os.ErrNotExist) {
++					t.Fatalf("-Set with a closed-set counterexample must not create the state file, stat error = %v", statErr)
++				}
++			})
++		}
++	})
++
+ 	t.Run("witness hash mismatch is refused", func(t *testing.T) {
+ 		accountName, accountSID, ok := p133ContractLocalAccountSubject(t)
+ 		if !ok {
+@@ -963,9 +1137,23 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		if _, statErr := os.Stat(validState); statErr != nil {
+ 			t.Fatalf("the valid admission state file must exist after -Set: %v", statErr)
+ 		}
+-		// A second -Set over the existing state exercises the atomic File.Replace
+-		// path and must leave no temporary file behind.
+-		code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", validProofPath, "-WitnessPath", validWitnessPath, "-StatePath", validState})
++		// P133 r2 #8: a second -Set over the existing state passes a DIFFERENT
++		// valid proof (different takenAtUtc and digests, same subject and
++		// four-slot paths) plus its matching witness, exercises the atomic
++		// File.Replace path, leaves no temporary file behind, and the installed
++		// state must carry the second proof's values (not the first proof's).
++		secondProof := validProof
++		secondProof.TakenAtUtc = "2026-12-20T11:22:33.1234567Z"
++		if secondProof.TakenAtUtc == validProof.TakenAtUtc {
++			t.Fatal("the second proof timestamp must differ from the first proof timestamp")
++		}
++		secondProof.IdentityDomainDigest = "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
++		secondProof.FourSlotDomainDigest = "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
++		secondProofPath := filepath.Join(t.TempDir(), "second-proof.json")
++		p133WriteJSONFile(t, secondProofPath, secondProof)
++		secondWitnessPath := filepath.Join(t.TempDir(), "second-witness.json")
++		p133WriteAdmissionWitness(t, secondProofPath, secondWitnessPath)
++		code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", secondProofPath, "-WitnessPath", secondWitnessPath, "-StatePath", validState})
+ 		if runErr != nil {
+ 			t.Fatalf("run a second -Set over an existing state: %v (%s)", runErr, strings.TrimSpace(output))
+ 		}
+@@ -979,6 +1167,23 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		if residue, globErr := filepath.Glob(filepath.Join(filepath.Dir(validState), ".agent-runner-admission.*.tmp")); globErr != nil || len(residue) != 0 {
+ 			t.Fatalf("a successful -Set over an existing state must leave no temp file, got %v (err=%v)", residue, globErr)
+ 		}
++		installedRaw, readErr := os.ReadFile(validState)
++		if readErr != nil {
++			t.Fatalf("read the installed admission state after the second -Set: %v", readErr)
++		}
++		var installedProof p133AdmissionProofRecord
++		if err := json.Unmarshal(installedRaw, &installedProof); err != nil {
++			t.Fatalf("decode the installed admission state after the second -Set: %v", err)
++		}
++		if installedProof.TakenAtUtc != secondProof.TakenAtUtc {
++			t.Fatalf("the installed state takenAtUtc = %q, want the second proof value %q", installedProof.TakenAtUtc, secondProof.TakenAtUtc)
++		}
++		if installedProof.IdentityDomainDigest != secondProof.IdentityDomainDigest {
++			t.Fatalf("the installed state identityDomainDigest = %q, want the second proof value %q", installedProof.IdentityDomainDigest, secondProof.IdentityDomainDigest)
++		}
++		if installedProof.FourSlotDomainDigest != secondProof.FourSlotDomainDigest {
++			t.Fatalf("the installed state fourSlotDomainDigest = %q, want the second proof value %q", installedProof.FourSlotDomainDigest, secondProof.FourSlotDomainDigest)
++		}
+ 		code, statusOutput, runErr := p133RunAdmissionStateStatus(scriptDir, validState)
+ 		if runErr != nil || code != 0 {
+ 			t.Fatalf("-Status on the valid state must succeed (exit %d err=%v): %s", code, runErr, strings.TrimSpace(statusOutput))
+@@ -1024,6 +1229,33 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 			t.Fatalf("-Set with a mismatched witness digest must not create the state file, stat error = %v", statErr)
+ 		}
+ 
++		// P133 r2 #1 install-side regression: a witness written for proof A must
++		// not authorize an install of proof B (valid JSON, different digest/time)
++		// even when both files exist.
++		t.Run("witness for proof A refuses proof B", func(t *testing.T) {
++			changedProof := validProof
++			changedProof.TakenAtUtc = "2026-12-20T12:34:56.7654321Z"
++			changedProof.IdentityDomainDigest = "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
++			changedProof.FourSlotDomainDigest = "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
++			changedProofPath := filepath.Join(t.TempDir(), "changed-proof.json")
++			p133WriteJSONFile(t, changedProofPath, changedProof)
++			changedState := filepath.Join(t.TempDir(), "changed-proof-state.json")
++			code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", changedProofPath, "-WitnessPath", validWitnessPath, "-StatePath", changedState})
++			if runErr != nil {
++				t.Fatalf("run -Set with a witness bound to a different proof: %v (%s)", runErr, strings.TrimSpace(output))
++			}
++			if code == 0 {
++				t.Fatalf("-Set with a witness bound to a different proof must exit non-zero: %s", strings.TrimSpace(output))
++			}
++			changedResult := p133DecodeScriptOutput(t, output)
++			if reason, _ := changedResult["error"].(string); !strings.Contains(reason, "proofSha256") {
++				t.Fatalf("the witness/proof mismatch refusal must name proofSha256, got %v", changedResult)
++			}
++			if _, statErr := os.Stat(changedState); !errors.Is(statErr, os.ErrNotExist) {
++				t.Fatalf("-Set with a witness bound to a different proof must not create the state file, stat error = %v", statErr)
++			}
++		})
++
+ 		// A directory junction parent must be refused before creating the state
+ 		// inside the junction target.
+ 		junctionBase := t.TempDir()
+@@ -1053,6 +1285,34 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		if residue, globErr := filepath.Glob(filepath.Join(junctionTarget, ".agent-runner-admission.*.tmp")); globErr != nil || len(residue) != 0 {
+ 			t.Fatalf("-Set under a junction parent must not leave temp files in the junction target, got %v (err=%v)", residue, globErr)
+ 		}
++
++		// P133 r2: a junction as a deeper ancestor (beyond the old three-level
++		// window) must also be refused before creating state in the target.
++		deepBase := t.TempDir()
++		deepTarget := filepath.Join(deepBase, "deep-real")
++		deepTargetParent := filepath.Join(deepTarget, "level1", "level2", "level3", "ProofRail")
++		if err := os.MkdirAll(deepTargetParent, 0o755); err != nil {
++			t.Fatalf("create the deep junction target directory: %v", err)
++		}
++		deepJunction := filepath.Join(deepBase, "deep-junction")
++		if deepOutput, deepErr := exec.Command("cmd", "/c", "mklink", "/J", deepJunction, deepTarget).CombinedOutput(); deepErr != nil {
++			t.Skipf("the environment cannot create the deep directory junction (mklink /J): %v: %s", deepErr, strings.TrimSpace(string(deepOutput)))
++		}
++		deepJunctionState := filepath.Join(deepJunction, "level1", "level2", "level3", "ProofRail", "agent-runner-admission.json")
++		code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", validProofPath, "-WitnessPath", validWitnessPath, "-StatePath", deepJunctionState})
++		if runErr != nil {
++			t.Fatalf("run -Set under a deep junction ancestor: %v (%s)", runErr, strings.TrimSpace(output))
++		}
++		if code == 0 {
++			t.Fatalf("-Set under a deep junction ancestor must be refused, exit 0: %s", strings.TrimSpace(output))
++		}
++		deepJunctionResult := p133DecodeScriptOutput(t, output)
++		if reason, _ := deepJunctionResult["error"].(string); !strings.Contains(reason, "reparse point") {
++			t.Fatalf("the deep-junction-ancestor -Set refusal must name the reparse point, got %v", deepJunctionResult)
++		}
++		if _, statErr := os.Stat(filepath.Join(deepTarget, "level1", "level2", "level3", "ProofRail", "agent-runner-admission.json")); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("-Set under a deep junction ancestor must not create state in the junction target, stat error = %v", statErr)
++		}
+ 	})
+ 
+ 	// P133 r1 L-P3: -Clear refuses a state file under a reparse-point parent
+@@ -1149,6 +1409,39 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
+ 		if _, statErr := os.Stat(grandStateFile); statErr != nil {
+ 			t.Fatalf("a refused status/clear under a junction grandparent must not remove the state file, stat error = %v", statErr)
+ 		}
++
++		// P133 r2: a junction as a deeper ancestor (beyond the old three-level
++		// window) must also be refused for -Status and -Clear.
++		realDeep := filepath.Join(base, "real-deep")
++		realDeepProofRail := filepath.Join(realDeep, "level1", "level2", "level3", "ProofRail")
++		if err := os.MkdirAll(realDeepProofRail, 0o755); err != nil {
++			t.Fatalf("create the real deep ProofRail directory: %v", err)
++		}
++		deepStateFile := filepath.Join(realDeepProofRail, "state.json")
++		if err := os.WriteFile(deepStateFile, []byte("not-a-proof\n"), 0o600); err != nil {
++			t.Fatalf("write the deep-junction-ancestor state fixture: %v", err)
++		}
++		deepJunction := filepath.Join(base, "deep-junction")
++		if output, err := exec.Command("cmd", "/c", "mklink", "/J", deepJunction, realDeep).CombinedOutput(); err != nil {
++			t.Skipf("the environment cannot create a third directory junction (mklink /J): %v: %s", err, strings.TrimSpace(string(output)))
++		}
++		deepState := filepath.Join(deepJunction, "level1", "level2", "level3", "ProofRail", "state.json")
++		for _, action := range []string{"-Status", "-Clear"} {
++			code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{action, "-StatePath", deepState})
++			if runErr != nil {
++				t.Fatalf("run %s under a deep junction ancestor: %v (%s)", action, runErr, strings.TrimSpace(output))
++			}
++			if code == 0 {
++				t.Fatalf("%s under a deep junction ancestor must be refused, exit 0: %s", action, strings.TrimSpace(output))
++			}
++			result := p133DecodeScriptOutput(t, output)
++			if reason, _ := result["error"].(string); !strings.Contains(reason, "reparse point") {
++				t.Fatalf("the deep-junction-ancestor %s refusal must name the reparse point, got %v", action, result)
++			}
++		}
++		if _, statErr := os.Stat(deepStateFile); statErr != nil {
++			t.Fatalf("a refused status/clear under a deep junction ancestor must not remove the state file, stat error = %v", statErr)
++		}
+ 	})
+ 
+ 	t.Run("clear refuses a directory target", func(t *testing.T) {
+@@ -1346,26 +1639,24 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	anchorPath := filepath.Join(policyDirectory, "t.s.1.anchor.json")
+ 	markerPath := filepath.Join(realTree, p133RealTreeMarkerName)
+ 
+-	// Refuse to start over an existing real tree: a previous scene is never
+-	// deleted or rewritten, whatever its owner marker says.
+-	if _, statErr := os.Stat(realTree); statErr == nil {
+-		t.Fatalf("refusing to start the P133 admission proof leg: the real tree %q already exists and is preserved for inspection", realTree)
+-	} else if !errors.Is(statErr, os.ErrNotExist) {
+-		t.Fatalf("inspect the P133 real tree %q: %v", realTree, statErr)
+-	}
++	runToken := p133NewRunOwnershipToken(t)
++	markerContent := p133RealTreeMarkerPrefix + runToken + "\n"
++
++	// Create the real tree exclusively: an existing tree is never deleted or
++	// rewritten, whatever its owner marker says. This run owns only the tree it
++	// created, proven by the unique token in its owner marker.
+ 	if err := os.MkdirAll(sliceDir, 0o755); err != nil {
+ 		t.Fatalf("create the P133 slice directory %q: %v", sliceDir, err)
+ 	}
+-	if err := os.MkdirAll(baseOutDir, 0o755); err != nil {
+-		t.Fatalf("create the P133 admission base output directory %q: %v", baseOutDir, err)
+-	}
+-	if _, statErr := os.Lstat(outDir); statErr == nil {
+-		t.Fatalf("refusing to start the P133 admission proof leg: the per-run output directory %q already exists", outDir)
+-	} else if !errors.Is(statErr, os.ErrNotExist) {
+-		t.Fatalf("inspect the P133 admission output directory %q: %v", outDir, statErr)
++	if err := os.Mkdir(realTree, 0o755); err != nil {
++		if errors.Is(err, os.ErrExist) {
++			t.Fatalf("refusing to start the P133 admission proof leg: the real tree %q already exists and is preserved for inspection", realTree)
++		}
++		t.Fatalf("create the P133 real tree %q: %v", realTree, err)
+ 	}
+-	if err := os.MkdirAll(outDir, 0o755); err != nil {
+-		t.Fatalf("create the P133 admission output directory %q: %v", outDir, err)
++	if err := os.WriteFile(markerPath, []byte(markerContent), 0o600); err != nil {
++		_ = os.RemoveAll(realTree)
++		t.Fatalf("write the P133 real-tree owner marker: %v", err)
+ 	}
+ 
+ 	var provisioned bool
+@@ -1374,19 +1665,42 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 
+ 	// Registered first and runs last: after the revert and the seal-reset
+ 	// cleanups, every non-preserved failure path leaves no real tree behind.
+-	// A preserved scene is never removed.
++	// Removal requires the owner marker to carry this run's token, so a scene
++	// that does not belong to this run is never touched. A preserved scene or a
++	// tree already removed by the test is never touched again.
+ 	t.Cleanup(func() {
+-		if preserveScene {
++		if preserveScene || removedByTest {
+ 			return
+ 		}
+ 		if _, statErr := os.Stat(realTree); errors.Is(statErr, os.ErrNotExist) {
+ 			return
+ 		}
++		markerRaw, readErr := os.ReadFile(markerPath)
++		if readErr != nil {
++			t.Errorf("refusing to remove the P133 real tree %q: cannot read the owner marker: %v", realTree, readErr)
++			return
++		}
++		if !strings.Contains(string(markerRaw), runToken) {
++			t.Errorf("refusing to remove the P133 real tree %q: the owner marker does not carry this run's token", realTree)
++			return
++		}
+ 		if err := os.RemoveAll(realTree); err != nil {
+ 			t.Errorf("remove the P133 real tree %q at cleanup: %v", realTree, err)
+ 		}
+ 	})
+ 
++	// Create the per-run output directory exclusively: an existing run directory
++	// is preserved and never deleted or reused.
++	if err := os.MkdirAll(baseOutDir, 0o755); err != nil {
++		t.Fatalf("create the P133 admission base output directory %q: %v", baseOutDir, err)
++	}
++	if err := os.Mkdir(outDir, 0o755); err != nil {
++		if errors.Is(err, os.ErrExist) {
++			t.Fatalf("refusing to start the P133 admission proof leg: the per-run output directory %q already exists and is preserved for inspection", outDir)
++		}
++		t.Fatalf("create the P133 admission output directory %q: %v", outDir, err)
++	}
++
+ 	for _, dir := range []string{policyDirectory, workspace, control, stateDir} {
+ 		if err := os.MkdirAll(dir, 0o755); err != nil {
+ 			t.Fatalf("create the P133 real-tree directory %q: %v", dir, err)
+@@ -1398,9 +1712,6 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	if err := os.WriteFile(anchorPath, []byte("{\"anchor\":\"p133-admission\"}\n"), 0o600); err != nil {
+ 		t.Fatalf("write the P133 anchor fixture: %v", err)
+ 	}
+-	if err := os.WriteFile(markerPath, []byte(p133RealTreeMarkerText), 0o600); err != nil {
+-		t.Fatalf("write the P133 real-tree marker: %v", err)
+-	}
+ 
+ 	// Seal the three tree levels so the dedicated subject cannot write anything
+ 	// before provisioning. The local seal helper mirrors
+@@ -1419,7 +1730,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 			"*"+operatorSID+":(OI)(CI)F",
+ 		)
+ 		t.Cleanup(func() {
+-			if preserveScene {
++			if preserveScene || removedByTest {
+ 				return
+ 			}
+ 			if _, statErr := os.Stat(path); errors.Is(statErr, os.ErrNotExist) {
+@@ -1571,7 +1882,9 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		Refusal:              false,
+ 	}
+ 	proofPath := filepath.Join(outDir, "admission-proof.json")
+-	p133WriteJSONFile(t, proofPath, proof)
++	proofRaw := p133ProofRawJSON(t, proof)
++	proofDigest := p133BytesSHA256Hex(proofRaw)
++	p133WriteRawJSONFile(t, proofPath, proofRaw)
+ 
+ 	// Step 4: refusal legs. Every injection must turn both observations into
+ 	// ErrManagedAgentPolicyWriteProof with non-empty valid digests; the refusal
+@@ -1730,13 +2043,13 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 	if err := os.RemoveAll(realTree); err != nil {
+ 		t.Fatalf("remove the P133 real tree %q: %v", realTree, err)
+ 	}
++	removedByTest = true
+ 	if _, statErr := os.Stat(realTree); !errors.Is(statErr, os.ErrNotExist) {
+ 		t.Fatalf("the P133 real tree must be absent after removal, stat error = %v", statErr)
+ 	}
+ 	if _, statErr := os.Stat(runRoot); !errors.Is(statErr, os.ErrNotExist) {
+ 		t.Fatalf("the P133 run root must be absent after removal, stat error = %v", statErr)
+ 	}
+-	removedByTest = true
+ 
+ 	// The outDir ledger and residue record complete here, before any witness is
+ 	// created: a failure in this block must leave no consumable witness behind.
+@@ -1796,7 +2109,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
+ 		t.Fatalf("the P133 admission state script is missing: %v", statErr)
+ 	}
+ 	witnessPath := filepath.Join(t.TempDir(), "admission-witness.json")
+-	p133WriteAdmissionWitness(t, proofPath, witnessPath)
++	p133WriteAdmissionWitnessDigest(t, proofDigest, witnessPath)
+ 	defer func() { _ = os.Remove(witnessPath) }()
+ 	code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", proofPath, "-WitnessPath", witnessPath})
+ 	if removeErr := os.Remove(witnessPath); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+diff --git a/internal/console/agent_runner_admission_state.go b/internal/console/agent_runner_admission_state.go
+index baf1036..40c16ca 100644
+--- a/internal/console/agent_runner_admission_state.go
++++ b/internal/console/agent_runner_admission_state.go
+@@ -49,7 +49,25 @@ const (
+ 	agentRunnerAdmissionSlotKindFile        = "file"
+ )
+ 
+-var agentRunnerAdmissionStateUserSIDPattern = regexp.MustCompile(`^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$`)
++var (
++	agentRunnerAdmissionStateUserSIDPattern = regexp.MustCompile(`^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+$`)
++	// agentRunnerAdmissionStateTakenAtUtcPattern is the explicit closed set of
++	// the serialized RFC3339 timestamp shape: uppercase Z or a numeric offset,
++	// and at most seven fractional digits. time.Parse(time.RFC3339Nano) then
++	// validates the calendar and clock ranges.
++	agentRunnerAdmissionStateTakenAtUtcPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})$`)
++)
++
++// agentRunnerAdmissionStateReservedDeviceNames is the Windows reserved device
++// name set (case-insensitive, extension ignored): CON, PRN, AUX, NUL, COM1..9
++// and LPT1..9.
++var agentRunnerAdmissionStateReservedDeviceNames = map[string]struct{}{
++	"CON": {}, "PRN": {}, "AUX": {}, "NUL": {},
++	"COM1": {}, "COM2": {}, "COM3": {}, "COM4": {}, "COM5": {},
++	"COM6": {}, "COM7": {}, "COM8": {}, "COM9": {},
++	"LPT1": {}, "LPT2": {}, "LPT3": {}, "LPT4": {}, "LPT5": {},
++	"LPT6": {}, "LPT7": {}, "LPT8": {}, "LPT9": {},
++}
+ 
+ // agentRunnerAdmissionState is the strict schema of the machine-level admission
+ // state file. Pointer booleans/ints distinguish a missing field from a present
+@@ -358,9 +376,12 @@ func agentRunnerAdmissionStateCheck(state agentRunnerAdmissionState, deps agentR
+ 	if strings.TrimSpace(state.TakenAtUtc) == "" {
+ 		return errors.New("admission state: takenAtUtc is required")
+ 	}
+-	if _, err := time.Parse(time.RFC3339, state.TakenAtUtc); err != nil {
++	if !agentRunnerAdmissionStateTakenAtUtcPattern.MatchString(state.TakenAtUtc) {
+ 		return errors.New("admission state: takenAtUtc is not RFC3339")
+ 	}
++	if _, err := time.Parse(time.RFC3339Nano, state.TakenAtUtc); err != nil {
++		return errors.New("admission state: takenAtUtc is not a valid RFC3339 time")
++	}
+ 	if state.Kind != agentRunnerAdmissionStateKindDedicated {
+ 		return errors.New("admission state: kind must be dedicated")
+ 	}
+@@ -447,11 +468,39 @@ func agentRunnerAdmissionStateIsASCIILetter(value byte) bool {
+ 	return (value >= 'a' && value <= 'z') || (value >= 'A' && value <= 'Z')
+ }
+ 
++// agentRunnerAdmissionStateValidPathSegment is the explicit Windows path
++// segment rule shared with Set-P133AdmissionState.ps1: control characters
++// (< 0x20, including NUL), the reserved characters < > " | ? * and ':' are
++// refused, empty segments and "."/".." are refused, a segment ending in a
++// space or '.' is refused, and reserved device names (CON, PRN, AUX, NUL,
++// COM1..9, LPT1..9; case-insensitive, extension ignored) are refused.
+ func agentRunnerAdmissionStateValidPathSegment(segment string) bool {
+ 	if segment == "" || segment == "." || segment == ".." {
+ 		return false
+ 	}
+-	return strings.IndexByte(segment, 0) < 0
++	for index := 0; index < len(segment); index++ {
++		value := segment[index]
++		if value < 0x20 {
++			return false
++		}
++		switch value {
++		case '<', '>', '"', '|', '?', '*', ':':
++			return false
++		}
++	}
++	last := segment[len(segment)-1]
++	if last == ' ' || last == '.' {
++		return false
++	}
++	base := segment
++	if dot := strings.IndexByte(segment, '.'); dot >= 0 {
++		base = segment[:dot]
++	}
++	base = strings.TrimRight(base, " .")
++	if _, reserved := agentRunnerAdmissionStateReservedDeviceNames[strings.ToUpper(base)]; reserved {
++		return false
++	}
++	return true
+ }
+ 
+ // agentRunnerAdmissionStateNormalizeWindowsPath validates a canonical Windows
+diff --git a/internal/console/agent_runner_admission_state_test.go b/internal/console/agent_runner_admission_state_test.go
+index 4e85e1d..cad7020 100644
+--- a/internal/console/agent_runner_admission_state_test.go
++++ b/internal/console/agent_runner_admission_state_test.go
+@@ -454,3 +454,96 @@ func TestAgentRunnerAdmissionStateValidateRejectsInvalidRecords(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// TestAgentRunnerAdmissionStateTakenAtUtcClosedSet pins the P133 r2 timestamp
++// closed set shared with Set-P133AdmissionState.ps1: uppercase Z or a numeric
++// offset, at most seven fractional digits, and a real calendar/clock time.
++func TestAgentRunnerAdmissionStateTakenAtUtcClosedSet(t *testing.T) {
++	valid := []string{
++		"2026-12-20T10:00:00Z",
++		"2026-12-20T10:00:00+08:00",
++		"2026-12-20T10:00:00-05:30",
++		"2026-12-20T10:00:00.1Z",
++		"2026-12-20T10:00:00.1234567Z",
++		"2026-12-20T10:00:00.1234567+08:00",
++		"2024-02-29T23:59:59.9999999-11:00",
++	}
++	for _, timestamp := range valid {
++		state := p133ValidAdmissionState()
++		state.TakenAtUtc = timestamp
++		if err := agentRunnerAdmissionStateValidate(p133AdmissionStateRaw(t, state), p133AdmissionStateDeps()); err != nil {
++			t.Fatalf("a valid RFC3339 timestamp %q must be accepted, got %v", timestamp, err)
++		}
++	}
++	invalid := []string{
++		"2026-12-20T10:00:00z",
++		"2026-12-20T10:00:00.12345678Z",
++		"2026-12-20T10:00:00.123456789Z",
++		"2026-12-20T10:00:00",
++		"2026-12-20T10:00:00+0800",
++		"2026-12-20T10:00:00.Z",
++		"2026-02-30T10:00:00Z",
++		"2026-13-01T10:00:00Z",
++		"2026-12-20T24:00:00Z",
++	}
++	for _, timestamp := range invalid {
++		state := p133ValidAdmissionState()
++		state.TakenAtUtc = timestamp
++		if err := agentRunnerAdmissionStateValidate(p133AdmissionStateRaw(t, state), p133AdmissionStateDeps()); err == nil {
++			t.Fatalf("the invalid timestamp %q must be rejected", timestamp)
++		}
++	}
++}
++
++// TestAgentRunnerAdmissionStatePathClosedSet pins the P133 r2 Windows path
++// segment rules shared with Set-P133AdmissionState.ps1.
++func TestAgentRunnerAdmissionStatePathClosedSet(t *testing.T) {
++	valid := []string{
++		`D:\p133\run-root`,
++		`D:/p133/run-root/`,
++		`C:\`,
++		`\\FileServer\Share\p133\run-root`,
++		`\\server\share`,
++	}
++	for _, path := range valid {
++		if normalized, ok := agentRunnerAdmissionStateNormalizeWindowsPath(path); !ok {
++			t.Fatalf("the canonical Windows path %q must be accepted, got %q", path, normalized)
++		}
++	}
++
++	invalid := []string{
++		`D:\p133\run?root`,
++		`D:\p133\run*root`,
++		`D:\p133\run:root`,
++		`D:\p133\run-root `,
++		`D:\p133\run-root.`,
++		`D:\p133\CON`,
++		`D:\p133\nul`,
++		`D:\p133\NUL.json`,
++		`D:\p133\CON.txt`,
++		`D:\p133\PRN`,
++		`D:\p133\AUX`,
++		`D:\p133\COM1`,
++		`D:\p133\lpt9.txt`,
++		`D:\p133\sub\COM9`,
++		`D:\p133\..\escape`,
++		`D:\p133\.\here`,
++		`D:\p133\\double`,
++		`D:\p133\a<b`,
++		`D:\p133\a>b`,
++		`D:\p133\a"b`,
++		`D:\p133\a|b`,
++		"D:\\p133\\a\u0001b",
++		`\\server\share\CON`,
++		`\\CON\share\p133`,
++		`\\server\sha?re\p133`,
++		`D:relative`,
++		`relative\path`,
++		`\rooted-without-drive`,
++	}
++	for _, path := range invalid {
++		if normalized, ok := agentRunnerAdmissionStateNormalizeWindowsPath(path); ok {
++			t.Fatalf("the invalid Windows path %q must be rejected, got %q", path, normalized)
++		}
++	}
++}
+diff --git a/internal/console/agent_runner_admission_state_windows.go b/internal/console/agent_runner_admission_state_windows.go
+index ef03b78..d8e3005 100644
+--- a/internal/console/agent_runner_admission_state_windows.go
++++ b/internal/console/agent_runner_admission_state_windows.go
+@@ -48,6 +48,8 @@ var agentRunnerAdmissionStateRequireLocalAccountSID = adapters.RequireLocalManag
+ var (
+ 	agentRunnerAdmissionAdvapi32              = syscall.NewLazyDLL("advapi32.dll")
+ 	procAgentRunnerAdmissionLookupAccountName = agentRunnerAdmissionAdvapi32.NewProc("LookupAccountNameW")
++	agentRunnerAdmissionKernel32              = syscall.NewLazyDLL("kernel32.dll")
++	procAgentRunnerAdmissionFinalPathName     = agentRunnerAdmissionKernel32.NewProc("GetFinalPathNameByHandleW")
+ )
+ 
+ // agentRunnerAdmissionSidTypeUser is SID_NAME_USE SidTypeUser (winnt.h): the
+@@ -158,31 +160,110 @@ func agentRunnerAdmissionPathIsReparse(path string) (bool, error) {
+ 	return attributes&agentRunnerAdmissionFileAttributeReparse != 0, nil
+ }
+ 
++// agentRunnerAdmissionStateRequireNoReparseChain checks the state file path and
++// every existing ancestor up to the volume root with os.Lstat; any symlink or
++// reparse point (junction) at any depth is refused fail-closed, so a redirected
++// directory cannot supply a state file outside the fixed location. Missing
++// components are skipped so the caller still reaches the open call (which
++// fails closed).
++func agentRunnerAdmissionStateRequireNoReparseChain(path string) error {
++	current := filepath.Clean(path)
++	for {
++		reparse, err := agentRunnerAdmissionPathIsReparse(current)
++		if err == nil {
++			if reparse {
++				return errors.New("the admission state path or an ancestor is a reparse point")
++			}
++		} else if !errors.Is(err, os.ErrNotExist) {
++			return err
++		}
++		parent := filepath.Dir(current)
++		if parent == current {
++			break
++		}
++		current = parent
++	}
++	return nil
++}
++
++// agentRunnerAdmissionStateNormalizeHandleFinalPath strips the Win32 verbatim
++// prefixes GetFinalPathNameByHandleW returns: \\?\UNC\server\share ->
++// \\server\share and \\?\C:\... -> C:\....
++func agentRunnerAdmissionStateNormalizeHandleFinalPath(path string) string {
++	const (
++		verbatimPrefix    = `\\?\`
++		verbatimUNCPrefix = `\\?\UNC\`
++	)
++	if len(path) >= len(verbatimUNCPrefix) && strings.EqualFold(path[:len(verbatimUNCPrefix)], verbatimUNCPrefix) {
++		return `\\` + path[len(verbatimUNCPrefix):]
++	}
++	if strings.HasPrefix(path, verbatimPrefix) {
++		return path[len(verbatimPrefix):]
++	}
++	return path
++}
++
++// agentRunnerAdmissionStateHandleFinalPath resolves the opened handle's
++// normalized DOS final path with GetFinalPathNameByHandleW (two-call contract).
++// An unavailable API, a failed call or a length mismatch is an error
++// (fail-closed).
++func agentRunnerAdmissionStateHandleFinalPath(file *os.File) (string, error) {
++	if err := procAgentRunnerAdmissionFinalPathName.Find(); err != nil {
++		return "", fmt.Errorf("the final-path API is unavailable: %v", err)
++	}
++	handle := file.Fd()
++	required, _, callErr := procAgentRunnerAdmissionFinalPathName.Call(handle, 0, 0, 0)
++	if required == 0 {
++		return "", fmt.Errorf("resolve the opened file final path: %v", callErr)
++	}
++	buffer := make([]uint16, int(required)+1)
++	written, _, callErr := procAgentRunnerAdmissionFinalPathName.Call(
++		handle,
++		uintptr(unsafe.Pointer(&buffer[0])),
++		uintptr(len(buffer)),
++		0,
++	)
++	if written == 0 || int(written) >= len(buffer) {
++		return "", fmt.Errorf("resolve the opened file final path: %v", callErr)
++	}
++	text := syscall.UTF16ToString(buffer[:int(written)])
++	return agentRunnerAdmissionStateNormalizeHandleFinalPath(text), nil
++}
++
+ // readAgentRunnerAdmissionStateFileBounded reads at most one byte past the
+ // state byte bound, so an oversized state file is refused by the validator
+ // without being fully buffered.
+ //
+-// P133 r1 L-P2: before opening, the state file itself, its parent directory
+-// (ProofRail) and its grandparent directory (%LOCALAPPDATA%) are checked with
+-// os.Lstat; any symlink or reparse point (junction) is refused fail-closed, so a
+-// redirected directory cannot supply a state file outside the fixed location.
++// P133 r1 L-P2 / r2: before opening, the state file itself and every existing
++// ancestor up to the volume root are checked with os.Lstat; any symlink or
++// reparse point (junction) is refused fail-closed. After opening, the handle
++// must be a regular file and its final path (GetFinalPathNameByHandleW) must
++// match the expected path (filepath.Clean, case-insensitive); any mismatch or
++// API failure is refused, so a redirected handle cannot supply a state file
++// outside the fixed location.
+ func readAgentRunnerAdmissionStateFileBounded(path string) ([]byte, error) {
+-	parent := filepath.Dir(path)
+-	grandparent := filepath.Dir(parent)
+-	for _, candidate := range []string{path, parent, grandparent} {
+-		reparse, err := agentRunnerAdmissionPathIsReparse(candidate)
+-		if err != nil {
+-			return nil, err
+-		}
+-		if reparse {
+-			return nil, errors.New("the admission state path or an ancestor is a reparse point")
+-		}
++	if err := agentRunnerAdmissionStateRequireNoReparseChain(path); err != nil {
++		return nil, err
+ 	}
+ 	file, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	defer func() { _ = file.Close() }()
++	info, err := file.Stat()
++	if err != nil {
++		return nil, err
++	}
++	if !info.Mode().IsRegular() {
++		return nil, errors.New("the admission state path is not a regular file")
++	}
++	finalPath, err := agentRunnerAdmissionStateHandleFinalPath(file)
++	if err != nil {
++		return nil, err
++	}
++	if !strings.EqualFold(filepath.Clean(finalPath), filepath.Clean(path)) {
++		return nil, errors.New("the opened admission state handle does not match the expected path")
++	}
+ 	return io.ReadAll(io.LimitReader(file, agentRunnerAdmissionStateByteBound+1))
+ }
+ 
+diff --git a/internal/console/agent_runner_admission_state_windows_test.go b/internal/console/agent_runner_admission_state_windows_test.go
+index be8a7e7..64b24e3 100644
+--- a/internal/console/agent_runner_admission_state_windows_test.go
++++ b/internal/console/agent_runner_admission_state_windows_test.go
+@@ -591,6 +591,39 @@ func TestAgentRunnerAdmissionStateReadRejectsReparseWindows(t *testing.T) {
+ 	if _, err := readAgentRunnerAdmissionStateFileBounded(parentJunctionState); err == nil {
+ 		t.Fatal("the production reader must reject a state file whose immediate parent is a junction")
+ 	}
++
++	// P133 r2: a junction as a deeper ancestor (beyond the old three-component
++	// window) must also be refused: every existing ancestor up to the volume root
++	// is checked.
++	deepReal := filepath.Join(base, "deep-real", "level1", "level2", "level3", "ProofRail")
++	if err := os.MkdirAll(deepReal, 0o755); err != nil {
++		t.Fatalf("create the deep regular state parent: %v", err)
++	}
++	deepStateFile := filepath.Join(deepReal, "agent-runner-admission.json")
++	if err := os.WriteFile(deepStateFile, valid, 0o600); err != nil {
++		t.Fatalf("write the deep regular state fixture: %v", err)
++	}
++	deepJunction := filepath.Join(base, "deep-junction")
++	if output, err := exec.Command("cmd", "/c", "mklink", "/J", deepJunction, filepath.Join(base, "deep-real")).CombinedOutput(); err != nil {
++		t.Skipf("the environment cannot create a third directory junction (mklink /J): %v: %s", err, strings.TrimSpace(string(output)))
++	}
++	deepJunctionState := filepath.Join(deepJunction, "level1", "level2", "level3", "ProofRail", "agent-runner-admission.json")
++	if _, err := readAgentRunnerAdmissionStateFileBounded(deepJunctionState); err == nil {
++		t.Fatal("the production reader must reject a state file under a junction ancestor four or more levels up")
++	}
++
++	// The opened handle's final path comparison is case-insensitive: a
++	// case-variant ordinary path still reads and matches.
++	if rawUpper, err := readAgentRunnerAdmissionStateFileBounded(strings.ToUpper(statePath)); err != nil {
++		t.Fatalf("the production reader must accept a case-variant ordinary path, got %v", err)
++	} else if string(rawUpper) != string(valid) {
++		t.Fatalf("the case-variant read returned %d bytes, want %d", len(rawUpper), len(valid))
++	}
++
++	// The opened handle must be a regular file: a directory is refused.
++	if _, err := readAgentRunnerAdmissionStateFileBounded(t.TempDir()); err == nil {
++		t.Fatal("the production reader must reject a directory path")
++	}
+ }
+ 
+ // TestAgentRunnerIdentitySelectionKeepsRunLevelLeaseUnreachableWithAdmissionStateWindows
+@@ -731,7 +764,7 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 	}
+ 
+ 	// An admission state whose subject SID is the current operator SID must be
+-	// refused by both the pure validator and the Windows authorize chain.
++	// refused by the pure validator with the dedicated operator-SID diagnostic.
+ 	state := p133ValidAdmissionState()
+ 	state.SubjectAccount = shortName
+ 	state.SubjectSid = operatorSID
+@@ -742,8 +775,23 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 		resolveAccountSID:      lookupLocalAccountSIDText,
+ 		requireLocalAccountSID: func(string) error { return nil },
+ 	}
++	const wantOperatorRefusal = "admission state: subjectSid names the current operator"
+ 	if err := agentRunnerAdmissionStateValidate(raw, deps); err == nil {
+ 		t.Fatal("an admission state whose subject SID is the current operator SID must be refused")
++	} else if !strings.Contains(err.Error(), wantOperatorRefusal) {
++		t.Fatalf("the operator-SID refusal must name %q, got %v", wantOperatorRefusal, err)
++	}
++	// Control: changing ONLY the current operator SID (to another well-formed
++	// SID) flips the same record and the same resolution chain to accepted. This
++	// pins the refusal above to the operator-SID rule and nothing else.
++	const controlOperatorSID = "S-1-5-21-1111111111-2222222222-3333333333-4242"
++	if strings.EqualFold(controlOperatorSID, operatorSID) {
++		t.Fatalf("the control operator SID %q must differ from the current operator SID", controlOperatorSID)
++	}
++	controlDeps := deps
++	controlDeps.currentOperatorSID = controlOperatorSID
++	if err := agentRunnerAdmissionStateValidate(raw, controlDeps); err != nil {
++		t.Fatalf("the same record with a different current operator SID must be accepted, got %v", err)
+ 	}
+ 
+ 	statePath := filepath.Join(t.TempDir(), "operator-subject-admission-state.json")
+@@ -758,7 +806,7 @@ func TestAgentRunnerAdmissionProductionParsingChainWindows(t *testing.T) {
+ 	agentRunnerAdmissionStatePath = func() (string, error) { return statePath, nil }
+ 	agentRunnerAdmissionStateReadFile = func(name string) ([]byte, error) {
+ 		reads++
+-		return os.ReadFile(name)
++		return readAgentRunnerAdmissionStateFileBounded(name)
+ 	}
+ 	agentRunnerAdmissionStateResolveAccountSID = lookupLocalAccountSIDText
+ 	agentRunnerAdmissionStateCurrentOperatorSID = currentOperatorUserSIDText
+diff --git a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1 b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+index a865023..579fa82 100644
+--- a/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
++++ b/tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+@@ -34,15 +34,109 @@ function Resolve-P133StatePath {
+         return (Get-P116NormalizedPath -Path $Override)
+     }
+     $local = $env:LOCALAPPDATA
+-    if ([string]::IsNullOrWhiteSpace($local)) {
+-        $local = [Environment]::GetFolderPath('LocalApplicationData')
+-    }
+     if ([string]::IsNullOrWhiteSpace($local)) {
+         throw 'the local application data directory is unavailable'
+     }
+     return (Get-P116NormalizedPath -Path (Join-Path (Join-Path $local 'ProofRail') 'agent-runner-admission.json'))
+ }
+ 
++# P133 r2 object binding: the final path of an opened object is resolved with
++# CreateFileW + GetFinalPathNameByHandleW so a junction, symlink or reparse
++# redirect at any level cannot make the script touch a different object than
++# the expected GetFullPath. The helper is fail-closed: if Add-Type fails or the
++# final path disagrees with the expected path, the caller throws.
++function Initialize-P133PathBinding {
++    if ('P133.PathBinding' -as [type]) {
++        return
++    }
++    try {
++        Add-Type -Namespace 'P133' -Name 'PathBinding' -MemberDefinition @'
++[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
++public static extern IntPtr CreateFileW(string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
++
++[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
++public static extern uint GetFinalPathNameByHandleW(IntPtr hFile, System.Text.StringBuilder lpszFilePath, uint cchFilePath, uint dwFlags);
++
++[DllImport("kernel32.dll", SetLastError = true)]
++public static extern bool CloseHandle(IntPtr hObject);
++
++public static string GetFinalPath(string path, bool isDirectory) {
++    uint flags = isDirectory ? 0x02000000u : 0u;
++    IntPtr handle = CreateFileW(path, 0x0080u, 0x00000007u, IntPtr.Zero, 3u, flags, IntPtr.Zero);
++    if (handle == new IntPtr(-1)) {
++        throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++    }
++    try {
++        return GetFinalPathFromHandle(handle);
++    } finally {
++        CloseHandle(handle);
++    }
++}
++
++public static string GetFinalPathFromHandle(IntPtr handle) {
++    if (handle == IntPtr.Zero || handle == new IntPtr(-1)) {
++        throw new System.ArgumentException("the file handle is invalid");
++    }
++    uint required = GetFinalPathNameByHandleW(handle, null, 0u, 0u);
++    if (required == 0u) {
++        throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++    }
++    System.Text.StringBuilder builder = new System.Text.StringBuilder((int)required + 1);
++    uint written = GetFinalPathNameByHandleW(handle, builder, (uint)builder.Capacity, 0u);
++    if (written == 0u || written >= (uint)builder.Capacity) {
++        throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
++    }
++    return builder.ToString();
++}
++
++public static string NormalizeFinalPath(string path) {
++    if (path.StartsWith(@"\\?\UNC\", System.StringComparison.OrdinalIgnoreCase)) {
++        return @"\\" + path.Substring(8);
++    }
++    if (path.StartsWith(@"\\?\", System.StringComparison.Ordinal)) {
++        return path.Substring(4);
++    }
++    return path;
++}
++'@
++    } catch {
++        throw ('the P133 final-path binding helper could not be loaded: ' + $_.Exception.Message)
++    }
++}
++
++function Assert-P133FinalPathMatches {
++    param([string]$Path, [string]$Label, [switch]$IsDirectory)
++    Initialize-P133PathBinding
++    $expected = [System.IO.Path]::GetFullPath($Path)
++    $raw = ''
++    try {
++        $raw = [P133.PathBinding]::GetFinalPath($expected, [bool]$IsDirectory)
++    } catch {
++        throw ('the {0} final path could not be resolved: {1}' -f $Label, $_.Exception.Message)
++    }
++    $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
++    $expectedNormalized = [P133.PathBinding]::NormalizeFinalPath($expected)
++    if (-not [string]::Equals($actual, $expectedNormalized, [System.StringComparison]::OrdinalIgnoreCase)) {
++        throw ('the {0} final path does not match the expected path' -f $Label)
++    }
++}
++
++function Assert-P133HandleFinalPathMatches {
++    param([System.IntPtr]$Handle, [string]$Path, [string]$Label)
++    Initialize-P133PathBinding
++    $expected = [P133.PathBinding]::NormalizeFinalPath([System.IO.Path]::GetFullPath($Path))
++    $raw = ''
++    try {
++        $raw = [P133.PathBinding]::GetFinalPathFromHandle($Handle)
++    } catch {
++        throw ('the {0} handle final path could not be resolved: {1}' -f $Label, $_.Exception.Message)
++    }
++    $actual = [P133.PathBinding]::NormalizeFinalPath($raw)
++    if (-not [string]::Equals($actual, $expected, [System.StringComparison]::OrdinalIgnoreCase)) {
++        throw ('the {0} handle final path does not match the expected path' -f $Label)
++    }
++}
++
+ function Assert-P133NotReparse {
+     param([string]$Path)
+     if (Test-Path -LiteralPath $Path) {
+@@ -53,18 +147,15 @@ function Assert-P133NotReparse {
+     }
+ }
+ 
+-# Checks the state path and its parent/grandparent components (the same three
+-# components the Go production reader checks) before any directory creation,
+-# deletion or read, so a junction ancestor cannot redirect the state path.
+-# Missing components are skipped; every existing component must not be a
+-# reparse point.
++# Checks the state path and every existing ancestor up to the volume root (the
++# same all-ancestor rule the Go production reader checks) before any directory
++# creation, deletion or read, so a junction ancestor at any depth cannot
++# redirect the state path. Missing components are skipped; every existing
++# component must not be a reparse point.
+ function Assert-P133StateChainNotReparse {
+     param([string]$StatePath)
+     $current = $StatePath
+-    for ($depth = 0; $depth -lt 3; $depth++) {
+-        if ([string]::IsNullOrWhiteSpace($current)) {
+-            break
+-        }
++    while (-not [string]::IsNullOrWhiteSpace($current)) {
+         if (Test-Path -LiteralPath $current) {
+             Assert-P133NotReparse -Path $current
+         }
+@@ -88,7 +179,7 @@ function Assert-P133ExactProperties {
+     foreach ($want in $Expected) {
+         $found = $false
+         foreach ($name in $actual) {
+-            if ($name -ceq $want) {
++            if ([string]::Equals([string]$name, [string]$want, [System.StringComparison]::Ordinal)) {
+                 $found = $true
+                 break
+             }
+@@ -135,7 +226,7 @@ function Invoke-P133JsonExpectLiteral {
+     if (($State.Index + $Literal.Length) -gt $State.Length) {
+         throw 'the JSON document is not valid JSON: truncated literal'
+     }
+-    if ($State.Text.Substring($State.Index, $Literal.Length) -cne $Literal) {
++    if (-not [string]::Equals($State.Text.Substring($State.Index, $Literal.Length), $Literal, [System.StringComparison]::Ordinal)) {
+         throw 'the JSON document is not valid JSON: invalid literal'
+     }
+     $State.Index = $State.Index + $Literal.Length
+@@ -468,18 +559,56 @@ function Get-P133BytesSha256 {
+     return ([System.BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant())
+ }
+ 
++# P133 r2: reads a JSON file through a single FileStream with a hard read cap
++# of 262145 bytes (one byte past the 256 KiB bound); the same byte array feeds
++# decoding, parsing and the returned Bytes, and the stream is always closed in
++# finally. The opened handle's final path must match the expected GetFullPath.
+ function Read-P133JsonDocumentWithBytes {
+     param([string]$Path)
+     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+         throw ('the file {0} does not exist' -f $Path)
+     }
+     Assert-P133NotReparse -Path $Path
+-    $info = Get-Item -LiteralPath $Path -Force
+-    if ($info.Length -le 0 -or $info.Length -gt 262144) {
+-        throw 'the JSON file must be between 1 byte and 256 KiB'
++    $maxBytes = 262144
++    $bytes = $null
++    $stream = $null
++    try {
++        $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
++        if ($null -eq $stream) {
++            throw 'the JSON file could not be opened'
++        }
++        $handle = $stream.SafeFileHandle.DangerousGetHandle()
++        Assert-P133HandleFinalPathMatches -Handle $handle -Path $Path -Label 'JSON file'
++        $memory = New-Object System.IO.MemoryStream
++        try {
++            $buffer = New-Object byte[] 8192
++            $total = 0
++            while ($true) {
++                $allowed = ($maxBytes + 1) - $total
++                if ($allowed -le 0) {
++                    break
++                }
++                $request = [Math]::Min($buffer.Length, $allowed)
++                $read = $stream.Read($buffer, 0, $request)
++                if ($read -le 0) {
++                    break
++                }
++                $total = $total + $read
++                if ($total -gt $maxBytes) {
++                    throw 'the JSON file must be between 1 byte and 256 KiB'
++                }
++                $memory.Write($buffer, 0, $read)
++            }
++            $bytes = $memory.ToArray()
++        } finally {
++            $memory.Dispose()
++        }
++    } finally {
++        if ($null -ne $stream) {
++            $stream.Dispose()
++        }
+     }
+-    $bytes = [System.IO.File]::ReadAllBytes($Path)
+-    if ($bytes.Length -le 0 -or $bytes.Length -gt 262144) {
++    if ($null -eq $bytes -or $bytes.Length -le 0 -or $bytes.Length -gt $maxBytes) {
+         throw 'the JSON file must be between 1 byte and 256 KiB'
+     }
+     if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+@@ -508,11 +637,61 @@ function Read-P133JsonDocument {
+     return $read.Document
+ }
+ 
++# P133 r2 Windows path segment rule shared with the Go validator: control
++# characters (< 0x20, including NUL), the reserved characters < > " | ? * and
++# ':' are refused, empty segments and "."/".." are refused, a segment ending in
++# a space or '.' is refused, and reserved device names (CON, PRN, AUX, NUL,
++# COM1..9, LPT1..9; case-insensitive, extension ignored) are refused. The
++# explicit segment check runs before GetFullPath because GetFullPath accepts
++# some characters Windows later rejects.
++function Test-P133WindowsPathSegment {
++    param([string]$Segment)
++    if ([string]::IsNullOrEmpty($Segment)) {
++        return $false
++    }
++    if ([string]::Equals($Segment, '.', [System.StringComparison]::Ordinal) -or [string]::Equals($Segment, '..', [System.StringComparison]::Ordinal)) {
++        return $false
++    }
++    for ($index = 0; $index -lt $Segment.Length; $index++) {
++        $code = [int]$Segment[$index]
++        if ($code -lt 0x20) {
++            return $false
++        }
++        if ($code -eq 0x3C -or $code -eq 0x3E -or $code -eq 0x22 -or $code -eq 0x7C -or $code -eq 0x3F -or $code -eq 0x2A -or $code -eq 0x3A) {
++            return $false
++        }
++    }
++    $lastCode = [int]$Segment[$Segment.Length - 1]
++    if ($lastCode -eq 0x20 -or $lastCode -eq 0x2E) {
++        return $false
++    }
++    $dotIndex = $Segment.IndexOf('.')
++    $base = $Segment
++    if ($dotIndex -ge 0) {
++        $base = $Segment.Substring(0, $dotIndex)
++    }
++    $base = $base.TrimEnd(' ', '.')
++    if ($base.Length -gt 0) {
++        $upper = $base.ToUpperInvariant()
++        if ([string]::Equals($upper, 'CON', [System.StringComparison]::Ordinal) -or
++            [string]::Equals($upper, 'PRN', [System.StringComparison]::Ordinal) -or
++            [string]::Equals($upper, 'AUX', [System.StringComparison]::Ordinal) -or
++            [string]::Equals($upper, 'NUL', [System.StringComparison]::Ordinal)) {
++            return $false
++        }
++        if ($upper -match '^COM[1-9]\z' -or $upper -match '^LPT[1-9]\z') {
++            return $false
++        }
++    }
++    return $true
++}
++
+ # Validates a canonical Windows absolute path (drive "X:\..." or UNC
+ # "\\server\share\...") without requiring it to exist. Forward slashes are
+ # normalized to backslashes, trailing separators are trimmed and GetFullPath
+-# renders the comparison form. Relative paths, NUL characters, empty segments
+-# and "."/".." segments are refused.
++# renders the comparison form. Relative paths, NUL characters, illegal
++# characters, empty segments, "."/".." segments, segment-trailing spaces/dots
++# and reserved device names are refused.
+ function ConvertTo-P133CanonicalWindowsPath {
+     param([string]$Path, [string]$Label)
+     if ($null -eq $Path -or $Path.Length -eq 0) {
+@@ -547,7 +726,7 @@ function ConvertTo-P133CanonicalWindowsPath {
+             $share = $afterServer.Substring(0, $shareEnd)
+             $remainder = $afterServer.Substring($shareEnd + 1)
+         }
+-        if ([string]::IsNullOrEmpty($server) -or [string]::IsNullOrEmpty($share) -or $server -eq '.' -or $server -eq '..' -or $share -eq '.' -or $share -eq '..') {
++        if (-not (Test-P133WindowsPathSegment -Segment $server) -or -not (Test-P133WindowsPathSegment -Segment $share)) {
+             throw ('the admission proof {0} is not a canonical Windows absolute path' -f $Label)
+         }
+         $prefix = '\\' + $server + '\' + $share
+@@ -568,7 +747,7 @@ function ConvertTo-P133CanonicalWindowsPath {
+     } else {
+         $segments = $remainder.Split('\')
+         foreach ($segment in $segments) {
+-            if ([string]::IsNullOrEmpty($segment) -or $segment -eq '.' -or $segment -eq '..') {
++            if (-not (Test-P133WindowsPathSegment -Segment $segment)) {
+                 throw ('the admission proof {0} is not a canonical Windows absolute path' -f $Label)
+             }
+         }
+@@ -609,7 +788,7 @@ function Assert-P133AdmissionProof {
+         throw 'the admission proof takenAtUtc is required'
+     }
+     $takenAt = [string]$Proof.takenAtUtc
+-    if (-not ($takenAt -cmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})\z')) {
++    if (-not ($takenAt -cmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,7})?(Z|[+-][0-9]{2}:[0-9]{2})\z')) {
+         throw 'the admission proof takenAtUtc is not an RFC3339 timestamp'
+     }
+     $parsed = [System.DateTimeOffset]::MinValue
+@@ -623,7 +802,7 @@ function Assert-P133AdmissionProof {
+     if (-not [System.DateTimeOffset]::TryParseExact($takenAt, $takenAtFormats, $culture, [System.Globalization.DateTimeStyles]::None, [ref]$parsed)) {
+         throw 'the admission proof takenAtUtc is not a parseable RFC3339 timestamp'
+     }
+-    if (-not ($Proof.kind -is [string]) -or ([string]$Proof.kind -cne 'dedicated')) {
++    if (-not ($Proof.kind -is [string]) -or (-not [string]::Equals([string]$Proof.kind, 'dedicated', [System.StringComparison]::Ordinal))) {
+         throw 'the admission proof kind must be dedicated'
+     }
+     if (-not ($Proof.runRoot -is [string]) -or [string]::IsNullOrWhiteSpace([string]$Proof.runRoot)) {
+@@ -638,7 +817,9 @@ function Assert-P133AdmissionProof {
+     }
+     $subjectSidText = [string]$Proof.subjectSid
+     $normalizedSubjectSid = $subjectSidText.ToUpperInvariant()
+-    if ($normalizedSubjectSid -eq 'S-1-1-0' -or $normalizedSubjectSid -eq 'S-1-5-18' -or $normalizedSubjectSid -eq 'S-1-5-32-544') {
++    if ([string]::Equals($normalizedSubjectSid, 'S-1-1-0', [System.StringComparison]::Ordinal) -or
++        [string]::Equals($normalizedSubjectSid, 'S-1-5-18', [System.StringComparison]::Ordinal) -or
++        [string]::Equals($normalizedSubjectSid, 'S-1-5-32-544', [System.StringComparison]::Ordinal)) {
+         throw 'the admission proof subjectSid names a built-in principal'
+     }
+     if (-not ($Proof.identityDomainDigest -is [string]) -or -not ($Proof.identityDomainDigest -cmatch '^sha256:[0-9a-f]{64}\z')) {
+@@ -647,7 +828,7 @@ function Assert-P133AdmissionProof {
+     if (-not ($Proof.fourSlotDomainDigest -is [string]) -or -not ($Proof.fourSlotDomainDigest -cmatch '^sha256:[0-9a-f]{64}\z')) {
+         throw 'the admission proof fourSlotDomainDigest is not a valid hash'
+     }
+-    if ([string]$Proof.identityDomainDigest -ceq [string]$Proof.fourSlotDomainDigest) {
++    if ([string]::Equals([string]$Proof.identityDomainDigest, [string]$Proof.fourSlotDomainDigest, [System.StringComparison]::Ordinal)) {
+         throw 'the admission proof identity-domain and four-slot digests must differ'
+     }
+     if (-not ($Proof.slotResults -is [System.Array])) {
+@@ -669,7 +850,7 @@ function Assert-P133AdmissionProof {
+         }
+         $roleIndex = -1
+         for ($index = 0; $index -lt $roleNames.Count; $index++) {
+-            if ([string]$slot.role -ceq $roleNames[$index]) {
++            if ([string]::Equals([string]$slot.role, $roleNames[$index], [System.StringComparison]::Ordinal)) {
+                 $roleIndex = $index
+                 break
+             }
+@@ -681,7 +862,7 @@ function Assert-P133AdmissionProof {
+             throw 'the admission proof slotResults repeats a role'
+         }
+         $seenRoles[$roleIndex] = $true
+-        if (-not ($slot.kind -is [string]) -or ([string]$slot.kind -cne $roleKinds[$roleIndex])) {
++        if (-not ($slot.kind -is [string]) -or (-not [string]::Equals([string]$slot.kind, $roleKinds[$roleIndex], [System.StringComparison]::Ordinal))) {
+             throw 'an admission proof slotResult kind disagrees with its role'
+         }
+         if (-not ($slot.path -is [string]) -or [string]::IsNullOrWhiteSpace([string]$slot.path)) {
+@@ -715,7 +896,7 @@ function Assert-P133AdmissionProof {
+     }
+     $bindingFields = @('source', 'accountMatchesSpec', 'elevated')
+     Assert-P133ExactProperties -Object $Proof.tokenBinding -Expected $bindingFields -Label 'admission proof tokenBinding'
+-    if (-not ($Proof.tokenBinding.source -is [string]) -or ([string]$Proof.tokenBinding.source -cne 'proofrail/agent-runner')) {
++    if (-not ($Proof.tokenBinding.source -is [string]) -or (-not [string]::Equals([string]$Proof.tokenBinding.source, 'proofrail/agent-runner', [System.StringComparison]::Ordinal))) {
+         throw 'the admission proof tokenBinding.source must be proofrail/agent-runner'
+     }
+     if (-not ($Proof.tokenBinding.accountMatchesSpec -is [bool]) -or (-not $Proof.tokenBinding.accountMatchesSpec)) {
+@@ -735,7 +916,7 @@ function Assert-P133AdmissionProof {
+         throw 'the admission proof subjectSid does not match the resolved subject SID'
+     }
+     $resolvedAccount = Resolve-P116SubjectSid -AccountName ([string]$Proof.subjectAccount)
+-    if (-not ($resolvedAccount.Value -eq $resolvedSubject.Value)) {
++    if (-not [string]::Equals([string]$resolvedAccount.Value, [string]$resolvedSubject.Value, [System.StringComparison]::OrdinalIgnoreCase)) {
+         throw 'the admission proof subjectAccount does not resolve to subjectSid'
+     }
+     # P133 r1 6 Medium: the subject SID must belong to a LOCAL SAM user account.
+@@ -780,7 +961,7 @@ function Assert-P133AdmissionWitness {
+     if (-not (Test-P133IntegerValue $Witness.schemaVersion) -or ([int]$Witness.schemaVersion -ne 1)) {
+         throw 'the admission witness schemaVersion must be 1'
+     }
+-    if (-not ($Witness.kind -is [string]) -or ([string]$Witness.kind -cne 'admission-proof-witness')) {
++    if (-not ($Witness.kind -is [string]) -or (-not [string]::Equals([string]$Witness.kind, 'admission-proof-witness', [System.StringComparison]::Ordinal))) {
+         throw 'the admission witness kind must be admission-proof-witness'
+     }
+     if (-not ($Witness.proofSha256 -is [string]) -or -not ([string]$Witness.proofSha256 -cmatch '^[0-9a-fA-F]{64}\z')) {
+@@ -870,13 +1051,20 @@ if ($Set) {
+             New-Item -ItemType Directory -Force -Path $parent | Out-Null
+         }
+         Assert-P133StateChainNotReparse -StatePath $stateFull
++        Assert-P133FinalPathMatches -Path $parent -Label 'admission state parent directory' -IsDirectory
+         if (Test-Path -LiteralPath $stateFull) {
+             if (-not (Test-Path -LiteralPath $stateFull -PathType Leaf)) {
+                 throw 'the admission state path exists but is not a regular file'
+             }
+         }
+         $tempPath = Join-Path $parent ('.agent-runner-admission.' + [System.Guid]::NewGuid().ToString('N') + '.tmp')
++        $parentFull = [System.IO.Path]::GetFullPath($parent)
++        $tempFull = [System.IO.Path]::GetFullPath($tempPath)
++        if (-not [string]::Equals([System.IO.Path]::GetDirectoryName($tempFull), $parentFull, [System.StringComparison]::OrdinalIgnoreCase)) {
++            throw 'the admission state temporary path is not inside the bound parent directory'
++        }
+         Write-P116JsonFile -Path $tempPath -Object $proof
++        Assert-P133FinalPathMatches -Path $tempPath -Label 'admission state temporary file'
+         $null = Read-P133StateDocument -Path $tempPath
+         if (Test-Path -LiteralPath $stateFull) {
+             [System.IO.File]::Replace($tempPath, $stateFull, [System.Management.Automation.Language.NullString]::Value)
+@@ -884,6 +1072,7 @@ if ($Set) {
+             [System.IO.File]::Move($tempPath, $stateFull)
+         }
+         $tempPath = ''
++        Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+         $null = Read-P133StateDocument -Path $stateFull
+         Write-P133JsonLine ([pscustomobject]@{
+             ok = $true
+@@ -921,6 +1110,7 @@ if ($Clear) {
+         if (-not (Test-Path -LiteralPath $stateFull -PathType Leaf)) {
+             throw 'the admission state path exists but is not a regular file'
+         }
++        Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+         Remove-Item -LiteralPath $stateFull -Force -ErrorAction Stop
+         if (Test-Path -LiteralPath $stateFull) {
+             throw 'the admission state file still exists after deletion'
+@@ -961,6 +1151,7 @@ if ($Status) {
+         if (-not (Test-Path -LiteralPath $stateFull -PathType Leaf)) {
+             throw 'the admission state path exists but is not a regular file'
+         }
++        Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'
+         $document = Read-P133StateDocument -Path $stateFull
+         Write-P133JsonLine ([pscustomobject]@{
+             ok = $true

@@ -30,15 +30,25 @@ func agentRunnerStep6bIdentityAwareObservationWired(platform string) bool {
 	return platform == "windows"
 }
 
-// agentRunnerManagedProvisioningAdmissionInEffect reports whether managed-identity
-// ACL provisioning admission is in effect. CONTRACTS.md (A5) requires that after
-// ACL provisioning completes, an identity-domain observation with the same bound
-// managed token prove every applicable mutation right is denied before it can
-// serve as admission evidence. The provisioning and admission-evidence cycle is
-// not implemented in this slice, so the prerequisite is structurally false
-// (fail-closed) and no non-current identity is admitted.
-func agentRunnerManagedProvisioningAdmissionInEffect() bool {
-	return false
+// agentRunnerManagedProvisioningAdmissionInEffect reports whether the
+// machine-level managed-identity ACL provisioning admission evidence authorizes
+// the selected managed subject on this platform.
+//
+// P133 (C1-a' + subject binding): on Windows the admission state file is a
+// machine-level record that the ACL provisioning discipline is in effect AND that
+// an identity-domain (:1) observation with the same bound managed token proved
+// every applicable mutation right is denied (CONTRACTS.md A5). It is NOT a
+// per-run tree provisioning assertion: per-run re-provisioning/re-observation and
+// the production selection enablement shape remain A3/later re-ruling work. The
+// state is read and strictly validated only on Windows and only for a non-current
+// selection; every missing, invalid or subject-mismatched state is false
+// (fail-closed) and no path, SID or content is leaked. Non-Windows platforms are
+// structurally false and never read a state file.
+func agentRunnerManagedProvisioningAdmissionInEffect(platform string, spec guard.ProcessIdentitySpec) bool {
+	if platform != "windows" {
+		return false
+	}
+	return agentRunnerAdmissionStateAuthorizes(spec)
 }
 
 // agentRunnerIdentitySelectionPrerequisites is the evaluated C1 prerequisite set
@@ -50,13 +60,14 @@ type agentRunnerIdentitySelectionPrerequisites struct {
 }
 
 // agentRunnerIdentitySelectionPrerequisitesFor evaluates the three C1
-// prerequisites for one platform. Prerequisite three resolves the (platform x
-// premise) publication durability of the request/completion record class; the
-// production evidence set is empty, so it is false.
-func agentRunnerIdentitySelectionPrerequisitesFor(platform string) agentRunnerIdentitySelectionPrerequisites {
+// prerequisites for one platform and one identity spec. Prerequisite three
+// resolves the (platform x premise) publication durability of the
+// request/completion record class; the production evidence set is empty, so it is
+// false.
+func agentRunnerIdentitySelectionPrerequisitesFor(platform string, spec guard.ProcessIdentitySpec) agentRunnerIdentitySelectionPrerequisites {
 	return agentRunnerIdentitySelectionPrerequisites{
 		identityAwareObservationWired: agentRunnerStep6bIdentityAwareObservationWired(platform),
-		managedProvisioningAdmission:  agentRunnerManagedProvisioningAdmissionInEffect(),
+		managedProvisioningAdmission:  agentRunnerManagedProvisioningAdmissionInEffect(platform, spec),
 		publicationDurabilityProven:   adapters.PublicationDurabilityFor(platform, "", adapters.RecordClassRequestCompletion) == adapters.PublishDurabilityProven,
 	}
 }
@@ -89,6 +100,36 @@ func agentRunnerValidateIdentitySelectionWithPrerequisites(spec guard.ProcessIde
 		return fmt.Errorf("%w: identity %q is not a supported managed identity kind in S2 (refused at assembly; no run state was created)",
 			ErrAgentRunnerIdentitySelectionRefused, spec.Kind)
 	}
+	// C1 malformed kind option sets (P133 r1 L-P1): each managed kind carries a
+	// closed option vocabulary. A dedicated identity names an account and must
+	// not carry restricted/deny-only SID options; a restricted identity derives
+	// from the operator and must not carry an account binding. Both are refused
+	// here - independently of the prerequisite set - so the gate never admits a
+	// malformed selection to the guard lease derivation.
+	if spec.Kind == guard.IdentityDedicated && (len(spec.RestrictedSIDs) > 0 || len(spec.DenyOnlySIDs) > 0) {
+		return fmt.Errorf("%w: the %q identity must not carry restricted or deny-only SID options (refused at assembly; no run state was created)",
+			ErrAgentRunnerIdentitySelectionRefused, spec.Kind)
+	}
+	if spec.Kind == guard.IdentityRestricted && strings.TrimSpace(spec.Account) != "" {
+		return fmt.Errorf("%w: the %q identity must not carry an account binding (refused at assembly; no run state was created)",
+			ErrAgentRunnerIdentitySelectionRefused, spec.Kind)
+	}
+	// C1 dedicated account shape (P133 r1 ⑥ Medium): a dedicated identity names a
+	// single local account by its short name. An empty account or an account that
+	// carries a domain separator or a UPN suffix would be resolved by the guard
+	// lease derivation to a different (or no) subject, so both are refused here -
+	// independently of the prerequisite set - before any run state exists.
+	if spec.Kind == guard.IdentityDedicated {
+		account := strings.TrimSpace(spec.Account)
+		if account == "" {
+			return fmt.Errorf("%w: the %q identity must name a non-empty local account short name (refused at assembly; no run state was created)",
+				ErrAgentRunnerIdentitySelectionRefused, spec.Kind)
+		}
+		if strings.ContainsAny(account, "\\@") {
+			return fmt.Errorf("%w: the %q identity must be a local account short name (no domain separator or UPN suffix) (refused at assembly; no run state was created)",
+				ErrAgentRunnerIdentitySelectionRefused, spec.Kind)
+		}
+	}
 	missing := make([]string, 0, 3)
 	if !prerequisites.identityAwareObservationWired {
 		missing = append(missing, "step 6b identity-aware observation not wired for this platform")
@@ -111,6 +152,15 @@ func agentRunnerValidateIdentitySelectionWithPrerequisites(spec guard.ProcessIde
 // selection requires all three C1 prerequisites and is refused fail-closed when
 // any is missing. The gate never rewrites the caller's identity spec, so a
 // refusal can never silently downgrade to current.
+//
+// P133 current short-circuit: the current (zero value) identity must not read the
+// admission state file and must not evaluate the prerequisite set at all. The
+// R2-3 rule (a current/empty kind that carries an account or SID options is
+// malformed and refused) lives in the with-prerequisites evaluator and keeps its
+// exact behaviour with the empty prerequisite set.
 func agentRunnerValidateIdentitySelection(spec guard.ProcessIdentitySpec, platform string) error {
-	return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisitesFor(platform))
+	if agentRunnerIdentitySpecIsCurrent(spec) {
+		return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisites{})
+	}
+	return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisitesFor(platform, spec))
 }
