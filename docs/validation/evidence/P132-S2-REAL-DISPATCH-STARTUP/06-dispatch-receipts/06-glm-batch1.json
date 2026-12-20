@@ -1,0 +1,8 @@
+{
+  "role": "deep-reasoner",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-20T11:40:00+08:00",
+  "reason": "P132 GLM batch1: mechanical fact check of the proposal anchors and evidence readings",
+  "retryOf": null
+}

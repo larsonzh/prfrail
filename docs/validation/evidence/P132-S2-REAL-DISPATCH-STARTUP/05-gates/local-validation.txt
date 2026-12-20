@@ -1,0 +1,44 @@
+P132 S2-REAL-DISPATCH-STARTUP 本地验证（2026-12-20）
+
+== gofmt -l . ==
+exit=0
+output=(empty)
+
+== go build ./... ==
+exit=0
+
+
+== go vet ./... ==
+exit=0
+
+
+== go test ./... ==
+exit=0
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	(cached)
+ok  	github.com/larsonzh/prfrail/internal/adapters	(cached)
+ok  	github.com/larsonzh/prfrail/internal/applier	(cached)
+ok  	github.com/larsonzh/prfrail/internal/chain	(cached)
+ok  	github.com/larsonzh/prfrail/internal/console	15.247s
+ok  	github.com/larsonzh/prfrail/internal/evidence	(cached)
+ok  	github.com/larsonzh/prfrail/internal/gates	(cached)
+ok  	github.com/larsonzh/prfrail/internal/guard	(cached)
+ok  	github.com/larsonzh/prfrail/internal/release	(cached)
+ok  	github.com/larsonzh/prfrail/internal/repair	(cached)
+ok  	github.com/larsonzh/prfrail/internal/snapshot	(cached)
+ok  	github.com/larsonzh/prfrail/internal/taskdef	(cached)
+ok  	github.com/larsonzh/prfrail/internal/tickets	(cached)
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	(cached)
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	(cached)
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+
+== GOOS=linux go vet ./... ==
+exit=0
+(empty)
+
+== GOOS=linux go build ./... ==
+exit=0
+(empty)

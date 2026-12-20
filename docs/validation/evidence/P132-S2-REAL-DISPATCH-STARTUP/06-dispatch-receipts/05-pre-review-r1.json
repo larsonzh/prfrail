@@ -1,0 +1,8 @@
+{
+  "role": "deep-reasoner",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-20T09:45:00+08:00",
+  "reason": "P132: pre-review r1 of the report pair and P132 ledger section against the stop-point ruling and criteria",
+  "retryOf": null
+}

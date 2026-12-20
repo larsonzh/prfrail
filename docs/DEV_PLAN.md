@@ -232,6 +232,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-IDENTITY-OBSERVATION-DURABILITY-PROTOCOL（P126）[Plan:P1.9]：S2 协议先行 · CONTRACTS 修订（docs-only；身份观测域 `:1` 接入语义 / Windows 发布耐久升级路径 / 生产选择面边界；身份域 `:1` 不升版、四槽域 `:2` 恒等、既有锚不迁移；schemas 与 fixtures 零改动；停点 1 裁定采纳 V4 Pro 主案、登记 ADR-052、OB-162 + ① 例外块；探针 0、非试点无顺延）；闭环事实见台账 P126 完成记录；报告 `docs/validation/s2-identity-observation-durability-protocol{,_EN}.md`。
 - [x] S2-ASSEMBLY-IDENTITY-WIRING（P127）[Plan:P1.9]：S2 三缺口实现（internal 生产代码 + Windows 平台原语证据；CONTRACTS 零修订：生产选择面边界 C1 门禁 + 管道 / Step 6b 身份感知观测接入 A1–A5 + 单一 run 级令牌租约 / Windows 发布耐久证据驱动解析 + 记录类分档；生产构造保持 `current`，三前置未全成立恒拒绝；停点 1 三子项裁定、ADR-053 与 ADR-054、F-17；⑦ Sol Max 1+3 用尽后 r5 收窄读为额度外用户裁定、不得作先例；探针 0、非试点无顺延、不宣称解锁）；闭环事实见台账 P127 完成记录；报告 `docs/validation/s2-assembly-identity-wiring-2{,_EN}.md`。
 - [x] S2-POST-REASSESSMENT（P131）[Plan:P1.9]：S2 后重评（评估类 docs-only；S-G5 第二步维持第一步 / S-G7 不重评维持不可达 / S-G8 判定式 false 维持 blocked；门表零改动、不宣称解锁；停点 1 五项全采、代裁无效登记 D = 1；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环事实见台账 P131 完成记录；报告 `docs/validation/p131-s2-post-reassessment{,_EN}.md`。
+- [x] S2-REAL-DISPATCH-STARTUP（P132）[Plan:P1.9]：真实候选装配启动（评估类 docs-only；三子项 = 生产选择面启用范围 / BYOK 供给执行方案 / 真实 dispatch 试点口径；停点 1 五项全采、子项 3 破环路径 = b 另立独立协议 / 评估前片、主线顺序 A2 → 耐久前片 → A3；门表零改动、不宣称解锁；D = 1 步骤 0 改冻结快照已恢复；探针 0、非试点无顺延；停于 ⑩ 报授权未提交）；闭环（2026-12-20）；闭环事实见台账 P132 完成记录；报告 `docs/validation/p132-s2-real-dispatch-startup{,_EN}.md`。
 
 ## 3. 需求映射
 

@@ -1,0 +1,10 @@
+docs/validation/p132-s2-real-dispatch-startup.md pattern=两次推送均仅 hits=1
+docs/validation/p132-s2-real-dispatch-startup.md pattern=ADR 按需，预期零 hits=0
+docs/validation/p132-s2-real-dispatch-startup.md pattern=尚未提交 hits=0
+docs/validation/p132-s2-real-dispatch-startup.md pattern=待同轮授权 hits=0
+docs/validation/p132-s2-real-dispatch-startup.md pattern=待回填 hits=0
+docs/validation/p132-s2-real-dispatch-startup_EN.md pattern=两次推送均仅 hits=0
+docs/validation/p132-s2-real-dispatch-startup_EN.md pattern=ADR 按需，预期零 hits=0
+docs/validation/p132-s2-real-dispatch-startup_EN.md pattern=尚未提交 hits=0
+docs/validation/p132-s2-real-dispatch-startup_EN.md pattern=待同轮授权 hits=0
+docs/validation/p132-s2-real-dispatch-startup_EN.md pattern=待回填 hits=0

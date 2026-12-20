@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify",
+  "startedAt": "2026-12-20T09:20:00+08:00",
+  "reason": "P132: fact-check the proposal anchors, evidence readings, ledger stop-point ruling write-back, and frozen-file zero change",
+  "retryOf": null
+}

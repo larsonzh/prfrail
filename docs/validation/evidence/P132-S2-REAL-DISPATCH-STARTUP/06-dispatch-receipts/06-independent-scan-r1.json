@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-20T10:20:00+08:00",
+  "reason": "P132: independent scan r1 of the report pair, ledger, plan and evidence against the ruling and criteria",
+  "retryOf": null
+}

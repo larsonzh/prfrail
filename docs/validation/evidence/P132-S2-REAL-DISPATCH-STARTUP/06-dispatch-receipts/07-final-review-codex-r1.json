@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-final-review-codex-r1",
+  "startedAt": "2026-12-20T11:25:00+08:00",
+  "reason": "P132: final review r1 under stop-point option A (Codex regular tier 1+1)",
+  "retryOf": null
+}

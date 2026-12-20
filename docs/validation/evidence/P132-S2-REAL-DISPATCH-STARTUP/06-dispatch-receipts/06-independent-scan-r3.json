@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r3",
+  "startedAt": "2026-12-20T11:10:00+08:00",
+  "reason": "P132: independent scan r3 format re-emission (same PASS conclusion) to satisfy the §7.2.2 / G7-f transcript shape",
+  "retryOf": "06-independent-scan-r2"
+}

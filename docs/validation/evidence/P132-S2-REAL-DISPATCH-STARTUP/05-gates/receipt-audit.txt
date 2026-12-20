@@ -1,0 +1,15 @@
+receipt files=13
+01-proposal-r1.json keys=ok retryOf=null
+03-verify.json keys=ok retryOf=null
+05-pre-review-r1.json keys=ok retryOf=null
+05-pre-review-r2.json keys=ok retryOf=null
+06-glm-batch1.json keys=ok retryOf=null
+06-glm-batch2.json keys=ok retryOf=null
+06-glm-batch3.json keys=ok retryOf=null
+06-independent-scan-r1.json keys=ok retryOf=null
+06-independent-scan-r2.json keys=ok retryOf=null
+06-independent-scan-r3.json keys=ok retryOf="06-independent-scan-r2"
+07-blind-review.json keys=ok retryOf=null
+07-final-review-codex-r1.json keys=ok retryOf=null
+08-documenter.json keys=ok retryOf=null
+retryOf non-empty=1
