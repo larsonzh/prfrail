@@ -174,8 +174,9 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（准则 §11.2 回填槽）
 
-- 本片拟定的两次推送均仅 origin（SSH，绝不 gitee）；未对 gitee 做任何动作。
-- 本节在 CI 双绿后由 docs-only 回填提交补入读数；该回填提交自身的 CI run 只作观察记录，不再新增提交（§11.2）。
+- 本片两次推送均仅 origin（SSH，绝不 gitee）；未对 gitee 做任何动作。
+- 主提交（2026-12-20）：`1149b87`（docs，57 条路径，+2620/−0）已推 origin（SSH，未推 gitee）；CI run `50609217006` 双腿 `success`（`Go ubuntu-latest` 2m52s / `Go windows-latest` 3m6s）——两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=57`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 包 + Race 6 包、windows Test 15 包、`FAIL` 0；ubuntu `Contract fixtures` npm test 4/4（fail 0）；条件作业按设计跳过。
+- 回填（2026-12-20）：本节由准则 §11.2 docs-only 回填提交补入本段读数；该回填提交自身的 CI run 只作观察记录，不再新增提交。
 
 ## 13 变更清单（artifacts）
 

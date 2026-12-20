@@ -174,8 +174,9 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (directive §11.2 backfill slot)
 
-- Both planned pushes in this slice go to origin only (SSH, never gitee); no action on gitee.
-- This section is filled by the docs-only backfill commit after CI double green; the backfill commit's own CI run is an observation record only, no further commit is created (§11.2).
+- Both pushes in this slice go to origin only (SSH, never gitee); no action on gitee.
+- Main commit (2026-12-20): `1149b87` (docs, 57 paths, +2620/−0) pushed to origin (SSH, not gitee); CI run `50609217006` both legs `success` (`Go ubuntu-latest` 2m52s / `Go windows-latest` 3m6s) — both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=57`, `TOTAL_FAIL=0`; package-level ok: ubuntu Test 15 packages + Race 6 packages, windows Test 15 packages, `FAIL` 0; ubuntu `Contract fixtures` npm test 4/4 (fail 0); conditional jobs skipped by design.
+- Backfill (2026-12-20): this section is filled by the directive §11.2 docs-only backfill commit; the backfill commit's own CI run is an observation record only, no further commit is created.
 
 ## 13 Change list (artifacts)
 
