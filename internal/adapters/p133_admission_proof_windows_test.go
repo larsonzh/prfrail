@@ -366,6 +366,55 @@ func p133RunPowerShellCommand(script string, env []string) (int, string, error) 
 	return -1, string(output), err
 }
 
+// p133LongPathName resolves the long spelling of an existing Windows path with
+// GetLongPathNameW (two-call contract). The CI Windows runner exposes its temp
+// directory through an 8.3 short alias (RUNNER~1) while the PowerShell script
+// reports the long spelling (runneradmin); status path assertions normalize
+// both spellings with the same API before comparing them.
+func p133LongPathName(t *testing.T, path string) string {
+	t.Helper()
+	proc := syscall.NewLazyDLL("kernel32.dll").NewProc("GetLongPathNameW")
+	pointer, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		t.Fatalf("encode the P133 path %q: %v", path, err)
+	}
+	buffer := make([]uint16, len(path)+1)
+	written, _, callErr := proc.Call(
+		uintptr(unsafe.Pointer(pointer)),
+		uintptr(unsafe.Pointer(&buffer[0])),
+		uintptr(len(buffer)),
+	)
+	if written == 0 {
+		t.Fatalf("resolve the P133 long path for %q: %v", path, callErr)
+	}
+	if int(written) >= len(buffer) {
+		buffer = make([]uint16, int(written)+1)
+		written, _, callErr = proc.Call(
+			uintptr(unsafe.Pointer(pointer)),
+			uintptr(unsafe.Pointer(&buffer[0])),
+			uintptr(len(buffer)),
+		)
+		if written == 0 || int(written) >= len(buffer) {
+			t.Fatalf("resolve the P133 long path for %q: %v", path, callErr)
+		}
+	}
+	return syscall.UTF16ToString(buffer[:int(written)])
+}
+
+// p133EqualLongPath compares two Windows paths after normalizing both sides to
+// the long spelling with GetLongPathNameW and cleaning separators; the
+// case-insensitive comparison matches the existing status assertion.
+func p133EqualLongPath(t *testing.T, left, right string) bool {
+	t.Helper()
+	if strings.TrimSpace(left) == "" || strings.TrimSpace(right) == "" {
+		return false
+	}
+	return strings.EqualFold(
+		filepath.Clean(p133LongPathName(t, left)),
+		filepath.Clean(p133LongPathName(t, right)),
+	)
+}
+
 // p133RunAdmissionStateStatus runs Set-P133AdmissionState.ps1 -Status with a
 // UTF-8 stdout encoding so a non-ASCII state path survives the PowerShell 5.1
 // console code page conversion. An empty statePath uses the script's default.
@@ -1262,7 +1311,7 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 		if absolute, absErr := filepath.Abs(validState); absErr == nil {
 			expectedStatusPath = absolute
 		}
-		if gotPath, ok := statusResult["statePath"].(string); !ok || !strings.EqualFold(filepath.Clean(gotPath), filepath.Clean(expectedStatusPath)) {
+		if gotPath, ok := statusResult["statePath"].(string); !ok || !p133EqualLongPath(t, gotPath, expectedStatusPath) {
 			t.Fatalf("the status statePath = %v, want %q", statusResult["statePath"], expectedStatusPath)
 		}
 
@@ -2345,7 +2394,7 @@ func TestP133AdmissionProofWindows(t *testing.T) {
 	if _, statErr := os.Stat(expectedStatePath); statErr != nil {
 		t.Fatalf("the formal admission state file %q must exist after -Set: %v", expectedStatePath, statErr)
 	}
-	if gotPath, ok := statusResult["statePath"].(string); !ok || !strings.EqualFold(filepath.Clean(gotPath), filepath.Clean(expectedStatePath)) {
+	if gotPath, ok := statusResult["statePath"].(string); !ok || !p133EqualLongPath(t, gotPath, expectedStatePath) {
 		t.Fatalf("the status statePath = %v, want %q", statusResult["statePath"], expectedStatePath)
 	}
 }

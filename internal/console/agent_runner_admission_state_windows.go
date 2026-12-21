@@ -50,6 +50,7 @@ var (
 	procAgentRunnerAdmissionLookupAccountName = agentRunnerAdmissionAdvapi32.NewProc("LookupAccountNameW")
 	agentRunnerAdmissionKernel32              = syscall.NewLazyDLL("kernel32.dll")
 	procAgentRunnerAdmissionFinalPathName     = agentRunnerAdmissionKernel32.NewProc("GetFinalPathNameByHandleW")
+	procAgentRunnerAdmissionLongPathName      = agentRunnerAdmissionKernel32.NewProc("GetLongPathNameW")
 )
 
 // agentRunnerAdmissionSidTypeUser is SID_NAME_USE SidTypeUser (winnt.h): the
@@ -230,6 +231,45 @@ func agentRunnerAdmissionStateHandleFinalPath(file *os.File) (string, error) {
 	return agentRunnerAdmissionStateNormalizeHandleFinalPath(text), nil
 }
 
+// agentRunnerAdmissionStateLongPath resolves the long spelling of an existing
+// path with GetLongPathNameW (two-call contract). Windows can expose the same
+// file through an 8.3 short alias (for example the CI runner's RUNNER~1
+// profile) while GetFinalPathNameByHandleW returns the long spelling; both
+// sides of the handle comparison are normalized to the long spelling before
+// the ASCII fold so equivalent spellings of the same object compare equal. An
+// unavailable API, a failed call or a length mismatch is an error
+// (fail-closed).
+func agentRunnerAdmissionStateLongPath(path string) (string, error) {
+	if err := procAgentRunnerAdmissionLongPathName.Find(); err != nil {
+		return "", fmt.Errorf("the long-path API is unavailable: %v", err)
+	}
+	pointer, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		return "", fmt.Errorf("encode the admission state path: %v", err)
+	}
+	buffer := make([]uint16, len(path)+1)
+	written, _, callErr := procAgentRunnerAdmissionLongPathName.Call(
+		uintptr(unsafe.Pointer(pointer)),
+		uintptr(unsafe.Pointer(&buffer[0])),
+		uintptr(len(buffer)),
+	)
+	if written == 0 {
+		return "", fmt.Errorf("resolve the admission state long path: %v", callErr)
+	}
+	if int(written) >= len(buffer) {
+		buffer = make([]uint16, int(written)+1)
+		written, _, callErr = procAgentRunnerAdmissionLongPathName.Call(
+			uintptr(unsafe.Pointer(pointer)),
+			uintptr(unsafe.Pointer(&buffer[0])),
+			uintptr(len(buffer)),
+		)
+		if written == 0 || int(written) >= len(buffer) {
+			return "", fmt.Errorf("resolve the admission state long path: %v", callErr)
+		}
+	}
+	return syscall.UTF16ToString(buffer[:int(written)]), nil
+}
+
 // readAgentRunnerAdmissionStateFileBounded reads at most one byte past the
 // state byte bound, so an oversized state file is refused by the validator
 // without being fully buffered.
@@ -238,9 +278,10 @@ func agentRunnerAdmissionStateHandleFinalPath(file *os.File) (string, error) {
 // ancestor up to the volume root are checked with os.Lstat; any symlink or
 // reparse point (junction) is refused fail-closed. After opening, the handle
 // must be a regular file and its final path (GetFinalPathNameByHandleW) must
-// match the expected path (filepath.Clean, ASCII-only case fold shared with the
-// proof path relation); any mismatch or API failure is refused, so a redirected
-// handle cannot supply a state file outside the fixed location.
+// match the expected path (both sides normalized to the long spelling with
+// GetLongPathNameW, then filepath.Clean and the ASCII-only case fold shared
+// with the proof path relation); any mismatch or API failure is refused, so a
+// redirected handle cannot supply a state file outside the fixed location.
 func readAgentRunnerAdmissionStateFileBounded(path string) ([]byte, error) {
 	if err := agentRunnerAdmissionStateRequireNoReparseChain(path); err != nil {
 		return nil, err
@@ -261,7 +302,15 @@ func readAgentRunnerAdmissionStateFileBounded(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(finalPath)) != agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(path)) {
+	finalLongPath, err := agentRunnerAdmissionStateLongPath(finalPath)
+	if err != nil {
+		return nil, err
+	}
+	expectedLongPath, err := agentRunnerAdmissionStateLongPath(path)
+	if err != nil {
+		return nil, err
+	}
+	if agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(finalLongPath)) != agentRunnerAdmissionStateFoldASCIIPath(filepath.Clean(expectedLongPath)) {
 		return nil, errors.New("the opened admission state handle does not match the expected path")
 	}
 	return io.ReadAll(io.LimitReader(file, agentRunnerAdmissionStateByteBound+1))
