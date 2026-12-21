@@ -160,7 +160,7 @@ INDEPENDENT SCAN: PASS
 | 成本审计 | 按 OB-161 连带项，六字段派单回执件逐次落盘于 `06-dispatch-receipts/`（`{role, model, stage, startedAt, reason, retryOf}`）；汇总见 ⑨ `05-gates/receipt-audit.txt` |
 | ③ | 实派（G7-g 事实核对；r1–r3） |
 | ② | 实派（生产代码 / ACL 脚本必派；r1 + fix1..fix12） |
-| R / D | **R = 0、D = 1**（D-1 = ⑧c 清理遗漏 `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md` 残留，内容与证据包同名件相同、已删除核对，按 P105 D-1 同型登记；无越界 / 无冻结件改写；DR-6 属观察项，不计 R/D） |
+| R / D | **R = 1、D = 1**（R = 1 = CI 首跑 Windows 腿红后的修复轮，按 §9.2 同一根因合并计 1 次；D-1 = ⑧c 清理遗漏 `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md` 残留，内容与证据包同名件相同、已删除核对，按 P105 D-1 同型登记；无越界 / 无冻结件改写；DR-6 属观察项，不计 R/D） |
 | 环境 | Windows 本机、非提升、无 VM、无代理、无提升腿执行、无正式状态 |
 | 试点 / 顺延 | 非试点、无顺延（ADR-051 双轨①；登记位不变） |
 | 提交授权 | 停于 ⑩ 请求「2 commit + 2 push」授权（仅 origin SSH，绝不 gitee；本片未执行） |
@@ -212,13 +212,15 @@ INDEPENDENT SCAN: PASS
 | — | GLM 批量辅助 | batch1 `FINDINGS`（gate-table log 未生成、契约日志读取时在写）；batch2 `FINDINGS`（报告 CN 表行黏连、台账 CN 语义补全）；batch3 `COMPLETE` | 已处置：生成 `gate-table-zero-change.txt`；刷新契约日志；修复 CN 表行与台账 CN 行；见 `06-glm/` | 0 |
 | — | ⑧ 文档核对 | `DOCS: FINDINGS`（R-4 表格裸竖线、R-5 漏 PS 注释、例外草稿性质措辞、r3 与部分逐字审查件缺失、契约最终读数锚） | 已处置：报告/草稿修正；补终端摘要件；最终读数锚补入 §4；见 `04-reviews/08-documenter.md` | 0 |
 | D-1 | ⑧c 清理遗漏 | `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md` 残留（SHA256 与证据包同名件相同，已删除）；与 P105 D-1 同型，用户 2026-12-21 裁定登记 | 已清除并回读（tmp 顶层 .gitkeep + gates-cache 两件）；补正回执断言；见报告 §8 / 台账完成记录收口注记 | **D = 1** |
+| — | CI 首跑 Windows 腿红修复轮 | run `50692541426` 的 Windows 腿 3 个 8.3 短路径测试失败（ubuntu 腿绿）；修复提交 `ea51b38` 归一化 8.3 短/长路径，run `50697979633` 双腿绿 | 按 §9.2 计 1 次（同一根因合并）；修复 diff 与 ③ 回执见 §13 | **R = 1** |
 
 ## 13 提交与 CI（准则 §11.2 回填槽）
 
-- 本片两次推送均仅 origin（SSH，绝不 gitee）；未对 gitee 做任何动作；当前未执行 commit 或 push。
-- 拟定的主提交：代码 / 测试 / 脚本 / 台账 / 报告 / 证据包 / ADR / DEV_PLAN 一次性提交；⑩ 请求同轮授权后由主提交执行并记录实际 commit SHA 与 CI 两腿读数。
-- 拟定的 §11.2 docs-only 回填：主提交 CI 返回后补入实际 commit SHA、CI run、`SELFTEST` 与三作用域读数；回填提交自身 CI 只作观察记录，不再新增提交。
-- 本片不宣称任何 CI 结果；实际读数在授权后按准则 §11.2 写入本节与台账完成记录。
+- 本片推送均仅 origin（SSH，绝不 gitee）；未对 gitee 做任何动作。
+- 主提交（2026-12-21）：`0a33da0`（144 条路径，+38899/-36）已推 origin（SSH，未推 gitee）；CI run `50692541426` 的 `Go ubuntu-latest` 腿 `success`（2m45s），`Go windows-latest` 腿 `failure`（3m14s：3 个 8.3 短路径测试失败，见 §12）。
+- 修复提交（2026-12-21）：`ea51b38`（2 条路径，+104/-6，提交信息英文）已推 origin（SSH，未推 gitee）；CI run `50697979633` 双腿 `success`（`Go ubuntu-latest` 2m59s / `Go windows-latest` 4m45s）——两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=2`、`TOTAL_FAIL=0`；包级 ok：ubuntu Test 15 包 + Race 6 包、windows Test 15 包，`FAIL` 0；ubuntu `Contract fixtures` npm test 4/4（fail 0）；条件作业按设计跳过。
+- 回填（2026-12-21）：本节由准则 §11.2 docs-only 回填提交补入主提交 / 修复提交 / 两次 CI run 读数；该回填提交自身的 CI run 只作观察记录，不再新增提交。
+- R/D 汇总：`R = 1`、`D = 1`（R = 1 = CI 首跑 Windows 腿红后的修复轮，按 §9.2 计 1 次；D = 1 维持 §12 的 D-1 登记行不变）。
 
 ## 14 变更清单（artifacts）
 

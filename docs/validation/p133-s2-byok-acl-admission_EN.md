@@ -160,7 +160,7 @@ INDEPENDENT SCAN: PASS
 | Cost audit | per OB-161 companion item, six-field dispatch receipts are written each time under `06-dispatch-receipts/` (`{role, model, stage, startedAt, reason, retryOf}`); summary at ⑨ `05-gates/receipt-audit.txt` |
 | ③ | dispatched (G7-g fact check; r1–r3) |
 | ② | dispatched (production code / ACL script mandatory; r1 + fix1..fix12) |
-| R / D | **R = 0, D = 1** (D-1 = ⑧c cleanup omission of `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md`, same content as the archived evidence copy, deleted and checked, registered same-type as P105 D-1; no out-of-bounds / no frozen snapshot rewrite; DR-6 is an observation, not counted in R/D) |
+| R / D | **R = 1, D = 1** (R = 1 = the fix round after the first-run Windows leg red, counted once per §9.2 with the same root cause merged; D-1 = ⑧c cleanup omission of `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md`, same content as the archived evidence copy, deleted and checked, registered same-type as P105 D-1; no out-of-bounds / no frozen snapshot rewrite; DR-6 is an observation, not counted in R/D) |
 | Environment | Windows host, non-elevated, no VM, no proxy, no elevated run, no formal state |
 | Pilot / deferral | non-pilot, no deferral (ADR-051 dual-track ①; registration slot unchanged) |
 | Commit authorization | stop at ⑩ requesting the "2 commit + 2 push" authorization (origin SSH only, never gitee; this slice did not execute) |
@@ -212,13 +212,15 @@ INDEPENDENT SCAN: PASS
 | — | GLM batch assist | batch1 `FINDINGS` (gate-table log not yet generated, contract log read mid-write); batch2 `FINDINGS` (report CN glued table rows, ledger CN semantic completion); batch3 `COMPLETE` | disposed: generated `gate-table-zero-change.txt`; refreshed contract log; fixed CN rows and ledger CN line; see `06-glm/` | 0 |
 | — | ⑧ documentation review | `DOCS: FINDINGS` (R-4 table raw pipe, R-5 missing PS comment, exception-draft nature wording, r3 and some verbatim review files missing, final contract reading anchor) | disposed: fixed report / draft; added terminal summary records; added final reading anchor to §4; see `04-reviews/08-documenter.md` | 0 |
 | D-1 | ⑧c cleanup omission | `tmp/P133-S2-BYOK-ACL-ADMISSION/exception-registration-draft.md` residue (SHA256 identical to the archived evidence copy, deleted); same type as P105 D-1, registered by user ruling 2026-12-21 | Cleared and re-read (tmp top-level .gitkeep + gates-cache); receipt assertion corrected; see report §8 / ledger completion record closeout note | **D = 1** |
+| — | CI first-run Windows leg red fix round | run `50692541426` Windows leg failed 3 Windows 8.3 short-path tests (ubuntu leg green); fix commit `ea51b38` normalized 8.3 short/long paths, run `50697979633` both legs green | counted once per §9.2 (same root cause merged); fix diff and ③ receipt in §13 | **R = 1** |
 
 ## 13 Commit and CI (directive §11.2 backfill slot)
 
-- Both pushes in this slice go to origin only (SSH, never gitee); no action on gitee; no commit or push has been executed yet.
-- Planned main commit: code / test / script / ledger / report / evidence pack / ADR / DEV_PLAN in one commit; after ⑩ requests same-turn authorization the main commit executes and records the actual commit SHA and CI both-legs readings.
-- Planned §11.2 docs-only backfill: after the main commit CI returns, fill the actual commit SHA, CI run, `SELFTEST` and three-scope readings; the backfill commit's own CI is an observation record only, no further commit.
-- This slice claims no CI result; actual readings will be written into this section and the ledger completion record after authorization per directive §11.2.
+- All pushes in this slice go to origin only (SSH, never gitee); no action on gitee.
+- Main commit (2026-12-21): `0a33da0` (144 paths, +38899/-36) pushed to origin (SSH, not gitee); CI run `50692541426` `Go ubuntu-latest` leg `success` (2m45s), `Go windows-latest` leg `failure` (3m14s: 3 Windows 8.3 short-path tests failed, see §12).
+- Fix commit (2026-12-21): `ea51b38` (2 paths, +104/-6, English commit message) pushed to origin (SSH, not gitee); CI run `50697979633` both legs `success` (`Go ubuntu-latest` 2m59s / `Go windows-latest` 4m45s) — both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=2`, `TOTAL_FAIL=0`; package-level ok: ubuntu Test 15 packages + Race 6 packages, windows Test 15 packages, `FAIL` 0; ubuntu `Contract fixtures` npm test 4/4 (fail 0); conditional jobs skipped by design.
+- Backfill (2026-12-21): this section is filled by the directive §11.2 docs-only backfill commit with the main commit, fix commit and both CI run readings; the backfill commit's own CI run is an observation record only, no further commit is created.
+- R/D summary: `R = 1`, `D = 1` (R = 1 = the fix round after the first-run Windows leg red, counted once per §9.2; D = 1 keeps the D-1 registration row in §12 unchanged).
 
 ## 14 Change list (artifacts)
 
