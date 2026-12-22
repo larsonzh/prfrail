@@ -1,0 +1,83 @@
+P135 S2-REAL-DISPATCH-PILOT - real dispatch elevated leg transcript (user-executed, 2026-12-22)
+
+Status: partially executed + structurally blocked (honest caliber). Pilot conclusion
+stays pending user leg; no PASS, no S-G1/S-G8 unlock claim. Recorded verbatim from the
+elevated PowerShell session; this file is an evidence-package payload (UTF-8 no BOM, LF).
+
+=== Phase A (normal session, repo root D:\LZProjects\prfrail) ===
+A1 build c6slot CLI (explicit -o, never repository root):
+  go build -tags c6slot -o tmp\P135-S2-REAL-DISPATCH-PILOT\bin\prfrail-c6slot.exe ./cmd/prfrail
+  -> exit 0; artifact prfrail-c6slot.exe 9470976 bytes
+A2 build offline pinned CLI (tools/agent-stub):
+  go build -o tmp\P135-S2-REAL-DISPATCH-PILOT\bin\agent-stub.exe ./tools/agent-stub
+  -> exit 0; artifact agent-stub.exe 3126272 bytes
+Version echo: agent-stub.exe -version -> "agent-stub-0.1.0" (contract string)
+
+=== C0 second secedit export (same elevated session as the real dispatch) ===
+  secedit /export /cfg "%TEMP%\P135-secpol-export-second.cfg"  -> exit 0
+  Select-String "SeBatchLogonRight":
+    SeBatchLogonRight = pfrail-agent,*S-1-5-32-544,*S-1-5-32-551,*S-1-5-32-559
+    (identical to the first archived fragment 03-preimpl/03-secedit-sebatchlogonright.txt)
+  Remove-Item of the exported cfg -> done (fragment only, no full policy on disk)
+
+=== C1 iteration failures (fail-closed, verbatim error strings) ===
+1) "--agent-run-args must declare -p or --prompt with a prompt value"
+   fix: added --agent-run-args -p --agent-run-args p135-real-prompt
+2) "the caller-selected authorization-ledger.jsonl path ... disagrees with the trusted
+   ...\real-tree\run-root\authorization-ledger.jsonl implied by ...\real-tree\run-root"
+   fix: ledgers relocated to the run-root implied trusted paths
+3) "the caller-selected cost-ledger.json path ... disagrees with the trusted
+   ...\real-tree\run-root\cost-ledger.json implied by ...\real-tree\run-root"
+   fix: cost ledger renamed to cost-ledger.json (no .jsonl)
+4) "invalid proofrail configuration: the declared tool control is verified but the run
+   argv carries no --available-tools/--deny-tool enforcement"
+   fix: argv now carries --available-tools * --deny-tool * --deny-url https://* --deny-url http://*
+5) "invalid proofrail configuration: freeze the policy of task ... cannot be proven
+   unwritable by the managed identity: the managed identity can obtain 4 mutation
+   right(s) on the policy directory ... and on the parent directory ..."
+   (refusal digest sha256:e27cec5fed771341a3031d8599ecb9436487907ac9f9d614418763ae9c7f05fb)
+   fix: C6 ACL four-slot deny matrix applied before the run (F01 managed-write proof)
+
+=== C6 ACL apply (P116 unique write path) ===
+  apply-policy-acl.ps1 -RunRoot ...\real-tree\run-root -AccountName pfrail-agent
+    -BaseDir ...\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state
+  -> apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=4
+     (1 run-root deny THIS OBJECT ONLY; 2 policy dir deny inheriting (OI)(CI);
+      3 artifact/anchor file denies; 4 run-workspace allow)
+  baseline + apply-result archived under acl-state\
+
+=== C7 real dispatch run (c6slot build, elevated, new one-shot permit marker) ===
+  Full argv: run --chain ...\inputs\chain.json --run-id run-p135-real-dispatch
+    --run-dir ...\real-tree\run-root --json --request-record ... --capability-record ...
+    --enforcement-record ... --availability-record ... --agent-cli ...\bin\agent-stub.exe
+    --agent-version agent-stub-0.1.0
+    --agent-run-args -mode run -sleep 2s -p p135-real-prompt
+    --available-tools * --deny-tool * --deny-url https://* --deny-url http://*
+    --probe-permit ...\inputs\probe-permit2.marker
+    --authorization-ledger ...\run-root\authorization-ledger.jsonl
+    --cost-ledger ...\run-root\cost-ledger.json
+    --agent-identity dedicated:pfrail-agent
+  Progress through the gates: managed token derivation, identity selection
+  (dedicated:pfrail-agent), record/ledger/argv/enforcement validation, one-shot permit
+  claim, Step 6b freeze-policy F01 managed-write proof PASSED (deny matrix in effect).
+  Final failure (fail-closed, verbatim):
+    "AgentRunner replay store publication durability unproven: launch receipt
+     publication: mitigation stop outcome unproven: no launch receipt was recorded"
+  Root cause (design, not operator error): PublicationDurabilityFor(windows, "",
+  RecordClassLaunch) is structurally unproven - the c6slot evidence set covers only
+  RecordClassRequestCompletion (P134 scope); launch/terminal classes carry no evidence
+  (agent_runner_replay_store_windows.go: "No launch-class evidence exists"; B7 reverse-
+  extrapolation pins launch/terminal/linux as permanently unproven).
+  Discovery (S-G1/S-G8 revalidation input): a full-chain real dispatch requires
+  launch/terminal record-class durability evidence (future B3b/B4 candidate slice).
+  Pilot conclusion: pending user leg; no PASS; no unlock claim.
+
+=== C8 paired revert (run regardless of C7 outcome) ===
+  revert-policy-acl.ps1 -RunRoot ...\real-tree\run-root -AccountName pfrail-agent
+    -BaseDir ...\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state
+  -> "revert-diff: restoral: zero-difference" (paired rollback, baseline byte-equal)
+
+=== Residue checks ===
+  Processes named *agent-stub* or *prfrail*: none (launch refused before spawn)
+  probe-permit2.marker: True (one-shot quota consumed inside the run working set)
+  ACL residue: zero (C8 restoral zero-difference)

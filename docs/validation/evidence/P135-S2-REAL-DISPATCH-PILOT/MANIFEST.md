@@ -78,3 +78,4 @@
 | `09-elevated/README.md` | 5160 | 提升腿执行指引（用户执行，UNCOVERED） |
 | `freedom-list.md` | 4799 | 执行自由度清单 |
 | `input-list.md` | 3192 | 输入清单 |
+| `09-elevated/01-real-dispatch-transcript.txt` | 5453 | 提升腿执行转录（C0–C8，用户执行；部分执行+结构性阻断） |
