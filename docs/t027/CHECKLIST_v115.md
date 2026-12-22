@@ -62,7 +62,7 @@
 - **交付**：报告对 `docs/validation/p135-s2-real-dispatch-pilot{,_EN}.md`（275/275）；证据包 `docs/validation/evidence/P135-S2-REAL-DISPATCH-PILOT/`（71 件 = 69 载荷 + MANIFEST + SHA256SUMS，0 失配）；台账 P135 段 ✅ 完成；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P135 条目；ADR-062 登记（ADR max 61 → 62）；准则仅 §12.4 记录态补登（v1.99 不动）；门表零改动（`s1-exit{,_EN}.md` SHA256 恒定）。
 - **提交与 CI**：主提交 `b262ab6`（83 件，run `51025035924` 双腿 success、`GATE REPORT scope=ci changed=83`）→ 回填 `969ca1b`（4 件，run `51028021775` 双腿 success、`changed=4`、仅观察）；仅 origin SSH、零 gitee。
 - **偏离 / 残余**：**R = 3、D = 2**；残余（报告 §7，U-1 / R-7-1…R-7-8）：真实 dispatch 提升腿 UNCOVERED；陈旧注释 `runtime_agent.go:69-71`；解析器空白 / 冒号口径；结算未回写磁盘成本账本；准入状态 `runRoot` 不校验；〇.5 历史 SID 枚举缺盘存 = 审计缺口；补强义务 = 执行腿同一提升会话再取 secedit 片段。**不写 PASS、不宣称解锁。**
-- **口径注记**：CI `changed=83` 按提交差集（`HEAD^1..HEAD`）为准，授权文本 `changed=2` 系起草笔误、经用户裁定校正、不记 D、不得作先例；真实计费 = 本地成本账本严格解码 + 可审计结算计划（本地结算面成立、真实付费面不成立）；结算可审计 = terminal-intent + R/C recordHash + usage 严格解码；`runRoot` 不校验并入 P133 R-8 候选；⑦ 1+4 锁定高险档；提升腿执行前试点结论 = pending 用户腿，不得事后改口。
+- **口径注记**：CI `changed=83` 按提交差集（`HEAD^1..HEAD`）为准，授权文本 `changed=2` 系起草笔误、经用户裁定校正、不记 D、不得作先例；真实计费 = 本地成本账本严格解码 + 可审计结算计划（本地结算面成立、真实付费面不成立）；结算可审计 = terminal-intent + R/C recordHash + usage 严格解码；`runRoot` 不校验并入 P133 R-8 候选；⑦ 1+4 锁定高风险档；提升腿执行前试点结论 = pending 用户腿，不得事后改口。
 
 ### 附段 A：「义务传递」段（本版：**销项 2 + 新增 0**）
 
