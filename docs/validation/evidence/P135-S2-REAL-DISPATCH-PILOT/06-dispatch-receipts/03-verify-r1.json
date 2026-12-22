@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r1",
+  "startedAt": "2026-12-22T14:32:51+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT contract fact check (G7-g): verify A1 implementation in internal/console/cli.go against the stop-point-1 ruling, C1 closed-set vocabulary, zero-value current behavior, zero-change boundaries, and test coverage",
+  "retryOf": null
+}

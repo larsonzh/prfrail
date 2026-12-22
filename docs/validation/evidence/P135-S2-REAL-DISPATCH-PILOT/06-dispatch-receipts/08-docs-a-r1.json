@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a-r1",
+  "startedAt": "2026-12-22T16:30:13+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT ⑧a documentation: bilingual report pair, evidence MANIFEST + SHA256SUMS, elevated-leg command guidance",
+  "retryOf": null
+}

@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-b-r1",
+  "startedAt": "2026-12-22T16:55:58+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT ⑧b documentation backfill: ⑨ final readings into bilingual report (replacing ⑧a pre-staging gate row) and artifacts fence rows for 05-gates/final logs + ⑧b receipt",
+  "retryOf": null
+}

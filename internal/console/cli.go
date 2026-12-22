@@ -19,6 +19,7 @@ import (
 	"github.com/larsonzh/prfrail/internal/chain"
 	"github.com/larsonzh/prfrail/internal/evidence"
 	"github.com/larsonzh/prfrail/internal/gates"
+	"github.com/larsonzh/prfrail/internal/guard"
 	"github.com/larsonzh/prfrail/internal/tickets"
 )
 
@@ -342,12 +343,37 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 		agentEnvAllow = append(agentEnvAllow, name)
 		return nil
 	})
+	// --agent-identity is the explicit opt-in identity selection of the
+	// assembled agent CLI. The closed set is exactly two kinds: restricted and
+	// dedicated:<account>. Absent keeps the zero value (the operator's current
+	// identity), so every pre-existing invocation stays byte-identical.
+	agentIdentityFlag := set.String("agent-identity", "", "OS identity the assembled agent CLI runs under (closed set: restricted | dedicated:<account>; default current)")
 	probePermit := set.String("probe-permit", "", "path to the one-shot probe permit marker (required for the AgentRunner and supervised assembly routes)")
 	if err := set.Parse(args); err != nil {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, parseErr.String(), runUsage)
 	}
 	if len(set.Args()) != 0 {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, "run does not accept positional arguments", runUsage)
+	}
+	// The identity flag is parsed and validated here, before any file read and
+	// before any side effect. The flag package leaves the empty string
+	// indistinguishable from an absent flag, so Visit separates the two: absent
+	// keeps the zero value (current identity), while an explicit empty value is
+	// refused by the parser. An invalid value is a usage error and creates no
+	// run state.
+	agentIdentity := guard.ProcessIdentitySpec{}
+	identityProvided := false
+	set.Visit(func(changed *flag.Flag) {
+		if changed.Name == "agent-identity" {
+			identityProvided = true
+		}
+	})
+	if identityProvided {
+		parsed, identityErr := parseAgentRunnerIdentityFlag(*agentIdentityFlag)
+		if identityErr != nil {
+			return writeUsageError(stdout, stderr, "run", *jsonOutput, identityErr.Error(), runUsage)
+		}
+		agentIdentity = parsed
 	}
 	// The run argv is judged here, at the CLI layer, through the same shared
 	// entry the assembly uses (adapters.ValidateAgentRunnerRunArgs): one rule
@@ -392,6 +418,7 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 		agentVersion:        *agentVersion,
 		agentRunArgs:        agentRunArgs,
 		agentEnvAllow:       agentEnvAllow,
+		agentIdentity:       agentIdentity,
 	}
 	if strings.TrimSpace(inputs.requestRecord) != "" && len(inputs.requestRecords) > 0 {
 		return writeUsageError(stdout, stderr, "run", *jsonOutput, "--request-record and --request-records are mutually exclusive", runUsage)
@@ -401,6 +428,13 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 	// running the noop path and silently dropping the declaration.
 	if len(inputs.requestRecords) > 0 && len(executable) == 0 && len(supervised) == 0 {
 		return writeCommandError(stdout, stderr, "run", *jsonOutput, fmt.Errorf("request records require at least one executable step in the chain definition"))
+	}
+	// The identity selection has a consumer only when the run enters the
+	// AgentRunner assembly. A chain without executable or supervised steps runs
+	// the noop path, which never creates a process under the selected identity,
+	// so a supplied --agent-identity is refused instead of silently ignored.
+	if !agentRunnerIdentitySpecIsCurrent(inputs.agentIdentity) && len(executable) == 0 && len(supervised) == 0 {
+		return writeUsageError(stdout, stderr, "run", *jsonOutput, "--agent-identity requires at least one executable step in the chain definition (the AgentRunner assembly)", runUsage)
 	}
 	// P1: a supervised definition can never be entered by supplying AgentRunner
 	// input flags, and it never falls back to the AgentRunner assembly.
@@ -491,6 +525,37 @@ func (cli CLI) executeRun(ctx context.Context, args []string, stdout, stderr io.
 
 const runUsage = "usage: prfrail run [--chain <path>] [--run-id <id>] [--run-dir <path>] [--json] [--progress] (--request-record <path> | --request-records <path>)... --capability-record <path> --enforcement-record <path> --availability-record <path> --agent-cli <path> --agent-version <version> [--agent-run-args <token>]... [--agent-env-allow <name>]... --probe-permit <path> [--authorization-ledger <path>] [--cost-ledger <path>]"
 
+// parseAgentRunnerIdentityFlag parses the closed-set --agent-identity value into
+// a guard.ProcessIdentitySpec. The closed set is exactly two kinds (CONTRACTS.md
+// C1): "restricted" carries no account, and "dedicated:<account>" names a
+// non-empty local account short name without a domain separator or UPN suffix.
+// The empty value, the current kind, the appcontainer kind and every unknown
+// kind are refused, so an explicit selection can never silently mean current.
+// The parser is pure: it reads no file and has no side effect.
+func parseAgentRunnerIdentityFlag(raw string) (guard.ProcessIdentitySpec, error) {
+	kind, account, hasAccount := strings.Cut(raw, ":")
+	switch guard.IdentityKind(kind) {
+	case guard.IdentityRestricted:
+		if hasAccount {
+			return guard.ProcessIdentitySpec{}, fmt.Errorf("--agent-identity restricted must not carry an account")
+		}
+		return guard.ProcessIdentitySpec{Kind: guard.IdentityRestricted}, nil
+	case guard.IdentityDedicated:
+		if !hasAccount {
+			return guard.ProcessIdentitySpec{}, fmt.Errorf("--agent-identity dedicated requires an account: dedicated:<account>")
+		}
+		if strings.TrimSpace(account) == "" {
+			return guard.ProcessIdentitySpec{}, fmt.Errorf("--agent-identity dedicated requires a non-empty local account short name")
+		}
+		if strings.ContainsAny(account, "\\@") {
+			return guard.ProcessIdentitySpec{}, fmt.Errorf("--agent-identity dedicated account must be a local account short name (no domain separator or UPN suffix)")
+		}
+		return guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: account}, nil
+	default:
+		return guard.ProcessIdentitySpec{}, fmt.Errorf("--agent-identity must be restricted or dedicated:<account>")
+	}
+}
+
 // agentRunnerCLIRunArgsError keeps the CLI usage phrasing for the prompt rule
 // while the rule itself lives in the shared adapters entry. The sentinels are the
 // only thing read here; the rule is never re-implemented.
@@ -532,6 +597,11 @@ type agentRunnerRunInputs struct {
 	// agentEnvAllow is the closed set of environment names the candidate may
 	// inherit, frozen into the spawn template together with the evidence directory.
 	agentEnvAllow []string
+	// agentIdentity is the OS identity the assembled CLI runs under. The zero
+	// value means the operator's current identity; a non-current value comes
+	// only from an explicit --agent-identity selection and is judged by the C1
+	// identity selection gate inside the assembly.
+	agentIdentity guard.ProcessIdentitySpec
 }
 
 // complete reports whether the AgentRunner CLI surface is fully declared enough to
@@ -566,6 +636,9 @@ func (inputs agentRunnerRunInputs) complete() bool {
 // It is the hazard half of the supervised/AgentRunner mutual exclusion.
 func (inputs agentRunnerRunInputs) anyProvided() bool {
 	if len(inputs.requestRecords) > 0 || len(inputs.agentRunArgs) > 0 || len(inputs.agentEnvAllow) > 0 {
+		return true
+	}
+	if !agentRunnerIdentitySpecIsCurrent(inputs.agentIdentity) {
 		return true
 	}
 	for _, value := range []string{
@@ -726,8 +799,11 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 			// environment. Env stays nil: inheriting the environment and filtering it
 			// through EnvAllow is the existing semantics, and the frozen spawn template
 			// is what makes the inherited key set provable.
-			RunArgs:     append([]string(nil), inputs.agentRunArgs...),
-			EnvAllow:    append([]string(nil), inputs.agentEnvAllow...),
+			RunArgs:  append([]string(nil), inputs.agentRunArgs...),
+			EnvAllow: append([]string(nil), inputs.agentEnvAllow...),
+			// Identity is the CLI-selected OS identity; the zero value keeps the
+			// operator's current identity and the pre-existing behaviour.
+			Identity:    inputs.agentIdentity,
 			Timeout:     agentRunnerDefaultRunTimeout,
 			MaxLogBytes: agentRunnerDefaultMaxLogBytes,
 		},

@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-implementer",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implement-fix1",
+  "startedAt": "2026-12-22T15:30:11+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT ⑦ r1 Medium M-1 remediation: revert runUsage change so no-flag usage output is byte-identical; update test to pin runUsage unchanged; keep flag help description",
+  "retryOf": "02-implement-r1"
+}

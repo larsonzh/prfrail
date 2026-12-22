@@ -1,0 +1,14 @@
+P135 S2-REAL-DISPATCH-PILOT — elevated-session secedit transcript excerpt (SeBatchLogonRight line only; full policy not archived)
+
+User-elevated PowerShell session, 2026-12-22, cwd D:\LZProjects\prfrail:
+
+PS D:\LZProjects\prfrail> secedit /export /cfg "$env:TEMP\P135-secpol-export.cfg"
+任务成功结束。
+有关详细信息，请参阅日志 %windir%\security\logs\scesrv.log。
+
+PS D:\LZProjects\prfrail> Select-String -Path "$env:TEMP\P135-secpol-export.cfg" -Pattern "SeBatchLogonRight"
+C:\Users\妙妙呜\AppData\Local\Temp\P135-secpol-export.cfg:99:SeBatchLogonRight = pfrail-agent,*S-1-5-32-544,*S-1-5-32-551,*S-1-5-32-559
+
+PS D:\LZProjects\prfrail> Remove-Item -LiteralPath "$env:TEMP\P135-secpol-export.cfg" -Force
+
+(Excerpt only: the full security policy file was deleted after export; only the SeBatchLogonRight line is archived.)

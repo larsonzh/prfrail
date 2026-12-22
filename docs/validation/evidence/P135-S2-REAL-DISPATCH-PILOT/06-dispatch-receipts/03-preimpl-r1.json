@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-preimpl-r1",
+  "startedAt": "2026-12-22T13:54:29+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT pre-implementation obligations: machine-state presence (admission state file, SeBatchLogonRight, tmp/byok-chain.json), §12.4 proportional sampling window status, usage/settlement production call chain wired, G-7 remaining open questions conclusions",
+  "retryOf": null
+}

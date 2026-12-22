@@ -1,0 +1,8 @@
+{
+  "role": "deep-reasoner",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "01-proposal-r1",
+  "startedAt": "2026-12-22T12:46:37+08:00",
+  "reason": "P135 S2-REAL-DISPATCH-PILOT: implementation proposal (production selection-surface enablement form re-ruling; managed-identity real dispatch pilot; full-chain evidence; paired rollback; [PILOT] single-track metrics; stop-point-1 a-e candidates)",
+  "retryOf": null
+}
