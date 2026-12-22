@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-21T15:07:14+08:00",
+  "reason": "P134 S2-DURABILITY-EVIDENCE-PRODUCTION: independent scan r1 of the staged scheme X resolver wiring, C6 process-kill durability evidence and test/rig changes",
+  "retryOf": null
+}

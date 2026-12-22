@@ -72,30 +72,75 @@ type agentRunnerReplayPrebuildSetRecord struct {
 func init() {
 	replayStoreSlotEnabled = true
 	replayStorePrebuildSlotsFn = prebuildReplaySlots
+	replayStoreC6SlotBuild = true
+}
+
+// replayStoreVolumePremiseProbe is the c6slot test seam for the premise-P
+// volume gate (P134 fix round 4, HIGH). It is initialized to the real kernel32
+// probe; tests replace it to exercise the "volume does not satisfy premise P"
+// branch without a non-NTFS host. A nil probe can never confirm premise P.
+var replayStoreVolumePremiseProbe = probeP134VolumePremise
+
+// replayStoreRootPremiseSatisfied reports whether store.root's volume can be
+// confirmed to satisfy premise P (local fixed drive + NTFS). Any probe error
+// fails closed to false.
+func replayStoreRootPremiseSatisfied(root string) bool {
+	probe := replayStoreVolumePremiseProbe
+	if probe == nil {
+		return false
+	}
+	premise, err := probe(root)
+	if err != nil {
+		return false
+	}
+	return p134VolumePremiseSatisfied(premise)
+}
+
+// activateReplaySlotsLocked marks this store as activated and lifts its R/C
+// publication durability to the resolver's value only when store.root's volume
+// can be confirmed to satisfy premise P (local fixed drive + NTFS). It runs only
+// after the first prebuild published the set record or a reopen verified the
+// declared set and every declared slot. The caller holds store.mu.
+//
+// P134 fix round 4 (HIGH): activation alone is not enough for the durability
+// claim. A store on a volume that does not match premise P keeps slotsActive but
+// stays unproven, so the durability gate still refuses the first write.
+func activateReplaySlotsLocked(store *AgentRunnerReplayStore) {
+	store.slotsActive = true
+	if !replayStoreRootPremiseSatisfied(store.root) {
+		store.publicationDurability = PublishDurabilityUnproven
+		return
+	}
+	store.publicationDurability = replayStorePublicationDurability()
 }
 
 // prebuildReplaySlots is the C6 prebuild implementation behind the shared seam.
 // A failure is fail-closed for the whole run: partially created empty slots may
-// stay (a reopen verifies them), but nothing dispatches.
+// stay (a reopen verifies them), but nothing dispatches, and the store-level
+// durability claim is kept unproven.
 //
 // Success is also the only thing that activates the slot path for this store
-// (CONTRACTS.md §7 「A2 激活语义」): slotsActive is set after the first prebuild
+// (CONTRACTS.md §7 「A2 激活语义」) and lifts the store-level R/C durability
+// claim: slotsActive and publicationDurability are set after the first prebuild
 // published the set record, and after a reopen verified the declared set and
 // every declared slot. Both branches therefore leave the store on the slot path
 // only when every slot is in place, and a failure leaves it on the ordinary
-// record path.
+// record path with an unproven claim.
 func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) error {
 	if err := store.validateConstructed(); err != nil {
-		return err
-	}
-	declared, err := replayPrebuildSetIDs(requestIDs)
-	if err != nil {
 		return err
 	}
 	// Lock order is store.mu -> slot lock, so the store lock is taken here and
 	// the slot locks are taken inside. No slot lock is ever taken first.
 	store.mu.Lock()
 	defer store.mu.Unlock()
+	// Fail closed until this call completes: any validation or prebuild failure
+	// must leave the store-level claim unproven.
+	store.publicationDurability = PublishDurabilityUnproven
+	declared, err := replayPrebuildSetIDs(requestIDs)
+	if err != nil {
+		return err
+	}
 	if err := store.verifyPathSafetyLocked(); err != nil {
 		return err
 	}
@@ -108,13 +153,13 @@ func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) err
 		if err := verifyReplayPrebuildSetSlots(store, record, recordPath, declared); err != nil {
 			return err
 		}
-		store.slotsActive = true
+		activateReplaySlotsLocked(store)
 		return nil
 	}
 	if err := firstReplayPrebuild(store, recordPath, declared); err != nil {
 		return err
 	}
-	store.slotsActive = true
+	activateReplaySlotsLocked(store)
 	return nil
 }
 

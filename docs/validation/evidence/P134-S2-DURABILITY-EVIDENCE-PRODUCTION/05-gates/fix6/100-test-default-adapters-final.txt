@@ -1,0 +1,2 @@
+ok  	github.com/larsonzh/prfrail/internal/adapters	704.862s
+go test exit=0

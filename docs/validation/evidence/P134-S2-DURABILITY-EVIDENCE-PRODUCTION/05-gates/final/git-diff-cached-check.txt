@@ -1,0 +1,435 @@
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:10: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:12: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:14: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:18: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:31: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:33: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:35: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:39: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:48: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:50: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:54: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:62: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:64: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:68: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:76: space before tab in indent.
++ 	"encoding/json"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:77: space before tab in indent.
++ 	"errors"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:78: space before tab in indent.
++ 	"fmt"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:80: space before tab in indent.
++ 	"io/fs"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:81: space before tab in indent.
++ 	"os"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:82: space before tab in indent.
++ 	"os/exec"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:84: space before tab in indent.
++ 	CreationTime  int64  `json:"creationTime"`
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:86: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:128: space before tab in indent.
++ 	return left.VolumeSerial == right.VolumeSerial &&
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:129: space before tab in indent.
++ 		left.FileIndexHigh == right.FileIndexHigh &&
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:131: space before tab in indent.
++ 	ModTimeUnixNano      int64            `json:"modTimeUnixNano"`
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:133: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:143: space before tab in indent.
++ 	if errors.Is(err, fs.ErrNotExist) {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:144: space before tab in indent.
++ 		return p134FileSnapshot{}, nil
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:145: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:146: space before tab in indent.
++ 	if err != nil {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:147: space before tab in indent.
++ 		return p134FileSnapshot{}, err
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:148: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:152: space before tab in indent.
++ 	if err != nil {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:153: space before tab in indent.
++ 		return p134FileSnapshot{}, err
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:154: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:159: space before tab in indent.
++ 		return p134FileSnapshot{}, fmt.Errorf("read file identity of %s: %w", path, err)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:160: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:167: space before tab in indent.
++ 	if !p134IdentityPresent(identity) {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:168: space before tab in indent.
++ 		return p134FileSnapshot{}, fmt.Errorf("file identity of %s is incomplete: %+v", path, identity)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:169: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:174: space before tab in indent.
++ 	snapshot := p134FileSnapshot{
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:175: space before tab in indent.
++ 		Exists:          true,
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:176: space before tab in indent.
++ 		Size:            info.Size(),
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:185: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:187: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:196: space before tab in indent.
++ 	if got := len(publicationDurabilityProductionEvidence); got != 0 {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:197: space before tab in indent.
++ 		t.Fatalf("default Windows build production evidence set has %d entries, want empty", got)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:198: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:201: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:206: space before tab in indent.
++ 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:207: space before tab in indent.
++ 	if err != nil {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:208: space before tab in indent.
++ 		t.Fatal(err)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:216: space before tab in indent.
++ 	replayStoreSlotEnabled = true
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:217: space before tab in indent.
++ 	replayStorePrebuildSlotsFn = prebuildReplaySlots
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:232: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:243: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:253: space before tab in indent.
++ 	if replayStoreSlotEnabled {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:254: space before tab in indent.
++ 		t.Fatal("this build must not carry the C6 slot implementation")
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:255: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:279: space before tab in indent.
++ 	return nil
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:304: space before tab in indent.
++ 	"errors"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:305: space before tab in indent.
++ 	"fmt"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:307: space before tab in indent.
++ 	"os"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:308: space before tab in indent.
++ 	"path/filepath"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:309: space before tab in indent.
++ 	"strings"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:311: space before tab in indent.
++ 	return p134VolumePremiseSatisfied(premise)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:313: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:363: space before tab in indent.
++ 	cleaned := filepath.Clean(path)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:364: space before tab in indent.
++ 	if !filepath.IsAbs(cleaned) {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:365: space before tab in indent.
++ 		return "", fmt.Errorf("volume premise path must be absolute: %s", path)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:366: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:370: space before tab in indent.
++ 	current := cleaned
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:371: space before tab in indent.
++ 	for {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:375: space before tab in indent.
++ 			return current, nil
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:376: space before tab in indent.
++ 		}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:383: space before tab in indent.
++ 		parent := filepath.Dir(current)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:384: space before tab in indent.
++ 		if parent == current {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:385: space before tab in indent.
++ 			return "", fmt.Errorf("volume premise path has no existing ancestor: %s", path)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:524: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:526: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:535: space before tab in indent.
++ 	statePath := p133WriteAdmissionStateFixture(t, p133ValidAdmissionState())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:536: space before tab in indent.
++ 	accounts := map[string]string{p133TestSubjectAcct: p133TestSubjectSID}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:537: space before tab in indent.
++ 	p133InstallAdmissionStateSeams(t, statePath, p133TestOperatorSID, accounts)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:588: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:590: space before tab in indent.
++ 	"errors"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:591: space before tab in indent.
++ 	"testing"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:595: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:614: space before tab in indent.
++ 	spec := p127NonCurrentIdentitySpec()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:615: space before tab in indent.
++ 	for _, platform := range []string{"windows", "linux", "darwin"} {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:616: space before tab in indent.
++ 		prerequisites := agentRunnerIdentitySelectionPrerequisitesForRoot(platform, spec, t.TempDir())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:648: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:791: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:872: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:893: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:939: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:951: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:966: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1065: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1171: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1176: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1437: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1504: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1581: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1671: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1735: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1779: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1781: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1801: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1806: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1810: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1813: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1817: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:1820: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2038: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2042: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2091: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2096: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2142: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2288: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2311: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r4.diff:2442: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:10: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:12: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:18: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:31: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:33: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:39: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:72: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:74: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:77: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:79: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:110: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:112: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:115: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:117: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:126: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:128: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:130: space before tab in indent.
++ 	"testing"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:132: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:142: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:146: space before tab in indent.
++ 	if got := len(publicationDurabilityProductionEvidence); got != 0 {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:147: space before tab in indent.
++ 		t.Fatalf("default Windows build production evidence set has %d entries, want empty", got)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:148: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:151: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:156: space before tab in indent.
++ 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:157: space before tab in indent.
++ 	if err != nil {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:158: space before tab in indent.
++ 		t.Fatal(err)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:168: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:181: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:183: space before tab in indent.
++ 	"crypto/sha256"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:187: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:191: space before tab in indent.
++ 	if replayStoreSlotEnabled {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:192: space before tab in indent.
++ 		t.Fatal("this build must not carry the C6 slot implementation")
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:193: space before tab in indent.
++ 	}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:200: space before tab in indent.
++ 	"os/exec"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:201: space before tab in indent.
++ 	"path/filepath"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:202: space before tab in indent.
++ 	"strings"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:204: space before tab in indent.
++ 	"testing"
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:207: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:269: space before tab in indent.
++ 	dir := t.TempDir()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:271: space before tab in indent.
++ 	got, err := p134NearestExistingPath(dir)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:272: space before tab in indent.
++ 	if err != nil {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:273: space before tab in indent.
++ 		t.Fatalf("nearest existing path of existing dir: %v", err)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:277: space before tab in indent.
++ 	holder := t.TempDir()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:279: space before tab in indent.
++ 	target := filepath.Join(holder, "missing-junction-target")
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:280: space before tab in indent.
++ 	link := filepath.Join(holder, "dangling-junction")
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:281: space before tab in indent.
++ 	output, err := exec.Command("cmd.exe", "/c", "mklink", "/J", link, target).CombinedOutput()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:285: space before tab in indent.
++ 	dir := t.TempDir()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:287: space before tab in indent.
++ 	originalStat := p134PremiseStat
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:288: space before tab in indent.
++ 	originalLstat := p134PremiseLstat
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:289: space before tab in indent.
++ 	t.Cleanup(func() {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:298: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:300: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:303: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:316: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:320: space before tab in indent.
++ 	statePath := p133WriteAdmissionStateFixture(t, p133ValidAdmissionState())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:321: space before tab in indent.
++ 	accounts := map[string]string{p133TestSubjectAcct: p133TestSubjectSID}
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:322: space before tab in indent.
++ 	p133InstallAdmissionStateSeams(t, statePath, p133TestOperatorSID, accounts)
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:332: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:336: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:347: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:351: space before tab in indent.
++ 	spec := p127NonCurrentIdentitySpec()
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:352: space before tab in indent.
++ 	for _, platform := range []string{"windows", "linux", "darwin"} {
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:353: space before tab in indent.
++ 		prerequisites := agentRunnerIdentitySelectionPrerequisitesForRoot(platform, spec, t.TempDir())
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:376: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:421: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:466: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:473: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:476: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:489: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:495: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:505: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:632: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:636: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:689: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:712: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:717: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:836: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:858: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:871: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:882: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:888: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:900: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:914: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:934: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:940: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:945: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:964: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:972: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:977: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:1022: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/07-r5.diff:1119: new blank line at EOF.
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/08-fix8.diff:69: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/08-fix8.diff:87: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/08-fix8.diff:96: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/04-reviews/08-fix8.diff:147: trailing whitespace.
++ 
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/05-gates/fix6/80-matrix-rerun-ps51.txt:57: new blank line at EOF.
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/05-gates/fix7/10-matrix-fix7.txt:57: new blank line at EOF.
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/05-gates/fix8/12-guard-pwsh.txt:7: new blank line at EOF.
+docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/05-gates/fix8/20-matrix-fix8.txt:57: new blank line at EOF.

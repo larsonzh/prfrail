@@ -1,0 +1,145 @@
+{
+  "schema": "p134-round",
+  "v": 1,
+  "roundId": "r004",
+  "class": "R",
+  "stage": "slot-created",
+  "round": 4,
+  "runId": "p134-round-run",
+  "requestId": "p134-r004",
+  "completionId": "p134-c004",
+  "root": "rounds/r004/root",
+  "targetSlot": "requests/request.p134-r004.jsonl",
+  "stageHitAt": "2026-12-21T20:41:37.6547179Z",
+  "cutAt": "2026-12-21T20:41:37.6623994Z",
+  "exitConfirmedAt": "2026-12-21T20:41:37.6687568Z",
+  "roundCompletedAt": "2026-12-21T20:41:37.7080568Z",
+  "exitConfirmed": true,
+  "markerFile": "marker.json",
+  "markerDigest": "9f437d262312bbc87f7e024008b556505bbb6f72d7d0c9bfe824df9fd756ebce",
+  "markerStage": "slot-created",
+  "stageHit": true,
+  "stageTrace": [
+    "slot-created"
+  ],
+  "mechanismEvidence": true,
+  "mechanismRequired": false,
+  "slotState": "absent",
+  "replayState": "absent",
+  "requestSlotState": "absent",
+  "completionSlotState": "absent",
+  "expectedSlotState": "absent",
+  "expectedReplayState": "absent",
+  "allowedSetOk": true,
+  "stateInspectConsistent": true,
+  "orphanCompletion": false,
+  "corruption": false,
+  "payloadBytes": 1091,
+  "payloadDigest": "229e46cad8257e9192c36b2b718b93ede2fd4b61f9548eee745965d1984a4b8c",
+  "requestPayloadBytes": 1091,
+  "requestPayloadDigest": "229e46cad8257e9192c36b2b718b93ede2fd4b61f9548eee745965d1984a4b8c",
+  "requestRecordHash": "sha256:359197e857b7b1189125b715c9a00b1f8a346f01962469b495da35a1d3fbf2c6",
+  "completionRecordHash": "",
+  "observedPayloadDigest": "",
+  "payloadMatched": true,
+  "invariants": {
+    "prebuildReopenOk": true,
+    "slotBytesUnchanged": true,
+    "prebuildSetUnchanged": true,
+    "directoryEntriesUnchanged": true
+  },
+  "reopenBefore": {
+    "requestSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845936,
+        "creationTime": 134423592976088333
+      }
+    },
+    "completionSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845938,
+        "creationTime": 134423592976155502
+      }
+    },
+    "prebuildSet": {
+      "exists": true,
+      "size": 248,
+      "sha256": "086f51b8be5fc7a8d6db8677dab4b88f8ae6b34479426e23fc626dd5e7a4c564",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845939,
+        "creationTime": 134423592976248749
+      }
+    },
+    "requestEntries": [
+      "request.p134-r004.jsonl"
+    ],
+    "completionEntries": [
+      "completion.p134-r004.jsonl"
+    ],
+    "rootEntries": [
+      "completions",
+      "prebuild-set.jsonl",
+      "requests"
+    ]
+  },
+  "reopenAfter": {
+    "requestSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845936,
+        "creationTime": 134423592976088333
+      }
+    },
+    "completionSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845938,
+        "creationTime": 134423592976155502
+      }
+    },
+    "prebuildSet": {
+      "exists": true,
+      "size": 248,
+      "sha256": "086f51b8be5fc7a8d6db8677dab4b88f8ae6b34479426e23fc626dd5e7a4c564",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 262144,
+        "fileIndexLow": 845939,
+        "creationTime": 134423592976248749
+      }
+    },
+    "requestEntries": [
+      "request.p134-r004.jsonl"
+    ],
+    "completionEntries": [
+      "completion.p134-r004.jsonl"
+    ],
+    "rootEntries": [
+      "completions",
+      "prebuild-set.jsonl",
+      "requests"
+    ]
+  },
+  "roundVerdict": "ok",
+  "error": ""
+}

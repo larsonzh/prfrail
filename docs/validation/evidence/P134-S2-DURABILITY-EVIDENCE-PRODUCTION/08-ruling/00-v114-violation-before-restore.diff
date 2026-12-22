@@ -1,0 +1,13 @@
+diff --git a/docs/t027/CHECKLIST_v114.md b/docs/t027/CHECKLIST_v114.md
+index 57e32e3..78a8b59 100644
+--- a/docs/t027/CHECKLIST_v114.md
++++ b/docs/t027/CHECKLIST_v114.md
+@@ -48,7 +48,7 @@
+ - **结论**：**`✅ 闭环`**（2026-12-21 收口）：准入状态 Go 严格校验 + Windows 读取（`agent_runner_admission_state*`）+ C1 门禁主体绑定（current 先短路零读、非 current 恒拒）+ PS 句柄绑定状态安装器（`Set-P133AdmissionState.ps1`）+ 提升态 ACL/准入证明测试腿（`TestP133AdmissionProofWindows`）+ 8.3 短路径归一化修复（`ea51b38`）；停点 1 五项全裁（用户 2026-12-20：三子项 + 主体绑定追加要求 + BYOK 验收口径 + `[PILOT]` 不挂）；② 转真 C1-a′ 形态（状态文件严格校验 + current 短路零读）；② 必要非充分、③ 仍结构性为假、不宣称解锁；准则 / 门表 / CONTRACTS / schemas / fixtures（157）/ 判据本体 / 生产选择面（`cli.go`）零改动。
+ - **审查链**：① `DeepSeek V4 Pro (deepseek)` 1+1（`DESIGN: DONE`）；② 实派 r1 + fix1–fix12；③ r1 `TEST: BLOCKED`（F-1）→ r2/r3 `TEST: DONE` → 修复轮复验 `DONE`；⑤ r1/r2（1+1 用尽）；⑥ r1 `FINDINGS`（1H+2M）→ r2 `PASS` → r3 `FINDINGS`（HIGH 信任边界，3/3 用尽）；盲审 Codex 常规档 1（1 Major + 1 Medium 整改）；⑦ Sol Max r1–r3（M 档 1+2 用尽）→ 用户 A′ 例外 r4 → 用户 A″ 例外 r5（`RE-REVIEW: FINDINGS`）→ **路径 B 收尾**（残余登记、不宣称通过）+ Neon 交叉 r1；GLM ×3；⑧ `DOCS: FINDINGS` 已处置；无自行加轮。
+ - **计量**：**R = 1、D = 1**（R = 1 = CI 首跑 windows 腿红后的修复轮，§9.2 同一根因合并计 1；D = 1 = ⑧c 清理遗漏 `exception-registration-draft.md`，已清除并登记）；探针 0；提升态 ACL/准入证明腿与 BYOK secret 腿 **UNCOVERED**（用户执行），正式准入状态未安装、② 生产仍 false（R-9 如实登记）。
+-- **交付**：报告对 `docs/validation/p133-s2-byok-acl-admission{,_EN}.md`（§13 已回填，双语严格镜像，398/398）；证据包 `docs/validation/evidence/P133-S2-BYOK-ACL-ADMISSION/`（125 件 = 123 载荷 + MANIFEST + SHA256SUMS，0 失配）；台账 P133 段 ✅ 完成；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P133 条目；ADR-059 / ADR-060 登记（ADR max 58 → 60）；准则零改动（v1.99 不动）；OB / DR 零新增；门表零改动（`s1-exit{,_EN}.md` 在显式不动清单）。
++- **交付**：报告对 `docs/validation/p133-s2-byok-acl-admission{,_EN}.md`（§13 已回填，398/398 行；双语严格镜像）；证据包 `docs/validation/evidence/P133-S2-BYOK-ACL-ADMISSION/`（125 件 = 123 载荷 + MANIFEST + SHA256SUMS，0 失配）；台账 P133 段 ✅ 完成；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P133 条目；ADR-059 / ADR-060 登记（ADR max 58 → 60）；准则零改动（v1.99 不动）；OB / DR 零新增；门表零改动（`s1-exit{,_EN}.md` 在显式不动清单）。
+ - **提交与 CI**：主提交 `0a33da0`（144 件 +38899/-36，run `50692541426` ubuntu 腿 success、windows 腿 failure：3 个 8.3 短路径测试）→ 修复 `ea51b38`（2 件，run `50697979633` 双腿 success：`SELFTEST 849/849`、ci changed=2、`TOTAL_FAIL=0`）→ 回填 `e4bda2b`（2 件，run `50699052017` 双腿 success、仅观察、无第 4 提交）；仅 origin SSH、零 gitee。
+ - **偏离 / 残余**：**R = 1、D = 1**；残余（报告 §7，R-1…R-10）：⑥ r3 High 信任边界 RESIDUAL；⑦ r5 `RE-REVIEW: FINDINGS`（3 Medium + 1 Low + 1 新类别）；两条用户执行腿 UNCOVERED；DR-6 环境观察。**不宣称通过、不宣称解锁。**
+ - **口径注记**：⑦ r4/r5 = 用户 A′/A″ 直接裁定额度例外（ADR-060：§1.7.4 五要素 + §7.8.5 五字段 + v1.98 归零后新窗口第 1 / 第 2 例，<3 阈值不触发 §7.5 修订片义务；不得作先例）；ADR-059（停点裁定与供给/准入实现决策；ADR max 58 → 60）；门表 / CONTRACTS / 准则 / schemas / fixtures（157）/ 判据本体 / 生产选择面（`cli.go`）零改动。

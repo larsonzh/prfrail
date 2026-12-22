@@ -1,0 +1,3 @@
+replace-switch: exit=1 created=False guard-msg=True
+bogus-switch : exit=1 created=False guard-msg=True
+normal-call  : exit=1 guard-msg=False source-missing=True

@@ -1,0 +1,19 @@
+2	0	docs/DELIVERY_DIRECTIVE.md
+2	0	docs/DELIVERY_DIRECTIVE_EN.md
+2	0	docs/t027/REMAINING_SLICES.md
+2	0	docs/t027/REMAINING_SLICES_EN.md
+22	44	internal/adapters/agent_runner_native_p134_windows_test.go
+8	1	internal/adapters/agent_runner_publication_durability_default_windows_test.go
+1	12	internal/adapters/agent_runner_replay_store_c6_enable.go
+4	2	internal/adapters/agent_runner_replay_store_c6_noop_test.go
+0	10	internal/adapters/agent_runner_replay_store_initial_windows.go (deleted)
+16	0	internal/adapters/agent_runner_replay_store_windows.go
+60	1	internal/adapters/p134_volume_premise_windows.go
+124	0	internal/adapters/p134_volume_premise_windows_test.go (new)
+5	1	internal/console/agent_runner_identity_selection_root_default_windows_test.go
+0	17	internal/console/agent_runner_p134_durability_c6slot_test.go (deleted)
+12	0	internal/console/agent_runner_p134_durability_common_test.go (new)
+4	13	internal/console/agent_runner_p134_durability_default_test.go
+562	254	tools/p134-rig/Get-P134Verdict.ps1
+340	96	tools/p134-rig/New-P134Evidence.ps1
+189	5	tools/p134-rig/Test-P134Rig.ps1

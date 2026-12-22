@@ -215,17 +215,20 @@ func TestA7MarkerPublicationAddsNoDurabilityClassAndNoNewState(t *testing.T) {
 	}
 
 	// The platform declaration is the only thing that can lift a durability claim,
-	// and a marker cannot reach it.
+	// and a marker cannot reach it. Under scheme X (P134 fix round 3) every
+	// freshly constructed Windows store starts unproven; the windows && c6slot
+	// claim is lifted only by that store's own PrebuildReplaySlots, which a
+	// marker publication never runs.
 	if runtime.GOOS == "windows" {
 		plain, err := newAgentRunnerReplayStoreAt(t.TempDir())
 		if err != nil {
 			t.Fatal(err)
 		}
 		if plain.PublicationDurability() != PublishDurabilityUnproven {
-			t.Fatalf("the Windows declaration must stay unproven, got %s", plain.PublicationDurability())
+			t.Fatalf("a freshly constructed Windows store must stay unproven until its own prebuild succeeds, got %s", plain.PublicationDurability())
 		}
 		if _, err := plain.RecordRequest(request); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
-			t.Fatalf("an unproven store must refuse the write before publishing, got %v", err)
+			t.Fatalf("an unprebuilt store must refuse the write before publishing, got %v", err)
 		}
 	}
 }

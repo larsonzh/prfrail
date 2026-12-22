@@ -2,28 +2,14 @@
 
 package adapters
 
-import (
-	"errors"
-	"io/fs"
-	"os"
-	"testing"
-)
+import "testing"
 
-func TestPublicationDurabilityForProductionEvidenceIsUnprovenWindows(t *testing.T) {
-	for _, recordClass := range []AgentRunnerReplayRecordClass{
-		RecordClassRequestCompletion,
-		RecordClassLaunch,
-		RecordClassTerminal,
-	} {
-		if got := PublicationDurabilityFor("windows", "", recordClass); got != PublishDurabilityUnproven {
-			t.Fatalf("windows record class %q durability = %s, want unproven", recordClass, got)
-		}
-		if got := PublicationDurabilityFor("linux", "local-unix-filesystem", recordClass); got != PublishDurabilityUnproven {
-			t.Fatalf("production evidence set is empty, so %q on linux must also resolve unproven, got %s", recordClass, got)
-		}
-	}
-}
-
+// TestResolvePublicationDurabilityFalsifiableMatrix pins the pure resolver
+// semantics (missing requirement, counterexample precedence, cross-class,
+// cross-platform, cross-premise) in every Windows build. The production
+// evidence set itself is pinned separately by build variant:
+// agent_runner_publication_durability_default_windows_test.go (!c6slot) and
+// agent_runner_publication_durability_c6slot_windows_test.go (windows && c6slot).
 func TestResolvePublicationDurabilityFalsifiableMatrix(t *testing.T) {
 	const (
 		platform = "windows"
@@ -68,37 +54,6 @@ func TestResolvePublicationDurabilityFalsifiableMatrix(t *testing.T) {
 				t.Fatalf("resolved durability = %s, want %s", got, testCase.wantResult)
 			}
 		})
-	}
-}
-
-func TestAgentRunnerReplayStoreProductionRecordRequestRefusesWindows(t *testing.T) {
-	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("R/C durability = %s, want unproven", got)
-	}
-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("launch durability = %s, want unproven", got)
-	}
-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("terminal durability = %s, want unproven", got)
-	}
-	request := replayStoreRequestRecord(t, "request-p127")
-	decision, err := store.RecordRequest(request)
-	if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
-		t.Fatalf("expected durability-unproven error, got decision=%q err=%v", decision, err)
-	}
-	if decision == AgentRunnerReplayDecisionFirstDispatch {
-		t.Fatal("unproven durability must never return first-dispatch")
-	}
-	path, pathErr := store.requestPath(request.Request.RequestID)
-	if pathErr != nil {
-		t.Fatal(pathErr)
-	}
-	if _, statErr := os.Stat(path); !errors.Is(statErr, fs.ErrNotExist) {
-		t.Fatalf("an unproven request must not create a request file, stat error = %v", statErr)
 	}
 }
 

@@ -1,0 +1,56 @@
+=== RUN   TestP134NativeDurabilityMatrix
+    agent_runner_native_p134_windows_test.go:1316: P134 round r001 class=R stage=slot-created        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r002 class=R stage=slot-created        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r003 class=R stage=slot-created        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r004 class=R stage=slot-created        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r005 class=R stage=slot-created        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r006 class=R stage=slot-written        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r007 class=R stage=slot-written        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r008 class=R stage=slot-written        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r009 class=R stage=slot-written        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r010 class=R stage=slot-written        slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r011 class=R stage=slot-data-synced    slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r012 class=R stage=slot-data-synced    slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r013 class=R stage=slot-data-synced    slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r014 class=R stage=slot-data-synced    slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r015 class=R stage=slot-data-synced    slot=absent    replay=absent                   mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r016 class=R stage=slot-header-written slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r017 class=R stage=slot-header-written slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r018 class=R stage=slot-header-written slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r019 class=R stage=slot-header-written slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r020 class=R stage=slot-header-written slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r021 class=R stage=slot-header-synced  slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r022 class=R stage=slot-header-synced  slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r023 class=R stage=slot-header-synced  slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r024 class=R stage=slot-header-synced  slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r025 class=R stage=slot-header-synced  slot=published replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r026 class=C stage=slot-created        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r027 class=C stage=slot-created        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r028 class=C stage=slot-created        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r029 class=C stage=slot-created        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r030 class=C stage=slot-created        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r031 class=C stage=slot-written        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r032 class=C stage=slot-written        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r033 class=C stage=slot-written        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r034 class=C stage=slot-written        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r035 class=C stage=slot-written        slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r036 class=C stage=slot-data-synced    slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r037 class=C stage=slot-data-synced    slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r038 class=C stage=slot-data-synced    slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r039 class=C stage=slot-data-synced    slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r040 class=C stage=slot-data-synced    slot=absent    replay=dispatched-unknown       mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r041 class=C stage=slot-header-written slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r042 class=C stage=slot-header-written slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r043 class=C stage=slot-header-written slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r044 class=C stage=slot-header-written slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r045 class=C stage=slot-header-written slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r046 class=C stage=slot-header-synced  slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r047 class=C stage=slot-header-synced  slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r048 class=C stage=slot-header-synced  slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r049 class=C stage=slot-header-synced  slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1316: P134 round r050 class=C stage=slot-header-synced  slot=published replay=terminal-receipt-present mechanism=true verdict=ok
+    agent_runner_native_p134_windows_test.go:1365: P134 native matrix: verdict=proven rounds=50 cells=10 roundsPerCell=5 allowedSetOk=true decisionCellsMechanismOk=true gateOk=true corruption=0 orphanCompletion=0 prebuildReopenOk=true slotBytesUnchanged=true journalChainOk=true counterexamples=0
+--- PASS: TestP134NativeDurabilityMatrix (7.73s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	8.108s
+exitCode=0

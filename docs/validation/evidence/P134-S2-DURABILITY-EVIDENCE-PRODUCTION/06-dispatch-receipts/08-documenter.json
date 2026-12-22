@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08a-documenter",
+  "startedAt": "2026-12-22T05:15:45+08:00",
+  "reason": "P134 S2-DURABILITY-EVIDENCE-PRODUCTION: 8a documentation and evidence-pack archival after fix8 closure (r5 FINDINGS closed by fix8 under ADR-061; 3/5 re-check, no 7th re-read)",
+  "retryOf": null
+}

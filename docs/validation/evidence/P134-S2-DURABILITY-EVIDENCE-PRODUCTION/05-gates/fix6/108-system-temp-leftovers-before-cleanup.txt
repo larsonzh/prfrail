@@ -1,0 +1,9 @@
+capturedAt=2026-12-22T01:25:18.2824581+08:00
+note=system %TEMP% leftovers created during P134 diagnostics/probes (fix6 phase); found by r4 reviewer flag on logs 85/87; captured before cleanup
+path=C:\Users\妙妙呜\AppData\Local\Temp\p134-arch-probe-cb046bbf6204448c8d1140621beca7af | type=dir | files=309 | bytes=410205 | created=2026-12-22T00:00:38.8410496+08:00 | modified=2026-12-22T00:00:40.0253985+08:00
+path=C:\Users\妙妙呜\AppData\Local\Temp\P134-S2-DURABILITY-EVIDENCE-PRODUCTION | type=dir | files=309 | bytes=410205 | created=2026-12-22T00:00:57.4577347+08:00 | modified=2026-12-22T00:01:04.4823338+08:00
+path=C:\Users\妙妙呜\AppData\Local\Temp\p134-r3-worktree | type=dir | files=6901 | bytes=62221266 | created=2026-12-22T00:14:11.5295997+08:00 | modified=2026-12-22T00:14:27.7376339+08:00
+path=C:\Users\妙妙呜\AppData\Local\Temp\p134-empty-file | type=file | files=1 | bytes=0 | created=2026-12-22T00:15:43.9524287+08:00 | modified=2026-12-22T00:37:49.9187225+08:00
+--- git worktree list ---
+D:/LZProjects/prfrail                                                               7d626bf [main]
+"C:/Users/\345\246\231\345\246\231\345\221\234/AppData/Local/Temp/p134-r3-worktree" 7d626bf (detached HEAD)

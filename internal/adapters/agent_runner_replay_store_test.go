@@ -106,6 +106,10 @@ func TestAgentRunnerReplayStorePublicationDurabilityMatchesPlatform(t *testing.T
 		t.Fatal(err)
 	}
 	want := PublishDurabilityProven
+	// Scheme X (P134 fix round 3): Unix keeps its proven constructor; the
+	// default Windows build stays unproven (empty evidence set), and the c6slot
+	// build also starts unproven until this store's own PrebuildReplaySlots
+	// succeeds (the evidence covers only the active slot mechanism path).
 	if runtime.GOOS == "windows" {
 		want = PublishDurabilityUnproven
 	}

@@ -1,0 +1,35 @@
+# P134 ⑨ local validation summary (2026-12-22)
+
+Environment: Windows host, local Go 1.27.0 windows/amd64, no gcc (go test -race not run).
+Staged change set: full P134 change set after ⑧a/⑧b (final count verified by final gate run).
+
+## Go static checks
+- gofmt -l internal cmd: empty (exit 0)
+- go build ./...: exit 0
+- go vet ./...: exit 0
+- go vet -tags c6slot ./...: exit 0
+- go vet -tags "p134native,c6slot" ./...: exit 0
+- GOOS=linux go vet ./...: exit 0
+- GOOS=linux go vet -tags c6slot ./...: exit 0
+
+## Targeted tests
+- default: TestPublicationDurabilityForProductionEvidenceIsUnprovenWindows PASS (exit 0)
+- c6slot: 8 P134 tests PASS (exit 0): WiringC6Slot, StoreDurabilityAndFirstDispatch, StaysUnprovenWhenPrebuildFails, ActivatedOnReopenVerification, VolumePremiseProbeReadsMeasuredVolume, StaysUnprovenOnPremisePVolumeMismatch, ReadsAndDowngradesAreLocked, EvidenceSourceTraceability
+- p134native,c6slot: TestP134VerdictVerifierPin PASS; TestP134WaitOutcomeClassification PASS (exit 0)
+
+## Full Go test suite
+- default: go test -count=1 -timeout 30m ./... -> exit 0; adapters 320.564s, console 37.298s, all listed packages ok (05-gates/final/go-test-default.txt)
+- c6slot first run: exit 1; only internal/gates TestGuardExecutorCleansDescendantsAfterParentExit failed (descendant identity was not observed), a known DR-6 flake registered 2026-09-22 and not touched by P134; adapters 379.088s ok, console 41.551s ok (05-gates/final/go-test-c6slot.txt)
+- isolated rerun of the DR-6 test (c6slot, 3 consecutive runs): 3/3 PASS (0.14s / 0.13s / 0.12s) (gates-flake-rerun-1..3.txt)
+- c6slot full rerun: exit 0; adapters 291.876s, console 35.736s, internal/gates 8.542s, all listed packages ok (05-gates/final/go-test-c6slot-rerun.txt)
+
+## Gates and contracts
+- gate.js --all --skip-base --scope=index|tree|ci: TOTAL_FAIL=0 (final logs overwritten into 05-gates/final/gate-*.txt)
+- gate.js --selftest: SELFTEST: PASS 849/849
+- tools/contracts npm test: 4 pass / 0 fail; contracts.test.js asserts fixtureCount == 157
+
+## Diff hygiene and boundary audit
+- git diff --cached --check on non-evidence paths: exit 0
+- git diff --cached --check over the whole staged set: exit 2, only because raw archived historical diff/log evidence under docs/validation/evidence/... has trailing whitespace lines (69 evidence paths); no code/document path failed; preserved verbatim rather than rewriting historical evidence
+- v114 frozen snapshot unchanged (HEAD blob 57e32e38cd093020e6ae1f6799feaa2f226749dc; no unstaged diff)
+- CONTRACTS / s1-exit / schemas / tools/gates / CHECKLIST_v114 / P124-P133 / sessbridge: zero change; default CI c6slot mentions = 0

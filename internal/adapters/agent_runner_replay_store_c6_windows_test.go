@@ -34,36 +34,62 @@ import (
 // helpers
 // ---------------------------------------------------------------------------
 
-// c6Store builds a store whose publication durability is forced to proven, so
-// the R/C write path is reachable. The gate tests below build a store through
-// the platform constructor instead and keep the real (unproven) claim.
+// c6Store builds a store whose publication durability is forced to proven via
+// the Windows test seam, so the ordinary JSONL write path is reachable without
+// a prebuild. Under P134 fix round 3 a real unprebuilt c6slot store is
+// unproven and refuses RecordRequest, so this seam is confined to low-level
+// slot/ordinary-path tests; activation semantics are tested through the real
+// platform constructor and c6PrebuiltStore/c6UnprovenStore.
 func c6Store(t *testing.T) *AgentRunnerReplayStore {
 	t.Helper()
 	return replayStoreMustNew(t, t.TempDir())
 }
 
-// c6UnprovenStore builds a store with the durability claim the platform
-// constructor gives it, which on Windows is unproven.
-func c6UnprovenStore(t *testing.T) *AgentRunnerReplayStore {
+// c6UnprovenStore builds a store through the real platform constructor, runs
+// the prebuild for the declared set (which activates the slots and lifts the
+// durability claim to proven), then forces the durability claim back to
+// unproven through the test seam so the gate-refusal tests keep exercising the
+// unproven path with active slots.
+func c6UnprovenStore(t *testing.T, requestIDs ...string) *AgentRunnerReplayStore {
 	t.Helper()
 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
 	if err != nil {
 		t.Fatalf("construct replay store: %v", err)
 	}
 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("platform durability = %s, want unproven on this build", got)
+		t.Fatalf("fresh platform durability = %s, want unproven before prebuild", got)
+	}
+	if err := store.PrebuildReplaySlots(requestIDs); err != nil {
+		t.Fatalf("prebuild %v: %v", requestIDs, err)
+	}
+	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("prebuilt platform durability = %s, want proven", got)
+	}
+	store.publicationDurability = PublishDurabilityUnproven
+	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("forced platform durability = %s, want unproven", got)
 	}
 	return store
 }
 
-// c6PrebuiltStore builds a store and runs the prebuild for the declared set, so
-// a test can start from the state the assembly produces before the first
-// dispatch.
+// c6PrebuiltStore builds a store through the real platform constructor and runs
+// the prebuild for the declared set, so a test can start from the state the
+// assembly produces before the first dispatch (slots active, store-level R/C
+// durability proven).
 func c6PrebuiltStore(t *testing.T, requestIDs ...string) *AgentRunnerReplayStore {
 	t.Helper()
-	store := c6Store(t)
+	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+	if err != nil {
+		t.Fatalf("construct replay store: %v", err)
+	}
+	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("fresh platform durability = %s, want unproven before prebuild", got)
+	}
 	if err := store.PrebuildReplaySlots(requestIDs); err != nil {
 		t.Fatalf("prebuild %v: %v", requestIDs, err)
+	}
+	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("prebuilt platform durability = %s, want proven", got)
 	}
 	return store
 }
@@ -658,6 +684,9 @@ func TestC6PrebuildFailsClosedWhenAnySlotCannotBeCreated(t *testing.T) {
 	if store.slotsActive {
 		t.Fatal("a failed prebuild must leave the store on the ordinary record path")
 	}
+	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("a failed prebuild must leave the store-level durability claim unproven, got %s", got)
+	}
 	recordPath := filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)
 	if _, err := os.Stat(recordPath); !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("a failed prebuild must publish no set record, stat err = %v", err)
@@ -666,11 +695,18 @@ func TestC6PrebuildFailsClosedWhenAnySlotCannotBeCreated(t *testing.T) {
 		t.Fatalf("partial slots may stay on disk for a reopen to verify, stat err = %v", err)
 	}
 
-	// An unactivated store keeps the ordinary record reader, so a leftover empty
-	// slot on that path is corruption and never a silent misread: that is exactly
-	// why a failed prebuild may leave its partial slots behind.
+	// The failed prebuild leaves the store fail-closed on the durability gate
+	// before any ordinary-path write/read can run.
 	requestTwo := replayStoreRequestRecord(t, "request-two")
 	requestTwoPath, _ := c6SlotPaths(t, store, "request-two")
+	if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("RecordRequest after failed prebuild = %q err=%v, want durability unproven", decision, err)
+	}
+	// An unactivated store keeps the ordinary record reader, so a leftover empty
+	// slot on that path is corruption and never a silent misread: that is exactly
+	// why a failed prebuild may leave its partial slots behind. The test seam
+	// lifts only the durability gate to exercise that reader classification.
+	store.publicationDurability = PublishDurabilityProven
 	if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
 		t.Fatalf("ordinary read against a leftover slot = %q err=%v, want corruption", decision, err)
 	}
@@ -1245,25 +1281,39 @@ func TestC6BA3RecordRequestFirstDispatchAndReplayUnknownBlock(t *testing.T) {
 // 7. gate invariants under c6slot activation
 // ---------------------------------------------------------------------------
 
-// TestC6GateActivationKeepsDurabilityUnproven pins that activating the slot
-// implementation does not move the platform durability claim.
-func TestC6GateActivationKeepsDurabilityUnproven(t *testing.T) {
+// TestC6GateActivationReportsEvidenceDrivenDurability pins that under scheme X
+// (P134 fix round 3) the windows && c6slot constructor starts unproven, the
+// store's own PrebuildReplaySlots lifts R/C to the evidence-driven proven claim,
+// and launch/terminal stay unproven and never inherit it.
+func TestC6GateActivationReportsEvidenceDrivenDurability(t *testing.T) {
 	if !replayStoreSlotEnabled {
 		t.Fatal("the c6slot build must activate the slot implementation, otherwise this file proves nothing")
 	}
-	store := c6UnprovenStore(t)
+	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+	if err != nil {
+		t.Fatalf("construct replay store: %v", err)
+	}
 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("PublicationDurability = %s, want unproven", got)
+		t.Fatalf("fresh PublicationDurability = %s, want unproven before prebuild", got)
+	}
+	if err := store.PrebuildReplaySlots([]string{"request-one"}); err != nil {
+		t.Fatalf("prebuild: %v", err)
+	}
+	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("prebuilt PublicationDurability = %s, want proven from the request-completion evidence entry", got)
+	}
+	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("LaunchPublicationDurability = %s, want unproven", got)
+	}
+	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("TerminalPublicationDurability = %s, want unproven", got)
 	}
 }
 
 // TestC6GateRecordRequestStillRejectsUnprovenDurability pins that the first
 // dispatch is still refused: no first-dispatch decision and no R record.
 func TestC6GateRecordRequestStillRejectsUnprovenDurability(t *testing.T) {
-	store := c6UnprovenStore(t)
-	if err := store.PrebuildReplaySlots([]string{"request-one"}); err != nil {
-		t.Fatalf("prebuild: %v", err)
-	}
+	store := c6UnprovenStore(t, "request-one")
 	decision, err := store.RecordRequest(replayStoreRequestRecord(t, "request-one"))
 	if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("RecordRequest error = %v, want durability unproven", err)
@@ -1287,10 +1337,7 @@ func TestC6GateRecordRequestStillRejectsUnprovenDurability(t *testing.T) {
 // replays without any durability claim or write, while a completion that would
 // need a write is still refused.
 func TestC6GateRecordCompletionReplaysWithoutWrite(t *testing.T) {
-	store := c6UnprovenStore(t)
-	if err := store.PrebuildReplaySlots([]string{"request-one", "request-two"}); err != nil {
-		t.Fatalf("prebuild: %v", err)
-	}
+	store := c6UnprovenStore(t, "request-one", "request-two")
 
 	request := replayStoreRequestRecord(t, "request-one")
 	completion := replayStoreCompletionRecord(t, request, "completion-one")

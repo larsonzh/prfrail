@@ -1,0 +1,1119 @@
+diff --git a/docs/DELIVERY_DIRECTIVE.md b/docs/DELIVERY_DIRECTIVE.md
+index 29e85f0..eecb89e 100644
+--- a/docs/DELIVERY_DIRECTIVE.md
++++ b/docs/DELIVERY_DIRECTIVE.md
+@@ -1315,6 +1315,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ | OB-163 | 2026-12-17 | **P126 ⑦ 主读复审链停止（§7.8.5 停止决策登记；用户 2026-12-17 裁定）**：五字段 = 对象 = ⑦ 主读复审链停止（r4）；轮次 = 4；依据 = §7.8.5 + 用户 2026-12-17 裁定；结论行 = `RE-REVIEW: FINDINGS`（Medium-1 残留：证据归档件时序）；额度计数 = R7.1 逐字段（主读 1+3 用尽、无加轮）。用户裁定类、不得作先例；OB max 162→163（v107 快照复核）。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-17；理由 = ⑦ 主读 1+3 用尽仍残留 Medium-1，停止并升级用户裁决；依据 = 用户 2026-12-17 裁定原文） |
+ | OB-164 | 2026-12-18 | **GPT-6.3 Astra (copilot) ① 对照位临时授权（P128；§1.7.4 五要素 / OB-83 模板）**：触发 = 用户提议对 Astra 做 ① 位载体实测；裁决人 = 用户；日期 = 2026-12-18；理由 = Astra 为新可用模型，做质量 / 成本实测数据点；依据 = P128 起跑消息同轮授权；范围 = 仅本片 ①-对照 1 读（①-主仍为 `DeepSeek V4 Pro (deepseek)`）；成本口径 = 用户 2026-12-18 UI 实读 272K = 输入 800 / 输出 4000 / 缓存读 40 / 缓存写 1000、1M = 输入 1600 / 输出 6000 / 缓存读 80 / 缓存写 2000 Credits per 1M（标「极高成本」），本次实付 496.4 credits（来源 = 用户 UI 实读），单列、不与 USD 换算，数据点入报告 §8。**性质如实标注**：超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单；不扩展 ⑤⑥⑦。OB max 163→164（v108 快照基线复核）。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-18；理由 = ① 对照位质量与成本实测数据点；依据 = P128 起跑消息；附性质标注「超出 §2.2 白名单闭集字面、系用户直接裁定、不得作为先例、只评估不入白名单」） |
+ | OB-165 | 2026-12-21 | **P134 ⑦ 额度例外 r4 登记（用户 2026-12-21 直接裁定；§1.7.4 五要素 + §7.8.5 五字段；不得作先例）**：对象 = ⑦ 主读复审 r4（M 档 1+2 额度用尽后追加的收窄复审，只核 r3 残余 C1/H1/H2/M1–M4/LOW 的闭合路径 + fix6 类级整扫 diff）；轮次 = 4；依据节号 = §7.8.5 + §1.7.4 + §7.5 表后句 + 用户 2026-12-21 停止态裁定；结论行原文 = 待 r4 落盘后回填；额度计数（R7.1 逐字段）= 主控 `DeepSeek V4.1 Flash (deepseek)` Max 一档；① V4 Pro 1 读；⑤ V4 Pro 1+1；⑥ MAI Code 2 Flash 2 读（不追加）；⑦ Sol Max r1 终审 + r2 复审 + r3 复审 + r4 收窄复审（额度外，本例外）；触发 = r3 `FINAL REVIEW: FINDINGS`（1 Critical + 2 High + 4 Medium + 1 Low）且本片 M 档额度用尽；裁决人 = 用户；日期 = 2026-12-21；理由 = 类级整扫修复后需一次收窄复审确认 C/H/M 清零；依据 = 用户 2026-12-21 停止态裁定原文；范围 = 仅本片 r4 一读、仅核 r3 残余闭合路径与 fix6 diff；代价 = Sol 侧单独计费（不占 Copilot 预算）；**性质如实标注**：超出 §7.5 M 档 1+2 额度，v1.98 归零后新窗口第 3 例（P133 r4/r5 = 新窗口第 1 / 第 2 例，见 ADR-060）⇒ 达 §1.7.4 ⑤ 同类阈值、触发 §7.5 修订片义务（另立修订片候选，A3 前或随治理片处理），系用户直接裁定，不得作先例；OB max 164→165。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-21；理由 = r3 FINDINGS 后类级整扫 + 收窄复审确认清零；依据 = 用户 2026-12-21 停止态裁定；附性质注记） |
++| OB-166 | 2026-12-22 | **P134 ⑦ 额度例外 r5 登记（用户 2026-12-22 直接裁定；§1.7.4 五要素 + §7.8.5 五字段；不得作先例）**：对象 = ⑦ 主读复审 r5（M 档 1+2 额度用尽后、r4 之后的收窄复审，只核 fix7 的 C1/H1 攻击面移除与 M1/M2/L1/L2 闭合）；轮次 = 5；依据节号 = §7.8.5 + §1.7.4 + §7.5 表后句 + 用户 2026-12-22 停止态裁定（方案 A′）；结论行原文 = 待 r5 落盘后回填；额度计数（R7.1 逐字段）= 主控 `DeepSeek V4.1 Flash (deepseek)` Max 一档；① V4 Pro 1 读；⑤ V4 Pro 1 读（预检）；⑥ MAI Code 2 Flash 2 读（不追加）；⑦ Sol Max r5 收窄复审（额度外，本例外；第 4 次、最后一次）；触发 = r4 `FINAL REVIEW: FINDINGS`（r3 C1/H1 未闭合以 2 High 计、新增 2 Medium + 2 Low）；裁决人 = 用户；日期 = 2026-12-22；理由 = 方案 A′ 以 fix7 删除 -Replace 与回滚重命名分支整体移除 C1/H1 攻击面，并对 M/L 修复做一次收窄复审确认清零；依据 = 用户 2026-12-22 停止态裁定原文；范围 = 仅本片 r5 一读、仅核 C1/H1 面移除与 M/L 闭合；代价 = Sol 侧单独计费（不占 Copilot 预算）；**性质如实标注**：超出 §7.5 M 档 1+2 额度，v1.98 归零后新窗口第 4 例（P133 r4/r5 = 新窗口第 1 / 第 2 例、P134 r4 = 第 3 例，见 ADR-060 与 OB-165），§7.5 修订片义务维持挂账（本片不改 §7.5 本文字面），系用户直接裁定，不得作先例；OB max 165→166。 | **已登记**（四要素：裁决人 = 用户；日期 = 2026-12-22；理由 = r4 FINDINGS 后方案 A′ 去面 + 收窄复审确认清零；依据 = 用户 2026-12-22 停止态裁定；附性质注记） |
+ 
+ > **编号溯源说明（切片 `DIRECTIVE-DESIGN-LOOPBACK`；不占 OB 号）**：本片切片定义引述的『OB-71』『OB-76』两项在本台账与本仓受版本控制文档中**均无登记**（本片逐字检索为空）；上表本行按台账顺序占用 **OB-71**，两处外部引述号的映射待用户裁定。
+ 
+@@ -1355,6 +1356,7 @@ tmp/ 内文件按**四类口径**处置；归类与归档动作属于「tmp/ 生
+ > P128：① 双案对照（V4 Pro 主 + GPT-6.3 Astra 对照）= ① 第 2 例（片号 P128 / 角色 ① / 例外形态 = 双案对照（V4 Pro 主 + GPT-6.3 Astra 对照）/ 同类第 2 例 / 去向 = 本块挂账）
+ > P129（v1.98，销项记录；非例外登记）：§7.5 正式修订落地（L 档 / 治理片 / 高风险行由 1+3 升至 1+4，第 4 次复审收窄口径见 §7.5 表行）⇒ 本块挂账条目 P124 / P126 / P127 / P128 全部销项（条目保留、不计数），P111 / P113 / P115 挂账句与 P119 处置指向随同一修订义务结清；§1.7.4 (ii) 窗口自 v1.98 整条归零重计（停点 1 a-1 裁定：被突破条款 = §7.5，含 ① 行与 ⑦ 行的额度例外；§2.2 / §2.4 白名单未改）。P108 归因注记（记录态）：本块首条与同类计数链行将 P108 计为「⑦ 额度加轮例外第 2 例」，而 ADR-050 显示 P108 的例外为角色 ⑤ 的额度例外（⑦ 两读额度内）——不追溯改史，如实留痕；触发段的同类例外口径按 §1.7.4 (i) 五类闭集（其中「审查额度加轮（§7.5 任一角色）」不按角色拆分）；OB-157 仅其同类计数子句按 ADR-050 口径计数；触发义务有效（严格按 ⑦ 单角色重算亦于 P113 达阈）。
+ > P134：⑦ 额度加轮 r4（收窄复审）= v1.98 归零后新窗口第 3 例（P133 r4/r5 = 新窗口第 1 / 第 2 例，见 ADR-060）⇒ 达 §1.7.4 ⑤ 同类阈值 ⇒ 触发 §7.5 修订片义务：独立登记 OB-165 ＋ 另立 §7.5 修订片候选（A3 前或随治理片处理；本片不改 §7.5 本文字面）；不得作先例。
++> P134：⑦ 额度加轮 r5（收窄复审、第 4 次且最后一次）= v1.98 归零后新窗口第 4 例（P133 r4/r5 = 第 1 / 第 2 例，P134 r4 = 第 3 例）⇒ §7.5 修订片义务维持挂账（另立 §7.5 修订片候选，A3 前或随治理片处理；本片不改 §7.5 本文字面）；独立登记 OB-166；不得作先例。
+ 
+ > **本片（P127 `S2-ASSEMBLY-IDENTITY-WIRING`）§7.5 表尾升级用户裁决（§1.7.4 五要素；不占 OB 号）**：触发 = Sol r5 余 M2（域控制器身份归属边界）且 ② Flash 两轮整改未闭环；裁决人 = 用户；日期 = 2026-12-17；理由 = M2 为安全语义级单点修复，升档提高边界完整性；依据 = 用户 2026-12-17 第三轮裁定原文（`02-stop1-ruling-3.md`）；载体 = `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`；范围 = 仅 M2 单单任务（ADR-054）；完成即回退 Flash、仅本单有效、不得作先例。
+ > **待修订挂账（§7.5 表尾）**：下一修订片的 §7.5 正式修订义务仍按 P119 处置指向挂账；不阻断本片，不计入本片门禁。
+
+diff --git a/docs/DELIVERY_DIRECTIVE_EN.md b/docs/DELIVERY_DIRECTIVE_EN.md
+index 43a95f2..2119413 100644
+--- a/docs/DELIVERY_DIRECTIVE_EN.md
++++ b/docs/DELIVERY_DIRECTIVE_EN.md
+@@ -1315,6 +1315,7 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
+ | OB-163 | 2026-12-17 | **P126 ⑦ main-read re-review chain stop (§7.8.5 stop-decision registration; user ruling of 2026-12-17)**: five fields = object = ⑦ main-read re-review chain stop (r4); round = 4; basis = §7.8.5 + user ruling of 2026-12-17; conclusion line = `RE-REVIEW: FINDINGS` (Medium-1 residue: evidence-pack artifact timing); quota count = R7.1 field by field (main read 1+3 exhausted, no extra round). User-ruling class, not a precedent; OB max 162→163 (v107 snapshot re-check). | **Registered** (four elements: arbiter = user; date = 2026-12-17; reason = ⑦ main read 1+3 exhausted with Medium-1 residue, stop and escalate to the user; basis = the user 2026-12-17 ruling text) |
+ | OB-164 | 2026-12-18 | **GPT-6.3 Astra (copilot) ① comparison-slot temporary authorization (P128; §1.7.4 five elements / OB-83 template)**: trigger = user proposal to measure Astra at the ① position; arbiter = user; date = 2026-12-18; reason = Astra is a newly available model, gather quality / cost measurement data; basis = same-turn authorization in the P128 start-up message; scope = this slice's ①-comparison 1 read only (①-main remains `DeepSeek V4 Pro (deepseek)`); cost caliber = user UI reading 2026-12-18: 272K = input 800 / output 4000 / cache read 40 / cache write 1000, 1M = input 1600 / output 6000 / cache read 80 / cache write 2000 Credits per 1M (marked "extremely high cost"); actual charge = 496.4 credits (source = user UI reading), listed separately, no conversion to USD, data point recorded in report §8. **Nature stated truthfully**: beyond the literal §2.2 allow-list closed set, a direct user ruling, not a precedent, assessment only and not added to the allow-list; does not extend ⑤⑥⑦. OB max 163→164 (v108 snapshot baseline re-check). | **Registered** (four elements: arbiter = user; date = 2026-12-18; reason = ① comparison-slot quality and cost measurement data point; basis = P128 start-up message; nature note attached: "beyond the literal §2.2 allow-list closed set, direct user ruling, not a precedent, assessment only and not added to the allow-list") |
+ | OB-165 | 2026-12-21 | **P134 ⑦ quota exception r4 registration (direct user ruling of 2026-12-21; §1.7.4 five elements + §7.8.5 five fields; not a precedent)**: object = ⑦ main-read re-review r4 (narrowed re-review added after the M-tier 1+2 quota was exhausted; it only checks the closure paths of r3 residuals C1/H1/H2/M1–M4/LOW and the fix6 class-level sweep diff); round = 4; basis clauses = §7.8.5 + §1.7.4 + the §7.5 post-table sentence + the user stop-state ruling of 2026-12-21; conclusion-line verbatim = to be backfilled after r4 lands; quota count (R7.1 field by field) = master `DeepSeek V4.1 Flash (deepseek)` Max single tier; ① V4 Pro 1 read; ⑤ V4 Pro 1+1; ⑥ MAI Code 2 Flash 2 reads (not added); ⑦ Sol Max r1 final + r2 re-review + r3 re-review + r4 narrowed re-review (out of quota, this exception); trigger = r3 `FINAL REVIEW: FINDINGS` (1 Critical + 2 High + 4 Medium + 1 Low) with this slice M-tier quota exhausted; arbiter = user; date = 2026-12-21; reason = class-level sweep remediation needs one narrowed re-review to confirm C/H/M cleared; basis = the user stop-state ruling text of 2026-12-21; scope = this slice r4 single read only, checking only the r3 residual closure paths and the fix6 diff; cost = Sol side separately charged (does not consume the Copilot budget); **nature stated truthfully**: exceeds the §7.5 M-tier 1+2 quota, the 3rd case in the new window after the v1.98 reset (P133 r4/r5 = new-window cases 1 / 2, see ADR-060) ⇒ reaches the §1.7.4 ⑤ same-class threshold, triggering the §7.5 revision-slice obligation (separate revision-slice candidate, handled before A3 or with a governance slice); direct user ruling, not a precedent; OB max 164→165. | **Registered** (four elements: arbiter = user; date = 2026-12-21; reason = class-level sweep + narrowed re-review to confirm closure after r3 FINDINGS; basis = user stop-state ruling of 2026-12-21; nature note attached) |
++| OB-166 | 2026-12-22 | **P134 ⑦ quota exception r5 registration (direct user ruling of 2026-12-22; §1.7.4 five elements + §7.8.5 five fields; not a precedent)**: object = ⑦ main-read re-review r5 (a narrowed re-review after r4, added after the M-tier 1+2 quota was exhausted; it only checks the C1/H1 attack-surface removal of fix7 and the M1/M2/L1/L2 closure); round = 5; basis clauses = §7.8.5 + §1.7.4 + the §7.5 post-table sentence + the user stop-state ruling of 2026-12-22 (plan A′); conclusion-line verbatim = to be backfilled after r5 lands; quota count (R7.1 field by field) = master `DeepSeek V4.1 Flash (deepseek)` Max single tier; ① V4 Pro 1 read; ⑤ V4 Pro 1 read (precheck); ⑥ MAI Code 2 Flash 2 reads (not added); ⑦ Sol Max r5 narrowed re-review (out of quota, this exception; the 4th and last instance); trigger = r4 `FINAL REVIEW: FINDINGS` (r3 C1/H1 not closed, counted as 2 High; 2 new Medium + 2 Low); arbiter = user; date = 2026-12-22; reason = plan A′ removes the C1/H1 attack surface wholly by deleting the -Replace and rollback-rename branches in fix7, and needs one narrowed re-review of the M/L fixes to confirm closure; basis = the user stop-state ruling text of 2026-12-22; scope = this slice r5 single read only, checking only the C1/H1 surface removal and M/L closure; cost = Sol side separately charged (does not consume the Copilot budget); **nature stated truthfully**: exceeds the §7.5 M-tier 1+2 quota, the 4th case in the new window after the v1.98 reset (P133 r4/r5 = new-window cases 1 / 2, P134 r4 = case 3, see ADR-060 and OB-165), the §7.5 revision-slice obligation remains charged (this slice does not change the §7.5 text itself), direct user ruling, not a precedent; OB max 165→166. | **Registered** (four elements: arbiter = user; date = 2026-12-22; reason = plan A′ surface removal + narrowed re-review to confirm closure after r4 FINDINGS; basis = user stop-state ruling of 2026-12-22; nature note attached) |
+ 
+ > **Numbering-provenance note (slice `DIRECTIVE-DESIGN-LOOPBACK`; takes no OB number)**: the "OB-71" and "OB-76" cited by this slice definition are **registered nowhere** in this ledger or in any version-controlled document of this repository (a literal search by this slice returned nothing); the row above takes **OB-71** in ledger order, and the mapping of the two external citations awaits a user ruling.
+ 
+@@ -1355,6 +1356,7 @@ Observation items (phenomena not yet sufficient to change the directive) are reg
+ > P128: ① dual-proposal comparison (V4 Pro main + GPT-6.3 Astra comparison) = the 2nd ① instance (slice P128 / role ① / exception form = dual-proposal comparison (V4 Pro main + GPT-6.3 Astra comparison) / same-class instance 2 / disposition = this block charge account)
+ > P129 (v1.98, closeout record; not an exception registration): the formal §7.5 revision lands (the L / governance / high-risk row rises from 1+3 to 1+4; the narrowing caliber of the fourth re-review is in the §7.5 table row) ⇒ the charge entries P124 / P126 / P127 / P128 in this block all close out (entries kept, no longer counted), and the P111 / P113 / P115 pending entries plus the P119 disposition pointer close with the same revision obligation; the §1.7.4 (ii) window restarts in full from v1.98 (stop-1 a-1 ruling: the breached clause = §7.5, covering the quota exceptions of the ① row and the ⑦ rows; §2.2 / §2.4 whitelist unchanged). P108 attribution note (record only): the first line of this block and the same-class count chain line count P108 as "⑦ budget-round exception instance 2", while ADR-050 shows P108's exception was role ⑤'s quota exception (⑦ two reads within quota) - no retroactive rewrite of history, recorded truthfully; the same-class caliber of the trigger paragraph follows the five-class closed set of §1.7.4 (i) (the "review-quota extra round (any §7.5 role)" class is not split by role); only the same-class count sub-clause of OB-157 uses the ADR-050 caliber; the revision obligation still holds (even a strict ⑦-only recount reaches the threshold at P113).
+ > P134: ⑦ budget-round r4 (narrowed re-review) = the 3rd case in the new window after the v1.98 reset (P133 r4/r5 = new-window cases 1 / 2, see ADR-060) ⇒ reaches the §1.7.4 ⑤ same-class threshold ⇒ triggers the §7.5 revision-slice obligation: independent OB-165 registration + a separate §7.5 revision-slice candidate (handled before A3 or with a governance slice; this slice does not change the §7.5 text itself); not a precedent.
++> P134: ⑦ budget-round r5 (narrowed re-review, the 4th and last instance) = the 4th case in the new window after the v1.98 reset (P133 r4/r5 = cases 1 / 2, P134 r4 = case 3) ⇒ the §7.5 revision-slice obligation remains charged (a separate §7.5 revision-slice candidate, handled before A3 or with a governance slice; this slice does not change the §7.5 text itself); independently registered as OB-166; not a precedent.
+ 
+ > **This slice (P127 `S2-ASSEMBLY-IDENTITY-WIRING`) §7.5 table-tail escalation user ruling (§1.7.4 five elements; takes no OB number)**: trigger = Sol r5 left M2 (domain-controller identity-ownership boundary) while the two Flash remediation rounds on ② did not close it; arbiter = user; date = 2026-12-17; reason = M2 is a security-semantics-level single-point fix and the tier upgrade raises boundary completeness; basis = the user 2026-12-17 third-round ruling text (`02-stop1-ruling-3.md`); carrier = `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`; scope = the M2 single task only (ADR-054); reverted to Flash on completion, valid for this single task only, not a precedent.
+ > **Pending revision charge account (§7.5 table tail)**: the formal §7.5 revision duty of the next revision slice remains charged under the P119 disposition pointer; it does not block this slice and does not count against this slice's gates.
+
+diff --git a/docs/t027/REMAINING_SLICES.md b/docs/t027/REMAINING_SLICES.md
+index 5d9868b..f6ea976 100644
+--- a/docs/t027/REMAINING_SLICES.md
++++ b/docs/t027/REMAINING_SLICES.md
+@@ -3430,14 +3430,14 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
+ | 字段 | 内容 |
+ |---|---|
+ | 标识 | `S2-DURABILITY-EVIDENCE-PRODUCTION`（台账编号 = P134；来源 = v114 快照 §四/§六「主线耐久前片起跑点名」+ P132 停点裁定 b（另立独立协议 / 评估前片，不并入 A2）+ 用户 2026-12-21 点名） |
+-| 状态 | 🔄 进行中（2026-12-21 起跑；步骤 0 锚点核对通过；① 实现方案书完成；停点 1 已裁定；② 实现进行中） |
++| 状态 | 🔄 进行中（2026-12-21 起跑；步骤 0 锚点核对通过；① 实现方案书完成；停点 1 已裁定；② 实现 + fix1–fix6 完成；r4 后用户裁定方案 A′：fix7 去面 + M/L 修复 → ③⑤ 预检 → ⑦ r5 收窄复审进行中） |
+ | 类型 / 规模 / 风险 | 实现/验证类（耐久证据生产 + 生产解析器接线；零门表 / 契约 / 准则改动）；M；中高风险（真实机器状态 / 崩溃注入 / 生产解析器面） |
+ | 目标 | 按 P132 停点裁定 b 落地耐久前片：① 按 A7 先例形态（`docs/validation/t027-b3b-durability{,_EN}.md`：前提 P + kill 矩阵 + 允许集 + 五条件）生产（windows × 前提 × R/C 记录类）真实耐久证据；② 接线生产解析器 `publicationDurabilityProductionEvidence`（`internal/adapters/agent_runner_replay_store.go:74-89`，反 C6 外推）；③ 转 proven 落盘判定（机械可验 = `PublicationDurabilityFor(windows, "", 类) == proven`，B1 允许集可逐轮复算 + 无反例）；不宣称解锁（③ 真后三前置 = 真 / 假 / 真（② 仍待用户执行腿）⇒ C1 仍拒非 current）；门表零改动 |
+ | 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-21；理由 = v114 快照 §四/§六「主线耐久前片起跑点名」+ P132 停点裁定 b + 用户本日起跑点名；依据 = 本起跑消息 + v114 快照 §四/§六；范围 = 报告对 `docs/validation/p134-s2-durability-evidence-production{,_EN}.md` + 证据包 `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/` + 本台账 + `docs/DEV_PLAN{,_EN}.md` P1.9 追加 P134 条目 + `docs/ADR_REGISTER{,_EN}.md`（按需，体例 ADR-052，编号顺延 ADR-061）+ `tools/gates/cjk-newwords.txt`（按需）；代价 = ① V4 Pro 1+1 + ② Flash 必派 + ③ Flash 必派 ≥1（G7-g）+ ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 必做 + 盲审必抽 1（另计 +1）+ ⑦ Sol Max 深度档 M 档 1+2 + Neon 交叉 1（同环）+ ⑧ Flash 实派 + GLM ×3 + 探针 0；边界 = 不自行解锁 S-G1/S-G8、不改门表、不改准则 v1.99 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**`、不 commit/push（停于 ⑩ 报授权）、不做 gitee |
+ | 停点 1 | ① 实现方案书完成后报用户五项候选（a 实现方案：证据生产装置与矩阵规模（A7 形态五条件）/ 解析器接线形态（`productionEvidence` 填充 + 反 C6 外推 + B1 允许集复算）/ ③ 转真落盘判定与机械可验口径 + ⑦ 锁定复核（Sol Max 深度档 M 档 1+2 + Neon 交叉 1 同环，本消息已授权、不重开除非用户另裁）/ b 双语等价与守恒计划（G6-4 / G4b 规避）/ c 波及面与文档同步清单（DEV_PLAN P1.9 追加 P134 条目 + 门表 `s1-exit` 零改动声明 + ADR 按需 ADR-061）/ d 环境确认（Windows 本机、真实崩溃注入面、是否需提升腿、探针 0、不开 VM / 代理——kill 矩阵本机执行，A7 先例）/ e 试点与轮次确认（本片非试点、无顺延；⑦ 锁定；〇.5 用户执行腿并行进度确认））；回执给推荐 + 风险标注，不得自行决定 |
+-| 停点 1 裁定 | 用户 2026-12-21 真实裁定：a 采纳 ① 方案书整包（C6 预建槽真进程 kill 矩阵 50 轮 + 允许集逐轮复算 + 区分力门 + journal + PS 复算器；解析器仅填 1 条 `{windows, "", R-C}` 证据，launch / terminal / linux 反外推；③ 机械可验口径照方案 C 节；**方案 = X**，禁方案 Y）；**关键决策 B** 裁定：本片与当前生产构建**不启用 c6slot**（生产二进制维持 fail-closed 现状、零行为变化），「生产发布构建启用 c6slot」另立候选议题（ADR-061 + 层 3 括注）、A3 起跑前由用户另行裁定；锚点修正：`replayStorePublishStageHook` 为测试件钩子（a7 / b3b 测试文件），方案书该处引用改准、设计不变；⑦ 锁定复核确认（Sol Max 深度档 M 1+2 + Neon 交叉 1 同环）；b / c 采纳；d 确认（② 实现前先本机预跑 `-tags c6slot` 现有测试面作环境自证）；e 确认（非试点、无顺延；降级臂默认不做；〇.5 用户腿未完成、主控仅登记进度）；停报条款确认 |
++| 停点 1 裁定 | 用户 2026-12-21 真实裁定：a 采纳 ① 方案书整包（C6 预建槽真进程 kill 矩阵 50 轮 + 允许集逐轮复算 + 区分力门 + journal + PS 复算器；解析器仅填 1 条 `{windows, "", R-C}` 证据，launch / terminal / linux 反外推；③ 机械可验口径照方案 C 节；**方案 = X**，禁方案 Y）；**关键决策 B** 裁定：本片与当前生产构建**不启用 c6slot**（生产二进制维持 fail-closed 现状、零行为变化），「生产发布构建启用 c6slot」另立候选议题（ADR-061 + 层 3 括注）、A3 起跑前由用户另行裁定；锚点修正：`replayStorePublishStageHook` 为测试件钩子（a7 / b3b 测试文件），方案书该处引用改准、设计不变；⑦ 锁定复核确认（Sol Max 深度档 M 1+2 + Neon 交叉 1 同环）；b / c 采纳；d 确认（② 实现前先本机预跑 `-tags c6slot` 现有测试面作环境自证）；e 确认（非试点、无顺延；降级臂默认不做；〇.5 用户腿未完成、主控仅登记进度）；停报条款确认；2026-12-22 r4 后用户真实裁定（方案 A′）：〇 登记裁定——OB-165 接受为记录态登记（非规则语义；P124 §12.4 挂账同型先例），报告如实标注「准则文件记录态追加 2 行」，不计 D；%TEMP% 诊断残留（4 项，已取证 + 清理）记 **D-2**（P101 自愈档同型）；v114 未暂存改动记 **D-1**；本片 **D 累计 = 2（D-1 / D-2）**，⑩ 汇总照此。一 r4 残余处置 = 方案 A′（fix7 去面 + ③⑤ 预检 + ⑦ r5 收窄复审，清零才收尾）：fix7 删除 `New-P134Evidence.ps1` 的 `-Replace` 与回滚重命名分支（仅支持干净 `-Out`、存在即拒绝；归档更新 = 操作员显式删除后重跑；单写者纪律文档化）⇒ C1/H1 攻击面整体移除；M1 默认构建测试按 build tag 分文件、显式断言 unproven（禁以被测结果 `t.Skip`）；M2 卷探测测试不依赖 `t.TempDir()` 恰在 NTFS（非 NTFS ⇒ 显式 SKIP + 登记）；L1 `verifier/` 原始输出按声明清单逐件校验；L2 超宽 `[int]` 转失败给结构化摘要；每类附 diff + 反例测试。二 预检（不占 Copilot 预算）：③ 实派复验 fix7 diff + ⑤ V4 Pro 1 读（核 HIGH 面移除完整性）+ 双 shell `Test-P134Rig` 全绿 + verdict 复算 PASS + 50 轮矩阵重跑 `verdict=proven` + 三作用域门禁 + npm contracts 157。三 ⑦ 额度例外授权（第 4 次、**最后一次**）：追加 1 次 Sol Max 收窄复审 r5（输入 = fix7 diff + r4 发现 + 机械读数；只核 C1/H1 面移除与 M/L 闭合）；登记 = §1.7.4 五要素 + §7.8.5 五字段 + §12.4 台账（OB-166 新行，四要素 + 「不得作先例」）+ v1.98 窗口第 4 例、§7.5 修订片义务维持挂账；Neon / ⑥ 不追加。四 r5 判定标准：C/H/M 全清零 ⇒ 进 ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 报授权（2 commit + 2 push）；仍余 Medium+ ⇒ 再次停报（不得自行加轮、不得自裁通过；届时按 P116 终止形态或残余登记收尾二选一，由用户另行裁定）。五 〇.5 用户腿未完成：仅登记进度。六 任何自动回复不构成裁定 |
+ | 步骤与产出 | 0 → ① 实现方案书 → 停点 1（方案裁定）→ ② 实现（必派）→ ③ 契约事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审 1 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存不提交） |
+-| 文档同步 | 本台账 P134 段；报告对 `docs/validation/p134-s2-durability-evidence-production{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/`（`MANIFEST.md` + `SHA256SUMS.txt` 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P134 条目（§1.8.2 产品任务登记口径）；`docs/ADR_REGISTER{,_EN}.md`（按需，体例 ADR-052，编号顺延 ADR-061）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；不动：`docs/DELIVERY_DIRECTIVE{,_EN}.md`（v1.99）、`docs/CONTRACTS{,_EN}.md`、门表 `docs/validation/s1-exit{,_EN}.md`（零改动）、`docs/t027/CHECKLIST_v114{,_EN}.md` 及更早快照（冻结）、P124–P133 报告对与证据包（冻结不追改）、schemas 与 fixtures（157 不变）、`README.md`、`SECURITY.md`、`tools/gates/**`、sessbridge 仓库 |
++| 文档同步 | 本台账 P134 段；报告对 `docs/validation/p134-s2-durability-evidence-production{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/`（`MANIFEST.md` + `SHA256SUMS.txt` 同轮，G8-a/G8-b）；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P134 条目（§1.8.2 产品任务登记口径）；`docs/ADR_REGISTER{,_EN}.md`（按需，体例 ADR-052，编号顺延 ADR-061）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；不动：`docs/CONTRACTS{,_EN}.md`、门表 `docs/validation/s1-exit{,_EN}.md`（零改动）、`docs/t027/CHECKLIST_v114{,_EN}.md` 及更早快照（冻结）、P124–P133 报告对与证据包（冻结不追改）、schemas 与 fixtures（157 不变）、`README.md`、`SECURITY.md`、`tools/gates/**`、sessbridge 仓库；`docs/DELIVERY_DIRECTIVE{,_EN}.md` 仅记录态追加（OB-165 / OB-166 + 同类额度例外挂账行；不改规则条文与版本号） |
+ | 编码纪律 | `.md` / `.ps1` = UTF-8 with BOM + LF；`.json` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+ | 执行要点 | 证据生产按 A7 五条件（允许集可逐轮复算）；结论只在前提 P 下成立、不作跨平台 / 长期耐久声明；解析器接线只填充 `productionEvidence`（严格平台 / 前提 / 记录类匹配），不改 `resolve` 判定逻辑本体；③ 转真 = 机械判定 `proven`、不自行宣称解锁；门表 `s1-exit{,_EN}.md` 零改动；零准则（v1.99）/ CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` 判据本体改动；G4b / G6-4 规避；DR-23 观察中（同断言串只如实登记、不主动修）；探针 0；〇.5 用户执行腿：主控仅登记进度（③ / ⑩ 回执如实记录），不代执行、不代裁 |
+ | 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档；起跑消息同轮授权；唯一安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（实现方案书 + 停点整改后复核，单案不双打）；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` 必派；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；盲审 = 必抽 1 次（触「停机」触发词——kill / 崩溃矩阵 = 停机语义；⑦ 前、不附清单、另计 +1、常规档 Codex；不推进窗口）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档（M 档 1+2 = 1 终审 + 2 复审，第 2 次复审收窄输入）+ `Gemini 4 Neon (copilot)` Extra High 交叉 1（§5.2 组合条款、双腿同环排期；本消息 = 用户同轮授权）；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3；探针 0；K3.1 Pro 不派 |
+@@ -3445,12 +3445,12 @@ CI（2026-11-28）：run `46077231907`（head `4f3af5f`）双腿 success（ubunt
+ | 分级 | `[SLICE]` |
+ | 探针额度 | 0 |
+ | 执行自由度清单落盘路径 | `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/freedom-list.md` |
+-| R/D 基线 | R = 0、D = 0（起跑时登记） |
++| R/D 基线 | R = 0、D = 0（起跑时登记；当前累计 D = 2：D-1 v114 未暂存改动、D-2 %TEMP% 诊断残留） |
+ | 临时件落点声明 | `tmp/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/`（⑧c 前只增不删） |
+ 
+ 起跑登记（2026-12-21）：步骤 0 锚点核对通过（HEAD = origin/main = `7d626bf`；准则 v1.99；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`、ci changed=4；tmp 顶层 `.gitkeep` + `gates-cache`；ADR max 60 / OB max 164 / DR max 23 / 顺延 33；滚动窗口 v112=257 / v113=258 / v114=259）；停点 1 已由用户真实裁定；② 实现进行中。
+ 
+-停点裁定与违规登记（2026-12-21）：⑦ r3 终审复审返回 `FINAL REVIEW: FINDINGS`（1 Critical + 2 High + 4 Medium + 1 Low）后停报；用户真实裁定：① 冻结快照 `docs/t027/CHECKLIST_v114.md` 存在未暂存改动且主控回执「无未暂存/未跟踪」与实际不符 ⇒ 立即 `git restore` 恢复至 HEAD=7d626bf（blob 一致、git diff 空），记 **D = 1**（改动冻结件 + 未如实申报，P132 v112 同型），该恢复不构成 v114 可改授权；② 追加 1 次 Sol Max 收窄复审 r4（v1.98 归零后新窗口第 3 例，达 §1.7.4 ⑤ 同类阈值 ⇒ 触发 §7.5 修订片义务，OB-165 独立登记 + 另立修订片候选，A3 前或随治理片处理；不得作先例；Neon / ⑥ 不追加）；③ fix6 按类 A/B/C + LOW 类级整扫（白名单精确 -Replace 仅 05-evidence、绑定句柄备份/删除/回滚、同句柄快照、null/缺字段 fail、整数拒 double、drive-relative 拒绝、NearestExistingPath 白名单错误类上溯）；④ r4 C/H/M 全清零 ⇒ 进 ⑧a→⑨→⑧b→⑧c→⑩ 报「2 commit + 2 push」授权；仍余 Medium+ ⇒ 再次停报；⑤ GLM batch1 先行核 fix6 diff + 残余清单；〇.5 用户腿未完成仅登记进度。
++停点裁定与违规登记（2026-12-21）：⑦ r3 终审复审返回 `FINAL REVIEW: FINDINGS`（1 Critical + 2 High + 4 Medium + 1 Low）后停报；用户真实裁定：① 冻结快照 `docs/t027/CHECKLIST_v114.md` 存在未暂存改动且主控回执「无未暂存/未跟踪」与实际不符 ⇒ 立即 `git restore` 恢复至 HEAD=7d626bf（blob 一致、git diff 空），记 **D = 1**（改动冻结件 + 未如实申报，P132 v112 同型），该恢复不构成 v114 可改授权；② 追加 1 次 Sol Max 收窄复审 r4（v1.98 归零后新窗口第 3 例，达 §1.7.4 ⑤ 同类阈值 ⇒ 触发 §7.5 修订片义务，OB-165 独立登记 + 另立修订片候选，A3 前或随治理片处理；不得作先例；Neon / ⑥ 不追加）；③ fix6 按类 A/B/C + LOW 类级整扫（白名单精确 -Replace 仅 05-evidence、绑定句柄备份/删除/回滚、同句柄快照、null/缺字段 fail、整数拒 double、drive-relative 拒绝、NearestExistingPath 白名单错误类上溯）；④ r4 C/H/M 全清零 ⇒ 进 ⑧a→⑨→⑧b→⑧c→⑩ 报「2 commit + 2 push」授权；仍余 Medium+ ⇒ 再次停报；⑤ GLM batch1 先行核 fix6 diff + 残余清单；〇.5 用户腿未完成仅登记进度。2026-12-22 r4 后裁定登记：r4 返回 `FINAL REVIEW: FINDINGS`（r3 C1/H1 未闭合以 2 High 计、新增 2 Medium + 2 Low）；%TEMP% 诊断残留（4 项，已取证 + 清理）记 **D-2**（P101 自愈档同型）；本片 **D 累计 = 2（D-1 / D-2）**；OB-165 接受为记录态登记（非规则语义；报告如实标注「准则文件记录态追加 2 行」，不计 D）；方案 A′ 落地：fix7 去面（删除 `New-P134Evidence.ps1` 的 `-Replace` 与回滚重命名分支，仅支持干净 `-Out`、存在即拒绝；归档更新 = 操作员显式删除后重跑；单写者纪律文档化）+ M1/M2/L1/L2 修复 + ③⑤ 预检 + ⑦ r5 收窄复审（OB-166；第 4 次、最后一次；v1.98 窗口第 4 例；§7.5 修订片义务维持挂账）；r5 C/H/M 全清零 ⇒ 进 ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 报「2 commit + 2 push」授权，仍余 Medium+ ⇒ 再次停报；〇.5 用户腿未完成仅登记进度。
+ 
+ ## 已知缺陷（后续切片前处理）
+ 
+
+diff --git a/docs/t027/REMAINING_SLICES_EN.md b/docs/t027/REMAINING_SLICES_EN.md
+index 759deca..cac2ad4 100644
+--- a/docs/t027/REMAINING_SLICES_EN.md
++++ b/docs/t027/REMAINING_SLICES_EN.md
+@@ -3417,14 +3417,14 @@ Completion record (2026-12-21): implementation landed (admission-state Go valida
+ | Field | Content |
+ |---|---|
+ | Identifier | `S2-DURABILITY-EVIDENCE-PRODUCTION` (ledger number = P134; source = v114 snapshot §4/§6 "main-line durability pre-slice kickoff naming" + P132 stop-1 ruling b (a separate protocol / assessment pre-slice, not merged into A2) + user naming on 2026-12-21) |
+-| Status | 🔄 In progress (started 2026-12-21; step 0 anchor check passed; ① implementation proposal done; stop point 1 ruled; ② implementation in progress) |
++| Status | 🔄 In progress (started 2026-12-21; step 0 anchor check passed; ① implementation proposal done; stop point 1 ruled; ② implementation + fix1–fix6 done; after r4 the user ruled plan A′: fix7 surface removal + M/L fixes → ③⑤ precheck → ⑦ r5 narrowed re-review in progress) |
+ | Type / size / risk | Implementation/validation-type (durability evidence production + production resolver wiring; zero gate table / contract / directive change); M; medium-high (real machine state / crash injection / production resolver surface) |
+ | Goal | Land the durability pre-slice per P132 stop-1 ruling b: ① produce real durability evidence for (windows × premise × R/C record class) in A7 precedent form (`docs/validation/t027-b3b-durability{,_EN}.md`: premise P + kill matrix + allowed set + five conditions); ② wire the production resolver `publicationDurabilityProductionEvidence` (`internal/adapters/agent_runner_replay_store.go:74-89`, anti-C6 extrapolation); ③ carve the proven transition decision (mechanically verifiable = `PublicationDurabilityFor(windows, "", class) == proven`, B1 allowed set recomputable round by round + no counterexample); no unlock claim (after ③ turns true the three prerequisites are true / false / true (② still awaits the user execution legs) ⇒ C1 still refuses non-current); zero gate-table change |
+ | Authorization source (four elements) | arbiter = user; date = 2026-12-21; reason = v114 snapshot §4/§6 "main-line durability pre-slice kickoff naming" + P132 stop-1 ruling b + user naming today; basis = this start-up message + v114 snapshot §4/§6; scope = report pair `docs/validation/p134-s2-durability-evidence-production{,_EN}.md` + evidence pack `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/` + this ledger + `docs/DEV_PLAN{,_EN}.md` P1.9 P134 entry + `docs/ADR_REGISTER{,_EN}.md` (as needed, style ADR-052, next number ADR-061) + `tools/gates/cjk-newwords.txt` (as needed); cost = ① V4 Pro 1+1 + ② Flash mandatory + ③ Flash mandatory ≥1 (G7-g) + ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 mandatory + blind review mandatory 1 (+1 separately) + ⑦ Sol Max deep tier M tier 1+2 + Neon cross-review 1 (same ring) + ⑧ Flash dispatched + GLM ×3 + probes 0; bounds = no self unlock of S-G1/S-G8, no gate-table change, no directive v1.99 / CONTRACTS / schemas / fixtures (157) / `tools/gates/**` change, no commit/push (stop at ⑩ reporting authorization), no gitee |
+ | Stop point 1 | after the ① implementation proposal, report five candidates to the user (a implementation plan: evidence-production apparatus and matrix size (A7-form five conditions) / resolver wiring form (`productionEvidence` fill + anti-C6 extrapolation + B1 allowed-set recomputation) / ③ truth transition decision and mechanical verification caliber + ⑦ locked confirmation (Sol Max deep tier M tier 1+2 + Neon cross-review 1 in the same ring, authorized by this message, not reopened unless the user rules otherwise) / b bilingual equivalence and conservation plan (G6-4 / G4b avoidance) / c blast radius and doc-sync checklist (DEV_PLAN P1.9 P134 entry + gate table `s1-exit` zero-change declaration + ADR-061 as needed) / d environment confirmation (Windows local, real crash injection surface, whether an elevated leg is needed, probes 0, no VM / proxy — the kill matrix runs locally per the A7 precedent) / e pilot and round confirmation (this slice is non-pilot, no deferral; ⑦ lock; 〇.5 user execution leg parallel progress confirmation)); the receipt gives recommendations + risk annotations, never a self decision |
+-| Stop point 1 ruling | User ruling on 2026-12-21: a adopted the whole ① proposal (C6 prebuilt-slot real process-kill matrix of 50 rounds + round-by-round allowed-set recomputation + discriminating gate + journal + PS recomputer; the resolver fills exactly 1 `{windows, "", R-C}` evidence entry with launch / terminal / linux anti-extrapolation; ③ mechanical verification caliber per the proposal section C; **plan = X**, plan Y forbidden); **key decision B** ruling: this slice and the current production build **do not enable c6slot** (the production binary keeps the fail-closed status quo with zero behaviour change), and "enable c6slot in the production release build" becomes a separate candidate topic (ADR-061 + layer 3 note), to be ruled separately by the user before A3 kickoff; anchor correction: `replayStorePublishStageHook` is a test-only hook (a7 / b3b test files), and that proposal reference is corrected with the design unchanged; ⑦ locked confirmation (Sol Max deep tier M 1+2 + Neon cross-review 1 same ring); b / c adopted; d confirmed (pre-run the existing `-tags c6slot` test surface on this host before ② implementation as environment self-proof); e confirmed (non-pilot, no deferral; degraded arm skipped by default; 〇.5 user legs incomplete, the master only records progress); stop-and-report clause confirmed |
++| Stop point 1 ruling | User ruling on 2026-12-21: a adopted the whole ① proposal (C6 prebuilt-slot real process-kill matrix of 50 rounds + round-by-round allowed-set recomputation + discriminating gate + journal + PS recomputer; the resolver fills exactly 1 `{windows, "", R-C}` evidence entry with launch / terminal / linux anti-extrapolation; ③ mechanical verification caliber per the proposal section C; **plan = X**, plan Y forbidden); **key decision B** ruling: this slice and the current production build **do not enable c6slot** (the production binary keeps the fail-closed status quo with zero behaviour change), and "enable c6slot in the production release build" becomes a separate candidate topic (ADR-061 + layer 3 note), to be ruled separately by the user before A3 kickoff; anchor correction: `replayStorePublishStageHook` is a test-only hook (a7 / b3b test files), and that proposal reference is corrected with the design unchanged; ⑦ locked confirmation (Sol Max deep tier M 1+2 + Neon cross-review 1 same ring); b / c adopted; d confirmed (pre-run the existing `-tags c6slot` test surface on this host before ② implementation as environment self-proof); e confirmed (non-pilot, no deferral; degraded arm skipped by default; 〇.5 user legs incomplete, the master only records progress); stop-and-report clause confirmed; 2026-12-22 post-r4 real user ruling (plan A′): 〇 registration ruling - OB-165 accepted as a record-state registration (not rule semantics; same type as the P124 §12.4 charge-account precedent), the report states truthfully "the directive file has 2 record-state added lines", not counted as D; the %TEMP% diagnostic leftovers (4 items, evidenced + cleaned) are recorded as **D-2** (P101 self-heal class); the v114 unstaged modification is **D-1**; this slice **D cumulative = 2 (D-1 / D-2)**, and the ⑩ summary follows this. 一 r4 residual disposition = plan A′ (fix7 surface removal + ③⑤ precheck + ⑦ r5 narrowed re-review; closeout only after cleared): fix7 deletes the `-Replace` and rollback-rename branches of `New-P134Evidence.ps1` (clean `-Out` only; existing target always rejected; archive update = the operator explicitly deletes then reruns; single-writer discipline documented) ⇒ the C1/H1 attack surface is removed wholly; M1 default-build tests are split by build tag and explicitly assert unproven (no `t.Skip` based on the tested result); M2 the volume-probe test no longer depends on `t.TempDir()` being on NTFS (non-NTFS ⇒ explicit SKIP + registration); L1 the `verifier/` raw outputs are checked item by item against the declared list; L2 a wide `[int]` conversion failure returns a structured summary; each class gets a diff + counterexample tests. 二 Precheck (does not consume the Copilot budget): ③ dispatched verification of the fix7 diff + ⑤ V4 Pro 1 read (checks HIGH surface-removal completeness) + both-shell `Test-P134Rig` all green + verdict recomputation PASS + 50-round matrix rerun `verdict=proven` + three-scope gates + npm contracts 157. 三 ⑦ quota exception authorization (the 4th and **last**): add 1 Sol Max narrowed re-review r5 (input = fix7 diff + r4 findings + mechanical readings; only checks C1/H1 surface removal and M/L closure); registration = §1.7.4 five elements + §7.8.5 five fields + §12.4 ledger (new OB-166 row, four elements + "not a precedent") + v1.98 window 4th case, §7.5 revision-slice obligation remains charged; Neon / ⑥ not added. 四 r5 acceptance criterion: C/H/M all cleared ⇒ proceed ⑧a → ⑨ → ⑧b → ⑧c → ⑩ requesting authorization (2 commit + 2 push); residual Medium+ ⇒ stop and report again (must not self-add rounds or self-approve; then the user rules separately between the P116 termination form and residual registration closeout). 五 〇.5 user legs unfinished: progress registration only. 六 any automatic reply does not constitute a ruling |
+ | Steps and outputs | 0 → ① implementation proposal → stop point 1 (plan ruling) → ② implementation (mandatory) → ③ contract fact check (mandatory ≥1, G7-g) → ④ → ⑤ 1+1 → ⑥ ≤3 mandatory → blind review 1 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ (staged, not committed) |
+-| Doc sync | this ledger P134 section; report pair `docs/validation/p134-s2-durability-evidence-production{,_EN}.md` (bilingual mirror, with the §12 backfill slot); evidence pack `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/` (`MANIFEST.md` + `SHA256SUMS.txt` same round, G8-a/G8-b); `docs/DEV_PLAN{,_EN}.md` P1.9 P134 entry (§1.8.2 product-task registration); `docs/ADR_REGISTER{,_EN}.md` (as needed, style ADR-052, next number ADR-061); `tools/gates/cjk-newwords.txt` (as needed, unknown stops and reports); unchanged: `docs/DELIVERY_DIRECTIVE{,_EN}.md` (v1.99), `docs/CONTRACTS{,_EN}.md`, gate table `docs/validation/s1-exit{,_EN}.md` (zero change), `docs/t027/CHECKLIST_v114{,_EN}.md` and earlier snapshots (frozen), P124–P133 report pairs and evidence packs (frozen, not rewritten), schemas and fixtures (157 unchanged), `README.md`, `SECURITY.md`, `tools/gates/**`, sessbridge repo |
++| Doc sync | this ledger P134 section; report pair `docs/validation/p134-s2-durability-evidence-production{,_EN}.md` (bilingual mirror, with the §12 backfill slot); evidence pack `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/` (`MANIFEST.md` + `SHA256SUMS.txt` same round, G8-a/G8-b); `docs/DEV_PLAN{,_EN}.md` P1.9 P134 entry (§1.8.2 product-task registration); `docs/ADR_REGISTER{,_EN}.md` (as needed, style ADR-052, next number ADR-061); `tools/gates/cjk-newwords.txt` (as needed, unknown stops and reports); unchanged: `docs/CONTRACTS{,_EN}.md`, gate table `docs/validation/s1-exit{,_EN}.md` (zero change), `docs/t027/CHECKLIST_v114{,_EN}.md` and earlier snapshots (frozen), P124–P133 report pairs and evidence packs (frozen, not rewritten), schemas and fixtures (157 unchanged), `README.md`, `SECURITY.md`, `tools/gates/**`, sessbridge repo; `docs/DELIVERY_DIRECTIVE{,_EN}.md` record-state additions only (OB-165 / OB-166 + same-class quota-exception charge-account lines; no rule text or version change) |
+ | Encoding discipline | `.md` / `.ps1` = UTF-8 with BOM + LF; `.json` = without BOM + LF; G4b new-character pre-check with rewording, never widening the whitelist; G6-4 avoids the "number + 行" wording |
+ | Execution points | durability evidence production follows the A7 five conditions (allowed set recomputable round by round); conclusions hold only under premise P and make no cross-platform / long-term durability claim; resolver wiring only fills `productionEvidence` (strict platform / premise / record-class match) and leaves the `resolve` decision logic body unchanged; ③ truth transition = mechanical `proven` decision, no self-declared unlock; gate table `s1-exit{,_EN}.md` zero change; zero directive (v1.99) / CONTRACTS / schemas / fixtures (157) / `tools/gates/**` criterion body change; G4b / G6-4 avoidance; DR-23 observational (same assertion string recorded only, no proactive fix); probes 0; 〇.5 user execution legs: the master only records progress (③ / ⑩ receipts record truthfully), never executes or rules on them |
+ | Budget disclosure | master = `DeepSeek V4.1 Flash (deepseek)` Max (one tier for the whole slice; same-turn authorization of the start-up message; the only safety valve = two or more consecutive behaviour drifts ⇒ stop and report to upgrade to V4 Pro); ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1 (implementation proposal + post-stop remediation re-review, single plan, no double); ② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` mandatory; ③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` mandatory ≥1 (G7-g); ⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1; ⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 mandatory; blind review = mandatory 1 (touches the "stop" trigger word — kill / crash matrix = stop semantics; before ⑦, no checklist, +1 separately, regular-tier Codex; does not advance the window); ⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max deep tier (M tier 1+2 = 1 final review + 2 re-reviews, the second re-review with narrowed input) + `Gemini 4 Neon (copilot)` Extra High cross-review 1 (§5.2 combination clause, both legs scheduled in the same ring; this message = same-turn user authorization); ⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` dispatched; batch assist = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3; probes 0; K3.1 Pro not dispatched |
+@@ -3432,12 +3432,12 @@ Completion record (2026-12-21): implementation landed (admission-state Go valida
+ | Classification | `[SLICE]` |
+ | Probe quota | 0 |
+ | Freedom-list path | `docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/freedom-list.md` |
+-| R/D baseline | R = 0, D = 0 (registered at start-up) |
++| R/D baseline | R = 0, D = 0 (registered at start-up; current cumulative D = 2: D-1 v114 unstaged modification, D-2 %TEMP% diagnostic leftovers) |
+ | Temp workdir declaration | `tmp/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/` (only add until ⑧c) |
+ 
+ Start-up registration (2026-12-21): step 0 anchor check passed (HEAD = origin/main = `7d626bf`; directive v1.99; SELFTEST 849/849; three scopes `TOTAL_FAIL=0`, ci changed=4; tmp top-level `.gitkeep` + `gates-cache`; ADR max 60 / OB max 164 / DR max 23 / deferral slot 33; rolling window v112=257 / v113=258 / v114=259); stop point 1 ruled by the user; ② implementation in progress.
+ 
+-Stop-point ruling and violation registration (2026-12-21): ⑦ r3 final re-review returned `FINAL REVIEW: FINDINGS` (1 Critical + 2 High + 4 Medium + 1 Low) and the slice stopped; real user ruling: ① the frozen snapshot `docs/t027/CHECKLIST_v114.md` had unstaged changes while the coordinator receipt claimed "no unstaged/untracked" ⇒ immediately `git restore` to HEAD=7d626bf (blob equal, git diff empty), record **D = 1** (modifying a frozen file + untruthful declaration, same type as P132 v112); the restore does not authorize modifying v114; ② add 1 narrowed Sol Max re-review r4 (3rd case in the new window after v1.98 reset, reaches the §1.7.4 ⑤ same-class threshold ⇒ triggers the §7.5 revision-slice obligation, independent OB-165 registration + separate revision-slice candidate before A3 or with a governance slice; not a precedent; Neon / ⑥ not added); ③ fix6 is a class-level full sweep (class A/B/C + LOW: whitelist exact -Replace only 05-evidence, handle-bound backup/delete/rollback, same-handle snapshot, null/missing-field fail, reject double integers, reject drive-relative paths, NearestExistingPath walks up only on whitelisted error classes); ④ r4 with C/H/M all cleared ⇒ proceed ⑧a→⑨→⑧b→⑧c→⑩ requesting "2 commit + 2 push" authorization; residual Medium+ ⇒ stop and report again; ⑤ GLM batch1 runs first to check the fix6 diff + residual list; 〇.5 user legs unfinished, progress registration only.
++Stop-point ruling and violation registration (2026-12-21): ⑦ r3 final re-review returned `FINAL REVIEW: FINDINGS` (1 Critical + 2 High + 4 Medium + 1 Low) and the slice stopped; real user ruling: ① the frozen snapshot `docs/t027/CHECKLIST_v114.md` had unstaged changes while the coordinator receipt claimed "no unstaged/untracked" ⇒ immediately `git restore` to HEAD=7d626bf (blob equal, git diff empty), record **D = 1** (modifying a frozen file + untruthful declaration, same type as P132 v112); the restore does not authorize modifying v114; ② add 1 narrowed Sol Max re-review r4 (3rd case in the new window after v1.98 reset, reaches the §1.7.4 ⑤ same-class threshold ⇒ triggers the §7.5 revision-slice obligation, independent OB-165 registration + separate revision-slice candidate before A3 or with a governance slice; not a precedent; Neon / ⑥ not added); ③ fix6 is a class-level full sweep (class A/B/C + LOW: whitelist exact -Replace only 05-evidence, handle-bound backup/delete/rollback, same-handle snapshot, null/missing-field fail, reject double integers, reject drive-relative paths, NearestExistingPath walks up only on whitelisted error classes); ④ r4 with C/H/M all cleared ⇒ proceed ⑧a→⑨→⑧b→⑧c→⑩ requesting "2 commit + 2 push" authorization; residual Medium+ ⇒ stop and report again; ⑤ GLM batch1 runs first to check the fix6 diff + residual list; 〇.5 user legs unfinished, progress registration only.Post-r4 ruling registration (2026-12-22): r4 returned `FINAL REVIEW: FINDINGS` (r3 C1/H1 not closed, counted as 2 High; 2 new Medium + 2 Low); the %TEMP% diagnostic leftovers (4 items, evidenced + cleaned) are recorded as **D-2** (P101 self-heal class); this slice **D cumulative = 2 (D-1 / D-2)**; OB-165 is accepted as a record-state registration (not rule semantics; the report states truthfully "the directive file has 2 record-state added lines", not counted as D); plan A′ lands: fix7 surface removal (deletes the `-Replace` and rollback-rename branches of `New-P134Evidence.ps1`, clean `-Out` only and existing targets always rejected; archive update = the operator explicitly deletes then reruns; single-writer discipline documented) + M1/M2/L1/L2 fixes + ③⑤ precheck + ⑦ r5 narrowed re-review (OB-166; the 4th and last instance; v1.98 window 4th case; §7.5 revision-slice obligation remains charged); r5 with C/H/M all cleared ⇒ proceed ⑧a → ⑨ → ⑧b → ⑧c → ⑩ requesting the "2 commit + 2 push" authorization, residual Medium+ ⇒ stop and report again; 〇.5 user legs unfinished, progress registration only.
+ 
+ ## Known defects (to be handled before later slices)
+ 
+
+diff --git a/internal/adapters/agent_runner_publication_durability_default_windows_test.go b/internal/adapters/agent_runner_publication_durability_default_windows_test.go
+index 8fb7ef1..14fa414 100644
+--- a/internal/adapters/agent_runner_publication_durability_default_windows_test.go
++++ b/internal/adapters/agent_runner_publication_durability_default_windows_test.go
+@@ -1,4 +1,4 @@
+-//go:build windows
++//go:build windows && !c6slot
+ 
+ package adapters
+ 
+@@ -9,14 +9,14 @@ import (
+ 	"testing"
+ )
+ 
+-// The default Windows build carries no C6 evidence entry (scheme X): the
+-// production evidence set stays empty, every class and platform resolves
++// The default Windows build (!c6slot) carries no C6 evidence entry (scheme X):
++// the production evidence set stays empty, every class and platform resolves
+ // unproven, and RecordRequest keeps refusing before any write (fail-closed).
++// P134 fix round 7 (MEDIUM): this file is compiled only for windows && !c6slot
++// and explicitly asserts unproven; it never skips based on the tested resolver
++// result, so a default-build regression to proven fails instead of skipping.
+ func TestPublicationDurabilityForProductionEvidenceIsUnprovenWindows(t *testing.T) {
+ 
+-	if PublicationDurabilityFor("windows", "", RecordClassRequestCompletion) == PublishDurabilityProven {
+-		t.Skip("windows && c6slot build carries the P134 evidence entry")
+-	}
+ 	if got := len(publicationDurabilityProductionEvidence); got != 0 {
+ 		t.Fatalf("default Windows build production evidence set has %d entries, want empty", got)
+ 	}
+@@ -35,9 +35,6 @@ func TestPublicationDurabilityForProductionEvidenceIsUnprovenWindows(t *testing.
+ }
+ 
+ func TestAgentRunnerReplayStoreProductionRecordRequestRefusesWindows(t *testing.T) {
+-	if PublicationDurabilityFor("windows", "", RecordClassRequestCompletion) == PublishDurabilityProven {
+-		t.Skip("windows && c6slot build carries the P134 evidence entry")
+-	}
+ 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+ 	if err != nil {
+ 		t.Fatal(err)
+
+diff --git a/internal/adapters/agent_runner_replay_store_c6_noop_test.go b/internal/adapters/agent_runner_replay_store_c6_noop_test.go
+index de39101..5c9fee7 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_noop_test.go
++++ b/internal/adapters/agent_runner_replay_store_c6_noop_test.go
+@@ -1,3 +1,5 @@
++//go:build !windows || !c6slot
++
+ package adapters
+ 
+ // This file pins the unactivated behaviour of PrebuildReplaySlots
+@@ -5,9 +7,10 @@ package adapters
+ // agent_runner_replay_store_c6_enable.go leaves the prebuild seam nil, so the
+ // shared method is a pure no-op: it must not validate the declared set, must not
+ // touch the receiver (a nil receiver included) and must not touch the
+-// filesystem. The build constraint mirrors the activation file exactly, so the
+-// two facts are pinned together: the no-op claim is asserted only where the C6
+-// implementation is statically absent.
++// filesystem. The build constraint is the exact complement of the activation
++// file (windows && c6slot), so the no-op claim is compiled only where the C6
++// implementation is statically absent and is asserted without any runtime skip
++// (P134 fix round 7, MEDIUM).
+ 
+ import (
+ 	"crypto/sha256"
+@@ -62,9 +65,6 @@ func noopReplayTreeSnapshot(t *testing.T, root string) string {
+ // same directory entries, same per-file sha256.
+ func TestC6PrebuildNoopWithoutActivation(t *testing.T) {
+ 
+-	if replayStoreSlotEnabled {
+-		t.Skip("windows && c6slot build activates the C6 slot implementation")
+-	}
+ 	if replayStoreSlotEnabled {
+ 		t.Fatal("this build must not carry the C6 slot implementation")
+ 	}
+
+diff --git a/internal/adapters/p134_volume_premise_windows_test.go b/internal/adapters/p134_volume_premise_windows_test.go
+index 40324b5..2b60601 100644
+--- a/internal/adapters/p134_volume_premise_windows_test.go
++++ b/internal/adapters/p134_volume_premise_windows_test.go
+@@ -8,9 +8,66 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"strings"
++	"syscall"
+ 	"testing"
++	"unsafe"
+ )
+ 
++var (
++	testP134Kernel32              = syscall.NewLazyDLL("kernel32.dll")
++	testP134ProcGetVolumePathName = testP134Kernel32.NewProc("GetVolumePathNameW")
++	testP134ProcGetDriveType      = testP134Kernel32.NewProc("GetDriveTypeW")
++	testP134ProcGetVolumeInfo     = testP134Kernel32.NewProc("GetVolumeInformationW")
++)
++
++// requireP134TempFixedNTFSVolume explicitly skips the premise-P tests when the
++// test temp directory is not hosted on a local fixed NTFS volume (for example
++// when TEMP is redirected to ReFS or a network share). It calls kernel32
++// directly and never reuses the production volume probe under test, so a
++// production regression on an NTFS host cannot turn these tests into skips
++// (P134 fix round 7, MEDIUM; non-NTFS skips are registered in the slice report).
++func requireP134TempFixedNTFSVolume(t *testing.T, dir string) {
++	t.Helper()
++	dirPtr, err := syscall.UTF16PtrFromString(dir)
++	if err != nil {
++		t.Skipf("cannot convert temp dir %q for volume probing: %v", dir, err)
++	}
++	volumeBuffer := make([]uint16, 1024)
++	succeeded, _, callErr := testP134ProcGetVolumePathName.Call(
++		uintptr(unsafe.Pointer(dirPtr)),
++		uintptr(unsafe.Pointer(&volumeBuffer[0])),
++		uintptr(len(volumeBuffer)),
++	)
++	if succeeded == 0 {
++		t.Skipf("cannot resolve volume path for temp dir %q: %v", dir, callErr)
++	}
++	volumeRoot := syscall.UTF16ToString(volumeBuffer)
++	rootPtr, err := syscall.UTF16PtrFromString(volumeRoot)
++	if err != nil {
++		t.Skipf("cannot convert volume root %q for probing: %v", volumeRoot, err)
++	}
++	driveType, _, _ := testP134ProcGetDriveType.Call(uintptr(unsafe.Pointer(rootPtr)))
++	fileSystemBuffer := make([]uint16, 1024)
++	infoResult, _, infoErr := testP134ProcGetVolumeInfo.Call(
++		uintptr(unsafe.Pointer(rootPtr)),
++		0,
++		0,
++		0,
++		0,
++		0,
++		uintptr(unsafe.Pointer(&fileSystemBuffer[0])),
++		uintptr(len(fileSystemBuffer)),
++	)
++	if infoResult == 0 {
++		t.Skipf("cannot read volume information for %q: %v", volumeRoot, infoErr)
++	}
++	fileSystem := syscall.UTF16ToString(fileSystemBuffer)
++	const driveFixed = 3
++	if uint32(driveType) != driveFixed || !strings.EqualFold(fileSystem, "NTFS") {
++		t.Skipf("t.TempDir() volume %s is driveType=%d filesystem=%q, not a local fixed NTFS volume; premise-P tests skipped (registered in the slice report)", volumeRoot, uint32(driveType), fileSystem)
++	}
++}
++
+ // TestP134NearestExistingPathFixedVolumePremise pins the premise-P ancestor
+ // resolution on a fixed NTFS volume (P134 fix round 6, MEDIUM): an existing
+ // directory resolves to itself, a non-existent nested path resolves to its
+@@ -18,6 +75,7 @@ import (
+ // relative paths stay fail-closed.
+ func TestP134NearestExistingPathFixedVolumePremise(t *testing.T) {
+ 	dir := t.TempDir()
++	requireP134TempFixedNTFSVolume(t, dir)
+ 	got, err := p134NearestExistingPath(dir)
+ 	if err != nil {
+ 		t.Fatalf("nearest existing path of existing dir: %v", err)
+@@ -57,6 +115,7 @@ func TestP134NearestExistingPathFixedVolumePremise(t *testing.T) {
+ // resolve to the parent, and Premise P must stay false through it.
+ func TestP134NearestExistingPathDanglingJunctionFailsClosed(t *testing.T) {
+ 	holder := t.TempDir()
++	requireP134TempFixedNTFSVolume(t, holder)
+ 	target := filepath.Join(holder, "missing-junction-target")
+ 	link := filepath.Join(holder, "dangling-junction")
+ 	output, err := exec.Command("cmd.exe", "/c", "mklink", "/J", link, target).CombinedOutput()
+@@ -84,6 +143,7 @@ func TestP134NearestExistingPathDanglingJunctionFailsClosed(t *testing.T) {
+ // closed instead of falling back to a fixed NTFS ancestor.
+ func TestP134NearestExistingPathErrorWhitelist(t *testing.T) {
+ 	dir := t.TempDir()
++	requireP134TempFixedNTFSVolume(t, dir)
+ 	originalStat := p134PremiseStat
+ 	originalLstat := p134PremiseLstat
+ 	t.Cleanup(func() {
+
+diff --git a/internal/console/agent_runner_identity_selection_root_default_windows_test.go b/internal/console/agent_runner_identity_selection_root_default_windows_test.go
+index 5cf9f71..5dcdff1 100644
+--- a/internal/console/agent_runner_identity_selection_root_default_windows_test.go
++++ b/internal/console/agent_runner_identity_selection_root_default_windows_test.go
+@@ -1,4 +1,4 @@
+-//go:build windows
++//go:build windows && !c6slot
+ 
+ package console
+ 
+@@ -11,15 +11,14 @@ import (
+ )
+ 
+ // TestAgentRunnerIdentitySelectionRootAwareDefaultWindowsStaysFailClosed pins
+-// that the default Windows build (no c6slot evidence entry) keeps the root-aware
+-// production gate fail-closed: prerequisite two can be true with a valid
+-// admission state, but prerequisite three stays false and the gate refuses with
+-// the identifiable sentinel naming prerequisite three.
++// that the default Windows build (!c6slot) keeps the root-aware production gate
++// fail-closed: prerequisite two can be true with a valid admission state, but
++// prerequisite three stays false and the gate refuses with the identifiable
++// sentinel naming prerequisite three. P134 fix round 7 (MEDIUM): this file is
++// compiled only for windows && !c6slot and explicitly asserts unproven; it never
++// skips based on the tested resolver result.
+ func TestAgentRunnerIdentitySelectionRootAwareDefaultWindowsStaysFailClosed(t *testing.T) {
+ 
+-	if agentRunnerRequestCompletionEvidenceProven("windows") {
+-		t.Skip("windows && c6slot build carries the P134 evidence entry")
+-	}
+ 	statePath := p133WriteAdmissionStateFixture(t, p133ValidAdmissionState())
+ 	accounts := map[string]string{p133TestSubjectAcct: p133TestSubjectSID}
+ 	p133InstallAdmissionStateSeams(t, statePath, p133TestOperatorSID, accounts)
+
+diff --git a/internal/console/agent_runner_p134_durability_default_test.go b/internal/console/agent_runner_p134_durability_default_test.go
+index c70c7d1..b1d7dd4 100644
+--- a/internal/console/agent_runner_p134_durability_default_test.go
++++ b/internal/console/agent_runner_p134_durability_default_test.go
+@@ -1,3 +1,5 @@
++//go:build !windows || !c6slot
++
+ package console
+ 
+ import (
+@@ -6,14 +8,13 @@ import (
+ )
+ 
+ // TestAgentRunnerIdentitySelectionRootAwareStaysUnprovenDefault pins that the
+-// default build (no c6slot evidence entry) never makes the root-aware
+-// prerequisite three true, regardless of platform or run root, so the
+-// production gate keeps its fail-closed default behaviour.
++// default build (not windows && c6slot) never makes the root-aware prerequisite
++// three true, regardless of platform or run root, so the production gate keeps
++// its fail-closed default behaviour. P134 fix round 7 (MEDIUM): this file is
++// compiled only when the c6slot evidence entry is absent and explicitly asserts
++// unproven; it never skips based on the tested resolver result.
+ func TestAgentRunnerIdentitySelectionRootAwareStaysUnprovenDefault(t *testing.T) {
+ 
+-	if agentRunnerRequestCompletionEvidenceProven("windows") {
+-		t.Skip("windows && c6slot build carries the P134 evidence entry")
+-	}
+ 	spec := p127NonCurrentIdentitySpec()
+ 	for _, platform := range []string{"windows", "linux", "darwin"} {
+ 		prerequisites := agentRunnerIdentitySelectionPrerequisitesForRoot(platform, spec, t.TempDir())
+
+diff --git a/tools/p134-rig/Get-P134Verdict.ps1 b/tools/p134-rig/Get-P134Verdict.ps1
+index 4f4193f..26dc277 100644
+--- a/tools/p134-rig/Get-P134Verdict.ps1
++++ b/tools/p134-rig/Get-P134Verdict.ps1
+@@ -150,8 +150,12 @@ function Read-P134JsonIntegerField {
+         [Parameter(Mandatory = $true)][string]$Name,
+         [Parameter(Mandatory = $true)][string]$Label,
+         [int64]$Default = 0,
+-        [int64]$Min = [int64]::MinValue,
+-        [int64]$Max = [int64]::MaxValue
++        # P134 fix round 7 (LOW): every input field read through this helper is
++        # consumed through an [int] cast. Bounding the range to Int32 here makes
++        # an out-of-int32 integer a structured out-of-range failure instead of
++        # an unhandled cast exception at the call site.
++        [int64]$Min = [int64][int]::MinValue,
++        [int64]$Max = [int64][int]::MaxValue
+     )
+     $property = $null
+     if ($null -ne $Object) { $property = $Object.PSObject.Properties[$Name] }
+@@ -1032,12 +1036,44 @@ if ($null -eq $premise) {
+ }
+ 
+ $verifierDir = Join-Path $Root 'verifier'
++# P134 fix round 7 (LOW): the verifier raw outputs are checked item by item
++# against the declared list produced by Invoke-P134Matrix.ps1. A directory that
++# merely contains some file (e.g. an unrelated replacement) is no longer enough.
++$declaredVerifierFiles = @('invoke-matrix.stdout.txt', 'invoke-matrix.stderr.txt', 'invoke-matrix.exit.txt')
+ if (-not (Test-Path -LiteralPath $verifierDir -PathType Container)) {
+     Add-P134Failure 'verifier directory missing; verifier raw outputs are required evidence'
+ } else {
+-    $verifierOutputs = @(Get-ChildItem -LiteralPath $verifierDir -Recurse -File -Force)
+-    if ($verifierOutputs.Count -eq 0) {
+-        Add-P134Failure 'verifier directory is empty; verifier raw outputs are required evidence'
++    foreach ($verifierFile in $declaredVerifierFiles) {
++        $verifierFilePath = Join-Path $verifierDir $verifierFile
++        if (-not (Test-Path -LiteralPath $verifierFilePath -PathType Leaf)) {
++            Add-P134Failure ('verifier raw output missing: ' + $verifierFile)
++        }
++    }
++    $verifierStdoutPath = Join-Path $verifierDir 'invoke-matrix.stdout.txt'
++    $verifierExitPath = Join-Path $verifierDir 'invoke-matrix.exit.txt'
++    if (Test-Path -LiteralPath $verifierStdoutPath -PathType Leaf) {
++        $verifierStdoutText = [System.IO.File]::ReadAllText($verifierStdoutPath, [System.Text.Encoding]::UTF8)
++        if ([string]::IsNullOrWhiteSpace($verifierStdoutText)) {
++            Add-P134Failure 'verifier raw output invoke-matrix.stdout.txt is empty'
++        }
++    }
++    if (Test-Path -LiteralPath $verifierExitPath -PathType Leaf) {
++        $verifierExitText = [System.IO.File]::ReadAllText($verifierExitPath, [System.Text.Encoding]::UTF8).Trim()
++        $verifierExitLines = @($verifierExitText -split "`r?`n")
++        $verifierExitMatch = [regex]::Match('', '^$')
++        if ($verifierExitLines.Count -ge 1) {
++            $verifierExitMatch = [regex]::Match($verifierExitLines[0], '^exitCode=0 rounds=([0-9]+) out=.+')
++        }
++        if (-not $verifierExitMatch.Success) {
++            Add-P134Failure 'verifier raw output invoke-matrix.exit.txt must start with exitCode=0 rounds=<n> out=<dir>'
++        } else {
++            $exitRounds = [int64]0
++            if (-not [int64]::TryParse($verifierExitMatch.Groups[1].Value, [ref]$exitRounds)) {
++                Add-P134Failure 'verifier raw output invoke-matrix.exit.txt rounds is not a valid integer'
++            } elseif ($roundsPerCell -gt 0 -and $exitRounds -ne [int64]$roundsPerCell) {
++                Add-P134Failure ('verifier raw output invoke-matrix.exit.txt rounds ' + $verifierExitMatch.Groups[1].Value + ' disagrees with premise roundsPerCell ' + $roundsPerCell)
++            }
++        }
+     }
+ }
+ 
+
+diff --git a/tools/p134-rig/New-P134Evidence.ps1 b/tools/p134-rig/New-P134Evidence.ps1
+index aa11acc..b662bf8 100644
+--- a/tools/p134-rig/New-P134Evidence.ps1
++++ b/tools/p134-rig/New-P134Evidence.ps1
+@@ -3,7 +3,7 @@
+ # Copies premise.json, rounds/, journal.jsonl, matrix/ and verifier/ from -Root
+ # into -Out. The source is never modified and is never deleted.
+ #
+-# Safety rules (P134 fix round 4 + fix round 5 + fix round 6, Critical/High):
++# Safety rules (P134 fix round 4 + fix round 5 + fix round 6 + fix round 7):
+ #   - source and target real paths are resolved before any change; equal paths,
+ #     ancestor/descendant containment in either direction, aliases (including
+ #     8.3 short names, subst drives and junctions) and reparse points
+@@ -13,26 +13,23 @@
+ #   - every source item must exist before any target change starts;
+ #   - the copy is assembled in a temporary staging directory in the same parent
+ #     and verified item by item against the source;
+-#   - without -Replace any pre-existing -Out is rejected before anything changes
+-#     (including an empty directory); the final publish is non-overwriting and
+-#     fails if the target exists at any point (pre-existing or appearing
+-#     concurrently), leaving the target and source untouched;
+-#   - with -Replace the target is allowed ONLY when the canonical final path
+-#     (resolved by handle, with no reparse point in the path) ends in the exact
+-#     two path components P134-S2-DURABILITY-EVIDENCE-PRODUCTION then
+-#     05-evidence (case-insensitive exact names). The existing target is bound
+-#     with a Win32 handle holding DELETE access and share mode READ|WRITE (no
+-#     FILE_SHARE_DELETE); identity verification, the Out -> backup rename,
+-#     rollback and the final removal of the verified backup directory all
+-#     operate through that same handle, so a path substitution cannot redirect
+-#     the deletion;
++#   - P134 fix round 7 (Critical/High surface removal): there is no replace or
++#     overwrite mode. ANY pre-existing -Out is rejected before anything changes
++#     (including an empty directory and the recognized P134 evidence directory);
++#     the final publish is non-overwriting and fails if the target exists at any
++#     point (pre-existing or appearing concurrently), leaving the target and
++#     source untouched. No rename, rollback or delete operation is performed on
++#     an existing target;
++#   - single-writer discipline: this script never deletes or replaces a target.
++#     To update an existing evidence archive the operator must explicitly delete
++#     or rename the old directory first (after confirming no reader or writer is
++#     active), then rerun this script into the now-clean -Out;
+ #
+ # PowerShell 5.1 compatible. Encoding: UTF-8 with BOM + LF. All output English.
+ 
+ param(
+     [string]$Root = '',
+-    [string]$Out = '',
+-    [switch]$Replace
++    [string]$Out = ''
+ )
+ 
+ $ErrorActionPreference = 'Stop'
+@@ -57,7 +54,6 @@ public sealed class P134PathIdentityInfo
+ 
+ public static class P134PathIdentity
+ {
+-    internal const uint DELETE = 0x00010000;
+     internal const uint FILE_READ_ATTRIBUTES = 0x80;
+     internal const uint FILE_SHARE_READ = 0x1;
+     internal const uint FILE_SHARE_WRITE = 0x2;
+@@ -65,8 +61,6 @@ public static class P134PathIdentity
+     internal const uint OPEN_EXISTING = 3;
+     internal const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
+     internal const uint VOLUME_NAME_DOS = 0x0;
+-    private const int FileRenameInfo = 3;
+-    private const int FileDispositionInfo = 4;
+ 
+     [StructLayout(LayoutKind.Sequential)]
+     private struct BY_HANDLE_FILE_INFORMATION
+@@ -95,9 +89,6 @@ public static class P134PathIdentity
+     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+     private static extern uint GetFinalPathNameByHandleW(IntPtr hFile, StringBuilder lpszFilePath, uint cchFilePath, uint dwFlags);
+ 
+-    [DllImport("kernel32.dll", SetLastError = true)]
+-    private static extern bool SetFileInformationByHandle(IntPtr hFile, int fileInformationClass, IntPtr lpFileInformation, uint dwBufferSize);
+-
+     internal static P134PathIdentityInfo ReadIdentity(IntPtr handle, string path)
+     {
+         BY_HANDLE_FILE_INFORMATION native;
+@@ -142,44 +133,6 @@ public static class P134PathIdentity
+         return finalPath;
+     }
+ 
+-    internal static bool SetRename(IntPtr handle, string newPath)
+-    {
+-        byte[] nameBytes = Encoding.Unicode.GetBytes(newPath);
+-        int rootOffset = IntPtr.Size == 8 ? 8 : 4;
+-        int lengthOffset = rootOffset + IntPtr.Size;
+-        int headerSize = lengthOffset + 4;
+-        byte[] buffer = new byte[headerSize + nameBytes.Length];
+-        // FILE_RENAME_INFO (x64): 4-byte ReplaceIfExists/Flags=0, 4-byte
+-        // padding, 8-byte RootDirectory=0, 4-byte FileNameLength (bytes), then
+-        // the UTF-16 name bytes.
+-        BitConverter.GetBytes(nameBytes.Length).CopyTo(buffer, lengthOffset);
+-        nameBytes.CopyTo(buffer, headerSize);
+-        GCHandle pinned = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+-        try
+-        {
+-            return SetFileInformationByHandle(handle, FileRenameInfo, pinned.AddrOfPinnedObject(), (uint)buffer.Length);
+-        }
+-        finally
+-        {
+-            pinned.Free();
+-        }
+-    }
+-
+-    internal static bool SetDeleteDisposition(IntPtr handle)
+-    {
+-        byte[] buffer = new byte[1];
+-        buffer[0] = 1;
+-        GCHandle pinned = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+-        try
+-        {
+-            return SetFileInformationByHandle(handle, FileDispositionInfo, pinned.AddrOfPinnedObject(), 1);
+-        }
+-        finally
+-        {
+-            pinned.Free();
+-        }
+-    }
+-
+     public static P134PathIdentityInfo Open(string path)
+     {
+         IntPtr handle = CreateFileW(path, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+@@ -246,85 +199,6 @@ public static class P134PathIdentity
+         return info.VolumeSerial.ToString() + ":" + info.FileIndexHigh.ToString() + ":" + info.FileIndexLow.ToString();
+     }
+ }
+-
+-// P134 fix round 6 (HIGH): a bound directory handle that holds the verified
+-// directory identity and denies FILE_SHARE_DELETE to any other opener, so the
+-// rename, rollback and delete-on-close all apply to the exact verified object.
+-public sealed class P134BoundDirectory : IDisposable
+-{
+-    private IntPtr handle;
+-    private bool closed;
+-    public P134PathIdentityInfo Identity { get; private set; }
+-
+-    private P134BoundDirectory(IntPtr openedHandle, P134PathIdentityInfo identity)
+-    {
+-        handle = openedHandle;
+-        Identity = identity;
+-    }
+-
+-    public static P134BoundDirectory OpenForReplace(string path)
+-    {
+-        IntPtr opened = P134PathIdentity.CreateFileW(
+-            path,
+-            P134PathIdentity.DELETE | P134PathIdentity.FILE_READ_ATTRIBUTES,
+-            P134PathIdentity.FILE_SHARE_READ | P134PathIdentity.FILE_SHARE_WRITE,
+-            IntPtr.Zero,
+-            P134PathIdentity.OPEN_EXISTING,
+-            P134PathIdentity.FILE_FLAG_BACKUP_SEMANTICS,
+-            IntPtr.Zero);
+-        if (opened == new IntPtr(-1))
+-        {
+-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "CreateFileW(DELETE) failed for " + path + "; the target is locked or unavailable");
+-        }
+-        try
+-        {
+-            P134PathIdentityInfo identity = P134PathIdentity.ReadIdentity(opened, path);
+-            identity.FinalPath = P134PathIdentity.ReadFinalPath(opened, path);
+-            return new P134BoundDirectory(opened, identity);
+-        }
+-        catch
+-        {
+-            P134PathIdentity.CloseHandle(opened);
+-            throw;
+-        }
+-    }
+-
+-    public string GetFinalPath()
+-    {
+-        if (closed) { throw new ObjectDisposedException("P134BoundDirectory"); }
+-        return P134PathIdentity.ReadFinalPath(handle, "bound directory handle");
+-    }
+-
+-    public void Rename(string newPath)
+-    {
+-        if (closed) { throw new ObjectDisposedException("P134BoundDirectory"); }
+-        if (!P134PathIdentity.SetRename(handle, newPath))
+-        {
+-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "SetFileInformationByHandle(FileRenameInfo) failed for " + newPath);
+-        }
+-    }
+-
+-    public void MarkForDeletion()
+-    {
+-        if (closed) { throw new ObjectDisposedException("P134BoundDirectory"); }
+-        if (!P134PathIdentity.SetDeleteDisposition(handle))
+-        {
+-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "SetFileInformationByHandle(FileDispositionInfo) failed");
+-        }
+-    }
+-
+-    public void Close()
+-    {
+-        if (!closed)
+-        {
+-            closed = true;
+-            P134PathIdentity.CloseHandle(handle);
+-            handle = new IntPtr(-1);
+-        }
+-    }
+-
+-    public void Dispose() { Close(); }
+-}
+ '@
+ }
+ 
+@@ -369,48 +243,10 @@ function Test-P134AncestorIdentity {
+     return $false
+ }
+ 
+-# P134 fix round 6 (Critical): -Replace eligibility is an exact canonical-path
+-# whitelist, not a substring/component search. After resolving the existing
+-# target through a Win32 handle (Resolve-P134SafePath already rejected any
+-# reparse point in the path), -Replace is allowed ONLY when the final two path
+-# components are exactly P134-S2-DURABILITY-EVIDENCE-PRODUCTION then
+-# 05-evidence (case-insensitive exact names). Everything else is rejected, e.g.
+-# ...\P134-S2-DURABILITY-EVIDENCE-PRODUCTION\04-reviews,
+-# ...\P134-S2-DURABILITY-EVIDENCE-PRODUCTION\05-evidence\nested,
+-# ...\other\05-evidence or ...\P134-S2-DURABILITY-EVIDENCE-PRODUCTION\05-evidence-fix5.
+-function Test-P134ReplaceWhitelistedTarget {
+-    param([Parameter(Mandatory = $true)][string]$Path)
+-    $info = $null
+-    try {
+-        $info = [P134PathIdentity]::Open($Path)
+-    } catch {
+-        return $false
+-    }
+-    $canonical = [string]$info.FinalPath
+-    $trimmed = $canonical.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+-    if ([string]::IsNullOrEmpty($trimmed)) { return $false }
+-    $parts = @($trimmed -split '[\\/]')
+-    if ($parts.Count -lt 2) { return $false }
+-    $leafPart = [string]$parts[$parts.Count - 1]
+-    $parentPart = [string]$parts[$parts.Count - 2]
+-    if (-not $leafPart.Equals('05-evidence', [System.StringComparison]::OrdinalIgnoreCase)) { return $false }
+-    if (-not $parentPart.Equals('P134-S2-DURABILITY-EVIDENCE-PRODUCTION', [System.StringComparison]::OrdinalIgnoreCase)) { return $false }
+-    return $true
+-}
+-
+-function Test-P134SameCanonicalPath {
+-    param([Parameter(Mandatory = $true)][string]$Left, [Parameter(Mandatory = $true)][string]$Right)
+-    try {
+-        $leftFull = [System.IO.Path]::GetFullPath($Left)
+-        $rightFull = [System.IO.Path]::GetFullPath($Right)
+-    } catch {
+-        return $false
+-    }
+-    $leftFull = $leftFull.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+-    $rightFull = $rightFull.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+-    return $leftFull.Equals($rightFull, [System.StringComparison]::OrdinalIgnoreCase)
+-}
+-
++# P134 fix round 7: the replace-mode eligibility check and the handle-bound
++# rename/rollback/delete helpers were removed together with the replace mode;
++# a pre-existing -Out is always rejected and the source/target identity checks
++# above remain for overlap protection only.
+ function Resolve-P134SafePath {
+     param(
+         [Parameter(Mandatory = $true)][string]$Path,
+@@ -581,7 +417,6 @@ foreach ($item in $items) {
+     }
+ }
+ 
+-$targetIdentity = $null
+ if ($outExistedAtStart) {
+     $outItem = Get-Item -LiteralPath $Out -Force
+     if (($outItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+@@ -590,15 +425,10 @@ if ($outExistedAtStart) {
+     if (-not $outItem.PSIsContainer) {
+         throw 'New-P134Evidence: -Out exists and is not a directory'
+     }
+-    if (-not $Replace) {
+-        throw 'New-P134Evidence: -Out already exists; pass -Replace to replace the exact whitelisted P134 evidence directory explicitly'
+-    }
+-    if ($Replace) {
+-        if (-not (Test-P134ReplaceWhitelistedTarget -Path $Out)) {
+-            throw 'New-P134Evidence: -Replace may only target the exact whitelisted P134 evidence directory ...\P134-S2-DURABILITY-EVIDENCE-PRODUCTION\05-evidence (canonical final path with no reparse point in the path)'
+-        }
+-        $targetIdentity = $outIdentity
+-    }
++    # P134 fix round 7: the replace mode is removed. A pre-existing -Out is
++    # always rejected; the operator updates an archive by explicitly deleting
++    # or renaming the old directory, then rerunning with a clean -Out.
++    throw 'New-P134Evidence: -Out already exists; refusing to archive into a pre-existing target (delete or rename it explicitly after confirming no reader or writer is active, then rerun with a clean -Out; single-writer discipline)'
+ }
+ 
+ $parent = Split-Path -Parent $Out
+@@ -624,113 +454,13 @@ try {
+         }
+     }
+ 
+-    if ($Replace -and $outExistedAtStart) {
+-        $bound = $null
+-        $backup = ''
+-        $switchDone = $false
+-        try {
+-            # P134 fix round 6 (HIGH): bind the existing target with a Win32
+-            # handle that holds DELETE access and share mode READ|WRITE (no
+-            # FILE_SHARE_DELETE), so no other process can rename or delete it
+-            # while bound. Identity verification, the Out -> backup rename,
+-            # rollback and the final removal all use this same handle.
+-            $bound = [P134BoundDirectory]::OpenForReplace($Out)
+-            $boundIdentity = $bound.Identity
+-            if (-not (Test-P134SamePathIdentity -Left $targetIdentity -Right $boundIdentity)) {
+-                throw 'New-P134Evidence: -Replace bound target identity changed before the switch; nothing was deleted'
+-            }
+-            $boundCanonical = [string]$boundIdentity.FinalPath
+-            if (-not $boundCanonical.Equals($outCanonical, [System.StringComparison]::OrdinalIgnoreCase)) {
+-                throw ('New-P134Evidence: -Replace bound target canonical path changed before the switch: ' + $boundCanonical + ' != ' + $outCanonical)
+-            }
+-            $backup = Join-Path $parent ('.' + $leaf + '.p134-backup-' + [guid]::NewGuid().ToString('N'))
+-            $bound.Rename($backup)
+-            $movedPath = [string]$bound.GetFinalPath()
+-            if (-not (Test-P134SameCanonicalPath -Left $movedPath -Right $backup)) {
+-                throw ('New-P134Evidence: -Replace backup path verification failed after the rename: ' + $movedPath)
+-            }
+-            Move-P134StagingIntoPlace -Staging $staging -Out $Out
+-            $switchDone = $true
+-        } catch {
+-            $switchError = $_.Exception.Message
+-            if ($null -eq $bound) { throw }
+-            $rollbackError = ''
+-            try {
+-                $currentPath = [string]$bound.GetFinalPath()
+-                if (-not (Test-P134SameCanonicalPath -Left $currentPath -Right $Out)) {
+-                    $bound.Rename($Out)
+-                    $restoredPath = [string]$bound.GetFinalPath()
+-                    if (-not (Test-P134SameCanonicalPath -Left $restoredPath -Right $Out)) {
+-                        $rollbackError = ('rollback path verification failed: ' + $restoredPath)
+-                    }
+-                }
+-            } catch {
+-                $rollbackError = $_.Exception.Message
+-            }
+-            $bound.Close()
+-            if ($rollbackError -ne '') {
+-                throw ('New-P134Evidence: -Replace failed (' + $switchError + ') and rollback failed (' + $rollbackError + '); the original target remains at backup ' + $backup)
+-            }
+-            if (-not $switchDone) {
+-                throw ('New-P134Evidence: -Replace failed before the switch and the original target is unchanged at -Out: ' + $switchError)
+-            }
+-            throw
+-        }
+-        try {
+-            # The original target is bound by $bound at the backup path. Delete
+-            # only the contents under that verified backup root, then mark the
+-            # same bound directory for deletion and close the handle.
+-            $boundPath = [string]$bound.GetFinalPath()
+-            if (-not (Test-P134SameCanonicalPath -Left $boundPath -Right $backup)) {
+-                throw ('New-P134Evidence: -Replace bound backup path changed before cleanup: ' + $boundPath)
+-            }
+-            $backupItem = Get-Item -LiteralPath $backup -Force
+-            if (($backupItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+-                throw 'New-P134Evidence: -Replace backup path became a reparse point before cleanup'
+-            }
+-            foreach ($child in @(Get-ChildItem -LiteralPath $backup -Force)) {
+-                if ($child.PSIsContainer) {
+-                    $childItem = Get-Item -LiteralPath $child.FullName -Force
+-                    if (($childItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+-                        [System.IO.Directory]::Delete($child.FullName, $false)
+-                    } else {
+-                        [System.IO.Directory]::Delete($child.FullName, $true)
+-                    }
+-                } else {
+-                    [System.IO.File]::SetAttributes($child.FullName, [System.IO.FileAttributes]::Normal)
+-                    [System.IO.File]::Delete($child.FullName)
+-                }
+-            }
+-            if (@(Get-ChildItem -LiteralPath $backup -Force).Count -ne 0) {
+-                throw 'New-P134Evidence: -Replace backup directory is not empty after removing its contents'
+-            }
+-            $bound.MarkForDeletion()
+-            $bound.Close()
+-            if (Test-Path -LiteralPath $backup) {
+-                throw ('New-P134Evidence: -Replace bound backup directory still exists after delete-on-close: ' + $backup)
+-            }
+-        } catch {
+-            if ($null -ne $bound) { $bound.Close() }
+-            throw
+-        }
+-    } elseif ($Replace) {
+-        try {
+-            Move-P134StagingIntoPlace -Staging $staging -Out $Out
+-        } catch {
+-            if (Test-Path -LiteralPath $Out) {
+-                throw 'New-P134Evidence: -Out appeared before the switch; refusing to overwrite'
+-            }
+-            throw
+-        }
+-    } else {
+-        try {
+-            Move-P134StagingIntoPlace -Staging $staging -Out $Out
+-        } catch {
+-            if (Test-Path -LiteralPath $Out) {
+-                throw 'New-P134Evidence: -Out exists at publish time; pass -Replace to replace it explicitly'
+-            }
+-            throw
++    try {
++        Move-P134StagingIntoPlace -Staging $staging -Out $Out
++    } catch {
++        if (Test-Path -LiteralPath $Out) {
++            throw 'New-P134Evidence: -Out exists at publish time; refusing to overwrite'
+         }
++        throw
+     }
+ } catch {
+     if (Test-Path -LiteralPath $staging) {
+@@ -740,7 +470,5 @@ try {
+ }
+ 
+ $files = @(Get-ChildItem -LiteralPath $Out -Recurse -File -Force)
+-$identityText = ''
+-if ($null -ne $targetIdentity) { $identityText = ' replacedIdentity=' + [P134PathIdentity]::IdentityText($targetIdentity) }
+-Write-Output ('NEW-P134-EVIDENCE root=' + $Root + ' out=' + $Out + ' files=' + $files.Count + $identityText)
++Write-Output ('NEW-P134-EVIDENCE root=' + $Root + ' out=' + $Out + ' files=' + $files.Count)
+ exit 0
+
+diff --git a/tools/p134-rig/Test-P134Rig.ps1 b/tools/p134-rig/Test-P134Rig.ps1
+index 4efe820..6283824 100644
+--- a/tools/p134-rig/Test-P134Rig.ps1
++++ b/tools/p134-rig/Test-P134Rig.ps1
+@@ -10,8 +10,10 @@
+ #
+ # Exit 0 when every check passes; exit 1 otherwise.
+ # PowerShell 5.1 compatible. Encoding: UTF-8 with BOM + LF. All output English.
+-# P134 fix round 6 fixtures: strict JSON types/null handling, drive-relative path rejection,
+-# handle-bound archive replace, 04-reviews replace counterexample and single-handle identity probes.
++# P134 fix round 6 + fix round 7 fixtures: strict JSON types/null handling,
++# drive-relative path rejection, single-handle identity probes, and (fix round 7)
++# archive -Replace/rollback surface removal, verifier raw-output declared-list
++# checks and structured failures for out-of-int32 integers.
+ 
+ param(
+     [string]$RigDir = ''
+@@ -577,7 +579,9 @@ function New-P134Fixture {
+     Write-P134Json -Path (Join-Path $Root 'matrix\verdict.json') -Object $verdict
+     $verifierDir = Join-Path $Root 'verifier'
+     [void](New-Item -ItemType Directory -Path $verifierDir -Force)
+-    Write-P134Text -Path (Join-Path $verifierDir 'fixture.txt') -Text 'fixture verifier placeholder'
++    Write-P134Text -Path (Join-Path $verifierDir 'invoke-matrix.stdout.txt') -Text ("fixture matrix stdout`n")
++    Write-P134Text -Path (Join-Path $verifierDir 'invoke-matrix.stderr.txt') -Text ''
++    Write-P134Text -Path (Join-Path $verifierDir 'invoke-matrix.exit.txt') -Text ('exitCode=0 rounds=' + $Rounds + ' out=' + $Root + "`n")
+     Update-P134FixtureJournal -Root $Root
+ }
+ 
+@@ -716,6 +720,12 @@ try {
+     Assert-P134Check -Name 'ps1-encoding-bom-lf' -Ok ($encodingBad.Count -eq 0) -Detail (($encodingBad) -join ',')
+     Assert-P134Check -Name 'parse-all-scripts' -Ok ($parseBad.Count -eq 0) -Detail (($parseBad) -join ',')
+     Assert-P134Check -Name 'no-inline-if-subexpression' -Ok ($inlineIfBad.Count -eq 0) -Detail (($inlineIfBad) -join ',')
++    $archiveSource = [IO.File]::ReadAllText((Join-Path $RigDir 'New-P134Evidence.ps1'), [Text.Encoding]::UTF8)
++    $archiveSurfaceBad = New-Object System.Collections.Generic.List[string]
++    foreach ($removedToken in @('P134BoundDirectory', 'OpenForReplace', 'SetRename', 'SetDeleteDisposition', 'FileRenameInfo', 'FileDispositionInfo', '[switch]$Replace')) {
++        if ($archiveSource.Contains($removedToken)) { $archiveSurfaceBad.Add($removedToken) }
++    }
++    Assert-P134Check -Name 'archive-replace-surface-removed' -Ok ($archiveSurfaceBad.Count -eq 0) -Detail ($archiveSurfaceBad -join ',')
+ 
+     # --- positive fixture ---------------------------------------------------
+     $positiveRoot = Join-Path $work 'fixture-positive'
+@@ -1157,13 +1167,21 @@ try {
+     Assert-P134Check -Name 'negative-missing-verifier-output-dir-rejected' -Ok ($probe.exitCode -eq 1 -and $missingVerifierReasonOk) `
+         -Detail ('exit=' + $probe.exitCode + ' reason-ok=' + $missingVerifierReasonOk + ' stderr=' + $probe.stderr)
+ 
+-    $emptyVerifierRoot = New-P134NegativeCopy -Name 'empty-verifier-output-dir'
+-    Remove-Item -LiteralPath (Join-Path (Join-Path $emptyVerifierRoot 'verifier') 'fixture.txt') -Force
++    $emptyVerifierRoot = New-P134NegativeCopy -Name 'verifier-replaced-by-unrelated-file'
++    Remove-Item -LiteralPath (Join-Path (Join-Path $emptyVerifierRoot 'verifier') 'invoke-matrix.stdout.txt') -Force
++    Write-P134Text -Path (Join-Path (Join-Path $emptyVerifierRoot 'verifier') 'unrelated.txt') -Text 'unrelated'
+     $probe = Invoke-P134VerifierProbe -Shell $primaryShell -Root $emptyVerifierRoot
+-    $emptyVerifierReasonOk = ($probe.stdout -match 'verifier directory is empty')
+-    Assert-P134Check -Name 'negative-empty-verifier-output-dir-rejected' -Ok ($probe.exitCode -eq 1 -and $emptyVerifierReasonOk) `
++    $emptyVerifierReasonOk = ($probe.stdout -match 'verifier raw output missing: invoke-matrix\.stdout\.txt')
++    Assert-P134Check -Name 'negative-verifier-unrelated-replacement-rejected' -Ok ($probe.exitCode -eq 1 -and $emptyVerifierReasonOk) `
+         -Detail ('exit=' + $probe.exitCode + ' reason-ok=' + $emptyVerifierReasonOk + ' stderr=' + $probe.stderr)
+ 
++    $badExitVerifierRoot = New-P134NegativeCopy -Name 'verifier-exit-record-tampered'
++    Write-P134Text -Path (Join-Path (Join-Path $badExitVerifierRoot 'verifier') 'invoke-matrix.exit.txt') -Text "exitCode=1 rounds=5 out=fixture`n"
++    $probe = Invoke-P134VerifierProbe -Shell $primaryShell -Root $badExitVerifierRoot
++    $badExitReasonOk = ($probe.stdout -match 'invoke-matrix\.exit\.txt must start with exitCode=0')
++    Assert-P134Check -Name 'negative-verifier-exit-record-tampered-rejected' -Ok ($probe.exitCode -eq 1 -and $badExitReasonOk) `
++        -Detail ('exit=' + $probe.exitCode + ' reason-ok=' + $badExitReasonOk + ' stderr=' + $probe.stderr)
++
+     $nullEntriesRoot = New-P134NegativeCopy -Name 'null-reconcile-rounds'
+     $nullEntriesPath = Join-Path $nullEntriesRoot 'matrix\reconcile.json'
+     $nullEntriesDoc = ConvertFrom-P134Json -Text ([IO.File]::ReadAllText($nullEntriesPath, [Text.Encoding]::UTF8))
+@@ -1194,6 +1212,21 @@ try {
+             -Detail ('exit=' + $probe.exitCode + ' reason-ok=' + $floatIdentityReasonOk + ' stderr=' + $probe.stderr)
+     }
+ 
++    # 12f-bis. out-of-int32 integer field negative (P134 fix round 7, LOW): a
++    # wide integer must produce a structured out-of-range failure instead of an
++    # unhandled cast exception at the [int] call site.
++    $wideIntRoot = New-P134NegativeCopy -Name 'wide-int-rounds-per-cell'
++    $wideIntPath = Join-Path $wideIntRoot 'premise.json'
++    $wideIntText = [IO.File]::ReadAllText($wideIntPath, [Text.Encoding]::UTF8)
++    $wideIntChanged = [regex]::Replace($wideIntText, '("roundsPerCell"\s*:\s*)[0-9]+', '${1}2147483648')
++    if ($wideIntChanged -eq $wideIntText) { throw 'wide int tamper fixture did not change bytes' }
++    Write-P134Text -Path $wideIntPath -Text $wideIntChanged
++    $probe = Invoke-P134VerifierProbe -Shell $primaryShell -Root $wideIntRoot
++    $wideIntReasonOk = ($probe.stdout -match 'premise roundsPerCell is out of range: 2147483648')
++    $wideIntStructuredOk = ($probe.stderr -notmatch 'Cannot convert value|OverflowException')
++    Assert-P134Check -Name 'negative-wide-int-structured-failure' -Ok ($probe.exitCode -eq 1 -and $wideIntReasonOk -and $wideIntStructuredOk) `
++        -Detail ('exit=' + $probe.exitCode + ' reason-ok=' + $wideIntReasonOk + ' structured-ok=' + $wideIntStructuredOk + ' stderr=' + $probe.stderr)
++
+     # 12g. drive-relative marker path negative (P134 fix round 6, MEDIUM):
+     # C:relative passes IsPathRooted and resolves against the per-drive cwd.
+     # Rewrite the marker path to the drive-relative form that resolves to the
+@@ -1283,7 +1316,7 @@ try {
+ 
+     $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $nonEmptyDir + '"')
+     $nonEmptyKept = Test-Path -LiteralPath (Join-Path $nonEmptyDir 'keep.txt')
+-    Assert-P134Check -Name 'negative-archive-nonempty-without-replace-rejected' -Ok ($probe.exitCode -eq 1 -and $nonEmptyKept) `
++    Assert-P134Check -Name 'negative-archive-nonempty-target-rejected' -Ok ($probe.exitCode -eq 1 -and $nonEmptyKept) `
+         -Detail ('exit=' + $probe.exitCode + ' kept=' + $nonEmptyKept + ' stderr=' + $probe.stderr)
+ 
+     $sourceJournalPath = Join-Path $positiveRoot 'journal.jsonl'
+@@ -1300,9 +1333,11 @@ try {
+     Assert-P134Check -Name 'archive-positive-copy-ok' -Ok $archivePositiveOk `
+         -Detail ('exit=' + $probe.exitCode + ' source-intact=' + ($sourceJournalAfter -eq $sourceJournalBefore) + ' stderr=' + $probe.stderr)
+ 
+-    # 14. identity-based path overlap and -Replace target protection (P134 fix
+-    # round 5, Critical). Junctions, short-name aliases and non-P134 targets must
+-    # be refused with exit 1 and leave source/target untouched.
++    # 14. identity-based path overlap and pre-existing target protection (P134
++    # fix round 5 + fix round 7). Junctions, short-name aliases, pre-existing
++    # recognized P134 evidence targets and arbitrary existing targets must be
++    # refused with exit 1 and leave source/target untouched. The former replace
++    # mode and its handle-bound rename/rollback/delete surface are removed.
+     $nonEmptyKeepPath = Join-Path $nonEmptyDir 'keep.txt'
+     $nonEmptyKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($nonEmptyKeepPath))
+     $nonEmptyEntriesBefore = @(Get-ChildItem -LiteralPath $nonEmptyDir -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
+@@ -1310,14 +1345,14 @@ try {
+     [void](New-Item -ItemType Directory -Path $emptyExistingDir -Force)
+     $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $emptyExistingDir + '"')
+     $emptyExistingOk = (Test-Path -LiteralPath $emptyExistingDir) -and (@(Get-ChildItem -LiteralPath $emptyExistingDir -Force).Count -eq 0)
+-    Assert-P134Check -Name 'negative-archive-existing-empty-target-without-replace-rejected' -Ok ($probe.exitCode -eq 1 -and $emptyExistingOk) `
++    Assert-P134Check -Name 'negative-archive-existing-empty-target-rejected' -Ok ($probe.exitCode -eq 1 -and $emptyExistingOk) `
+         -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $emptyExistingOk + ' stderr=' + $probe.stderr)
+ 
+     $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $nonEmptyDir + '"')
+     $nonEmptyAfterHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($nonEmptyKeepPath))
+     $nonEmptyEntriesAfter = @(Get-ChildItem -LiteralPath $nonEmptyDir -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
+     $nonEmptyUnchanged = ($nonEmptyAfterHash -eq $nonEmptyKeepHash) -and ($nonEmptyEntriesAfter -eq $nonEmptyEntriesBefore)
+-    Assert-P134Check -Name 'negative-archive-preexisting-target-without-replace-unmodified' -Ok ($probe.exitCode -eq 1 -and $nonEmptyUnchanged) `
++    Assert-P134Check -Name 'negative-archive-preexisting-target-unmodified' -Ok ($probe.exitCode -eq 1 -and $nonEmptyUnchanged) `
+         -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $nonEmptyUnchanged + ' stderr=' + $probe.stderr)
+ 
+     $sourceJournalBaseline = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
+@@ -1347,112 +1382,50 @@ try {
+     Assert-P134Check -Name 'negative-archive-alias-ancestor-out-rejected' -Ok ($probe.exitCode -eq 1 -and ($sourceAfterAncestorAlias -eq $sourceJournalBaseline)) `
+         -Detail ('exit=' + $probe.exitCode + ' source-intact=' + ($sourceAfterAncestorAlias -eq $sourceJournalBaseline) + ' alias=' + $workAlias + ' stderr=' + $probe.stderr)
+ 
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $aliasOut + '" -Replace')
+-    $sourceAfterReplaceAlias = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
+-    Assert-P134Check -Name 'negative-archive-replace-alias-source-rejected' -Ok ($probe.exitCode -eq 1 -and ($sourceAfterReplaceAlias -eq $sourceJournalBaseline)) `
+-        -Detail ('exit=' + $probe.exitCode + ' source-intact=' + ($sourceAfterReplaceAlias -eq $sourceJournalBaseline) + ' stderr=' + $probe.stderr)
+-
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $sourceJunction + '" -Replace')
+-    $sourceAfterReplaceJunction = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
+-    Assert-P134Check -Name 'negative-archive-replace-junction-source-rejected' -Ok ($probe.exitCode -eq 1 -and ($sourceAfterReplaceJunction -eq $sourceJournalBaseline)) `
+-        -Detail ('exit=' + $probe.exitCode + ' source-intact=' + ($sourceAfterReplaceJunction -eq $sourceJournalBaseline) + ' stderr=' + $probe.stderr)
+-
+-    $unrelatedDir = Join-Path $work 'unrelated-replace-target'
+-    [void](New-Item -ItemType Directory -Path $unrelatedDir -Force)
+-    Write-P134Text -Path (Join-Path $unrelatedDir 'canary.txt') -Text 'unrelated-canary'
+-    $unrelatedHashBefore = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $unrelatedDir 'canary.txt')))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $unrelatedDir + '" -Replace')
+-    $unrelatedHashAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $unrelatedDir 'canary.txt')))
+-    $unrelatedEntriesAfter = @(Get-ChildItem -LiteralPath $unrelatedDir -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
+-    $unrelatedSourceAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
+-    $unrelatedOk = ($unrelatedHashAfter -eq $unrelatedHashBefore) -and ($unrelatedEntriesAfter -eq 'canary.txt') -and ($unrelatedSourceAfter -eq $sourceJournalBaseline)
+-    Assert-P134Check -Name 'negative-archive-replace-unrelated-target-rejected' -Ok ($probe.exitCode -eq 1 -and $unrelatedOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $unrelatedOk + ' stderr=' + $probe.stderr)
+-
++        # P134 fix round 7: the replace mode and its handle-bound rename/rollback
++    # surface are removed. A pre-existing target is always rejected with exit 1
++    # and byte-identical content, and the removed -Replace parameter is rejected
++    # by parameter binding instead of executing any operation.
+     $recognizedRoot = Join-Path $work 'P134-S2-DURABILITY-EVIDENCE-PRODUCTION'
+     $recognizedOut = Join-Path $recognizedRoot '05-evidence'
+     [void](New-Item -ItemType Directory -Path $recognizedOut -Force)
+-    Write-P134Text -Path (Join-Path $recognizedOut 'old.txt') -Text 'old-evidence'
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $recognizedOut + '" -Replace')
+-    $recognizedOk = ($probe.exitCode -eq 0 -and
+-        (Test-Path -LiteralPath (Join-Path $recognizedOut 'premise.json')) -and
+-        (-not (Test-Path -LiteralPath (Join-Path $recognizedOut 'old.txt'))) -and
+-        ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline))
+-    Assert-P134Check -Name 'archive-replace-recognized-p134-dir-ok' -Ok $recognizedOk `
+-        -Detail ('exit=' + $probe.exitCode + ' stderr=' + $probe.stderr)
++    $recognizedKeepPath = Join-Path $recognizedOut 'old.txt'
++    Write-P134Text -Path $recognizedKeepPath -Text 'old-evidence'
++    $recognizedKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($recognizedKeepPath))
++    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $recognizedOut + '"')
++    $recognizedEntriesAfter = @(Get-ChildItem -LiteralPath $recognizedOut -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
++    $recognizedOk = ($probe.exitCode -eq 1) -and ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($recognizedKeepPath))) -eq $recognizedKeepHash) -and ($recognizedEntriesAfter -eq 'old.txt') -and ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline) -and (-not (Test-Path -LiteralPath (Join-Path $recognizedOut 'premise.json')))
++    Assert-P134Check -Name 'negative-archive-recognized-p134-preexisting-rejected' -Ok $recognizedOk -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $recognizedOk + ' stderr=' + $probe.stderr)
+ 
+     $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $recognizedOut + '" -Replace')
+-    $recognizedAgainOk = ($probe.exitCode -eq 0 -and
+-        (Test-Path -LiteralPath (Join-Path $recognizedOut 'premise.json')) -and
+-        (Test-Path -LiteralPath (Join-Path $recognizedOut 'journal.jsonl')) -and
+-        ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline))
+-    Assert-P134Check -Name 'archive-replace-recognized-p134-dir-second-ok' -Ok $recognizedAgainOk `
+-        -Detail ('exit=' + $probe.exitCode + ' stderr=' + $probe.stderr)
+-
+-    $recognizedLeftovers = @(Get-ChildItem -LiteralPath $recognizedRoot -Force | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
+-    $workLeftovers = @(Get-ChildItem -LiteralPath $work -Force | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
+-    Assert-P134Check -Name 'archive-replace-leaves-no-staging-or-backup' -Ok ($recognizedLeftovers.Count -eq 0 -and $workLeftovers.Count -eq 0) `
+-        -Detail ('recognized-leftovers=' + $recognizedLeftovers.Count + ' work-leftovers=' + $workLeftovers.Count)
+-
+-    # 14b. -Replace exact canonical whitelist counterexamples (P134 fix round 6,
+-    # Critical): only ...\P134-S2-DURABILITY-EVIDENCE-PRODUCTION\05-evidence is
+-    # replaceable. 04-reviews, nested children, a different parent with the same
+-    # leaf, a suffixed leaf and the slice-named leaf itself must all exit 1 with
+-    # their contents byte-identical.
++    $recognizedAfterReplaceParam = @(Get-ChildItem -LiteralPath $recognizedOut -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
++    $replaceParamRejectedOk = ($probe.exitCode -eq 1) -and ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($recognizedKeepPath))) -eq $recognizedKeepHash) -and ($recognizedAfterReplaceParam -eq 'old.txt') -and ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline)
++    Assert-P134Check -Name 'negative-archive-replace-parameter-removed-rejected' -Ok $replaceParamRejectedOk -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $replaceParamRejectedOk + ' stderr=' + $probe.stderr)
++
+     $reviewsRoot = Join-Path $work 'P134-S2-DURABILITY-EVIDENCE-PRODUCTION\04-reviews'
+     [void](New-Item -ItemType Directory -Path $reviewsRoot -Force)
+     $reviewsKeepPath = Join-Path $reviewsRoot 'keep.txt'
+     Write-P134Text -Path $reviewsKeepPath -Text 'review-keep'
+     $reviewsKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($reviewsKeepPath))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $reviewsRoot + '" -Replace')
+-    $reviewsKeepAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($reviewsKeepPath))
++    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $reviewsRoot + '"')
+     $reviewsEntriesAfter = @(Get-ChildItem -LiteralPath $reviewsRoot -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
+     $reviewsSourceAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
+-    $reviewsOk = ($reviewsKeepAfter -eq $reviewsKeepHash) -and ($reviewsEntriesAfter -eq 'keep.txt') -and ($reviewsSourceAfter -eq $sourceJournalBaseline)
+-    Assert-P134Check -Name 'negative-archive-replace-04-reviews-rejected' -Ok ($probe.exitCode -eq 1 -and $reviewsOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $reviewsOk + ' stderr=' + $probe.stderr)
+-
+-    $nestedTarget = Join-Path $recognizedOut 'nested'
+-    [void](New-Item -ItemType Directory -Path $nestedTarget -Force)
+-    Write-P134Text -Path (Join-Path $nestedTarget 'keep.txt') -Text 'nested-keep'
+-    $nestedKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $nestedTarget 'keep.txt')))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $nestedTarget + '" -Replace')
+-    $nestedOk = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $nestedTarget 'keep.txt')))) -eq $nestedKeepHash) -and (Test-Path -LiteralPath (Join-Path $recognizedOut 'premise.json'))
+-    Assert-P134Check -Name 'negative-archive-replace-nested-target-rejected' -Ok ($probe.exitCode -eq 1 -and $nestedOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $nestedOk + ' stderr=' + $probe.stderr)
+-    Remove-Item -LiteralPath $nestedTarget -Recurse -Force
+-
+-    $otherTarget = Join-Path $work 'other\05-evidence'
+-    [void](New-Item -ItemType Directory -Path $otherTarget -Force)
+-    $otherKeepPath = Join-Path $otherTarget 'keep.txt'
+-    Write-P134Text -Path $otherKeepPath -Text 'other-keep'
+-    $otherKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($otherKeepPath))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $otherTarget + '" -Replace')
+-    $otherEntriesAfter = @(Get-ChildItem -LiteralPath $otherTarget -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
+-    $otherOk = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($otherKeepPath))) -eq $otherKeepHash) -and ($otherEntriesAfter -eq 'keep.txt')
+-    Assert-P134Check -Name 'negative-archive-replace-other-parent-05-evidence-rejected' -Ok ($probe.exitCode -eq 1 -and $otherOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $otherOk + ' stderr=' + $probe.stderr)
+-
+-    $suffixedTarget = Join-Path $work 'P134-S2-DURABILITY-EVIDENCE-PRODUCTION\05-evidence-fix5'
+-    [void](New-Item -ItemType Directory -Path $suffixedTarget -Force)
+-    $suffixedKeepPath = Join-Path $suffixedTarget 'keep.txt'
+-    Write-P134Text -Path $suffixedKeepPath -Text 'suffixed-keep'
+-    $suffixedKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($suffixedKeepPath))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $suffixedTarget + '" -Replace')
+-    $suffixedOk = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($suffixedKeepPath))) -eq $suffixedKeepHash)
+-    Assert-P134Check -Name 'negative-archive-replace-suffixed-leaf-rejected' -Ok ($probe.exitCode -eq 1 -and $suffixedOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $suffixedOk + ' stderr=' + $probe.stderr)
+-
+-    $leafHolder = Join-Path $work 'leaf-holder'
+-    $leafTarget = Join-Path $leafHolder 'P134-S2-DURABILITY-EVIDENCE-PRODUCTION'
+-    [void](New-Item -ItemType Directory -Path $leafTarget -Force)
+-    $leafKeepPath = Join-Path $leafTarget 'keep.txt'
+-    Write-P134Text -Path $leafKeepPath -Text 'leaf-keep'
+-    $leafKeepHash = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($leafKeepPath))
+-    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $leafTarget + '" -Replace')
+-    $leafOk = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($leafKeepPath))) -eq $leafKeepHash)
+-    Assert-P134Check -Name 'negative-archive-replace-slice-named-leaf-rejected' -Ok ($probe.exitCode -eq 1 -and $leafOk) `
+-        -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $leafOk + ' stderr=' + $probe.stderr)
++    $reviewsOk = ($reviewsKeepHash -eq (Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($reviewsKeepPath)))) -and ($reviewsEntriesAfter -eq 'keep.txt') -and ($reviewsSourceAfter -eq $sourceJournalBaseline)
++    Assert-P134Check -Name 'negative-archive-04-reviews-preexisting-rejected' -Ok ($probe.exitCode -eq 1 -and $reviewsOk) -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $reviewsOk + ' stderr=' + $probe.stderr)
++
++    $unrelatedDir = Join-Path $work 'unrelated-preexisting-target'
++    [void](New-Item -ItemType Directory -Path $unrelatedDir -Force)
++    Write-P134Text -Path (Join-Path $unrelatedDir 'canary.txt') -Text 'unrelated-canary'
++    $unrelatedHashBefore = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $unrelatedDir 'canary.txt')))
++    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $unrelatedDir + '"')
++    $unrelatedHashAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes((Join-Path $unrelatedDir 'canary.txt')))
++    $unrelatedEntriesAfter = @(Get-ChildItem -LiteralPath $unrelatedDir -Force | Sort-Object Name | ForEach-Object { $_.Name }) -join '|'
++    $unrelatedSourceAfter = Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))
++    $unrelatedOk = ($unrelatedHashAfter -eq $unrelatedHashBefore) -and ($unrelatedEntriesAfter -eq 'canary.txt') -and ($unrelatedSourceAfter -eq $sourceJournalBaseline)
++    Assert-P134Check -Name 'negative-archive-unrelated-preexisting-target-rejected' -Ok ($probe.exitCode -eq 1 -and $unrelatedOk) -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $unrelatedOk + ' stderr=' + $probe.stderr)
++
++    $workLeftovers = @(Get-ChildItem -LiteralPath $work -Force | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
++    Assert-P134Check -Name 'archive-rejected-leaves-no-staging-or-backup' -Ok ($workLeftovers.Count -eq 0) -Detail ('work-leftovers=' + $workLeftovers.Count)
+ } finally {
+     foreach ($createdJunction in $createdJunctions) {
+         if ((-not [string]::IsNullOrEmpty($createdJunction)) -and (Test-Path -LiteralPath $createdJunction)) {
+

@@ -1,7 +1,9 @@
 package console
 
 import (
+	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
@@ -518,8 +520,13 @@ func newTestProbePermit(t *testing.T) *gates.ProbePermit {
 	return gates.NewProbePermit("test-probe-permit", filepath.Join(t.TempDir(), "probe-permit.marker"), 1)
 }
 
-// agentRunnerPublicationDurability probes the platform constant through the
-// public store API on a throwaway run root.
+// agentRunnerPublicationDurability probes whether every record class the
+// production chain publishes is proven on a throwaway run root (request/
+// completion, launch and terminal). The full chain also publishes launch and
+// terminal records, so the R/C class alone is not enough: under P134 scheme X
+// the windows && c6slot build proves only request-completion while launch and
+// terminal stay unproven (no extrapolation), so the production chain remains
+// fail-closed there.
 func agentRunnerPublicationDurability(t *testing.T) adapters.PublishDurability {
 	t.Helper()
 	probeRoot := t.TempDir()
@@ -530,7 +537,12 @@ func agentRunnerPublicationDurability(t *testing.T) adapters.PublishDurability {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return store.PublicationDurability()
+	if store.PublicationDurability() != adapters.PublishDurabilityProven ||
+		store.LaunchPublicationDurability() != adapters.PublishDurabilityProven ||
+		store.TerminalPublicationDurability() != adapters.PublishDurabilityProven {
+		return adapters.PublishDurabilityUnproven
+	}
+	return adapters.PublishDurabilityProven
 }
 
 func agentRunnerDirEntries(t *testing.T, path string) []string {
@@ -549,14 +561,149 @@ func agentRunnerDirEntries(t *testing.T, path string) []string {
 	return names
 }
 
+// agentRunnerZeroSpawnMode names the three refusal timings the zero-spawn
+// check can observe (P134 fix round 4, MEDIUM). The c6slot build changed what a
+// refused assembly leaves in requests/ and completions/, and each timing has
+// its own exact expectation:
+//
+//   - zeroSpawnBeforePrebuild: Step 1 configuration refusals that precede the
+//     replay store and Step 3b PrebuildReplaySlots. No slot can exist on any
+//     build, so requests/ and completions/ must be completely empty (including
+//     the windows && c6slot build).
+//   - zeroSpawnAfterPrebuild: refusals after Step 3b (admission and per-task
+//     bind). On the windows && c6slot evidence build both directories must hold
+//     prebuilt, uncommitted PRSLOT1 slots; every other build must leave them
+//     empty.
+//   - zeroSpawnLaunchDurabilityRefusal: the launch-class durability refusal. On
+//     the windows && c6slot evidence build the first R publication was accepted
+//     before the launch class refused, so the disk must hold exactly one
+//     committed R slot and only uncommitted C slots; every other build refuses
+//     before R and must leave both directories empty.
+type agentRunnerZeroSpawnMode int
+
+const (
+	zeroSpawnBeforePrebuild agentRunnerZeroSpawnMode = iota
+	zeroSpawnAfterPrebuild
+	zeroSpawnLaunchDurabilityRefusal
+)
+
 // requireAgentRunnerZeroSpawn proves the structural half of a refusal: no replay
-// identity, no launch slot, no frozen evidence and no dispatch transition.
+// identity, no launch slot, no frozen evidence and no dispatch transition. It
+// is the pre-prebuild variant: requests/ and completions/ must stay empty on
+// every build.
 func requireAgentRunnerZeroSpawn(t *testing.T, runRoot string) {
 	t.Helper()
+	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnBeforePrebuild, nil)
+}
+
+// requireAgentRunnerZeroSpawnAfterPrebuild is the refusal variant for paths
+// after Step 3b PrebuildReplaySlots: the admission refusals and the per-task
+// bind refusal. In the windows && c6slot build the prebuild necessarily ran, so
+// requests/ and completions/ must each carry at least one prebuilt PRSLOT1
+// slot; asserting presence keeps the zero-spawn check from passing vacuously
+// over empty directories if the PrebuildReplaySlots wiring regresses.
+func requireAgentRunnerZeroSpawnAfterPrebuild(t *testing.T, runRoot string) {
+	t.Helper()
+	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnAfterPrebuild, nil)
+}
+
+// requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal is the launch-class
+// durability refusal variant. In the windows && c6slot build the assembly
+// prebuilds R/C slots and accepts the first R publication before the launch
+// class refuses, so the disk must show exactly one committed R slot
+// (PRSLOT1, payloadLen > 0) and only uncommitted C slots; a prebuild failure
+// (no slots) or any unexpected commit turns this check red.
+func requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t *testing.T, runRoot string, expectedRequestPayload []byte) {
+	t.Helper()
+	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnLaunchDurabilityRefusal, expectedRequestPayload)
+}
+
+func requireAgentRunnerZeroSpawnChecked(t *testing.T, runRoot string, mode agentRunnerZeroSpawnMode, expectedRequestPayload []byte) {
+	t.Helper()
 	replayRoot := filepath.Join(runRoot, "agent-runner-replay")
-	for _, name := range []string{"requests", "completions", "launches", "terminals", "runs"} {
+	for _, name := range []string{"launches", "terminals", "runs"} {
 		if entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name)); len(entries) > 0 {
 			t.Fatalf("a refused assembly must leave %s/ empty, found %v", name, entries)
+		}
+	}
+	c6SlotBuild := runtime.GOOS == "windows" && agentRunnerRequestCompletionEvidenceProven("windows")
+	if mode == zeroSpawnBeforePrebuild || !c6SlotBuild {
+		// Before the prebuild no slot can exist on any build, so requests/ and
+		// completions/ must be empty. The default Windows and Unix builds never
+		// prebuild either, so their original empty-directory assertion is
+		// unchanged in every mode.
+		for _, name := range []string{"requests", "completions"} {
+			if entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name)); len(entries) > 0 {
+				t.Fatalf("a refused assembly must leave %s/ empty, found %v", name, entries)
+			}
+		}
+	} else {
+		// The replay store names slots by the record contract: the request slot is
+		// request.<requestId>.jsonl under requests/ and the completion slot is
+		// completion.<requestId>.jsonl under completions/. Reject any name whose
+		// prefix belongs to the other directory.
+		expectedSlotNames := map[string]string{
+			"requests":    "request." + assemblyRequestID + ".jsonl",
+			"completions": "completion." + assemblyRequestID + ".jsonl",
+		}
+		requestSlots := 0
+		completionSlots := 0
+		committedRequestSlots := 0
+		for _, name := range []string{"requests", "completions"} {
+			entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name))
+			for _, entry := range entries {
+				if entry != expectedSlotNames[name] {
+					t.Fatalf("a refused assembly left unexpected %s/%s; expected %s in its own directory", name, entry, expectedSlotNames[name])
+				}
+				raw, err := os.ReadFile(filepath.Join(replayRoot, name, entry))
+				if err != nil {
+					t.Fatalf("read prebuilt slot %s/%s: %v", name, entry, err)
+				}
+				if len(raw) < 16 || string(raw[:8]) != "PRSLOT1\x00" {
+					t.Fatalf("prebuilt slot %s/%s does not carry the PRSLOT1 header", name, entry)
+				}
+				payloadLen := binary.LittleEndian.Uint64(raw[8:16])
+				if payloadLen == 0 {
+					if len(raw) != 16 {
+						t.Fatalf("uncommitted slot %s/%s size = %d, want exactly the 16-byte header", name, entry, len(raw))
+					}
+				} else if uint64(len(raw)) != 16+payloadLen {
+					t.Fatalf("committed slot %s/%s total size = %d, want 16 + payload length %d", name, entry, len(raw), payloadLen)
+				}
+				if name == "requests" {
+					requestSlots++
+					if payloadLen > 0 {
+						committedRequestSlots++
+					}
+					if mode == zeroSpawnLaunchDurabilityRefusal && payloadLen > 0 && expectedRequestPayload != nil {
+						if !bytes.Equal(raw[16:], expectedRequestPayload) {
+							t.Fatalf("committed R slot %s/%s payload does not match the committed request record", name, entry)
+						}
+					}
+				} else {
+					completionSlots++
+				}
+				if mode == zeroSpawnLaunchDurabilityRefusal {
+					if name == "completions" && payloadLen != 0 {
+						t.Fatalf("launch-durability refusal must leave C slot %s/%s uncommitted (payloadLen=%d)", name, entry, payloadLen)
+					}
+					continue
+				}
+				if payloadLen != 0 {
+					t.Fatalf("prebuilt slot %s/%s is committed (payloadLen=%d); a refused assembly must leave it uncommitted", name, entry, payloadLen)
+				}
+			}
+			if mode == zeroSpawnAfterPrebuild && len(entries) == 0 {
+				t.Fatalf("a post-prebuild refusal must leave at least one prebuilt PRSLOT1 slot in %s/, found none (PrebuildReplaySlots wiring regression)", name)
+			}
+		}
+		if mode == zeroSpawnLaunchDurabilityRefusal {
+			if requestSlots != 1 || completionSlots != 1 {
+				t.Fatalf("launch-durability refusal must leave exactly one prebuilt R slot and one C slot (PrebuildReplaySlots wiring regression): requests=%d completions=%d", requestSlots, completionSlots)
+			}
+			if committedRequestSlots != 1 {
+				t.Fatalf("launch-durability refusal must leave exactly 1 committed R slot (PRSLOT1, payloadLen>0), found %d of %d", committedRequestSlots, requestSlots)
+			}
 		}
 	}
 	if _, err := os.Stat(filepath.Join(runRoot, managedProcessIdentityFileName)); !errors.Is(err, os.ErrNotExist) {
@@ -651,7 +798,12 @@ func TestAgentRunnerAssemblyRefusesOnUnprovenDurability(t *testing.T) {
 	if !strings.Contains(err.Error(), "unproven") {
 		t.Fatalf("the refused dispatch must report the unproven stop mitigation, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	canonicalRequest, err := evidence.EncodeCanonical(fixture.options.RequestRecord)
+	if err != nil {
+		t.Fatalf("encode the expected committed request record: %v", err)
+	}
+	expectedRequestPayload := append(canonicalRequest, '\n')
+	requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t, fixture.runRoot, expectedRequestPayload)
 }
 
 // TestAgentRunnerAssemblyRefusesOnUncompensatedCapability is the no-enforcement
@@ -671,7 +823,7 @@ func TestAgentRunnerAssemblyRefusesOnUncompensatedCapability(t *testing.T) {
 	if !strings.Contains(err.Error(), "external enforcement required") {
 		t.Fatalf("the refusal must name the missing enforcement, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	requireAgentRunnerZeroSpawnAfterPrebuild(t, fixture.runRoot)
 }
 
 // TestAgentRunnerAssemblyRefusesOnPlatformMismatch is the platform reverse leg:
@@ -692,7 +844,7 @@ func TestAgentRunnerAssemblyRefusesOnPlatformMismatch(t *testing.T) {
 	if !strings.Contains(err.Error(), "capability platform mismatch") {
 		t.Fatalf("the refusal must name the platform mismatch, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	requireAgentRunnerZeroSpawnAfterPrebuild(t, fixture.runRoot)
 }
 
 // TestAgentRunnerAssemblyRefusesOnStaleEnforcement is the stale-enforcement
@@ -709,7 +861,7 @@ func TestAgentRunnerAssemblyRefusesOnStaleEnforcement(t *testing.T) {
 	if !strings.Contains(err.Error(), "stale or future enforcement evidence") {
 		t.Fatalf("the refusal must name the staleness, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	requireAgentRunnerZeroSpawnAfterPrebuild(t, fixture.runRoot)
 }
 
 // TestAgentRunnerAssemblyRefusesOnUnavailableChannel is the no-availability
@@ -723,7 +875,7 @@ func TestAgentRunnerAssemblyRefusesOnUnavailableChannel(t *testing.T) {
 	if !errors.Is(err, adapters.ErrAgentRunnerCompositeAdmissionBlocked) || !errors.Is(err, adapters.ErrAIUnavailable) {
 		t.Fatalf("the refusal must carry the availability sentinel, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	requireAgentRunnerZeroSpawnAfterPrebuild(t, fixture.runRoot)
 }
 
 // TestAgentRunnerAssemblyRefusesOnWorkspaceReplayOverlap is the workspace/replay
@@ -742,7 +894,7 @@ func TestAgentRunnerAssemblyRefusesOnWorkspaceReplayOverlap(t *testing.T) {
 	if !errors.Is(err, adapters.ErrAgentRunnerReplayRootConflict) {
 		t.Fatalf("the refusal must be the replay-root conflict sentinel, got %v", err)
 	}
-	requireAgentRunnerZeroSpawn(t, fixture.runRoot)
+	requireAgentRunnerZeroSpawnAfterPrebuild(t, fixture.runRoot)
 }
 
 // TestAgentRunnerAssemblyRefusesOnIncompleteRecords is the assembly-precondition

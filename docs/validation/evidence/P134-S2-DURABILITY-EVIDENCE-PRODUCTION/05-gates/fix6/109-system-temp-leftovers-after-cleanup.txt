@@ -1,0 +1,6 @@
+capturedAt=2026-12-22T01:26:17.0666962+08:00
+head=7d626bf
+systemTempP134Matches=0
+worktreeList=D:/LZProjects/prfrail 7d626bf [main]
+statusEntries=34 (all staged)
+cachedShortstat= 34 files changed, 7721 insertions(+), 140 deletions(-)

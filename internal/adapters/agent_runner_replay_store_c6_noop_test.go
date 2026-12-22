@@ -1,4 +1,4 @@
-//go:build !(windows && c6slot)
+//go:build !windows || !c6slot
 
 package adapters
 
@@ -7,9 +7,10 @@ package adapters
 // agent_runner_replay_store_c6_enable.go leaves the prebuild seam nil, so the
 // shared method is a pure no-op: it must not validate the declared set, must not
 // touch the receiver (a nil receiver included) and must not touch the
-// filesystem. The build constraint mirrors the activation file exactly, so the
-// two facts are pinned together: the no-op claim is asserted only where the C6
-// implementation is statically absent.
+// filesystem. The build constraint is the exact complement of the activation
+// file (windows && c6slot), so the no-op claim is compiled only where the C6
+// implementation is statically absent and is asserted without any runtime skip
+// (P134 fix round 7, MEDIUM).
 
 import (
 	"crypto/sha256"
@@ -63,6 +64,7 @@ func noopReplayTreeSnapshot(t *testing.T, root string) string {
 // ordinary store's prebuild leaves the replay root byte for byte unchanged -
 // same directory entries, same per-file sha256.
 func TestC6PrebuildNoopWithoutActivation(t *testing.T) {
+
 	if replayStoreSlotEnabled {
 		t.Fatal("this build must not carry the C6 slot implementation")
 	}

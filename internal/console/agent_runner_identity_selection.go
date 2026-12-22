@@ -62,14 +62,32 @@ type agentRunnerIdentitySelectionPrerequisites struct {
 // agentRunnerIdentitySelectionPrerequisitesFor evaluates the three C1
 // prerequisites for one platform and one identity spec. Prerequisite three
 // resolves the (platform x premise) publication durability of the
-// request/completion record class; the production evidence set is empty, so it is
-// false.
+// request/completion record class; the production evidence set is empty except
+// the windows && c6slot build, where the P134 request-completion evidence entry
+// resolves request-completion proven (launch and terminal stay unproven, no
+// extrapolation), so it is false everywhere else.
 func agentRunnerIdentitySelectionPrerequisitesFor(platform string, spec guard.ProcessIdentitySpec) agentRunnerIdentitySelectionPrerequisites {
 	return agentRunnerIdentitySelectionPrerequisites{
 		identityAwareObservationWired: agentRunnerStep6bIdentityAwareObservationWired(platform),
 		managedProvisioningAdmission:  agentRunnerManagedProvisioningAdmissionInEffect(platform, spec),
 		publicationDurabilityProven:   adapters.PublicationDurabilityFor(platform, "", adapters.RecordClassRequestCompletion) == adapters.PublishDurabilityProven,
 	}
+}
+
+// agentRunnerIdentitySelectionPrerequisitesForRoot is the root-aware evaluator
+// used by production. Prerequisite three is true only when the resolver reports
+// the (platform x premise) request-completion evidence proven AND, on Windows,
+// the actual target volume of runRoot is verified side-effect-free to satisfy
+// premise P (local fixed NTFS) through the adapters volume probe. A missing,
+// invalid or non-premise root stays fail-closed (false). Non-Windows platforms
+// keep the resolver answer unchanged (the resolver already returns unproven
+// there).
+func agentRunnerIdentitySelectionPrerequisitesForRoot(platform string, spec guard.ProcessIdentitySpec, runRoot string) agentRunnerIdentitySelectionPrerequisites {
+	prerequisites := agentRunnerIdentitySelectionPrerequisitesFor(platform, spec)
+	if prerequisites.publicationDurabilityProven && platform == "windows" {
+		prerequisites.publicationDurabilityProven = adapters.PublicationDurabilityPremiseSatisfiedForRoot(runRoot)
+	}
+	return prerequisites
 }
 
 // agentRunnerValidateIdentitySelectionWithPrerequisites evaluates the C1 gate
@@ -163,4 +181,17 @@ func agentRunnerValidateIdentitySelection(spec guard.ProcessIdentitySpec, platfo
 		return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisites{})
 	}
 	return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisitesFor(platform, spec))
+}
+
+// agentRunnerValidateIdentitySelectionForRoot is the production root-aware
+// identity selection gate. The zero/current identity always passes; a
+// non-current selection uses the root-aware prerequisite set, so on Windows
+// prerequisite three also requires the actual run root volume to satisfy
+// premise P. Refusals keep the same ErrAgentRunnerIdentitySelectionRefused
+// sentinel and never rewrite the caller's spec.
+func agentRunnerValidateIdentitySelectionForRoot(spec guard.ProcessIdentitySpec, platform string, runRoot string) error {
+	if agentRunnerIdentitySpecIsCurrent(spec) {
+		return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisites{})
+	}
+	return agentRunnerValidateIdentitySelectionWithPrerequisites(spec, agentRunnerIdentitySelectionPrerequisitesForRoot(platform, spec, runRoot))
 }

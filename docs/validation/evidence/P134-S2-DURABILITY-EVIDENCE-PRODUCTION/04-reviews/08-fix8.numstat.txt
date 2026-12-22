@@ -1,0 +1,3 @@
+28	17	tools/p134-rig/Get-P134Verdict.ps1
+16	0	tools/p134-rig/New-P134Evidence.ps1
+87	2	tools/p134-rig/Test-P134Rig.ps1

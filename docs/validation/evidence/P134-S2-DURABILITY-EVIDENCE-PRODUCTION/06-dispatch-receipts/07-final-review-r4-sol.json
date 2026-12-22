@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-final-review-r4-sol",
+  "startedAt": "2026-12-22T01:13:41+08:00",
+  "reason": "P134 S2-DURABILITY-EVIDENCE-PRODUCTION: Sol Max narrowed final review r4 (user 2026-12-21 stop-state ruling; OB-165; last read of exception quota)",
+  "retryOf": "07-final-review-r1-sol"
+}

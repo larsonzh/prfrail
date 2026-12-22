@@ -217,7 +217,7 @@ func ExecuteAgentRunnerRun(ctx context.Context, options AgentRunnerAssemblyOptio
 	// before Step 0 so a refused selection has zero footprint (no probe permit,
 	// no run-root marker, no disk state). The gate reads the spec and never
 	// rewrites it, so a refusal can never silently downgrade to current.
-	if err := agentRunnerValidateIdentitySelection(options.AgentCLI.Identity, runtime.GOOS); err != nil {
+	if err := agentRunnerValidateIdentitySelectionForRoot(options.AgentCLI.Identity, runtime.GOOS, options.RunRoot); err != nil {
 		return RunSummary{}, err
 	}
 	clock := options.Clock

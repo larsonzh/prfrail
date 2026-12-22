@@ -1,0 +1,3 @@
+tools\p134-rig\New-P134Evidence.ps1 parseErrors=0 BOM=True CR=False
+tools\p134-rig\Test-P134Rig.ps1 parseErrors=0 BOM=True CR=False
+tools\p134-rig\Get-P134Verdict.ps1 parseErrors=0 BOM=True CR=False

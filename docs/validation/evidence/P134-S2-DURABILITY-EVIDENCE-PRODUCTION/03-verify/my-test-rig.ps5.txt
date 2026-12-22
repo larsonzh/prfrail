@@ -1,0 +1,17 @@
+PASS  scripts-present
+PASS  ps1-encoding-bom-lf
+PASS  parse-all-scripts
+PASS  no-inline-if-subexpression
+PASS  verifier-shell-available
+PASS  positive-fixture-passes-powershell
+PASS  positive-fixture-passes-pwsh
+PASS  negative-illegal-state-rejected
+PASS  negative-corruption-rejected
+PASS  negative-missing-mechanism-rejected
+PASS  negative-journal-chain-rejected
+PASS  negative-verdict-mismatch-rejected
+PASS  negative-allowed-set-violation-rejected
+PASS  negative-orphan-completion-rejected
+PASS  negative-matrix-crosscheck-rejected
+checks=15 failures=0
+exitCode=0

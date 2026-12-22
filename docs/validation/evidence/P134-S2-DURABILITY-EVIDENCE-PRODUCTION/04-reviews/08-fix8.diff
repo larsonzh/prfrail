@@ -1,0 +1,202 @@
+diff --git a/tools/p134-rig/Get-P134Verdict.ps1 b/tools/p134-rig/Get-P134Verdict.ps1
+index 26dc277..498e027 100644
+--- a/tools/p134-rig/Get-P134Verdict.ps1
++++ b/tools/p134-rig/Get-P134Verdict.ps1
+@@ -1051,28 +1051,39 @@ if (-not (Test-Path -LiteralPath $verifierDir -PathType Container)) {
+     }
+     $verifierStdoutPath = Join-Path $verifierDir 'invoke-matrix.stdout.txt'
+     $verifierExitPath = Join-Path $verifierDir 'invoke-matrix.exit.txt'
++    # P134 fix round 8 (LOW): a raw-output file that exists but cannot be read
++    # (e.g. held open exclusively) must produce a structured failure instead of
++    # an unhandled exception that skips the verdict summary.
+     if (Test-Path -LiteralPath $verifierStdoutPath -PathType Leaf) {
+-        $verifierStdoutText = [System.IO.File]::ReadAllText($verifierStdoutPath, [System.Text.Encoding]::UTF8)
+-        if ([string]::IsNullOrWhiteSpace($verifierStdoutText)) {
+-            Add-P134Failure 'verifier raw output invoke-matrix.stdout.txt is empty'
++        try {
++            $verifierStdoutText = [System.IO.File]::ReadAllText($verifierStdoutPath, [System.Text.Encoding]::UTF8)
++            if ([string]::IsNullOrWhiteSpace($verifierStdoutText)) {
++                Add-P134Failure 'verifier raw output invoke-matrix.stdout.txt is empty'
++            }
++        } catch {
++            Add-P134Failure ('verifier raw output invoke-matrix.stdout.txt could not be read: ' + $_.Exception.Message)
+         }
+     }
+     if (Test-Path -LiteralPath $verifierExitPath -PathType Leaf) {
+-        $verifierExitText = [System.IO.File]::ReadAllText($verifierExitPath, [System.Text.Encoding]::UTF8).Trim()
+-        $verifierExitLines = @($verifierExitText -split "`r?`n")
+-        $verifierExitMatch = [regex]::Match('', '^$')
+-        if ($verifierExitLines.Count -ge 1) {
+-            $verifierExitMatch = [regex]::Match($verifierExitLines[0], '^exitCode=0 rounds=([0-9]+) out=.+')
+-        }
+-        if (-not $verifierExitMatch.Success) {
+-            Add-P134Failure 'verifier raw output invoke-matrix.exit.txt must start with exitCode=0 rounds=<n> out=<dir>'
+-        } else {
+-            $exitRounds = [int64]0
+-            if (-not [int64]::TryParse($verifierExitMatch.Groups[1].Value, [ref]$exitRounds)) {
+-                Add-P134Failure 'verifier raw output invoke-matrix.exit.txt rounds is not a valid integer'
+-            } elseif ($roundsPerCell -gt 0 -and $exitRounds -ne [int64]$roundsPerCell) {
+-                Add-P134Failure ('verifier raw output invoke-matrix.exit.txt rounds ' + $verifierExitMatch.Groups[1].Value + ' disagrees with premise roundsPerCell ' + $roundsPerCell)
++        try {
++            $verifierExitText = [System.IO.File]::ReadAllText($verifierExitPath, [System.Text.Encoding]::UTF8).Trim()
++            $verifierExitLines = @($verifierExitText -split "`r?`n")
++            $verifierExitMatch = [regex]::Match('', '^$')
++            if ($verifierExitLines.Count -ge 1) {
++                $verifierExitMatch = [regex]::Match($verifierExitLines[0], '^exitCode=0 rounds=([0-9]+) out=.+')
+             }
++            if (-not $verifierExitMatch.Success) {
++                Add-P134Failure 'verifier raw output invoke-matrix.exit.txt must start with exitCode=0 rounds=<n> out=<dir>'
++            } else {
++                $exitRounds = [int64]0
++                if (-not [int64]::TryParse($verifierExitMatch.Groups[1].Value, [ref]$exitRounds)) {
++                    Add-P134Failure 'verifier raw output invoke-matrix.exit.txt rounds is not a valid integer'
++                } elseif ($roundsPerCell -gt 0 -and $exitRounds -ne [int64]$roundsPerCell) {
++                    Add-P134Failure ('verifier raw output invoke-matrix.exit.txt rounds ' + $verifierExitMatch.Groups[1].Value + ' disagrees with premise roundsPerCell ' + $roundsPerCell)
++                }
++            }
++        } catch {
++            Add-P134Failure ('verifier raw output invoke-matrix.exit.txt could not be read: ' + $_.Exception.Message)
+         }
+     }
+ }
+diff --git a/tools/p134-rig/New-P134Evidence.ps1 b/tools/p134-rig/New-P134Evidence.ps1
+index b662bf8..788d90c 100644
+--- a/tools/p134-rig/New-P134Evidence.ps1
++++ b/tools/p134-rig/New-P134Evidence.ps1
+@@ -32,6 +32,22 @@ param(
+     [string]$Out = ''
+ )
+ 
++# P134 fix round 8 (M1): reject any extra positional argument or switch
++# parameter before anything else runs. The only accepted parameters are -Root
++# and -Out; an old -Replace (or any other switch) must fail fast instead of
++# being silently ignored by parameter binding, so a caller can never believe an
++# archive was produced under the removed replace semantics.
++$unexpectedArguments = @()
++if ($null -ne $args) { $unexpectedArguments += @($args) }
++if ($null -ne $MyInvocation.UnboundArguments) {
++    foreach ($unboundArgument in $MyInvocation.UnboundArguments) {
++        if ($unexpectedArguments -notcontains $unboundArgument) { $unexpectedArguments += $unboundArgument }
++    }
++}
++if ($unexpectedArguments.Count -gt 0) {
++    throw ('New-P134Evidence: unexpected arguments or switch parameters are not accepted: ' + (($unexpectedArguments | ForEach-Object { [string]$_ }) -join ' '))
++}
++
+ $ErrorActionPreference = 'Stop'
+ 
+ # P134 fix round 5 (Critical): identity-based directory comparison. Uses only
+diff --git a/tools/p134-rig/Test-P134Rig.ps1 b/tools/p134-rig/Test-P134Rig.ps1
+index 6283824..5f71cc2 100644
+--- a/tools/p134-rig/Test-P134Rig.ps1
++++ b/tools/p134-rig/Test-P134Rig.ps1
+@@ -687,6 +687,26 @@ function Get-P134AliasPath {
+     return $Path.ToUpperInvariant()
+ }
+ 
++function Get-P134RecursiveItems {
++    # Recursive enumeration of a tree that does not follow reparse points
++    # (junctions/symlinks), so leftover scans over the self-test scratch tree
++    # cannot loop through the junctions created by the negative fixtures.
++    param([Parameter(Mandatory = $true)][string]$Path)
++    $items = New-Object System.Collections.Generic.List[object]
++    $pending = New-Object System.Collections.Queue
++    $pending.Enqueue($Path)
++    while ($pending.Count -gt 0) {
++        $current = $pending.Dequeue()
++        foreach ($entry in @(Get-ChildItem -LiteralPath $current -Force -ErrorAction SilentlyContinue)) {
++            $items.Add($entry)
++            if ($entry.PSIsContainer -and (($entry.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -eq 0)) {
++                $pending.Enqueue($entry.FullName)
++            }
++        }
++    }
++    return $items.ToArray()
++}
++
+ $work = Join-Path $env:TEMP ('p134-rig-selftest-' + [guid]::NewGuid().ToString('N'))
+ [void](New-Item -ItemType Directory -Path $work -Force)
+ $junctionLink = ''
+@@ -722,7 +742,22 @@ try {
+     Assert-P134Check -Name 'no-inline-if-subexpression' -Ok ($inlineIfBad.Count -eq 0) -Detail (($inlineIfBad) -join ',')
+     $archiveSource = [IO.File]::ReadAllText((Join-Path $RigDir 'New-P134Evidence.ps1'), [Text.Encoding]::UTF8)
+     $archiveSurfaceBad = New-Object System.Collections.Generic.List[string]
+-    foreach ($removedToken in @('P134BoundDirectory', 'OpenForReplace', 'SetRename', 'SetDeleteDisposition', 'FileRenameInfo', 'FileDispositionInfo', '[switch]$Replace')) {
++    foreach ($removedToken in @(
++            'P134BoundDirectory',
++            'OpenForReplace',
++            'SetRename',
++            'SetDeleteDisposition',
++            'FileRenameInfo',
++            'FileDispositionInfo',
++            'SetFileInformationByHandle',
++            'Test-P134ReplaceWhitelistedTarget',
++            'Test-P134SameCanonicalPath',
++            '[switch]',
++            '[switch]$Replace',
++            '$Replace',
++            '$rollbackError',
++            '$switchDone',
++            'MarkForDeletion')) {
+         if ($archiveSource.Contains($removedToken)) { $archiveSurfaceBad.Add($removedToken) }
+     }
+     Assert-P134Check -Name 'archive-replace-surface-removed' -Ok ($archiveSurfaceBad.Count -eq 0) -Detail ($archiveSurfaceBad -join ',')
+@@ -1424,7 +1459,57 @@ try {
+     $unrelatedOk = ($unrelatedHashAfter -eq $unrelatedHashBefore) -and ($unrelatedEntriesAfter -eq 'canary.txt') -and ($unrelatedSourceAfter -eq $sourceJournalBaseline)
+     Assert-P134Check -Name 'negative-archive-unrelated-preexisting-target-rejected' -Ok ($probe.exitCode -eq 1 -and $unrelatedOk) -Detail ('exit=' + $probe.exitCode + ' unchanged=' + $unrelatedOk + ' stderr=' + $probe.stderr)
+ 
+-    $workLeftovers = @(Get-ChildItem -LiteralPath $work -Force | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
++    # 15. removed-switch argument guard and verifier raw-output read robustness
++    # (P134 fix round 8). A removed switch on a FRESH -Out must be rejected by
++    # the New-P134Evidence argument guard before any path resolution or
++    # filesystem change (exit 1, target never created, source unchanged). A
++    # verifier raw-output file held open exclusively must produce a structured
++    # failure instead of an unhandled exception.
++    $freshReplaceOut = Join-Path $work 'fresh-out-with-replace-switch'
++    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $freshReplaceOut + '" -Replace')
++    $freshReplaceGuardHit = ($probe.stderr -match 'unexpected arguments or switch parameters are not accepted')
++    $freshReplaceSourceIntact = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline)
++    $freshReplaceRejected = ($probe.exitCode -eq 1) -and (-not (Test-Path -LiteralPath $freshReplaceOut)) -and $freshReplaceSourceIntact -and $freshReplaceGuardHit
++    Assert-P134Check -Name 'negative-archive-replace-switch-fresh-target-rejected' -Ok $freshReplaceRejected -Detail ('exit=' + $probe.exitCode + ' not-created=' + (-not (Test-Path -LiteralPath $freshReplaceOut)) + ' source-intact=' + $freshReplaceSourceIntact + ' guard-msg=' + $freshReplaceGuardHit + ' stderr=' + $probe.stderr)
++
++    $freshUnknownSwitchOut = Join-Path $work 'fresh-out-with-unknown-switch'
++    $probe = Invoke-P134ScriptProbe -Shell $primaryShell -ScriptPath $archiveScript -Arguments ('-Root "' + $positiveRoot + '" -Out "' + $freshUnknownSwitchOut + '" -BogusSwitch')
++    $freshUnknownSwitchGuardHit = ($probe.stderr -match 'unexpected arguments or switch parameters are not accepted')
++    $freshUnknownSwitchSourceIntact = ((Get-P134Sha256Hex -Bytes ([IO.File]::ReadAllBytes($sourceJournalPath))) -eq $sourceJournalBaseline)
++    $freshUnknownSwitchRejected = ($probe.exitCode -eq 1) -and (-not (Test-Path -LiteralPath $freshUnknownSwitchOut)) -and $freshUnknownSwitchSourceIntact -and $freshUnknownSwitchGuardHit
++    Assert-P134Check -Name 'negative-archive-unknown-switch-fresh-target-rejected' -Ok $freshUnknownSwitchRejected -Detail ('exit=' + $probe.exitCode + ' not-created=' + (-not (Test-Path -LiteralPath $freshUnknownSwitchOut)) + ' source-intact=' + $freshUnknownSwitchSourceIntact + ' guard-msg=' + $freshUnknownSwitchGuardHit + ' stderr=' + $probe.stderr)
++
++    $lockedFixtureRoot = Join-Path $work 'fixture-locked-raw-outputs'
++    New-P134Fixture -Root $lockedFixtureRoot -Rounds 5
++    $lockedStdoutStream = [System.IO.File]::Open((Join-Path $lockedFixtureRoot 'verifier\invoke-matrix.stdout.txt'), [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
++    try {
++        $probe = Invoke-P134VerifierProbe -Shell $primaryShell -Root $lockedFixtureRoot
++    } finally {
++        $lockedStdoutStream.Dispose()
++    }
++    $lockedStdoutStructured = ($probe.exitCode -eq 1) -and ($probe.stdout -match 'verifier raw output invoke-matrix\.stdout\.txt could not be read') -and ($probe.stdout -match 'GET-P134-VERDICT: FAIL')
++    Assert-P134Check -Name 'negative-verifier-locked-stdout-structured-failure' -Ok $lockedStdoutStructured -Detail ('exit=' + $probe.exitCode + ' structured=' + $lockedStdoutStructured + ' stdout-tail=' + ($probe.stdout.Substring([Math]::Max(0, $probe.stdout.Length - 300))))
++
++    $lockedExitStream = [System.IO.File]::Open((Join-Path $lockedFixtureRoot 'verifier\invoke-matrix.exit.txt'), [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
++    try {
++        $probe = Invoke-P134VerifierProbe -Shell $primaryShell -Root $lockedFixtureRoot
++    } finally {
++        $lockedExitStream.Dispose()
++    }
++    $lockedExitStructured = ($probe.exitCode -eq 1) -and ($probe.stdout -match 'verifier raw output invoke-matrix\.exit\.txt could not be read') -and ($probe.stdout -match 'GET-P134-VERDICT: FAIL')
++    Assert-P134Check -Name 'negative-verifier-locked-exit-structured-failure' -Ok $lockedExitStructured -Detail ('exit=' + $probe.exitCode + ' structured=' + $lockedExitStructured + ' stdout-tail=' + ($probe.stdout.Substring([Math]::Max(0, $probe.stdout.Length - 300))))
++
++    # M2 coverage: a staging directory left under the recognized target's parent
++    # (not at the top level) must be caught by the recursive leftover scan, then
++    # removed so the final archive assertion stays clean.
++    $nestedStaging = Join-Path $recognizedRoot '.05-evidence.p134-staging-fixture'
++    [void](New-Item -ItemType Directory -Path $nestedStaging -Force)
++    $nestedScan = @(Get-P134RecursiveItems -Path $work | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
++    $nestedDetected = (@($nestedScan | Where-Object { $_.FullName -eq ([System.IO.Path]::GetFullPath($nestedStaging)) }).Count -eq 1)
++    Assert-P134Check -Name 'archive-leftover-scan-recursive-detects-nested-staging' -Ok $nestedDetected -Detail ('detected=' + $nestedDetected + ' scan-count=' + $nestedScan.Count)
++    Remove-Item -LiteralPath $nestedStaging -Recurse -Force -ErrorAction SilentlyContinue
++
++    $workLeftovers = @(Get-P134RecursiveItems -Path $work | Where-Object { $_.Name -match '\.p134-(backup|staging)-' })
+     Assert-P134Check -Name 'archive-rejected-leaves-no-staging-or-backup' -Ok ($workLeftovers.Count -eq 0) -Detail ('work-leftovers=' + $workLeftovers.Count)
+ } finally {
+     foreach ($createdJunction in $createdJunctions) {

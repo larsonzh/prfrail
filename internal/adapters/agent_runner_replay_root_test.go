@@ -517,16 +517,20 @@ func TestAgentRunnerReplayStoreForRunKeepsPublicationDurabilitySemantics(t *test
 		t.Fatal(err)
 	}
 	want := PublishDurabilityProven
+	// Scheme X (P134 fix round 3): Unix keeps its proven constructor; the default
+	// Windows build keeps the fail-closed unproven claim, and the windows &&
+	// c6slot build also starts unproven until its own PrebuildReplaySlots
+	// succeeds.
 	if runtime.GOOS == "windows" {
 		want = PublishDurabilityUnproven
 	}
 	if got := store.PublicationDurability(); got != want {
 		t.Fatalf("publication durability = %s, want %s", got, want)
 	}
+	record := replayStoreRequestRecord(t, "request-unproven")
 	if runtime.GOOS != "windows" {
 		return
 	}
-	record := replayStoreRequestRecord(t, "request-unproven")
 	decision, err := store.RecordRequest(record)
 	if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) || decision == AgentRunnerReplayDecisionFirstDispatch {
 		t.Fatalf("expected durability-unproven rejection, got decision=%s err=%v", decision, err)
@@ -537,6 +541,21 @@ func TestAgentRunnerReplayStoreForRunKeepsPublicationDurabilitySemantics(t *test
 	}
 	if _, statErr := os.Stat(path); !errors.Is(statErr, fs.ErrNotExist) {
 		t.Fatalf("unproven durability must not create R, stat err=%v", statErr)
+	}
+	if !replayStoreSlotEnabled {
+		return
+	}
+	// The c6slot store becomes proven only after its own prebuild succeeds, and
+	// then accepts the first dispatch into the prebuilt slot.
+	if err := store.PrebuildReplaySlots([]string{record.Request.RequestID}); err != nil {
+		t.Fatalf("prebuild replay slots: %v", err)
+	}
+	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("publication durability after prebuild = %s, want proven", got)
+	}
+	decision, err = store.RecordRequest(record)
+	if err != nil || decision != AgentRunnerReplayDecisionFirstDispatch {
+		t.Fatalf("prebuilt c6slot store must allow first dispatch, got decision=%s err=%v", decision, err)
 	}
 }
 

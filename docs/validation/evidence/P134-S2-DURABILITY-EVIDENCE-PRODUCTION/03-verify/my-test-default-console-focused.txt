@@ -1,0 +1,2 @@
+ok  	github.com/larsonzh/prfrail/internal/console	1.731s
+exitCode=0

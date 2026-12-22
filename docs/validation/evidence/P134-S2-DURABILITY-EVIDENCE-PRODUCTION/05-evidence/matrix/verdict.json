@@ -1,0 +1,31 @@
+{
+  "schema": "p134-matrix-verdict",
+  "v": 1,
+  "verdict": "proven",
+  "premise": "Windows host; local NTFS volume; windows \u0026\u0026 c6slot build with C6 prebuilt slots active (PrebuildReplaySlots); injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; record-level ~1 KiB payload; single host; N=5 rounds per cell; 10 cells (R/C record class x 5 slot stages) = 50 rounds; does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, launch/terminal record classes, or long-term guarantees.",
+  "claimScope": "within premise P (Windows host, local NTFS volume, windows \u0026\u0026 c6slot build with prebuilt slots active, process kill with page cache retained (not power loss), record-level ~1 KiB payload, single host, N=5 per cell): no counterexample observed in the allowed set, the slot header-commit mechanism demonstrably executed in the decision cells, and the device demonstrated discrimination; not a long-term guarantee, not power-loss durability, and not a claim about other platforms, filesystems, payload sizes or record classes (launch/terminal not covered)",
+  "rounds": 50,
+  "cells": 10,
+  "roundsPerCell": 5,
+  "allowedSetOk": true,
+  "decisionCellsMechanismOk": true,
+  "discriminationGate": {
+    "ok": true,
+    "negativeControlTotal": 20,
+    "negativeControlLost": 20,
+    "negativeControlRequiredMin": 1,
+    "positiveControlTotal": 10,
+    "positiveControlSurvived": 10,
+    "note": "negative control = kill before header commit (slot-written, slot-data-synced) must lose every round; positive control = kill after slot-header-synced must survive every round"
+  },
+  "globalInvariants": {
+    "corruption": 0,
+    "orphanCompletion": 0,
+    "prebuildReopenOk": true,
+    "slotBytesUnchanged": true,
+    "stateInspectConsistent": true
+  },
+  "journalChainOk": true,
+  "counterexamples": 0,
+  "failures": []
+}

@@ -71,20 +71,35 @@ type publicationDurabilityEvidence struct {
 	Counterexample     bool
 }
 
-// publicationDurabilityProductionEvidence is the production evidence set. It is
-// EMPTY in this slice: no reproducible injection/control round, discriminating
-// gate and mechanism evidence exist, so every (platform, premise, record class)
-// resolves to unproven. There is deliberately no registration surface: the
-// resolver is pure and tests exercise it through resolvePublicationDurability.
+// publicationDurabilityProductionEvidence is the production evidence set.
+//
+// The shared declaration is deliberately EMPTY: the default Windows build and
+// every Unix build leave it empty, so every (platform, premise, record class)
+// resolves to unproven and RecordRequest stays fail-closed. Only the
+// `windows && c6slot` build populates it, in
+// agent_runner_replay_store_c6_evidence.go (scheme X): exactly one entry for
+// (platform "windows", premise "", record class request-completion), derived
+// from the process-kill matrix in
+// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/ under
+// premise P (Windows host, local NTFS volume, windows && c6slot build with
+// prebuilt slots active, process kill with page cache retained, record-level
+// ~1 KiB payload, single host, N=5 per cell; not power loss). Launch and
+// terminal record classes have no entry and never inherit this one, and no
+// platform or class may be extrapolated from it.
+//
+// There is deliberately no registration surface: the resolver is pure and tests
+// exercise it through resolvePublicationDurability.
 var publicationDurabilityProductionEvidence []publicationDurabilityEvidence
 
 // PublicationDurabilityFor resolves the publication durability of one
 // (platform, premise, record class) unit. It is proven ONLY when an evidence entry
 // matching the unit satisfies all three requirements (reproducible
 // injection/control evidence, discriminating gate, mechanism evidence) and no
-// matching entry carries an attributable counterexample. Production evidence is
-// empty, so this resolver is unproven on every platform and class today;
-// unresolved and disproven both behave as unproven at runtime (CONTRACTS.md B1).
+// matching entry carries an attributable counterexample. The shared production
+// evidence set is empty, so the default Windows build and every Unix build resolve
+// unproven on every platform and class; only the windows && c6slot build carries
+// the single request-completion entry described above. unresolved and disproven
+// both behave as unproven at runtime (CONTRACTS.md B1).
 func PublicationDurabilityFor(platform, premise string, recordClass AgentRunnerReplayRecordClass) PublishDurability {
 	return resolvePublicationDurability(platform, premise, recordClass, publicationDurabilityProductionEvidence)
 }
@@ -313,7 +328,7 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
 	}
 	store := &AgentRunnerReplayStore{
 		root:                          cleanRoot,
-		publicationDurability:         replayStorePublicationDurability(),
+		publicationDurability:         replayStoreInitialPublicationDurability(),
 		launchPublicationDurability:   replayStoreLaunchPublicationDurability(),
 		terminalPublicationDurability: replayStoreTerminalPublicationDurability(),
 	}
@@ -394,14 +409,32 @@ func (store *AgentRunnerReplayStore) readBoundEvidence(requestID, rel string, bo
 	return file.ReadAll()
 }
 
-// PublicationDurability reports whether this platform-specific replay-store
-// implementation can prove request/completion publication durability (the R/C
-// record class).
-func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+// publicationDurabilityLocked reports the R/C durability claim while the caller
+// holds store.mu. Every state transition of publicationDurability (initial
+// value, prebuild activation, prebuild downgrade) happens under that lock, so
+// decision points that already hold the lock must read it through this helper.
+func (store *AgentRunnerReplayStore) publicationDurabilityLocked() PublishDurability {
 	if store == nil || store.publicationDurability != PublishDurabilityProven {
 		return PublishDurabilityUnproven
 	}
 	return PublishDurabilityProven
+}
+
+// PublicationDurability reports whether this platform-specific replay-store
+// implementation can prove request/completion publication durability (the R/C
+// record class).
+//
+// P134 fix round 4 (MEDIUM): the durability state is written under store.mu
+// (prebuild activation/downgrade), so the read takes the same lock. A caller
+// that decides a write must re-check the state after taking the lock instead of
+// relying on an unlocked snapshot.
+func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	return store.publicationDurabilityLocked()
 }
 
 // LaunchPublicationDurability reports the launch record-class durability of this
@@ -491,6 +524,14 @@ func (store *AgentRunnerReplayStore) RecordRequest(record AgentRunnerRequestReco
 
 	store.mu.Lock()
 	defer store.mu.Unlock()
+	// Re-check the durability claim under the same lock that guards the first
+	// write decision (P134 fix round 4, MEDIUM). A concurrent prebuild
+	// revalidation may have downgraded the store between the fast-path check
+	// above and this lock, so the snapshot taken outside the lock can never
+	// authorize a first write: an unproven store refuses with zero writes.
+	if store.publicationDurabilityLocked() != PublishDurabilityProven {
+		return "", fmt.Errorf("%w: request publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
 	if err := store.verifyPathSafetyLocked(); err != nil {
 		return "", err
 	}
@@ -572,7 +613,7 @@ func (store *AgentRunnerReplayStore) RecordCompletion(request AgentRunnerRequest
 		}
 		return true, nil
 	}
-	if store.PublicationDurability() != PublishDurabilityProven {
+	if store.publicationDurabilityLocked() != PublishDurabilityProven {
 		return false, fmt.Errorf("%w: completion publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 

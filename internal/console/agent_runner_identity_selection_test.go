@@ -79,14 +79,20 @@ func TestAgentRunnerIdentitySelectionRefusesNonCurrentOnWindows(t *testing.T) {
 		t.Fatalf("the refusal must be identifiable, got %v", err)
 	}
 	message := err.Error()
-	for _, want := range []string{
+	wantTokens := []string{
 		"managed-identity ACL provisioning admission not proven",
-		"(platform x premise) publication durability not proven",
 		"no run state was created",
-	} {
+	}
+	if !agentRunnerRequestCompletionEvidenceProven("windows") {
+		wantTokens = append(wantTokens, "(platform x premise) publication durability not proven")
+	}
+	for _, want := range wantTokens {
 		if !strings.Contains(message, want) {
 			t.Fatalf("the refusal must name %q, got %v", want, err)
 		}
+	}
+	if agentRunnerRequestCompletionEvidenceProven("windows") && strings.Contains(message, "publication durability not proven") {
+		t.Fatalf("the refusal must not name publication durability when prerequisite three holds, got %v", err)
 	}
 	if strings.Contains(message, "step 6b identity-aware observation not wired") {
 		t.Fatalf("Windows Step 6b observation is wired and must not be named missing, got %v", err)
@@ -363,8 +369,8 @@ func TestAgentRunnerIdentitySelectionPrerequisiteSources(t *testing.T) {
 	if prerequisites.managedProvisioningAdmission {
 		t.Fatal("prerequisite two must be false when the isolated admission state is absent")
 	}
-	if prerequisites.publicationDurabilityProven {
-		t.Fatal("prerequisite three must be false without production evidence")
+	if prerequisites.publicationDurabilityProven != agentRunnerRequestCompletionEvidenceProven("windows") {
+		t.Fatalf("prerequisite three on Windows = %t, want the build-variant evidence state %t", prerequisites.publicationDurabilityProven, agentRunnerRequestCompletionEvidenceProven("windows"))
 	}
 	for _, platform := range []string{"linux", "darwin", "freebsd"} {
 		other := agentRunnerIdentitySelectionPrerequisitesFor(platform, spec)

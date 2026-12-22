@@ -1,0 +1,12 @@
+docs/DELIVERY_DIRECTIVE.md	2	0
+docs/DELIVERY_DIRECTIVE_EN.md	2	0
+docs/t027/REMAINING_SLICES.md	5	5
+docs/t027/REMAINING_SLICES_EN.md	5	5
+internal/adapters/agent_runner_publication_durability_default_windows_test.go	6	9
+internal/adapters/agent_runner_replay_store_c6_noop_test.go	6	6
+internal/adapters/p134_volume_premise_windows_test.go	60	0
+internal/console/agent_runner_identity_selection_root_default_windows_test.go	7	8
+internal/console/agent_runner_p134_durability_default_test.go	7	6
+tools/p134-rig/Get-P134Verdict.ps1	41	5
+tools/p134-rig/New-P134Evidence.ps1	28	300
+tools/p134-rig/Test-P134Rig.ps1	80	107

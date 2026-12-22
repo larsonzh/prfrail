@@ -1,0 +1,32 @@
+{
+  "schema": "p134-premise",
+  "v": 1,
+  "premiseId": "P134-C6-WINDOWS-PROCESS-KILL",
+  "premiseText": "Windows host; local NTFS volume; windows \u0026\u0026 c6slot build with C6 prebuilt slots active (PrebuildReplaySlots); injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; record-level ~1 KiB payload; single host; N=5 rounds per cell; 10 cells (R/C record class x 5 slot stages) = 50 rounds; does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, launch/terminal record classes, or long-term guarantees.",
+  "host": "LZHPSX360",
+  "os": "windows",
+  "goos": "windows",
+  "goarch": "amd64",
+  "goVersion": "go1.27.0",
+  "osVersion": "Windows 24H2 build 26100",
+  "volumeRoot": "D:\\",
+  "driveType": "fixed",
+  "fileSystem": "NTFS",
+  "buildTags": [
+    "p134native",
+    "c6slot"
+  ],
+  "mechanism": "C6 prebuilt slot (windows \u0026\u0026 c6slot; PrebuildReplaySlots active)",
+  "injectionMethod": "process-kill",
+  "injectionDetail": "TerminateProcess via os.Process.Kill; page cache retained; NOT power loss",
+  "recordClass": "request-completion",
+  "cells": 10,
+  "roundsPerCell": 5,
+  "rounds": 50,
+  "singleHost": true,
+  "probes": 0,
+  "requestPayloadBytes": 1091,
+  "completionPayloadBytes": 778,
+  "payloadBytes": 1091,
+  "boundary": "Does not cover power loss, physical hardware or firmware write-back, other platforms, other filesystems, SMB or shared volumes, elevated runs, launch/terminal record classes, or long-term guarantees."
+}

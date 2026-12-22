@@ -153,11 +153,23 @@ func TestAgentRunnerIdentitySelectionAdmissionStateValidWindows(t *testing.T) {
 	if !prerequisites.managedProvisioningAdmission {
 		t.Fatal("prerequisite two must be true with a valid admission state")
 	}
-	if prerequisites.publicationDurabilityProven {
-		t.Fatal("prerequisite three must stay false without production evidence")
+	wantPrerequisiteThree := agentRunnerRequestCompletionEvidenceProven("windows")
+	if prerequisites.publicationDurabilityProven != wantPrerequisiteThree {
+		t.Fatalf("prerequisite three = %t, want %t (P134 request-completion evidence on windows && c6slot only)", prerequisites.publicationDurabilityProven, wantPrerequisiteThree)
 	}
 
 	err := agentRunnerValidateIdentitySelection(spec, "windows")
+	if wantPrerequisiteThree {
+		// P134 scheme X: all three C1 prerequisites hold on the windows && c6slot
+		// build, so the non-current selection gate opens.
+		if err != nil {
+			t.Fatalf("with all three prerequisites true the non-current selection must pass, got %v", err)
+		}
+		if !reflect.DeepEqual(spec, before) {
+			t.Fatalf("a passing selection must not rewrite the spec: got %+v want %+v", spec, before)
+		}
+		return
+	}
 	if !errors.Is(err, ErrAgentRunnerIdentitySelectionRefused) {
 		t.Fatalf("a non-current selection must still be refused when only prerequisite three is missing, got %v", err)
 	}
@@ -345,14 +357,20 @@ func TestAgentRunnerIdentitySelectionAdmissionStateSubjectBindingWindows(t *test
 				}
 				return
 			}
-			for _, want := range []string{
+			wantTokens := []string{
 				"managed-identity ACL provisioning admission not proven",
-				"(platform x premise) publication durability not proven",
 				"no run state was created",
-			} {
+			}
+			if !agentRunnerRequestCompletionEvidenceProven("windows") {
+				wantTokens = append(wantTokens, "(platform x premise) publication durability not proven")
+			}
+			for _, want := range wantTokens {
 				if !strings.Contains(message, want) {
 					t.Fatalf("the C1 refusal for %s must name %q, got %v", testCase.name, want, err)
 				}
+			}
+			if agentRunnerRequestCompletionEvidenceProven("windows") && strings.Contains(message, "publication durability not proven") {
+				t.Fatalf("the C1 refusal for %s must not name publication durability when prerequisite three holds, got %v", testCase.name, err)
 			}
 		})
 	}
@@ -438,14 +456,20 @@ func TestAgentRunnerIdentitySelectionAdmissionStateFailClosedWindows(t *testing.
 				t.Fatalf("the fail-closed case %q must be refused, got %v", testCase.name, err)
 			}
 			message := err.Error()
-			for _, want := range []string{
+			wantTokens := []string{
 				"managed-identity ACL provisioning admission not proven",
-				"(platform x premise) publication durability not proven",
 				"no run state was created",
-			} {
+			}
+			if !agentRunnerRequestCompletionEvidenceProven("windows") {
+				wantTokens = append(wantTokens, "(platform x premise) publication durability not proven")
+			}
+			for _, want := range wantTokens {
 				if !strings.Contains(message, want) {
 					t.Fatalf("the fail-closed case %q must name %q, got %v", testCase.name, want, err)
 				}
+			}
+			if agentRunnerRequestCompletionEvidenceProven("windows") && strings.Contains(message, "publication durability not proven") {
+				t.Fatalf("the fail-closed case %q must not name publication durability when prerequisite three holds, got %v", testCase.name, err)
 			}
 		})
 	}
@@ -494,7 +518,12 @@ func TestAgentRunnerIdentitySelectionCurrentShortCircuitsAdmissionReadWindows(t 
 
 	// Positive control: the read hook is live and a non-current evaluation reads once.
 	nonCurrent := guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: p133TestSubjectAcct}
-	if err := agentRunnerValidateIdentitySelection(nonCurrent, "windows"); !errors.Is(err, ErrAgentRunnerIdentitySelectionRefused) {
+	err := agentRunnerValidateIdentitySelection(nonCurrent, "windows")
+	if agentRunnerRequestCompletionEvidenceProven("windows") {
+		if err != nil {
+			t.Fatalf("with all three C1 prerequisites true the non-current positive control must pass, got %v", err)
+		}
+	} else if !errors.Is(err, ErrAgentRunnerIdentitySelectionRefused) {
 		t.Fatalf("the non-current positive control must be refused on prerequisite three, got %v", err)
 	}
 	if *reads != 1 {
@@ -641,11 +670,23 @@ func TestAgentRunnerIdentitySelectionKeepsRunLevelLeaseUnreachableWithAdmissionS
 	if !prerequisites.identityAwareObservationWired || !prerequisites.managedProvisioningAdmission {
 		t.Fatalf("with a valid admission state prerequisites one and two must hold, got %+v", prerequisites)
 	}
-	if prerequisites.publicationDurabilityProven {
-		t.Fatal("prerequisite three must stay false without production evidence")
+	wantPrerequisiteThree := agentRunnerRequestCompletionEvidenceProven("windows")
+	if prerequisites.publicationDurabilityProven != wantPrerequisiteThree {
+		t.Fatalf("prerequisite three = %t, want %t (P134 request-completion evidence on windows && c6slot only)", prerequisites.publicationDurabilityProven, wantPrerequisiteThree)
 	}
-	if err := agentRunnerValidateIdentitySelection(spec, "windows"); !errors.Is(err, ErrAgentRunnerIdentitySelectionRefused) {
-		t.Fatalf("a non-current identity must still be refused before the run-level lease derivation, got %v", err)
+	if err := agentRunnerValidateIdentitySelection(spec, "windows"); err != nil {
+		if wantPrerequisiteThree {
+			t.Fatalf("with all three prerequisites true the C1 gate must open, got %v", err)
+		}
+		if !errors.Is(err, ErrAgentRunnerIdentitySelectionRefused) {
+			t.Fatalf("a non-current identity must still be refused before the run-level lease derivation, got %v", err)
+		}
+	}
+	if wantPrerequisiteThree {
+		// On the windows && c6slot build the evidence entry satisfies prerequisite
+		// three, so the gate no longer blocks before the lease derivation; the
+		// default-build refusal path stays pinned by the branch above.
+		return
 	}
 
 	runRoot := filepath.Join(t.TempDir(), "p133-must-not-exist")

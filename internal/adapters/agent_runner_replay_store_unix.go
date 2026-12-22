@@ -8,6 +8,12 @@ func replayStorePublicationDurability() PublishDurability {
 	return PublishDurabilityProven
 }
 
+// replayStoreInitialPublicationDurability keeps the Unix constructor proven,
+// byte for byte the existing platform default.
+func replayStoreInitialPublicationDurability() PublishDurability {
+	return replayStorePublicationDurability()
+}
+
 // replayStoreLaunchPublicationDurability keeps the local Unix filesystem premise
 // instance proven for the launch record class (the same premise the R/C class
 // already satisfies: new link created and parent directory fsync succeeded).
