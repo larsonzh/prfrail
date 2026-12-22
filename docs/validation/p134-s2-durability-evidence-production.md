@@ -205,8 +205,8 @@
 
 ## 13 提交与 CI（准则 §11.2 回填槽）
 
-- 本片推送将仅 origin（SSH，绝不 gitee）；本片未对 gitee 做任何动作。
-- 回填槽：主提交号 / 修复提交号 / CI run 号 / 两腿包级 `ok <pkg>` 读数由 ⑨ 在授权提交推送后回填；本节当前不含任何提交事实。
+- 本片已推送仅 origin（SSH，绝不 gitee）；本片未对 gitee 做任何动作。
+- 回填（2026-12-22）：主提交 `d24621b915f45de21553efccdc9226d91a19d399`（`docs: P134 S2-DURABILITY-EVIDENCE-PRODUCTION evidence and resolver wiring`）已推 origin（SSH，绝不 gitee）；CI run `50948091074` 双腿 `completed success`（Go ubuntu-latest / Go windows-latest）；Ubuntu Test 包级 `ok internal/adapters 15.806s`、`ok internal/console 6.871s`，Race `ok internal/adapters 104.615s`、`ok internal/console 25.336s`，Gates `SELFTEST: PASS 849/849`、`TOTAL_FAIL=0`；Windows Test 包级 `ok internal/adapters 156.697s`、`ok internal/console 79.126s`，Gates `SELFTEST: PASS 849/849`、`TOTAL_FAIL=0`；本次 §11.2 docs-only 回填提交仅改报告对 §13，其 CI 仅观察、不再新增提交。
 - R / D 汇总：`R = 0`、`D = 3`（D-1 = v114、D-2 = %TEMP%、D-3 = ⑧c 清理遗漏 `tmp/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/freedom-list.md` 1 件已删除；维持 §12 的 D-1 / D-2 登记行不变）。
 
 ## 14 变更清单（artifacts）

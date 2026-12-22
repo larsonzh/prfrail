@@ -205,8 +205,8 @@ Directive-text zero-change declaration: `docs/DELIVERY_DIRECTIVE{,_EN}.md` recei
 
 ## 13 Commit and CI (directive §11.2 backfill slot)
 
-- this slice will push to origin only (SSH, never gitee); no action was taken on gitee by this slice.
-- Backfill slot: the main commit id / fix commit id / CI run ids / both-leg package-level `ok <pkg>` readings are backfilled by ⑨ after the authorized commit and push; this section currently carries no commit fact.
+- this slice pushed to origin only (SSH, never gitee); no action was taken on gitee by this slice.
+- Backfill (2026-12-22): main commit `d24621b915f45de21553efccdc9226d91a19d399` (`docs: P134 S2-DURABILITY-EVIDENCE-PRODUCTION evidence and resolver wiring`) pushed to origin (SSH, never gitee); CI run `50948091074` both legs `completed success` (Go ubuntu-latest / Go windows-latest); Ubuntu Test package-level `ok internal/adapters 15.806s`, `ok internal/console 6.871s`, Race `ok internal/adapters 104.615s`, `ok internal/console 25.336s`, Gates `SELFTEST: PASS 849/849`, `TOTAL_FAIL=0`; Windows Test package-level `ok internal/adapters 156.697s`, `ok internal/console 79.126s`, Gates `SELFTEST: PASS 849/849`, `TOTAL_FAIL=0`; this §11.2 docs-only backfill commit changes only the report pair §13 and its CI is observed only with no further commit.
 - R / D summary: `R = 0`, `D = 3` (D-1 = v114, D-2 = %TEMP%, D-3 = ⑧c cleanup omission `tmp/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/freedom-list.md` 1 item deleted; §12 D-1 / D-2 rows unchanged).
 
 ## 14 Change list (artifacts)
