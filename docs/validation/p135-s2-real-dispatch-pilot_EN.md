@@ -177,11 +177,11 @@
 
 | Slot | Content |
 |---|---|
-| Commit / push | This slice executed no commit or push; stopped at ⑩ requesting authorization (origin SSH only, never gitee) |
-| Commit hash | historical-missing (not produced; filled after authorization) |
-| CI run id | historical-missing (not produced; filled after authorization) |
-| CI conclusion | historical-missing (not produced) |
-| Backfill caliber | Backfilled per directive §11.2 after authorization; written fields come from actual evidence, missing ones marked "historical-missing" and never fabricated |
+| Commit / push | Executed (same-turn user authorization 2026-12-22; origin SSH only, never gitee): `9af1840..b262ab6` `main -> main`; working tree clean |
+| Commit hash | `b262ab686f6ee47d7dc6b6d5665bfa45c78b7851` (short `b262ab6`); message `feat: P135 S2-REAL-DISPATCH-PILOT agent-identity selection surface, reports and evidence pack` |
+| CI run id | `51025035924` (https://github.com/larsonzh/prfrail/actions/runs/51025035924) |
+| CI conclusion | `success`; both legs `Go ubuntu-latest` / `Go windows-latest` success (3 other jobs skipped); both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=83`, `TOTAL_FAIL=0`, package-level `ok` lines complete |
+| Backfill caliber | Backfilled per directive §11.2 after authorization, written fields come from actual evidence; deviation note: the authorization text `changed=2` was a drafting typo (pre-commit local baseline reading), the CI gate counts the `HEAD^1..HEAD` diff = 83, corrected by user ruling, **not recorded as D, must not be a precedent**; elevated leg remains UNCOVERED caliber (pilot conclusion = pending user leg before execution) |
 
 ## 13 Change list (artifacts)
 

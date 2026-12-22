@@ -177,11 +177,11 @@
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 本片未执行提交或推送；停于 ⑩ 请求授权（仅 origin SSH、绝不 gitee） |
-| 提交号 | 历史缺失（未产生；授权后回填） |
-| CI run 号 | 历史缺失（未产生；授权后回填） |
-| CI 结论 | 历史缺失（未产生） |
-| 回填口径 | 授权后按准则 §11.2 回填；回写字段取自实际证据，缺失标注「历史缺失」、不得编造 |
+| 提交 / 推送 | 已执行（2026-12-22 用户同轮授权；仅 origin SSH、绝不 gitee）：`9af1840..b262ab6` `main -> main`；工作树干净 |
+| 提交号 | `b262ab686f6ee47d7dc6b6d5665bfa45c78b7851`（short `b262ab6`）；提交信息 `feat: P135 S2-REAL-DISPATCH-PILOT agent-identity selection surface, reports and evidence pack` |
+| CI run 号 | `51025035924`（https://github.com/larsonzh/prfrail/actions/runs/51025035924） |
+| CI 结论 | `success`；双腿 `Go ubuntu-latest` / `Go windows-latest` success（其余 3 job skipped）；两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=83`、`TOTAL_FAIL=0`、包级 `ok` 行齐全 |
+| 回填口径 | 按准则 §11.2 回填，回写字段取自实际证据；偏差注记：授权文本 `changed=2` 系起草笔误（提交前本地基线读数），CI 门禁按 `HEAD^1..HEAD` 差集计 = 83，经用户裁定校正、**不记 D、不得作先例**；提升腿维持 UNCOVERED 口径（执行前试点结论 = pending 用户腿） |
 
 ## 13 变更清单（artifacts）
 
