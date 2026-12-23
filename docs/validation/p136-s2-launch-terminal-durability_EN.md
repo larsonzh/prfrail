@@ -23,7 +23,7 @@
 | R / D | D = 0; final R to be settled before ⑩ per §9.2 (⑦ r3 stop-report ruling caliber); R = 3 confirmed at the r1 stop-report ruling; probes 0 |
 | Unproven items | L/T publication durability always unproven (mechanism D); A7 discriminating gate not established; launch-identity / terminal-closure record classes UNCOVERED; cross-platform / power-loss / long-term durability outside premise P |
 | Hard boundary | mechanism D does not unlock any gate; no S-G1 / S-G8 unlock claim |
-| Close-out | stopped at ⑩ requesting commit and push authorization (no commit or push executed in this slice); §12 backfill slot filled by ⑧b |
+| Close-out | main commit `e393c825` committed and pushed to origin (SSH); §12 backfill attached (CI run `51412993306`, both legs success) |
 
 ## 2 Stop-point-1 ruling (D) and its basis
 
@@ -252,10 +252,10 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | pending ⑩ user authorization (no commit or push executed in this slice; origin SSH only, never gitee) |
-| Commit hash | not committed (stopped at ⑩ requesting authorization, no commit hash; not fabricated) |
-| CI run id | not pushed (no CI run) |
-| CI conclusion | N/A (not pushed) |
+| Commit / push | one commit + one push authorized by the user in the same turn: committed and pushed to origin (SSH, `github.com:larsonzh/prfrail`), `a91e2565..e393c825 main -> main`; never gitee |
+| Commit hash | `e393c825` (message `feat: P136 launch/terminal durability matrices (mechanism D, unresolved)`, staged set 486 entries = 480 A + 6 M) |
+| CI run id | `51412993306` (head `e393c825`) |
+| CI conclusion | **success**: Go windows-latest / Go ubuntu-latest both success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected, not failures); 15 packages all `ok` on each leg, `FAIL github.com/...` count 0; package-level ok evidence: windows `ok .../internal/adapters 139.196s`, ubuntu `ok .../internal/adapters 17.883s` (the other 14 packages carry the same class of `ok` line); both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=486`, `TOTAL_FAIL=0` |
 | ⑨ close-out readings | ⑧b measured: three scopes tree / index / ci `TOTAL_FAIL=0` (`--skip-base`); `SELFTEST: PASS 849/849`; gofmt empty output; `go build ./...` / c6slot build / `go vet ./...` / c6slot vet / linux vet all exit 0; default full `go test -count=1 ./...` 15 packages all `ok` (`internal/adapters 278.678s`) exit 0; contracts npm `# tests 4` / `# pass 4` / `# fail 0` |
 | ⑨ reading sources | ⑨/⑧b archived logs `05-gates/final/*.txt` (`gate-tree.txt` / `gate-index.txt` / `gate-ci.txt` are now the closing reruns after the ⑧b fence backfill, all three `TOTAL_FAIL=0`; the ⑨-moment snapshot showed `TOTAL_FAIL=1` only because `05-gates/final/*` were not yet in the §13 declaration fence, a G5(d) declaration gap closed by the ⑧b row-by-row backfill, registered truthfully) |
 | Backfill caliber | per directive §11.2, fields taken from actual evidence; ⑨ readings taken from the archived logs and the ⑧b foreground rerun, the ⑨ original logs were not rewritten |

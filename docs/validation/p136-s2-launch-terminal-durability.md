@@ -23,7 +23,7 @@
 | R / D | D = 0；R 终值按 §9.2 由 ⑩ 前汇算（⑦ r3 停报裁决口径）；r1 停报裁定确认 R = 3；探针 0 |
 | 未证明项 | L/T 发布耐久恒 unproven（机制 D）；A7 区分力门未建立；launch-identity / terminal-closure 记录类 UNCOVERED；跨平台 / 断电 / 长期耐久不在前提 P |
 | 硬边界 | 机制 D 不代表任何门解锁；不宣称 S-G1 / S-G8 解锁 |
-| 收口 | 停于 ⑩ 请求提交与推送授权（本片未执行提交或推送）；§12 回填槽由 ⑧b 回填 |
+| 收口 | 主提交 `e393c825` 已提交并推送 origin（SSH）；§12 回填已随附（CI run `51412993306` 双腿 success） |
 
 ## 2 停点 1 裁定（D）与理由
 
@@ -252,10 +252,10 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 待 ⑩ 用户授权（本片未执行提交或推送；仅 origin SSH、绝不 gitee） |
-| 提交号 | 未提交（停于 ⑩ 请求授权，无提交号；不编造） |
-| CI run 号 | 未推送（无 CI run） |
-| CI 结论 | N/A（未推送） |
+| 提交 / 推送 | 用户同轮授权 1 次 commit + 1 次 push：提交并推送 origin（SSH，`github.com:larsonzh/prfrail`），`a91e2565..e393c825 main -> main`；绝不 gitee |
+| 提交号 | `e393c825`（提交信息 `feat: P136 launch/terminal durability matrices (mechanism D, unresolved)`，暂存集 486 项 = 480 A + 6 M） |
+| CI run 号 | `51412993306`（head `e393c825`） |
+| CI 结论 | **success**：Go windows-latest / Go ubuntu-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期，非失败）；两腿各 15 包全 `ok`、`FAIL github.com/...` 计数 0；包级 ok 证据：windows `ok .../internal/adapters 139.196s`、ubuntu `ok .../internal/adapters 17.883s`（其余 14 包同类 `ok` 行）；两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=486`、`TOTAL_FAIL=0` |
 | ⑨ 收口读数 | ⑧b 实测：tree / index / ci 三作用域 `TOTAL_FAIL=0`（`--skip-base`）；`SELFTEST: PASS 849/849`；gofmt 空输出；`go build ./...` / c6slot 构建 / `go vet ./...` / c6slot vet / linux vet 均 exit 0；默认全量 `go test -count=1 ./...` 15 包全 `ok`（`internal/adapters 278.678s`）exit 0；contracts npm `# tests 4` / `# pass 4` / `# fail 0` |
 | ⑨ 读数来源 | ⑨/⑧b 落盘日志 `05-gates/final/*.txt`（`gate-tree.txt` / `gate-index.txt` / `gate-ci.txt` 已为 ⑧b 围栏补齐后的收官重跑，三者 `TOTAL_FAIL=0`；⑨ 时点曾见 `TOTAL_FAIL=1`，仅因 `05-gates/final/*` 未入 §13 声明围栏，属 G5(d) 声明缺失，⑧b 逐条补齐后消除，如实登记不掩盖） |
 | 回填口径 | 按准则 §11.2 回填，回写字段取自实际证据；⑨ 读数取自落盘日志与 ⑧b 前台重跑，未改写 ⑨ 原始日志 |
