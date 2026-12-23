@@ -1,0 +1,43 @@
+{
+  "schema": "p136-matrix-verdict",
+  "v": 1,
+  "verdict": "unresolved",
+  "premise": "Windows host; local NTFS volume; windows \u0026\u0026 c6slot build with C6 prebuilt slots active (PrebuildReplaySlots) for the persisted request prerequisite; launch-intent and terminal-intent publication uses the plain no-replace link path (writeReplayRecordNoReplace), whose parent-directory durability step is a no-op on Windows; injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; payload sizes measured per record class: request R = 1091 B; launch-intent L = 629 B; terminal-intent T = 2300 B (reported per class from the measured sizes); single host; N=5 rounds per cell; 10 cells (L/T record class x 5 plain-link stages) = 50 rounds; launch-identity and terminal-closure records are explicitly UNCOVERED (not run); does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, or long-term guarantees.",
+  "claimScope": "within premise P (Windows host, local NTFS volume, windows \u0026\u0026 c6slot build, process kill with page cache retained (not power loss), payload sizes measured per record class: request R = 1091 B; launch-intent L = 629 B; terminal-intent T = 2300 B, single host, N=5 per cell): no counterexample was observed in the slice device allowed set (temp-written/temp-synced/temp-closed absent; record-linked/parent-synced present-complete) and the link visibility control was observed (5/5 absent before link and 5/5 visible after link per class; 10/10 across the L and T record classes); however, NO persistence mechanism recognized by the contract was exercised (plain link path, Windows parent-directory step is a no-op), so the verdict is honestly unresolved and record-linked visibility is an observation fact only, not a durability grade; not a long-term guarantee, not power-loss durability, and not a claim about other platforms, filesystems, payload sizes, launch-identity/terminal-closure records, or other record classes",
+  "mechanismNote": "plain no-replace link path (writeReplayRecordNoReplace) is not a persistence mechanism recognized by CONTRACTS.md (only slot flush / fsync class mechanisms are admitted); mechanism evidence is missing (decisionCellsMechanismOk=false), so the verdict is unresolved; record-linked visibility is an observation fact only and is not a durability grade",
+  "rounds": 50,
+  "cells": 10,
+  "roundsPerCell": 5,
+  "allowedSetOk": true,
+  "decisionCellsMechanismOk": false,
+  "discriminationGate": {
+    "ok": false,
+    "established": false,
+    "visibilityObservation": {
+      "negativeControlStage": "temp-written",
+      "negativeControlTotal": 10,
+      "negativeControlLost": 10,
+      "negativeControlRequiredMin": 1,
+      "positiveControlStage": "record-linked",
+      "positiveControlTotal": 10,
+      "positiveControlSurvived": 10,
+      "note": "visibility observation only: killing at temp-written (before the record is linked) loses every round and killing at record-linked (after the record is linked) leaves the record visible every round; this contrast can only tell published from not-yet-published, never durable from merely visible, so the A7 discrimination gate is NOT established"
+    }
+  },
+  "globalInvariants": {
+    "corruption": 0,
+    "partialReadable": 0,
+    "prebuildReopenOk": true,
+    "requestSlotUnchanged": true,
+    "prebuildSetUnchanged": true,
+    "directoryEntriesUnchanged": true,
+    "stateInspectConsistent": true,
+    "reopenLaunchDurability": "unproven",
+    "reopenTerminalDurability": "unproven"
+  },
+  "journalChainOk": true,
+  "counterexamples": 0,
+  "visibilityAnomalies": [],
+  "invalidRounds": [],
+  "failures": []
+}

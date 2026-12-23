@@ -1,0 +1,16 @@
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+鉁?all schemas compile and every catalog matches its independent expectation (1332.3719ms)
+鉁?canonical vectors reproduce the frozen bytes and digests (6.4332ms)
+鉁?AgentRunner mapping constants stay aligned across vectors and request fixtures (2.6896ms)
+鉁?AgentRunner effect mapping fails closed and permits grant supersets (3.8583ms)
+鈩?tests 4
+鈩?suites 0
+鈩?pass 4
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 1704.9323

@@ -1,0 +1,414 @@
+{
+  "schema": "p136-round",
+  "v": 1,
+  "roundId": "r032",
+  "class": "T",
+  "stage": "temp-synced",
+  "round": 2,
+  "runId": "p136-round-run",
+  "requestId": "p136-r032",
+  "completionId": "p136-c032",
+  "root": "rounds/r032/root",
+  "targetRecord": "terminals/terminal-intent.p136-r032.jsonl",
+  "stageHitAt": "2026-12-23T15:37:22.392256Z",
+  "cutAt": "2026-12-23T15:37:22.3976968Z",
+  "exitConfirmedAt": "2026-12-23T15:37:22.4015221Z",
+  "roundCompletedAt": "2026-12-23T15:37:22.4214119Z",
+  "exitConfirmed": true,
+  "childPid": 1260,
+  "markerFile": "marker.json",
+  "markerDigest": "b7b003ffc0d93887352393b888ecbd693c21b713bb02e67fcf9266fbcd4cd074",
+  "markerStage": "temp-synced",
+  "stageHit": true,
+  "stageTrace": [
+    "temp-written",
+    "temp-synced"
+  ],
+  "stageTraceOk": true,
+  "mechanismEvidence": false,
+  "mechanismRequired": false,
+  "mechanismReason": "plain-link-not-contract-recognized-persistence-mechanism",
+  "recordState": "absent",
+  "reopenState": "absent",
+  "expectedRecordState": "absent",
+  "allowedSetOk": true,
+  "stateInspectConsistent": true,
+  "corruption": false,
+  "partialReadable": false,
+  "payloadBytes": 2300,
+  "payloadDigest": "089f24288d703dc72dc20e343fce2a5af9fb9e129d2fffdb28c6daafb2550f2b",
+  "observedPayloadDigest": "",
+  "payloadMatched": true,
+  "requestPayloadBytes": 1091,
+  "requestPayloadDigest": "a6087c637b99fa9f90b33e3060fd2687d012e3514fa86db04afe3f3c33e2d7bc",
+  "requestRecordHash": "sha256:5a4994f0f6f29a6ff96c46f89c21e207dc696efb5c4ff774a3447b7cd97efed8",
+  "targetRecordHash": "sha256:f81af31aa9501f0052240dc3c740ca9aa71a8a05666f68703e027546bfe1d22d",
+  "requestSlotState": "present-complete",
+  "completionSlotState": "absent",
+  "reopenPublicationDurability": "proven",
+  "reopenLaunchDurability": "unproven",
+  "reopenTerminalDurability": "unproven",
+  "invariants": {
+    "prebuildReopenOk": true,
+    "requestSlotUnchanged": true,
+    "completionSlotUnchanged": true,
+    "prebuildSetUnchanged": true,
+    "targetRecordUnchanged": true,
+    "directoryEntriesUnchanged": true
+  },
+  "reopenBefore": {
+    "requestSlot": {
+      "exists": true,
+      "size": 1107,
+      "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 2097152,
+        "fileIndexLow": 796810,
+        "creationTime": 134425138423552369
+      }
+    },
+    "completionSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 2097152,
+        "fileIndexLow": 796816,
+        "creationTime": 134425138423623965
+      }
+    },
+    "prebuildSet": {
+      "exists": true,
+      "size": 248,
+      "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 1638400,
+        "fileIndexLow": 796818,
+        "creationTime": 134425138423661491
+      }
+    },
+    "targetRecord": {
+      "exists": false,
+      "size": 0,
+      "sha256": "",
+      "identity": {
+        "volumeSerial": 0,
+        "fileIndexHigh": 0,
+        "fileIndexLow": 0,
+        "creationTime": 0
+      }
+    },
+    "requestEntries": [
+      "request.p136-r032.jsonl"
+    ],
+    "completionEntries": [
+      "completion.p136-r032.jsonl"
+    ],
+    "targetEntries": [
+      ".terminal-intent.p136-r032.jsonl.2178944875.tmp"
+    ],
+    "rootEntries": [
+      "completions",
+      "prebuild-set.jsonl",
+      "requests",
+      "terminals"
+    ]
+  },
+  "reopenAfter": {
+    "requestSlot": {
+      "exists": true,
+      "size": 1107,
+      "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 2097152,
+        "fileIndexLow": 796810,
+        "creationTime": 134425138423552369
+      }
+    },
+    "completionSlot": {
+      "exists": true,
+      "size": 16,
+      "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 2097152,
+        "fileIndexLow": 796816,
+        "creationTime": 134425138423623965
+      }
+    },
+    "prebuildSet": {
+      "exists": true,
+      "size": 248,
+      "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+      "identity": {
+        "volumeSerial": 3599078632,
+        "fileIndexHigh": 1638400,
+        "fileIndexLow": 796818,
+        "creationTime": 134425138423661491
+      }
+    },
+    "targetRecord": {
+      "exists": false,
+      "size": 0,
+      "sha256": "",
+      "identity": {
+        "volumeSerial": 0,
+        "fileIndexHigh": 0,
+        "fileIndexLow": 0,
+        "creationTime": 0
+      }
+    },
+    "requestEntries": [
+      "request.p136-r032.jsonl"
+    ],
+    "completionEntries": [
+      "completion.p136-r032.jsonl"
+    ],
+    "targetEntries": [
+      ".terminal-intent.p136-r032.jsonl.2178944875.tmp"
+    ],
+    "rootEntries": [
+      "completions",
+      "prebuild-set.jsonl",
+      "requests",
+      "terminals"
+    ]
+  },
+  "sessionBlock": false,
+  "inventoryReads": {
+    "before": {
+      "requestSlot": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 1107,
+            "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796810,
+              "creationTime": 134425138423552369
+            }
+          },
+          {
+            "exists": true,
+            "size": 1107,
+            "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796810,
+              "creationTime": 134425138423552369
+            }
+          }
+        ]
+      },
+      "completionSlot": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 16,
+            "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796816,
+              "creationTime": 134425138423623965
+            }
+          },
+          {
+            "exists": true,
+            "size": 16,
+            "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796816,
+              "creationTime": 134425138423623965
+            }
+          }
+        ]
+      },
+      "prebuildSet": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 248,
+            "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 1638400,
+              "fileIndexLow": 796818,
+              "creationTime": 134425138423661491
+            }
+          },
+          {
+            "exists": true,
+            "size": 248,
+            "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 1638400,
+              "fileIndexLow": 796818,
+              "creationTime": 134425138423661491
+            }
+          }
+        ]
+      },
+      "targetRecord": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": false,
+            "size": 0,
+            "sha256": "",
+            "identity": {
+              "volumeSerial": 0,
+              "fileIndexHigh": 0,
+              "fileIndexLow": 0,
+              "creationTime": 0
+            }
+          },
+          {
+            "exists": false,
+            "size": 0,
+            "sha256": "",
+            "identity": {
+              "volumeSerial": 0,
+              "fileIndexHigh": 0,
+              "fileIndexLow": 0,
+              "creationTime": 0
+            }
+          }
+        ]
+      }
+    },
+    "after": {
+      "requestSlot": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 1107,
+            "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796810,
+              "creationTime": 134425138423552369
+            }
+          },
+          {
+            "exists": true,
+            "size": 1107,
+            "sha256": "c5e1c410f37b32c115df96b31e563772d4dde8772eebf72a50d9f18bb8b8da75",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796810,
+              "creationTime": 134425138423552369
+            }
+          }
+        ]
+      },
+      "completionSlot": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 16,
+            "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796816,
+              "creationTime": 134425138423623965
+            }
+          },
+          {
+            "exists": true,
+            "size": 16,
+            "sha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 2097152,
+              "fileIndexLow": 796816,
+              "creationTime": 134425138423623965
+            }
+          }
+        ]
+      },
+      "prebuildSet": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": true,
+            "size": 248,
+            "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 1638400,
+              "fileIndexLow": 796818,
+              "creationTime": 134425138423661491
+            }
+          },
+          {
+            "exists": true,
+            "size": 248,
+            "sha256": "025918413f6aaeae302533ad43ff0c28301d750a6778cf11973250689362df82",
+            "identity": {
+              "volumeSerial": 3599078632,
+              "fileIndexHigh": 1638400,
+              "fileIndexLow": 796818,
+              "creationTime": 134425138423661491
+            }
+          }
+        ]
+      },
+      "targetRecord": {
+        "reads": 2,
+        "converged": true,
+        "readsLog": [
+          {
+            "exists": false,
+            "size": 0,
+            "sha256": "",
+            "identity": {
+              "volumeSerial": 0,
+              "fileIndexHigh": 0,
+              "fileIndexLow": 0,
+              "creationTime": 0
+            }
+          },
+          {
+            "exists": false,
+            "size": 0,
+            "sha256": "",
+            "identity": {
+              "volumeSerial": 0,
+              "fileIndexHigh": 0,
+              "fileIndexLow": 0,
+              "creationTime": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "roundVerdict": "ok",
+  "error": ""
+}

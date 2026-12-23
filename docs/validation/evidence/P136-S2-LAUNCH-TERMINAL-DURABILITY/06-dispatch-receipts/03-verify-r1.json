@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r1",
+  "startedAt": "2026-12-23T03:05:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: contract fact check r1 (ruling D conformance; parser zero change; L/T always unproven; matrix evidence verdict=unresolved; forbidden surfaces untouched)",
+  "retryOf": null
+}

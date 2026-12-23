@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "12-verify-r3",
+  "startedAt": "2026-12-23T06:50:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: post-remediation r2 verification (closure of ③ F-1..F-5; rerun readings and gates)",
+  "retryOf": "10-verify-r2"
+}

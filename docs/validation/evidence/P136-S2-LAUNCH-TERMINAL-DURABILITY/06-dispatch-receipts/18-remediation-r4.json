@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-implementer",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "18-remediation-r4",
+  "startedAt": "2026-12-23T18:30:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: final narrow remediation r4 (H1 archive 1:1 non-empty check, H3 Go aggregator roundVerdict filter, M1 PID binding, Low claimScope derivation) per user ruling of 2026-12-23",
+  "retryOf": "11-remediation-r2"
+}

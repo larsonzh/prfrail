@@ -1,0 +1,8 @@
+{
+  "role": "independent-reviewer",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review-r1",
+  "startedAt": "2026-12-23T03:50:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: mandatory blind review (stop trigger word: kill/crash matrix), no checklist attached, before ⑦, counted separately +1, Codex regular tier",
+  "retryOf": null
+}

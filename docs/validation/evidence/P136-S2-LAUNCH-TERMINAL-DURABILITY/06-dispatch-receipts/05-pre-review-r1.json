@@ -1,0 +1,8 @@
+{
+  "role": "deep-reasoner",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-23T03:20:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: pre-review r1 (ruling D conformance; L/T evidence rig and native matrix; mechanical verification; zero-touch boundaries)",
+  "retryOf": null
+}

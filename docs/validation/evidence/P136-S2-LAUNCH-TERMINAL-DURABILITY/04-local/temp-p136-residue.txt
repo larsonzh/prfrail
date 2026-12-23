@@ -1,0 +1,8 @@
+# M5 %TEMP% P136 residue verification (07-r3 remediation)
+# generated 2026-12-23T10:19:30 by prfrail-implementer r3
+TEMP=C:\Users\妙妙呜\AppData\Local\Temp\
+P136-named entries directly in %TEMP%: 0
+# Scope note: this verifies the CURRENT %TEMP% state only. Historical writes
+# (pre-07-r2 codec probes) are not audited and are not claimed to have been
+# clean; no historical fact is fabricated. All current codec probe items live in
+# tmp/P136-S2-LAUNCH-TERMINAL-DURABILITY/selftest/ and are finally-removed.

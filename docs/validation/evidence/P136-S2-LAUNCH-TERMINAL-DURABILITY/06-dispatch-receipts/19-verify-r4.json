@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-tester",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "19-verify-r4",
+  "startedAt": "2026-12-23T19:20:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY: ③ r4 full-green verification (H1/H3/M1/Low closure + full c6slot run + P133 DR-6 disposition) per user ruling of 2026-12-23",
+  "retryOf": "12-verify-r3"
+}

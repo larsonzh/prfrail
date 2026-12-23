@@ -1,0 +1,58 @@
+# P136 ② remediation round r2 closure evidence (2026-12-23, implementer DeepSeek V4 Pro)
+
+Authorized by 02-stop1/02-stop1-ruling-2.md; closes the ③ verify r2 findings F-1..F-5
+(03-verify/03-verify-r2.md). Only the p136 device files were touched.
+
+## Per-finding closure
+
+| # | Finding | What changed | Closure evidence |
+|---|---|---|---|
+| F-1 | p136SessionBlockReason not wired | p136RunMatrixRounds aborts via p136SessionBlockReason(record) (one classifier for the flag + stage-hit + exit-confirmed); the marker decode failure path now sets SessionBlock=true; new helper injection arm PROOFRAIL_P136_CORRUPT_MARKER writes an undecodable marker | TestP136NativeSessionBlockCorruptMarker PASS (go-test-p136native-adapters.txt): blocked != "", r001 evidence retained, no r002, sessionBlock=true |
+| F-2 | allowed-set violation not falsifiably asserted | self-test asserts verdict=unresolved + counterexamples=0 + visibilityAnomalies=1 on the tampered T/record-linked round | negative-allowed-set-violation-rejected PASS (35/35 both shells) |
+| F-3 | stdout per-round fields not reconciled | verifier parses the raw `P136 round <id>` line (go test file:line prefix tolerated) and reconciles class/stage/record/reopen/mechanism/verdict against round.json field by field | new negative negative-stdout-field-mismatch-rejected PASS; real 50 rounds reconcile clean (verifier-raw-*.txt) |
+| F-4 | %TEMP% leftovers | Invoke-P136GoCodecBuild (Test-P136Rig) and Invoke-P136CodecProbe (Get-P136Verdict) write the codec item list to tmp/P136-S2-LAUNCH-TERMINAL-DURABILITY/selftest/ with a GUID name; the file is removed in finally | self-test cleanup evidence existsAfter=False; no %TEMP% writes |
+| F-5 | M4 non-convergence untested | injected negative: one round inventoryReads.after.targetRecord.reads=5 (over the 4-read bound) | negative-inventory-overread-rejected PASS (verifier rejects 'reads must be 2..4') |
+
+## Rerun readings (50 rounds, new data replaces the old; old raw + old 07-evidence deleted first)
+
+- Matrix: `Invoke-P136Matrix.ps1 -Out tmp/P136-S2-LAUNCH-TERMINAL-DURABILITY/05-evidence-raw -Rounds 5`
+  exit 0; `--- PASS: TestP136NativeDurabilityMatrix`; r001..r050 all verdict=ok.
+- Verifier on raw data, both shells: `GET-P136-VERDICT: PASS` (verifier-raw-ps5.txt / verifier-raw-pwsh7.txt).
+- SUMMARY (both shells):
+  `rounds=50 cells=10 roundsPerCell=5 allowedSetOk=True decisionCellsMechanismOk=False gateOk=False
+   visibilityObservation(negativeLost=10/10 positiveSurvived=10/10) visibilityAnomalies=0 invalidRounds=0
+   corruption=0 partialReadable=0 prebuildReopenOk=True requestSlotUnchanged=True prebuildSetUnchanged=True
+   stateInspectConsistent=True journalChainOk=True counterexamples=0 verdict=unresolved`
+- 07-evidence rebuilt via New-P136Evidence.ps1 after deleting the old archive: 379 files, no coexistence.
+- Verifier on the rebuilt 07-evidence, both shells: `GET-P136-VERDICT: PASS` (verifier-evidence-*.txt).
+
+## Self-test (Test-P136Rig.ps1) after the r2 changes, both shells
+
+`P136-RIG-SELFTEST checks=35 failures=0` -> `P136-RIG-SELFTEST: PASS`
+(powershell 5.1: selftest-ps5.txt; pwsh 7: selftest-pwsh7.txt; 33 r1 checks + 2 new negatives).
+
+## Mechanical verification (04-local readings refreshed)
+
+- gofmt -l internal cmd: empty (gofmt.txt).
+- go build ./...: exit 0 (go-build.txt).
+- go vet ./... / c6slot / p136native,c6slot / GOOS=linux go vet ./...: all empty (go-vet*.txt).
+- go test -count=1 ./...: all packages ok (go-test-default-all.txt).
+- go test -tags c6slot -count=1 ./internal/adapters/: ok (go-test-c6slot-adapters.txt).
+- go test -tags "p136native,c6slot" -run '^TestP136' -v: PASS incl. TestP136NativeSessionBlockCorruptMarker (go-test-p136native-adapters.txt).
+- B7 named: default TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows PASS (b7-default-named.txt);
+  c6slot TestP134PublicationDurabilityWiringC6Slot PASS (b7-c6slot-named.txt).
+
+## Archive integrity and gate
+
+- normalize.mjs: 19 files normalized; build-manifest.mjs: 429 payload entries.
+- MANIFEST 429 rows re-checked against disk sizes: 0 mismatches; SHA256SUMS 429 entries re-checked: 0 mismatches.
+- gate.js --all --scope=tree --skip-base: `TOTAL_FAIL=0`.
+
+## Diff scope
+
+- Modified Go: internal/adapters/agent_runner_native_p136_windows_test.go (test-only, p136native&&windows&&c6slot):
+  corrupt-marker injection arm + marker-decode SessionBlock + matrix abort via p136SessionBlockReason + new negative test.
+- Modified rig scripts: tools/p136-rig/Get-P136Verdict.ps1 (stdout field reconciliation, tmp-owned codec list),
+  tools/p136-rig/Test-P136Rig.ps1 (F-2 assertions, 2 new negatives, tmp-owned codec list).
+- Evidence package: 07-evidence rebuilt from the fresh 50-round run; 04-local readings refreshed.
+- No CONTRACTS / rules / schemas / fixtures / tools/gates/** / production .go changes.

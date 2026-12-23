@@ -1,0 +1,79 @@
+# P136 ② remediation round r1 closure evidence (2026-12-23, implementer DeepSeek V4 Pro)
+
+Authorized by the user ruling transcript 02-stop1/02-stop1-ruling-2.md: full remediation of
+the 07-r1 eleven findings (5 High + 5 Medium + 1 Low) and a full 50-round rerun that replaces
+the previous round data (old round data must not coexist).
+
+## Per-finding closure
+
+| # | Finding | What changed | Closure evidence |
+|---|---|---|---|
+| H1 | session block guard | `p136RunRound` sets `record.sessionBlock=true` on stage escape (marker mismatch), stage timeout, kill failure, wait failure, and unconfirmed helper exit; `p136RunMatrixRounds` aborts the matrix right after writing the failed round's evidence and journal line; `cut.childPid` is now set immediately after the helper starts so failed rounds still bind their pid | `go test -tags "p136native,c6slot" -run '^TestP136' -v`: TestP136SessionBlockClassification / TestP136NativeSessionBlockStageEscape / TestP136NativeSessionBlockTimeout all PASS (see go-test-p136native-adapters.txt) |
+| H2 | discrimination gate wording | Go + PS now record `discriminationGate.ok=false`, `discriminationGate.established=false` and list the 10/10 absent vs 10/10 visible contrast only as `visibilityObservation`; verdict stays unresolved; no rounds added, no green claim | verifier SUMMARY `gateOk=False visibilityObservation(negativeLost=10/10 positiveSurvived=10/10)`; negative self-test `positive-fixture-passes-*` expects exactly this |
+| H3 | disproven semantics | Go `p136Aggregate` and the PS recomputer classify three ways: counterexamples only when `mechanismEvidence==true && (outside || corruption)`; otherwise `visibilityAnomalies` (stageHit without mechanism evidence) or `invalidRounds` (non-ok round verdict / session block); verdict.json now carries `visibilityAnomalies` and `invalidRounds` arrays and the recomputer cross-checks them | verifier SUMMARY `visibilityAnomalies=0 invalidRounds=0 counterexamples=0 verdict=unresolved` on the real 50-round data |
+| H4 | semantic gap | read-only production codec probe `TestP136RecordCodecProbe` (decode/build modes) added to the p136 test file; the PS recomputer feeds every request slot (kind request-slot) and every present target record (receipt/intent) through the production decoders and reconciles recordHash/requestId/runId/requestHash bindings; positive fixtures are built by the production constructors via the build probe; the semantic negative fixture breaks exactly one field the PS layer does not bind (authorizationHash), recomputes the recordHash so digests stay self-consistent, and asserts the specific decoder rejection | self-test `negative-semantic-invalid-receipt-rejected` PASS (asserts "rejected by the production decoder" + "invalid digest binding"); real 50-round data passes production decode |
+| H5 | blind-review quota | evidence kept as-is; quota facts are registered by the orchestrator per the ruling (ADR-063); implementer made no change to 06-dispatch-receipts | untouched |
+| M1 | round identity binding | plan.json requestId/completionId/root reconciled per round against round.json; cut.json childPid must be positive and unique across rounds; stdout must carry a per-round `P136 round <id>` line plus the package `ok` line and the matrix PASS line | negative tests `negative-cut-child-pid-zero-rejected`, `negative-plan-requestid-mismatch-rejected` PASS |
+| M2 | payload sizes pinned | premise requestPayloadBytes / launchReceiptPayloadBytes / terminalIntentPayloadBytes reconciled per class with every round and with on-disk lengths; premiseText/claimScope state measured sizes per class (request R / launch-intent L / terminal-intent T, no ~1 KiB wording) | real data: request=1091 B, launch=629 B, terminal=2300 B, payloadBytes=max=2300 |
+| M3 | archive descendant reparse guard | New-P136Evidence refuses any reparse point anywhere inside the source tree before copying (recursive, no link following) | negative tests `negative-archive-inner-reparse-rejected`, `negative-archive-root-alias-rejected` PASS, targets stay unchanged |
+| M4 | bounded stable-pair inventory reads | inventory snapshots now use at most 4 reads converging on two identical reads; the read sequence is archived in round.json `inventoryReads` (before/after); non-convergence marks the round invalid, never a counterexample | PS recomputer validates reads 2..4, converged, stable pair identical, and equal to the reopen snapshots; all 50 rounds converge |
+| M5 | self-test scratch location | Test-P136Rig scratch moved from %TEMP% to `tmp/P136-S2-LAUNCH-TERMINAL-DURABILITY/selftest-*`; cleanup is evidenced on stdout | `P136-RIG-SELFTEST-SCRATCH-CLEANUP root=... removedFiles=6442 existsAfter=False` |
+| L1 | MANIFEST wording | build-manifest template (updated by the orchestrator) and the rebuilt MANIFEST carry "L/T 可见性矩阵与 unproven 负验证" | see rebuilt MANIFEST.md below |
+
+## Rerun readings (new data replaces the old rounds)
+
+- Matrix: `Invoke-P136Matrix.ps1 -Out tmp/P136-S2-LAUNCH-TERMINAL-DURABILITY/05-evidence-raw -Rounds 5`
+  exit 0; `--- PASS: TestP136NativeDurabilityMatrix`; 50 rounds all `verdict=ok`.
+- Verifier (raw data), both shells: `GET-P136-VERDICT: PASS`.
+- SUMMARY (both shells):
+  `rounds=50 cells=10 roundsPerCell=5 allowedSetOk=True decisionCellsMechanismOk=False gateOk=False
+   visibilityObservation(negativeLost=10/10 positiveSurvived=10/10) visibilityAnomalies=0 invalidRounds=0
+   corruption=0 partialReadable=0 prebuildReopenOk=True requestSlotUnchanged=True prebuildSetUnchanged=True
+   stateInspectConsistent=True journalChainOk=True counterexamples=0 verdict=unresolved`
+- 07-evidence rebuilt with `New-P136Evidence.ps1 -Root <new raw dir> -Out docs/.../07-evidence`
+  (old 07-evidence deleted first, no coexistence): 379 files.
+- Archive recomputation on the rebuilt 07-evidence, both shells: `GET-P136-VERDICT: PASS`.
+
+## Self-test (Test-P136Rig.ps1), both shells inside one run
+
+`P136-RIG-SELFTEST checks=33 failures=0` -> `P136-RIG-SELFTEST: PASS` (powershell 5.1 + pwsh 7).
+
+## Mechanical verification
+
+- `gofmt -l internal cmd`: empty (see gofmt.txt).
+- `go build ./...`: exit 0 (see go-build.txt).
+- `go vet ./...`, `go vet -tags c6slot ./internal/adapters/`,
+  `go vet -tags "p136native,c6slot" ./internal/adapters/`, `GOOS=linux go vet ./...`: all empty (see go-vet*.txt).
+- `go test -count=1 ./...`: all packages ok (see go-test-default-all.txt).
+- `go test -tags c6slot -count=1 ./internal/adapters/`: ok 418.346s (see go-test-c6slot-adapters.txt).
+- `go test -tags "p136native,c6slot" -count=1 -run '^TestP136' ./internal/adapters/ -v`: all five P136 tests PASS
+  (see go-test-p136native-adapters.txt).
+- B7 named, both builds:
+  - default: `TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows` PASS (see b7-default-named.txt);
+  - c6slot: `TestP134PublicationDurabilityWiringC6Slot` PASS (see b7-c6slot-named.txt).
+- Contracts: `npm test --prefix tools/contracts` 4/4 pass, exit 0 (see contracts-npm-test.txt).
+
+## Hash re-verification and manifest
+
+- SHA256SUMS.txt rebuilt by build-manifest.mjs after normalize.mjs; every line re-checked against the
+  recorded bytes (all match; the re-check command output follows at the bottom of this file).
+
+## Final diff scope (git diff / status)
+
+- Modified (orchestrator-owned): docs/DEV_PLAN.md(+_EN), docs/t027/REMAINING_SLICES.md(+_EN).
+- Untracked new (this slice): `tools/p136-rig/` (4 scripts), `internal/adapters/agent_runner_native_p136_windows_test.go`
+  (test-only, build tags p136native&&windows&&c6slot), `internal/adapters/agent_runner_publication_durability_p136_windows_test.go`
+  (windows test-only), `docs/validation/evidence/P136-S2-LAUNCH-TERMINAL-DURABILITY/` (evidence package incl. the
+  rebuilt 07-evidence).
+- Zero-touch red lines verified: no change to CONTRACTS / rules / schemas / fixtures(157) / tools/gates/** /
+  tools/p134-rig/** / gate tables; production files `agent_runner_replay_store*.go` untouched (the changed file is
+  `_test.go` only). 04-reviews/ and the ruling files were not modified.
+
+## SHA256SUMS re-check output
+
+`SHA256SUMS recheck: entries=420 mismatches=0` (every recorded sha256 compared against the
+current file bytes with Get-FileHash -Algorithm SHA256; all match).
+
+## Gate check
+
+`node tools/gates/gate.js --all --scope=tree --skip-base` -> `GATE REPORT scope=tree changed=432 TOTAL_FAIL=0`.

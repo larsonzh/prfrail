@@ -1,0 +1,80 @@
+$ go test -tags p136native,c6slot -count=1 -run ^TestP136 -v ./internal/adapters/
+# exit=0 elapsed-s=8.205 pass=8 fail=0
+=== RUN   TestP136NativeDurabilityHelper
+    agent_runner_native_p136_windows_test.go:1957: the P136 helper runs only when the matrix test spawns it
+--- SKIP: TestP136NativeDurabilityHelper (0.00s)
+=== RUN   TestP136NativeDurabilityMatrix
+    agent_runner_native_p136_windows_test.go:2080: P136 round r001 class=L stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r002 class=L stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r003 class=L stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r004 class=L stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r005 class=L stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r006 class=L stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r007 class=L stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r008 class=L stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r009 class=L stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r010 class=L stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r011 class=L stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r012 class=L stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r013 class=L stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r014 class=L stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r015 class=L stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r016 class=L stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r017 class=L stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r018 class=L stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r019 class=L stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r020 class=L stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r021 class=L stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r022 class=L stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r023 class=L stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r024 class=L stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r025 class=L stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r026 class=T stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r027 class=T stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r028 class=T stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r029 class=T stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r030 class=T stage=temp-written   record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r031 class=T stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r032 class=T stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r033 class=T stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r034 class=T stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r035 class=T stage=temp-synced    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r036 class=T stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r037 class=T stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r038 class=T stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r039 class=T stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r040 class=T stage=temp-closed    record=absent           reopen=absent           trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r041 class=T stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r042 class=T stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r043 class=T stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r044 class=T stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r045 class=T stage=record-linked  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r046 class=T stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r047 class=T stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r048 class=T stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r049 class=T stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+    agent_runner_native_p136_windows_test.go:2080: P136 round r050 class=T stage=parent-synced  record=present-complete reopen=present-complete trace=true mechanism=false verdict=ok
+--- PASS: TestP136NativeDurabilityMatrix (3.78s)
+=== RUN   TestP136SessionBlockClassification
+--- PASS: TestP136SessionBlockClassification (0.00s)
+=== RUN   TestP136AggregateFailedRoundNotCounterexample
+--- PASS: TestP136AggregateFailedRoundNotCounterexample (0.00s)
+=== RUN   TestP136NativeSessionBlockStageEscape
+    agent_runner_native_p136_windows_test.go:2238: P136 round r001 class=L stage=record-linked  record=                 reopen=                 trace=true mechanism=false verdict=fail
+--- PASS: TestP136NativeSessionBlockStageEscape (0.06s)
+=== RUN   TestP136NativeSessionBlockTimeout
+    agent_runner_native_p136_windows_test.go:2276: P136 round r001 class=T stage=record-linked  record=                 reopen=                 trace=false mechanism=false verdict=fail
+--- PASS: TestP136NativeSessionBlockTimeout (3.02s)
+=== RUN   TestP136NativeSessionBlockCorruptMarker
+    agent_runner_native_p136_windows_test.go:2303: P136 round r001 class=T stage=record-linked  record=                 reopen=                 trace=false mechanism=false verdict=fail
+--- PASS: TestP136NativeSessionBlockCorruptMarker (0.06s)
+=== RUN   TestP136NativeInventoryNonConvergeRetention
+    agent_runner_native_p136_windows_test.go:2341: P136 round r001 class=L stage=record-linked  record=                 reopen=                 trace=true mechanism=false verdict=fail
+--- PASS: TestP136NativeInventoryNonConvergeRetention (0.05s)
+=== RUN   TestP136RecordCodecProbe
+    agent_runner_native_p136_windows_test.go:2549: the P136 codec probe runs only with PROOFRAIL_P136_CODEC=decode|build
+--- SKIP: TestP136RecordCodecProbe (0.00s)
+=== RUN   TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows
+--- PASS: TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows (0.00s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	7.280s

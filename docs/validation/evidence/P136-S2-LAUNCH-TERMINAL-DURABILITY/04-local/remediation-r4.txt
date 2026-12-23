@@ -1,0 +1,79 @@
+P136 S2-LAUNCH-TERMINAL-DURABILITY - r4 remediation closeout (implementer ②, DeepSeek V4 Pro)
+Generated: 2026-12-23
+
+Scope: integration ruling 02-stop1-ruling-3.md (final round). No code changes in r4; this
+file closes out readings, payload rebuild, and gate evidence.
+
+## Item closure
+
+H1 (New-P136Evidence.ps1 per-round 1:1 gate)
+  Closed. Every round.json leaf with non-empty roundId must match its directory, every
+  marker leaf with non-empty round must match its directory, and verdict.json must carry a
+  non-empty verdict. Negatives both rejected in both shells:
+    PASS  negative-archive-missing-round-record-rejected
+    PASS  negative-archive-empty-verdict-rejected
+
+H3 (Go aggregator verdict filter)
+  Closed. roundVerdict!=ok is filtered BEFORE SessionBlock/classification; Failures and
+  InvalidRounds are counted without counterexamples; verdict.json is written only after all
+  assertions. Covered by TestP136AggregateFailedRoundNotCounterexample inside the full
+  package runs (both green, see readings below).
+
+M1 (Get-P136Verdict.ps1 PID binding)
+  Closed. Marker pid (helper os.Getpid()) == round childPid (cmd.Process.Pid) == cut
+  childPid; mismatch yields 'childPid is not bound to the round marker and exit evidence'.
+  Negative breaks ONLY childPid=999999 with digest intact:
+    PASS  negative-cut-child-pid-unbound-rejected
+
+Low (claimScope %d/%d + rounds cap)
+  Closed. claimScope derives %d/%d from actual round counts (no hardcoded 5/5 or 10/10);
+  p136MaxRounds=5 in Go and Invoke-P136Matrix.ps1 requires -Rounds exactly 5 (premise pinned
+  N=5 => cap = 5; deviation registration handled via 02-stop1-ruling-3.md):
+    PASS  negative-matrix-rounds-above-premise-rejected
+
+## Rerun readings (04-local/)
+
+selftest-ps5.txt     :: P136-RIG-SELFTEST checks=46 failures=0 / PASS (49 lines, scratch cleaned)
+selftest-pwsh7.txt   :: P136-RIG-SELFTEST checks=46 failures=0 / PASS (49 lines; foreground
+                        rerun 2026-12-23 after killing leftover background pwsh PID 24780;
+                        exit 0, no background task remains)
+verifier-raw-ps5.txt / verifier-raw-pwsh7.txt      :: GET-P136-VERDICT: PASS (53 lines)
+verifier-evidence-ps5.txt / verifier-evidence-pwsh7.txt :: GET-P136-VERDICT: PASS (53 lines)
+  Summary (all four): rounds=50 cells=10 roundsPerCell=5 allowedSetOk=True gateOk=False
+  visibilityObservation(negativeLost=10/10 positiveSurvived=10/10) visibilityAnomalies=0
+  invalidRounds=0 corruption=0 partialReadable=0 journalChainOk=True counterexamples=0
+  verdict=unresolved
+go-test-c6slot-adapters.txt   :: ok github.com/larsonzh/prfrail/internal/adapters 268.430s
+go-test-p136native-adapters.txt :: ok github.com/larsonzh/prfrail/internal/adapters 258.481s
+b7-default-named.txt          :: PASS TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows
+b7-c6slot-named.txt           :: PASS TestP134PublicationDurabilityWiringC6Slot
+
+## ③ full-green measured readings
+
+c6slot full package: ok github.com/larsonzh/prfrail/internal/adapters 268.430s (no failures)
+p136native default full package: ok github.com/larsonzh/prfrail/internal/adapters 258.481s
+Both named B7 tests PASS in both builds (0.35s / 0.33s).
+
+## P133 reproduction check
+
+Not reproduced. The P133 launch-terminal durability timeout did not recur: the full c6slot
+package run completed in 268.430s (single pass), no timeout, DR-6 not triggered.
+
+## Negative test inventory (smoke-visible PASS lines in Test-P136Rig.ps1 output)
+
+r4-scoped negatives (all PASS in selftest-ps5.txt and selftest-pwsh7.txt):
+  negative-archive-missing-round-record-rejected   (H1)
+  negative-archive-empty-verdict-rejected          (H1)
+  negative-cut-child-pid-unbound-rejected          (M1)
+  negative-matrix-rounds-above-premise-rejected    (Low)
+Remaining r1-r3 negatives also all PASS (full list visible in both selftest files, 46 checks).
+
+## Payload rebuild + gate (run 2026-12-23)
+
+normalize.mjs     :: normalized files: 6 on first pass; final re-check 0 pending (exit 0)
+build-manifest.mjs :: manifest built: 445 payload entries (exit 0; includes remediation-r4.txt)
+gate.js --all --scope=tree --skip-base :: TOTAL_FAIL=0 (exit 0) - final run after registering
+  this file: G4a BOM+LF 459 files OK (447 excluded: evidence tree); G8-b 1 pack self-consistent;
+  G8-d 447 changed files OK; 07-evidence tree = 379 files
+
+IMPLEMENT: DONE

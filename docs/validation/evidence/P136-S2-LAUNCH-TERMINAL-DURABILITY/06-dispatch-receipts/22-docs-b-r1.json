@@ -1,0 +1,8 @@
+{
+  "role": "prfrail-documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "22-docs-b-r1",
+  "startedAt": "2026-12-23T21:05:00+08:00",
+  "reason": "P136 S2-LAUNCH-TERMINAL-DURABILITY ⑧b documentation backfill: ⑨ gate/final readings into the bilingual report + artifacts fence rows for 05-gates/final logs, selftest, ⑧b receipt (close G5(d) stagedNotDeclared)",
+  "retryOf": null
+}

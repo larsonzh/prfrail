@@ -1,0 +1,38 @@
+{
+  "schema": "p136-premise",
+  "v": 1,
+  "premiseId": "P136-LT-WINDOWS-PROCESS-KILL",
+  "premiseText": "Windows host; local NTFS volume; windows \u0026\u0026 c6slot build with C6 prebuilt slots active (PrebuildReplaySlots) for the persisted request prerequisite; launch-intent and terminal-intent publication uses the plain no-replace link path (writeReplayRecordNoReplace), whose parent-directory durability step is a no-op on Windows; injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; payload sizes measured per record class: request R = 1091 B; launch-intent L = 629 B; terminal-intent T = 2300 B (reported per class from the measured sizes); single host; N=5 rounds per cell; 10 cells (L/T record class x 5 plain-link stages) = 50 rounds; launch-identity and terminal-closure records are explicitly UNCOVERED (not run); does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, or long-term guarantees.",
+  "host": "LZHPSX360",
+  "os": "windows",
+  "goos": "windows",
+  "goarch": "amd64",
+  "goVersion": "go1.27.0",
+  "osVersion": "Windows 24H2 build 26100",
+  "volumeRoot": "D:\\",
+  "driveType": "fixed",
+  "fileSystem": "NTFS",
+  "buildTags": [
+    "p136native",
+    "c6slot"
+  ],
+  "mechanism": "plain no-replace link path (writeReplayRecordNoReplace) for launch-intent and terminal-intent records; Windows parent-directory durability step is a no-op; no contract-recognized persistence mechanism executed",
+  "mechanismNote": "plain no-replace link path (writeReplayRecordNoReplace) is not a persistence mechanism recognized by CONTRACTS.md (only slot flush / fsync class mechanisms are admitted); mechanism evidence is missing (decisionCellsMechanismOk=false), so the verdict is unresolved; record-linked visibility is an observation fact only and is not a durability grade",
+  "injectionMethod": "process-kill",
+  "injectionDetail": "TerminateProcess via os.Process.Kill; page cache retained; NOT power loss",
+  "recordClass": "launch-terminal",
+  "cells": 10,
+  "roundsPerCell": 5,
+  "rounds": 50,
+  "singleHost": true,
+  "probes": 0,
+  "requestPayloadBytes": 1091,
+  "launchReceiptPayloadBytes": 629,
+  "terminalIntentPayloadBytes": 2300,
+  "payloadBytes": 2300,
+  "uncoveredRecordKinds": [
+    "launch-identity",
+    "terminal-closure"
+  ],
+  "boundary": "Does not cover power loss, physical hardware or firmware write-back, other platforms, other filesystems, SMB or shared volumes, elevated runs, launch-identity or terminal-closure records, or long-term guarantees; the verdict is unresolved because no contract-recognized persistence mechanism was exercised."
+}
