@@ -562,23 +562,26 @@ func agentRunnerDirEntries(t *testing.T, path string) []string {
 }
 
 // agentRunnerZeroSpawnMode names the three refusal timings the zero-spawn
-// check can observe (P134 fix round 4, MEDIUM). The c6slot build changed what a
-// refused assembly leaves in requests/ and completions/, and each timing has
-// its own exact expectation:
+// check can observe (P134 fix round 4, MEDIUM; P138 extends the prebuild to the
+// launch-intent and terminal-intent slots). The c6slot build changed what a
+// refused assembly leaves in requests/, completions/, launches/ and terminals/,
+// and each timing has its own exact expectation:
 //
 //   - zeroSpawnBeforePrebuild: Step 1 configuration refusals that precede the
 //     replay store and Step 3b PrebuildReplaySlots. No slot can exist on any
-//     build, so requests/ and completions/ must be completely empty (including
-//     the windows && c6slot build).
+//     build, so requests/, completions/, launches/ and terminals/ must be
+//     completely empty (including the windows && c6slot build).
 //   - zeroSpawnAfterPrebuild: refusals after Step 3b (admission and per-task
-//     bind). On the windows && c6slot evidence build both directories must hold
-//     prebuilt, uncommitted PRSLOT1 slots; every other build must leave them
-//     empty.
+//     bind). On the windows && c6slot evidence build all four directories must
+//     hold the prebuilt, uncommitted PRSLOT1 slots of the declared requestId
+//     (R, C, L, T); every other build must leave them empty.
 //   - zeroSpawnLaunchDurabilityRefusal: the launch-class durability refusal. On
 //     the windows && c6slot evidence build the first R publication was accepted
 //     before the launch class refused, so the disk must hold exactly one
-//     committed R slot and only uncommitted C slots; every other build refuses
-//     before R and must leave both directories empty.
+//     committed R slot and only uncommitted C/L/T slots; every other build
+//     refuses before R and must leave all four directories empty.
+//
+// runs/ must stay completely empty in every mode and on every build.
 type agentRunnerZeroSpawnMode int
 
 const (
@@ -589,8 +592,8 @@ const (
 
 // requireAgentRunnerZeroSpawn proves the structural half of a refusal: no replay
 // identity, no launch slot, no frozen evidence and no dispatch transition. It
-// is the pre-prebuild variant: requests/ and completions/ must stay empty on
-// every build.
+// is the pre-prebuild variant: requests/, completions/, launches/ and
+// terminals/ must stay empty on every build.
 func requireAgentRunnerZeroSpawn(t *testing.T, runRoot string) {
 	t.Helper()
 	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnBeforePrebuild, nil)
@@ -600,8 +603,10 @@ func requireAgentRunnerZeroSpawn(t *testing.T, runRoot string) {
 // after Step 3b PrebuildReplaySlots: the admission refusals and the per-task
 // bind refusal. In the windows && c6slot build the prebuild necessarily ran, so
 // requests/ and completions/ must each carry at least one prebuilt PRSLOT1
-// slot; asserting presence keeps the zero-spawn check from passing vacuously
-// over empty directories if the PrebuildReplaySlots wiring regresses.
+// slot, and launches/ and terminals/ must each carry exactly the one prebuilt,
+// uncommitted L/T PRSLOT1 slot of the declared requestId; asserting presence
+// keeps the zero-spawn check from passing vacuously over empty directories if
+// the PrebuildReplaySlots wiring regresses.
 func requireAgentRunnerZeroSpawnAfterPrebuild(t *testing.T, runRoot string) {
 	t.Helper()
 	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnAfterPrebuild, nil)
@@ -609,10 +614,10 @@ func requireAgentRunnerZeroSpawnAfterPrebuild(t *testing.T, runRoot string) {
 
 // requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal is the launch-class
 // durability refusal variant. In the windows && c6slot build the assembly
-// prebuilds R/C slots and accepts the first R publication before the launch
+// prebuilds R/C/L/T slots and accepts the first R publication before the launch
 // class refuses, so the disk must show exactly one committed R slot
-// (PRSLOT1, payloadLen > 0) and only uncommitted C slots; a prebuild failure
-// (no slots) or any unexpected commit turns this check red.
+// (PRSLOT1, payloadLen > 0) and only uncommitted C/L/T slots; a prebuild
+// failure (no slots) or any unexpected commit turns this check red.
 func requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t *testing.T, runRoot string, expectedRequestPayload []byte) {
 	t.Helper()
 	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnLaunchDurabilityRefusal, expectedRequestPayload)
@@ -621,12 +626,48 @@ func requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t *testing.T, runRoot 
 func requireAgentRunnerZeroSpawnChecked(t *testing.T, runRoot string, mode agentRunnerZeroSpawnMode, expectedRequestPayload []byte) {
 	t.Helper()
 	replayRoot := filepath.Join(runRoot, "agent-runner-replay")
-	for _, name := range []string{"launches", "terminals", "runs"} {
-		if entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name)); len(entries) > 0 {
-			t.Fatalf("a refused assembly must leave %s/ empty, found %v", name, entries)
+	c6SlotBuild := runtime.GOOS == "windows" && agentRunnerRequestCompletionEvidenceProven("windows")
+	if mode == zeroSpawnBeforePrebuild || !c6SlotBuild {
+		// Before the prebuild no slot can exist on any build, and the default
+		// Windows and Unix builds never prebuild either, so launches/,
+		// terminals/ and runs/ must be completely empty.
+		for _, name := range []string{"launches", "terminals", "runs"} {
+			if entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name)); len(entries) > 0 {
+				t.Fatalf("a refused assembly must leave %s/ empty, found %v", name, entries)
+			}
+		}
+	} else {
+		// The prebuild already ran on the windows && c6slot build (P138): the
+		// prebuilt container holds the launch-intent (L) and terminal-intent (T)
+		// slots of the declared requestId next to the ordinary identity/closure
+		// records. A refused assembly must leave launches/ and terminals/ with
+		// exactly that one prebuilt, uncommitted 16-byte PRSLOT1 slot each; any
+		// other name, a committed payload (payloadLen > 0) or a wrong header is
+		// a failure, and runs/ must stay completely empty.
+		expectedIntentSlots := map[string]string{
+			"launches":  "intent." + assemblyRequestID + ".jsonl",
+			"terminals": "terminal-intent." + assemblyRequestID + ".jsonl",
+		}
+		for _, name := range []string{"launches", "terminals"} {
+			entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, name))
+			if len(entries) != 1 || entries[0] != expectedIntentSlots[name] {
+				t.Fatalf("a refused assembly must leave exactly the prebuilt slot %s/%s, found %v", name, expectedIntentSlots[name], entries)
+			}
+			raw, err := os.ReadFile(filepath.Join(replayRoot, name, entries[0]))
+			if err != nil {
+				t.Fatalf("read prebuilt slot %s/%s: %v", name, entries[0], err)
+			}
+			if len(raw) != 16 || string(raw[:8]) != "PRSLOT1\x00" {
+				t.Fatalf("prebuilt slot %s/%s is not the 16-byte PRSLOT1 header (size=%d)", name, entries[0], len(raw))
+			}
+			if payloadLen := binary.LittleEndian.Uint64(raw[8:16]); payloadLen != 0 {
+				t.Fatalf("prebuilt slot %s/%s is committed (payloadLen=%d); a refused assembly must leave it uncommitted", name, entries[0], payloadLen)
+			}
+		}
+		if entries := agentRunnerDirEntries(t, filepath.Join(replayRoot, "runs")); len(entries) > 0 {
+			t.Fatalf("a refused assembly must leave runs/ empty, found %v", entries)
 		}
 	}
-	c6SlotBuild := runtime.GOOS == "windows" && agentRunnerRequestCompletionEvidenceProven("windows")
 	if mode == zeroSpawnBeforePrebuild || !c6SlotBuild {
 		// Before the prebuild no slot can exist on any build, so requests/ and
 		// completions/ must be empty. The default Windows and Unix builds never

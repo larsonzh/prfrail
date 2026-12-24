@@ -1,0 +1,214 @@
+## receipt count
+count=25
+01-design.json
+02-impl-fix1.json
+02-impl-fix2.json
+02-impl-fix3.json
+02-impl-fix4.json
+02-impl-fix5.json
+02-impl-fix6.json
+02-impl-fix7-1.json
+02-impl-fix7.json
+02-impl.json
+03-verify.json
+05-pre-review-r1.json
+05-pre-review-r2.json
+06-independent-scan-r1.json
+06-independent-scan-r2.json
+06-independent-scan-r3.json
+07-blind-review.json
+07-cross-review-neon.json
+07-final-review-sol-r1.json
+07-re-review-sol-r2.json
+07-re-review-sol-r3.json
+07-re-review-sol-r4.json
+07-re-review-sol-r5.json
+08-docs-a.json
+08-docs-b.json
+
+## old-caliber grep
+no hits
+
+## forbidden-surface diff
+docs/DEV_PLAN.md
+docs/DEV_PLAN_EN.md
+docs/t027/REMAINING_SLICES.md
+docs/t027/REMAINING_SLICES_EN.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/00-briefing.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/01-plan/01-proposal-r1.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-candidates.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-ruling-2.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-ruling.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/03-verify/tester-report.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/03-tester-final-message.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/05-pre-review-r1.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/05-pre-review-r2.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r1.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r2.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r3.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-blind-review.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-cross-review-neon.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-final-review-sol-r1.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r2.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r3.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r4.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r5.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/08-docs-a.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/08-docs-b.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/docs-a-selfcheck.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-build.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-contracts.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-gofmt-repo.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-gofmt.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-adapters-r2.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-adapters-timeout.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-console.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-focused.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-default-adapters.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-default-all.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-p136native.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-c6slot.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-linux.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-p136native.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-ci.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-index.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-tree.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-ci.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-index.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-tree.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/selftest-baseline.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/selftest-final.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/01-design.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix1.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix2.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix3.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix4.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix5.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix6.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix7-1.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix7.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/03-verify.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/05-pre-review-r1.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/05-pre-review-r2.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r1.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r2.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r3.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-blind-review.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-cross-review-neon.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-final-review-sol-r1.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r2.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r3.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r4.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r5.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/08-docs-a.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/08-docs-b.json
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/MANIFEST.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/SHA256SUMS.txt
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/freedom-list.md
+docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/input-list.md
+docs/validation/p138-s2-lt-durability-slot-wiring.md
+docs/validation/p138-s2-lt-durability-slot-wiring_EN.md
+internal/adapters/agent_runner_native_p136_windows_test.go
+internal/adapters/agent_runner_replay_store.go
+internal/adapters/agent_runner_replay_store_c6_enable.go
+internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go
+internal/adapters/agent_runner_replay_store_c6_noop_test.go
+internal/adapters/agent_runner_replay_store_c6_windows.go
+internal/adapters/agent_runner_replay_store_c6_windows_test.go
+internal/adapters/agent_runner_replay_store_launches.go
+internal/adapters/agent_runner_replay_store_terminals.go
+internal/console/runtime_agent_e2e_test.go
+
+## current status
+M  docs/DEV_PLAN.md
+M  docs/DEV_PLAN_EN.md
+M  docs/t027/REMAINING_SLICES.md
+M  docs/t027/REMAINING_SLICES_EN.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/00-briefing.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/01-plan/01-proposal-r1.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-candidates.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-ruling-2.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/02-stop1/02-stop1-ruling.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/03-verify/tester-report.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/03-tester-final-message.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/05-pre-review-r1.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/05-pre-review-r2.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r1.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r2.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/06-independent-scan-r3.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-blind-review.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-cross-review-neon.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-final-review-sol-r1.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r2.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r3.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r4.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/07-re-review-sol-r5.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/08-docs-a.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/04-reviews/08-docs-b.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/docs-a-selfcheck.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-build.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-contracts.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-gofmt-repo.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-gofmt.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-adapters-r2.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-adapters-timeout.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-console.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-c6slot-focused.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-default-adapters.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-default-all.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-test-p136native.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-c6slot.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-linux.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet-p136native.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/final-vet.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-ci.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-index.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-baseline-tree.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-ci.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-index.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/gate-final-tree.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/selftest-baseline.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/05-gates/selftest-final.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/01-design.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix1.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix2.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix3.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix4.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix5.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix6.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix7-1.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl-fix7.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/02-impl.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/03-verify.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/05-pre-review-r1.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/05-pre-review-r2.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r1.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r2.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/06-independent-scan-r3.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-blind-review.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-cross-review-neon.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-final-review-sol-r1.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r2.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r3.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r4.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/07-re-review-sol-r5.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/08-docs-a.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/06-dispatch-receipts/08-docs-b.json
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/MANIFEST.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/SHA256SUMS.txt
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/freedom-list.md
+A  docs/validation/evidence/P138-S2-LT-DURABILITY-SLOT-WIRING/input-list.md
+A  docs/validation/p138-s2-lt-durability-slot-wiring.md
+A  docs/validation/p138-s2-lt-durability-slot-wiring_EN.md
+M  internal/adapters/agent_runner_native_p136_windows_test.go
+M  internal/adapters/agent_runner_replay_store.go
+M  internal/adapters/agent_runner_replay_store_c6_enable.go
+A  internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go
+M  internal/adapters/agent_runner_replay_store_c6_noop_test.go
+M  internal/adapters/agent_runner_replay_store_c6_windows.go
+M  internal/adapters/agent_runner_replay_store_c6_windows_test.go
+M  internal/adapters/agent_runner_replay_store_launches.go
+M  internal/adapters/agent_runner_replay_store_terminals.go
+M  internal/console/runtime_agent_e2e_test.go

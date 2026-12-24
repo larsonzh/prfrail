@@ -1,0 +1,113 @@
+panic: test timed out after 10m0s
+	running tests:
+		TestP133AdmissionStateScriptContractWindows (8m44s)
+		TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated (27s)
+		TestP133AdmissionStateScriptContractWindows/slot_path_relation_is_validated/dotdot_slot_path (1s)
+
+goroutine 2270 [running]:
+testing.(*M).startAlarm.func1()
+	C:/Program Files/Go/src/testing/testing.go:2959 +0x34a
+created by time.goFunc
+	C:/Program Files/Go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive, 8 minutes]:
+testing.(*T).Run(0xc6409cca600, {0x7ff7b616c7fa?, 0xc6409e5faa8?}, 0x7ff7b6527cd8)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+testing.runTests.func1(0xc6409cca600)
+	C:/Program Files/Go/src/testing/testing.go:2742 +0x37
+testing.tRunner(0xc6409cca600, 0xc6409e5fbc8)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+testing.runTests({0x7ff7b6159f6d, 0x1b}, {0x7ff7b616f49d, 0x2d}, 0xc6409cd2378, {0x7ff7b655fbd0, 0x223, 0x223}, {0xc2c38108c147c240, 0x8bb304e069, ...})
+	C:/Program Files/Go/src/testing/testing.go:2740 +0x505
+testing.(*M).Run(0xc6409d43400)
+	C:/Program Files/Go/src/testing/testing.go:2600 +0x6af
+main.main()
+	_testmain.go:1138 +0x9b
+
+goroutine 2180 [chan receive]:
+testing.(*T).Run(0xc6409cca200, {0x7ff7b615e9fc?, 0x7ff7b6524208?}, 0xc640a17c0a0)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows(0xc6409cca200)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1680 +0x2f25
+testing.tRunner(0xc6409cca200, 0x7ff7b6527cd8)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 1
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+
+goroutine 2257 [syscall]:
+syscall.syscalln(0x0?, 0x0?, {0xc640a0c5a40?, 0x7ff7b5d6c657?, 0x0?})
+	C:/Program Files/Go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x2d6fd734c70?, {0xc640a0c5a40?, 0xc640a0c5a80?, 0x7ff7b5d787b1?})
+	C:/Program Files/Go/src/syscall/dll_windows.go:99 +0x1e
+syscall.readFile(0x5b8, {0xc640a062800?, 0x200, 0x7ff7b5da945f?}, 0x7ff7b649de50?, 0x7ff7b649de50?)
+	C:/Program Files/Go/src/syscall/zsyscall_windows.go:1030 +0xb9
+syscall.ReadFile(...)
+	C:/Program Files/Go/src/syscall/syscall_windows.go:510
+internal/poll.(*FD).Read.func1(0x7ff7b6556f00?)
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:597 +0x4a
+internal/poll.(*FD).execIO(0xc640a11cc00, 0x72, 0xc640a0c5c90, {0xc640a0c5c60, 0x1, 0x200?})
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:303 +0x1ed
+internal/poll.(*FD).Read(0xc640a11cc00, {0xc640a062800, 0x200, 0x200})
+	C:/Program Files/Go/src/internal/poll/fd_windows.go:596 +0x2e5
+os.(*File).read(...)
+	C:/Program Files/Go/src/os/file_posix.go:30
+os.(*File).Read(0xc640a1a2158, {0xc640a062800?, 0xc640a0c5d88?, 0x0?})
+	C:/Program Files/Go/src/os/file.go:144 +0x4f
+bytes.(*Buffer).ReadFrom(0xc6409f7d140, {0x7ff7b6524188, 0xc640a1a2158})
+	C:/Program Files/Go/src/bytes/buffer.go:229 +0x98
+io.copyBuffer({0x7ff7b6524408, 0xc6409f7d140}, {0x7ff7b6524188, 0xc640a1a2158}, {0x0, 0x0, 0x0})
+	C:/Program Files/Go/src/io/io.go:415 +0x151
+io.Copy(...)
+	C:/Program Files/Go/src/io/io.go:388
+os.genericWriteTo(0x0?, {0x7ff7b6524408?, 0xc6409f7d140?})
+	C:/Program Files/Go/src/os/file.go:295 +0x35
+os.(*File).WriteTo(0x7ff7b6551f80?, {0x7ff7b6524408?, 0xc6409f7d140?})
+	C:/Program Files/Go/src/os/file.go:273 +0x49
+io.copyBuffer({0x7ff7b6524408, 0xc6409f7d140}, {0x7ff7b6524248, 0xc640a1a2158}, {0x0, 0x0, 0x0})
+	C:/Program Files/Go/src/io/io.go:411 +0x9d
+io.Copy(...)
+	C:/Program Files/Go/src/io/io.go:388
+os/exec.(*Cmd).writerDescriptor.func1()
+	C:/Program Files/Go/src/os/exec/exec.go:613 +0x34
+os/exec.(*Cmd).Start.func2(0xc640a292410?)
+	C:/Program Files/Go/src/os/exec/exec.go:768 +0x2c
+created by os/exec.(*Cmd).Start in goroutine 2269
+	C:/Program Files/Go/src/os/exec/exec.go:767 +0x9b7
+
+goroutine 2264 [chan receive]:
+testing.(*T).Run(0xc6409cca000, {0x7ff7b6150668?, 0x7ff7b641fb7c?}, 0xc6409d70820)
+	C:/Program Files/Go/src/testing/testing.go:2266 +0x4d2
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows.func12(0xc6409cca000)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1717 +0x22c
+testing.tRunner(0xc6409cca000, 0xc640a17c0a0)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 2180
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+
+goroutine 2269 [syscall]:
+syscall.syscalln(0x0?, 0x0?, {0xc6409e3daf0?, 0xc640a1ab520?, 0x0?})
+	C:/Program Files/Go/src/runtime/syscall_windows.go:427 +0x48
+syscall.SyscallN(0x4?, {0xc6409e3daf0?, 0x1000000000001?, 0x39?})
+	C:/Program Files/Go/src/syscall/dll_windows.go:99 +0x1e
+syscall.WaitForSingleObject(0x518, 0xffffffff)
+	C:/Program Files/Go/src/syscall/zsyscall_windows.go:1159 +0x69
+os.(*Process).wait(0xc6409f1c500)
+	C:/Program Files/Go/src/os/exec_windows.go:28 +0x89
+os.(*Process).Wait(...)
+	C:/Program Files/Go/src/os/exec.go:347
+os/exec.(*Cmd).Wait(0xc6409f604e0)
+	C:/Program Files/Go/src/os/exec/exec.go:944 +0x45
+os/exec.(*Cmd).Run(0xc6409f604e0)
+	C:/Program Files/Go/src/os/exec/exec.go:643 +0x2d
+os/exec.(*Cmd).CombinedOutput(0xc6409f604e0)
+	C:/Program Files/Go/src/os/exec/exec.go:1061 +0x8f
+github.com/larsonzh/prfrail/internal/adapters.p133RunPowerShell({0xc640a144480?, 0xc640a38af00?}, {0x7ff7b61596fb?, 0xc640a38b000?}, {0xc6409e3ded0, 0x7, 0x7ff7b5e0f36d?})
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:124 +0x191
+github.com/larsonzh/prfrail/internal/adapters.TestP133AdmissionStateScriptContractWindows.func12.7(0xc6409ccae00)
+	D:/LZProjects/prfrail/internal/adapters/p133_admission_proof_windows_test.go:1728 +0x505
+testing.tRunner(0xc6409ccae00, 0xc6409d70820)
+	C:/Program Files/Go/src/testing/testing.go:2193 +0xc3
+created by testing.(*T).Run in goroutine 2264
+	C:/Program Files/Go/src/testing/testing.go:2258 +0x4b4
+FAIL	github.com/larsonzh/prfrail/internal/adapters	603.086s
+FAIL

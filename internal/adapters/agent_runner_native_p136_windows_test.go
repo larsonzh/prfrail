@@ -92,8 +92,10 @@ const (
 	p136InventoryMaxReads   = 4
 
 	// p136RunID is the replay-store runId bound to every matrix store and
-	// record, so prebuild-set.jsonl and the R request payload carry a real run
-	// binding the verifier can reconcile.
+	// record, so the persisted R request payload and round.json carry a real
+	// run binding the verifier can reconcile. (P138 M-1 known boundary: the
+	// plain-link L/T arm does not prebuild, so prebuild-set.jsonl is not part
+	// of this arm's output.)
 	p136RunID = "p136-round-run"
 
 	p136ClassLaunch   = "L"
@@ -190,7 +192,7 @@ func p136RoundsPerCell(t *testing.T) int {
 }
 
 func p136PremiseText(rounds, requestBytes, launchBytes, terminalBytes int) string {
-	return fmt.Sprintf("Windows host; local NTFS volume; windows && c6slot build with C6 prebuilt slots active (PrebuildReplaySlots) for the persisted request prerequisite; launch-intent and terminal-intent publication uses the plain no-replace link path (writeReplayRecordNoReplace), whose parent-directory durability step is a no-op on Windows; injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; payload sizes measured per record class: request R = %d B; launch-intent L = %d B; terminal-intent T = %d B (reported per class from the measured sizes); single host; N=%d rounds per cell; 10 cells (L/T record class x 5 plain-link stages) = %d rounds; launch-identity and terminal-closure records are explicitly UNCOVERED (not run); does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, or long-term guarantees.", requestBytes, launchBytes, terminalBytes, rounds, rounds*10)
+	return fmt.Sprintf("Windows host; local NTFS volume; windows && c6slot build with the persisted request prerequisite published on the ordinary record path (P138 M-1: the plain-link L/T arm does not prebuild, so C6 slots stay inactive); launch-intent and terminal-intent publication uses the plain no-replace link path (writeReplayRecordNoReplace), whose parent-directory durability step is a no-op on Windows; injection = process kill (TerminateProcess via os.Process.Kill, page cache retained), NOT power loss; payload sizes measured per record class: request R = %d B; launch-intent L = %d B; terminal-intent T = %d B (reported per class from the measured sizes); single host; N=%d rounds per cell; 10 cells (L/T record class x 5 plain-link stages) = %d rounds; launch-identity and terminal-closure records are explicitly UNCOVERED (not run); does not cover power loss, physical hardware/firmware, other platforms, other filesystems, SMB/shared volumes, elevated runs, or long-term guarantees.", requestBytes, launchBytes, terminalBytes, rounds, rounds*10)
 }
 
 func p136MechanismNote() string {
@@ -217,8 +219,7 @@ func p136MustPayload(t *testing.T, record any) ([]byte, string) {
 }
 
 // p136RequestRecord builds the request record bound to p136RunID so the
-// prebuild set, the persisted R slot and round.json all carry the same run
-// binding.
+// persisted R request record and round.json carry the same run binding.
 func p136RequestRecord(t *testing.T, requestID string) AgentRunnerRequestRecord {
 	t.Helper()
 	body := agentRunnerRequest(requestID)
@@ -772,24 +773,6 @@ type p136SlotObservation struct {
 	ErrorText     string
 }
 
-func p136ObserveSlot(path string) p136SlotObservation {
-	payload, state, err := inspectReplaySlot(path)
-	if err == nil {
-		switch state {
-		case replaySlotStateEmpty:
-			return p136SlotObservation{State: p136StateAbsent}
-		case replaySlotStatePublished:
-			return p136SlotObservation{State: p136StatePresentComplete, Payload: payload, PayloadDigest: p136DigestBytes(payload)}
-		default:
-			return p136SlotObservation{State: p136StateCorrupt, ErrorText: fmt.Sprintf("unknown replaySlotState %d", state)}
-		}
-	}
-	if errors.Is(err, fs.ErrNotExist) {
-		return p136SlotObservation{State: p136StateAbsent, ErrorText: err.Error()}
-	}
-	return p136SlotObservation{State: p136StateCorrupt, ErrorText: err.Error()}
-}
-
 // p136DecodeTargetRecord decodes one launch-intent or terminal-intent record
 // strictly and validates the request identity.
 func p136DecodeTargetRecord(class string, wire []byte, requestID string) (string, error) {
@@ -814,6 +797,25 @@ func p136DecodeTargetRecord(class string, wire []byte, requestID string) (string
 		return record.RecordHash, nil
 	}
 	return "", fmt.Errorf("unknown record class %q", class)
+}
+
+// p136ObservePlainRecord classifies one plain JSONL record path against the
+// exact expected payload: absent (no file), present-complete (bytes equal to the
+// expected canonical JSONL payload) or corrupt. P138 M-1 uses it for the request
+// prerequisite, which the plain-link L/T arm publishes without a prebuilt slot.
+func p136ObservePlainRecord(path string, expectedPayload []byte) p136SlotObservation {
+	wire, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return p136SlotObservation{State: p136StateAbsent, ErrorText: err.Error()}
+	}
+	if err != nil {
+		return p136SlotObservation{State: p136StateCorrupt, ErrorText: err.Error()}
+	}
+	digest := p136DigestBytes(wire)
+	if !bytes.Equal(wire, expectedPayload) {
+		return p136SlotObservation{State: p136StateCorrupt, Payload: wire, PayloadDigest: digest, ErrorText: "plain record bytes differ from the expected canonical payload"}
+	}
+	return p136SlotObservation{State: p136StatePresentComplete, Payload: wire, PayloadDigest: digest}
 }
 
 // p136ObserveTarget classifies a target record path directly from disk:
@@ -877,30 +879,37 @@ func p136RunChildHelper(t *testing.T) {
 	}
 	store.runID = p136RunID
 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("helper store durability before prebuild = %s, want unproven on the c6slot build", got)
+		t.Fatalf("helper store durability before seam = %s, want unproven on the c6slot build", got)
 	}
 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("helper launch durability before prebuild = %s, want unproven", got)
+		t.Fatalf("helper launch durability before seam = %s, want unproven", got)
 	}
 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("helper terminal durability before prebuild = %s, want unproven", got)
+		t.Fatalf("helper terminal durability before seam = %s, want unproven", got)
 	}
-	if err := store.PrebuildReplaySlots([]string{requestID}); err != nil {
-		t.Fatalf("helper prebuild replay slots: %v", err)
-	}
-	if !store.slotsActive {
-		t.Fatal("helper prebuild did not activate the slot path")
+	// P138 M-1 known boundary: P138 wires L and T intents into the C6 slot
+	// container once a store is activated, while this P136 helper measures the
+	// plain-link L/T publication path. The L/T class therefore does NOT
+	// prebuild: slotsActive stays false, RecordRequest and the L/T publication
+	// both take writeReplayRecordNoReplace, and the publish-stage seam keeps
+	// observing the plain stage tokens. The R/C durability claim is lifted
+	// through the store-instance test seam only (memory, never persisted) so the
+	// persisted request prerequisite can publish without activating any slot.
+	// Frozen P136 evidence is not rebuilt; P139 produces the L/T slot evidence.
+	store.publicationDurability = PublishDurabilityProven
+	if store.slotsActive {
+		t.Fatal("helper store must stay on the ordinary record path: the plain-link L/T arm does not prebuild")
 	}
 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
-		t.Fatalf("helper store durability after prebuild = %s, want proven on the c6slot build", got)
+		t.Fatalf("helper store durability after R/C seam = %s, want proven", got)
 	}
 	// Mechanical verification (stop-1 ruling item 3): L/T stay unproven even
-	// after the c6slot prebuild activates the R/C slot path.
+	// after the R/C durability seam lifts the request class.
 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("helper launch durability after prebuild = %s, want unproven", got)
+		t.Fatalf("helper launch durability after R/C seam = %s, want unproven", got)
 	}
 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("helper terminal durability after prebuild = %s, want unproven", got)
+		t.Fatalf("helper terminal durability after R/C seam = %s, want unproven", got)
 	}
 	request := p136RequestRecord(t, requestID)
 	decision, err := store.RecordRequest(request)
@@ -1429,18 +1438,26 @@ func p136RunRound(t *testing.T, out string, entry p136PlanEntry) (record p136Rou
 	}
 	reopened.runID = p136RunID
 	if got := reopened.PublicationDurability(); got != PublishDurabilityUnproven {
-		record.Error = fmt.Sprintf("reopened store durability before prebuild = %s, want unproven", got)
+		record.Error = fmt.Sprintf("reopened store durability before plain-path check = %s, want unproven", got)
 		return record, cut
 	}
-	prebuildErr := reopened.PrebuildReplaySlots([]string{entry.RequestID})
-	if prebuildErr != nil {
-		problems = append(problems, "reopen prebuild verification failed: "+prebuildErr.Error())
-	} else if got := reopened.PublicationDurability(); got != PublishDurabilityProven {
-		problems = append(problems, fmt.Sprintf("reopened store durability after prebuild = %s, want proven", got))
+	// P138 M-1 known boundary: this P136 helper measures the plain-link L/T
+	// path, and P138 wires L/T into the slot container only for a prebuilt
+	// store. The L/T class therefore does NOT prebuild, so the reopen performs
+	// no PrebuildReplaySlots call: the reopened store must stay unactivated on
+	// the ordinary record path with every durability claim unproven, and the L/T
+	// reads below go through the plain record reader. Frozen P136 evidence is
+	// not rebuilt; P139 produces the L/T slot evidence.
+	prebuildOK := !reopened.slotsActive && reopened.PublicationDurability() == PublishDurabilityUnproven
+	if reopened.slotsActive {
+		problems = append(problems, "reopened store must stay on the ordinary record path (the plain-link L/T arm does not prebuild)")
 	}
 	record.ReopenPublicationDurability = string(reopened.PublicationDurability())
 	record.ReopenLaunchDurability = string(reopened.LaunchPublicationDurability())
 	record.ReopenTerminalDurability = string(reopened.TerminalPublicationDurability())
+	if record.ReopenPublicationDurability != string(PublishDurabilityUnproven) {
+		problems = append(problems, fmt.Sprintf("reopened request-completion durability = %s, want unproven without a prebuild", record.ReopenPublicationDurability))
+	}
 	if record.ReopenLaunchDurability != string(PublishDurabilityUnproven) {
 		problems = append(problems, fmt.Sprintf("reopened launch durability = %s, want unproven", record.ReopenLaunchDurability))
 	}
@@ -1527,7 +1544,10 @@ func p136RunRound(t *testing.T, out string, entry p136PlanEntry) (record p136Rou
 		problems = append(problems, "target record changed across reopen verification")
 	}
 	record.Invariants = p136Invariants{
-		PrebuildReopenOk:          prebuildErr == nil,
+		// PrebuildReopenOk keeps its field name for the frozen round schema and
+		// aggregation logic; under P138 M-1 it records the plain-path reopen
+		// verification (the store stayed unactivated and unproven).
+		PrebuildReopenOk:          prebuildOK,
 		RequestSlotUnchanged:      !p136SnapshotChanged(preRequestSlot, postRequestSlot),
 		CompletionSlotUnchanged:   !p136SnapshotChanged(preCompletionSlot, postCompletionSlot),
 		PrebuildSetUnchanged:      !p136SnapshotChanged(prePrebuildSet, postPrebuildSet),
@@ -1535,8 +1555,13 @@ func p136RunRound(t *testing.T, out string, entry p136PlanEntry) (record p136Rou
 		DirectoryEntriesUnchanged: slices.Equal(preRequestEntries, postRequestEntries) && slices.Equal(preCompletionEntries, postCompletionEntries) && slices.Equal(preTargetEntries, postTargetEntries) && slices.Equal(preRootEntries, postRootEntries),
 	}
 
-	requestObs := p136ObserveSlot(requestPath)
-	completionObs := p136ObserveSlot(completionPath)
+	// P138 M-1 known boundary: the L/T plain-link arm publishes R on the
+	// ordinary record path, so the request prerequisite is observed as plain
+	// JSONL bytes (not a 16-byte slot container); the completion path stays
+	// absent because no completion is published and no completion slot is
+	// prebuilt.
+	requestObs := p136ObservePlainRecord(requestPath, requestPayload)
+	completionObs := p136ObservePlainRecord(completionPath, nil)
 	record.RequestSlotState = requestObs.State
 	record.CompletionSlotState = completionObs.State
 	if requestObs.State != p136StatePresentComplete {
@@ -1628,24 +1653,26 @@ func p136RunRound(t *testing.T, out string, entry p136PlanEntry) (record p136Rou
 	if !slices.Equal(preRequestEntries, []string{"request." + entry.RequestID + ".jsonl"}) {
 		problems = append(problems, fmt.Sprintf("requests directory holds unexpected entries %v", preRequestEntries))
 	}
-	if !slices.Equal(preCompletionEntries, []string{"completion." + entry.RequestID + ".jsonl"}) {
-		problems = append(problems, fmt.Sprintf("completions directory holds unexpected entries %v", preCompletionEntries))
+	// P138 M-1 known boundary: without a prebuild the completions directory is
+	// never created, so the plain-link arm expects no completion entries.
+	if len(preCompletionEntries) != 0 {
+		problems = append(problems, fmt.Sprintf("completions directory must hold no entries for the plain-link L/T arm, got %v", preCompletionEntries))
 	}
 	for _, name := range preTargetEntries {
 		if !p136TargetEntryPatternOK(entry.Class, entry.RequestID, name) {
 			problems = append(problems, fmt.Sprintf("%s directory holds an unexpected entry %q", p136TargetDirName(entry.Class), name))
 		}
 	}
-	expectedRootEntries := []string{"completions", agentRunnerReplayPrebuildSetFileName, "requests", p136TargetDirName(entry.Class)}
+	expectedRootEntries := []string{"requests", p136TargetDirName(entry.Class)}
 	slices.Sort(expectedRootEntries)
 	if !slices.Equal(preRootEntries, expectedRootEntries) {
 		problems = append(problems, fmt.Sprintf("round root holds unexpected entries %v (want %v)", preRootEntries, expectedRootEntries))
 	}
-	if !prePrebuildSet.Exists {
-		problems = append(problems, "prebuild-set.jsonl is missing")
+	if prePrebuildSet.Exists {
+		problems = append(problems, "prebuild-set.jsonl must not exist for the plain-link L/T arm (no prebuild)")
 	}
 	if !record.Invariants.PrebuildReopenOk {
-		problems = append(problems, "reopen prebuild verification did not succeed")
+		problems = append(problems, "reopen plain-path verification did not succeed")
 	}
 	if !record.Invariants.RequestSlotUnchanged {
 		problems = append(problems, "request slot changed across reopen verification")

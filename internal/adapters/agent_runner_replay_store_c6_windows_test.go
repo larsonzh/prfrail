@@ -612,10 +612,10 @@ func TestC6PrebuildCreatesFullSetAndIsIdempotent(t *testing.T) {
 		t.Fatal("a completed prebuild must activate the slot path for this store")
 	}
 	recordPath := filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)
-	slots := make(map[string][]byte, len(ids)*2)
+	// P138: every requestId owns four slots in fixed order R, C, L, T.
+	slots := make(map[string][]byte, len(ids)*4)
 	for _, requestID := range ids {
-		requestPath, completionPath := c6SlotPaths(t, store, requestID)
-		for _, path := range []string{requestPath, completionPath} {
+		for _, path := range c6LTSlotPaths(t, store, requestID) {
 			raw := c6ReadFile(t, path)
 			if len(raw) != replaySlotHeaderSize {
 				t.Fatalf("prebuilt slot %s size = %d, want %d", path, len(raw), replaySlotHeaderSize)
@@ -625,6 +625,9 @@ func TestC6PrebuildCreatesFullSetAndIsIdempotent(t *testing.T) {
 			}
 			slots[path] = raw
 		}
+	}
+	if len(slots) != len(ids)*4 {
+		t.Fatalf("prebuilt slot count = %d, want %d (R, C, L, T per requestId)", len(slots), len(ids)*4)
 	}
 	firstRecord := c6ReadFile(t, recordPath)
 
@@ -664,67 +667,79 @@ func TestC6PrebuildCreatesFullSetAndIsIdempotent(t *testing.T) {
 
 // TestC6PrebuildFailsClosedWhenAnySlotCannotBeCreated pins the fail-closed
 // semantics: one failed slot fails the whole prebuild and publishes no record, so
-// a reopen reads the run as never prebuilt.
+// a reopen reads the run as never prebuilt. P138: the injected failure covers
+// both the original completion arm and the launch-intent / terminal-intent arms.
 func TestC6PrebuildFailsClosedWhenAnySlotCannotBeCreated(t *testing.T) {
-	store := c6Store(t)
 	ids := []string{"request-one", "request-two", "request-three"}
+	arms := []struct {
+		name    string
+		pattern string
+	}{
+		{name: "completion", pattern: "completion.request-two.jsonl"},
+		{name: "launch-intent", pattern: "intent.request-two.jsonl"},
+		{name: "terminal-intent", pattern: "terminal-intent.request-two.jsonl"},
+	}
+	for _, arm := range arms {
+		t.Run(arm.name, func(t *testing.T) {
+			store := c6Store(t)
+			original := slotCreateFn
+			slotCreateFn = func(directory, pattern string) (*os.File, error) {
+				if strings.HasPrefix(pattern, arm.pattern) {
+					return nil, errors.New("injected slot creation failure")
+				}
+				return os.CreateTemp(directory, pattern)
+			}
+			t.Cleanup(func() { slotCreateFn = original })
 
-	original := slotCreateFn
-	slotCreateFn = func(directory, pattern string) (*os.File, error) {
-		if strings.Contains(pattern, "completion.request-two") {
-			return nil, errors.New("injected slot creation failure")
-		}
-		return os.CreateTemp(directory, pattern)
-	}
-	t.Cleanup(func() { slotCreateFn = original })
+			if err := store.PrebuildReplaySlots(ids); err == nil {
+				t.Fatal("a prebuild with one failing slot must fail the whole run")
+			}
+			if store.slotsActive {
+				t.Fatal("a failed prebuild must leave the store on the ordinary record path")
+			}
+			if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+				t.Fatalf("a failed prebuild must leave the store-level durability claim unproven, got %s", got)
+			}
+			recordPath := filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)
+			if _, err := os.Stat(recordPath); !errors.Is(err, fs.ErrNotExist) {
+				t.Fatalf("a failed prebuild must publish no set record, stat err = %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(store.root, "requests")); err != nil {
+				t.Fatalf("partial slots may stay on disk for a reopen to verify, stat err = %v", err)
+			}
 
-	if err := store.PrebuildReplaySlots(ids); err == nil {
-		t.Fatal("a prebuild with one failing slot must fail the whole run")
-	}
-	if store.slotsActive {
-		t.Fatal("a failed prebuild must leave the store on the ordinary record path")
-	}
-	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("a failed prebuild must leave the store-level durability claim unproven, got %s", got)
-	}
-	recordPath := filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)
-	if _, err := os.Stat(recordPath); !errors.Is(err, fs.ErrNotExist) {
-		t.Fatalf("a failed prebuild must publish no set record, stat err = %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(store.root, "requests")); err != nil {
-		t.Fatalf("partial slots may stay on disk for a reopen to verify, stat err = %v", err)
-	}
+			// The failed prebuild leaves the store fail-closed on the durability gate
+			// before any ordinary-path write/read can run.
+			requestTwo := replayStoreRequestRecord(t, "request-two")
+			requestTwoPath, _ := c6SlotPaths(t, store, "request-two")
+			if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+				t.Fatalf("RecordRequest after failed prebuild = %q err=%v, want durability unproven", decision, err)
+			}
+			// An unactivated store keeps the ordinary record reader, so a leftover empty
+			// slot on that path is corruption and never a silent misread: that is exactly
+			// why a failed prebuild may leave its partial slots behind. The test seam
+			// lifts only the durability gate to exercise that reader classification.
+			store.publicationDurability = PublishDurabilityProven
+			if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
+				t.Fatalf("ordinary read against a leftover slot = %q err=%v, want corruption", decision, err)
+			}
+			if raw := c6ReadFile(t, requestTwoPath); len(raw) != replaySlotHeaderSize {
+				t.Fatalf("the leftover slot must stay untouched, size = %d, want %d", len(raw), replaySlotHeaderSize)
+			}
 
-	// The failed prebuild leaves the store fail-closed on the durability gate
-	// before any ordinary-path write/read can run.
-	requestTwo := replayStoreRequestRecord(t, "request-two")
-	requestTwoPath, _ := c6SlotPaths(t, store, "request-two")
-	if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
-		t.Fatalf("RecordRequest after failed prebuild = %q err=%v, want durability unproven", decision, err)
-	}
-	// An unactivated store keeps the ordinary record reader, so a leftover empty
-	// slot on that path is corruption and never a silent misread: that is exactly
-	// why a failed prebuild may leave its partial slots behind. The test seam
-	// lifts only the durability gate to exercise that reader classification.
-	store.publicationDurability = PublishDurabilityProven
-	if decision, err := store.RecordRequest(requestTwo); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreCorruption) {
-		t.Fatalf("ordinary read against a leftover slot = %q err=%v, want corruption", decision, err)
-	}
-	if raw := c6ReadFile(t, requestTwoPath); len(raw) != replaySlotHeaderSize {
-		t.Fatalf("the leftover slot must stay untouched, size = %d, want %d", len(raw), replaySlotHeaderSize)
-	}
-
-	// Recovery converges because no record exists: the run is treated as never
-	// prebuilt and the prebuild runs again.
-	slotCreateFn = original
-	if err := store.PrebuildReplaySlots(ids); err != nil {
-		t.Fatalf("prebuild after the failure: %v", err)
-	}
-	if !store.slotsActive {
-		t.Fatal("the prebuild that completed after the failure must activate the store")
-	}
-	if _, err := os.Stat(recordPath); err != nil {
-		t.Fatalf("the successful prebuild must publish the set record: %v", err)
+			// Recovery converges because no record exists: the run is treated as never
+			// prebuilt and the prebuild runs again.
+			slotCreateFn = original
+			if err := store.PrebuildReplaySlots(ids); err != nil {
+				t.Fatalf("prebuild after the failure: %v", err)
+			}
+			if !store.slotsActive {
+				t.Fatal("the prebuild that completed after the failure must activate the store")
+			}
+			if _, err := os.Stat(recordPath); err != nil {
+				t.Fatalf("the successful prebuild must publish the set record: %v", err)
+			}
+		})
 	}
 }
 
@@ -815,20 +830,15 @@ func TestC6PrebuildSetRecordFieldsAreExact(t *testing.T) {
 
 // TestC6PrebuildDeclaredSlotMissingIsCorruption pins "record present + slot
 // missing = corruption": the record is the only proof a slot was allocated, so a
-// missing one can never be silently recreated.
+// missing one can never be silently recreated. P138: all four slots (R, C, L, T)
+// are arms of the same invariant.
 func TestC6PrebuildDeclaredSlotMissingIsCorruption(t *testing.T) {
-	for _, missingRequestSlot := range []bool{true, false} {
-		name := "completion"
-		if missingRequestSlot {
-			name = "request"
-		}
+	slotNames := []string{"request", "completion", "launch-intent", "terminal-intent"}
+	for index, name := range slotNames {
 		t.Run(name, func(t *testing.T) {
 			store := c6PrebuiltStore(t, "request-one", "request-two")
-			requestPath, completionPath := c6SlotPaths(t, store, "request-two")
-			target := requestPath
-			if !missingRequestSlot {
-				target = completionPath
-			}
+			paths := c6LTSlotPaths(t, store, "request-two")
+			target := paths[index]
 			if err := os.Remove(target); err != nil {
 				t.Fatalf("remove %s: %v", target, err)
 			}
@@ -850,7 +860,7 @@ func TestC6PrebuildMissingRecordAndMissingSlotsCreatesThem(t *testing.T) {
 	if err := os.Remove(filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)); err != nil {
 		t.Fatalf("remove prebuild set record: %v", err)
 	}
-	for _, directory := range []string{"requests", "completions"} {
+	for _, directory := range []string{"requests", "completions", "launches", "terminals"} {
 		if err := os.RemoveAll(filepath.Join(store.root, directory)); err != nil {
 			t.Fatalf("remove %s: %v", directory, err)
 		}
@@ -859,8 +869,7 @@ func TestC6PrebuildMissingRecordAndMissingSlotsCreatesThem(t *testing.T) {
 	if err := store.PrebuildReplaySlots([]string{"request-one"}); err != nil {
 		t.Fatalf("prebuild from an empty root: %v", err)
 	}
-	requestPath, completionPath := c6SlotPaths(t, store, "request-one")
-	for _, path := range []string{requestPath, completionPath} {
+	for _, path := range c6LTSlotPaths(t, store, "request-one") {
 		raw := c6ReadFile(t, path)
 		if len(raw) != replaySlotHeaderSize {
 			t.Fatalf("recreated slot %s size = %d, want %d", path, len(raw), replaySlotHeaderSize)

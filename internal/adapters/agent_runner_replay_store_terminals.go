@@ -53,7 +53,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
 	if err != nil {
 		return "", err
 	}
-	existing, foundIntent, err := replayStoreLoadTerminalIntent(path, body.RequestID)
+	existing, foundIntent, err := store.readTerminalIntentLocked(path, body.RequestID)
 	if err != nil {
 		return "", err
 	}
@@ -101,7 +101,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
 	collided := false
 	for attempt := 0; attempt < replayStoreReadCollisionRetries; attempt++ {
 		if !collided {
-			writeErr := writeReplayRecordNoReplace(path, intent)
+			writeErr := store.publishReplayLTNoReplace(path, intent)
 			if writeErr == nil {
 				return AgentRunnerTerminalIntentDecisionFirst, nil
 			}
@@ -110,7 +110,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
 			}
 			collided = true
 		}
-		visible, visibleOK, loadErr := replayStoreLoadTerminalIntent(path, body.RequestID)
+		visible, visibleOK, loadErr := store.readTerminalIntentLocked(path, body.RequestID)
 		if loadErr != nil {
 			return "", loadErr
 		}
@@ -144,7 +144,7 @@ func (store *AgentRunnerReplayStore) TerminalIntent(requestID string) (AgentRunn
 	if err != nil {
 		return AgentRunnerTerminalIntentRecord{}, false, err
 	}
-	record, found, err := replayStoreLoadTerminalIntent(path, requestID)
+	record, found, err := store.readTerminalIntentLocked(path, requestID)
 	if err != nil || !found {
 		return record, found, err
 	}
@@ -178,7 +178,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalClosure(closure AgentRunnerTe
 	if err != nil {
 		return false, err
 	}
-	intent, foundIntent, err := replayStoreLoadTerminalIntent(intentPath, body.RequestID)
+	intent, foundIntent, err := store.readTerminalIntentLocked(intentPath, body.RequestID)
 	if err != nil {
 		return false, err
 	}

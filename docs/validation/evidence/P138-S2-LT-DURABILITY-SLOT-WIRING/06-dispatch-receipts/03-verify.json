@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r1",
+  "startedAt": "2026-12-24T19:35:39+08:00",
+  "reason": "G7-g 契约事实核对（必派 ≥1）：核对 ② 实现与 P137 修订后 CONTRACTS C6/§7 附件 C、01-proposal-r1、停点 1 裁定（含 M-1/M-2）逐项一致，检查行为守恒、越界、钉住测试可证伪性与编码/构建/测试读数",
+  "retryOf": null
+}

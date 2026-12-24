@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"syscall"
@@ -32,10 +33,10 @@ import (
 // reader.
 //
 // Nothing here decides when a slot is used: this file only provides the
-// primitives. The shared R/C publication wrapper and the R/C readers reach them
-// through the hooks below, and the c6slot activation file is the only place that
-// flips replayStoreSlotEnabled, so every other build keeps the ordinary record
-// path.
+// primitives. The shared R/C and L/T intent publication wrappers and readers
+// reach them through the hooks below, and the c6slot activation file is the only
+// place that flips replayStoreSlotEnabled, so every other build keeps the
+// ordinary record path.
 //
 // The slot creation chain lives in
 // agent_runner_replay_store_c6_windows_create.go (windows && c6slot) so the
@@ -62,8 +63,18 @@ const (
 	replaySlotShareWrite          = 0x00000002
 	replaySlotOpenExisting        = 3
 	replaySlotFileAttributeNormal = 0x00000080
-	replaySlotLockExclusive       = 0x00000002
-	replaySlotLockFailImmediately = 0x00000001
+	// replaySlotFileReadAttributes is FILE_READ_ATTRIBUTES, an access right
+	// (not a file attribute) used only by the attribute-only probe handle of
+	// F-6 fix5: it can classify a leaf's attributes without granting payload
+	// or header I/O.
+	replaySlotFileReadAttributes        = 0x00000080
+	replaySlotFileAttributeDirectory    = 0x00000010
+	replaySlotFileAttributeDevice       = 0x00000040
+	replaySlotFileAttributeReparsePoint = 0x00000400
+	replaySlotFlagOpenReparsePoint      = 0x00200000
+	replaySlotFlagBackupSemantics       = 0x02000000
+	replaySlotLockExclusive             = 0x00000002
+	replaySlotLockFailImmediately       = 0x00000001
 )
 
 const (
@@ -75,6 +86,12 @@ const (
 	// LockFileEx probe inside that limit.
 	replaySlotLockPollInterval = time.Millisecond
 )
+
+// replaySlotReadWaitLimit bounds how long a slot reader retries a read that
+// failed with ERROR_LOCK_VIOLATION while a writer holds the exclusive slot
+// lock. It defaults to replaySlotLockWaitLimit; private tests shorten it through
+// this seam. Exhausting the limit is convergence/uncertain, never corruption.
+var replaySlotReadWaitLimit = replaySlotLockWaitLimit
 
 var (
 	replaySlotMagic = [8]byte{'P', 'R', 'S', 'L', 'O', 'T', '1', 0x00}
@@ -96,12 +113,14 @@ var (
 // taken for it (CONTRACTS.md §7 「A2 激活语义」).
 func init() {
 	// The primitives are named here, in a file every Windows build compiles, so
-	// the shared R/C wrapper and readers can reach them without a build-tag fork.
-	// They stay inert until the c6slot activation file flips
+	// the shared R/C and L/T intent wrappers and readers can reach them without
+	// a build-tag fork. They stay inert until the c6slot activation file flips
 	// replayStoreSlotEnabled and a store completes its prebuild.
 	replayStoreSlotPublishHook = writeReplaySlotNoReplace
 	replayStoreSlotReadRequestHook = loadRequestRecordSlot
 	replayStoreSlotReadCompletionHook = loadCompletionRecordSlot
+	replayStoreSlotReadLaunchHook = loadLaunchIntentSlot
+	replayStoreSlotReadTerminalHook = loadTerminalIntentSlot
 }
 
 // Private seams of the C6 slot pipeline. They are nil in production, and while
@@ -117,6 +136,17 @@ func init() {
 var (
 	slotFlushFn       func(file *os.File) error
 	slotHeaderWriteFn func(file *os.File, payloadLen uint64) error
+	// slotBeforePayloadWriteFn is a private test seam (F-1 fix5). It is nil in
+	// production and, when non-nil, fires while the writer holds the slot lock,
+	// after the slot classified as empty and before the header truncate and
+	// payload write. It may not carry decisions and must return before the
+	// writer continues.
+	slotBeforePayloadWriteFn func(path string)
+	// replaySlotReadLockObservedFn is a private test seam (F-1 fix6). It is nil
+	// in production and, when non-nil, fires after a slot reader actually
+	// observed ERROR_LOCK_VIOLATION on a read, before the retry wait. It reports
+	// only, carries no decision and must return before the reader retries.
+	replaySlotReadLockObservedFn func(path string)
 )
 
 // replaySlotState is the classification a reader derives from the slot header,
@@ -165,7 +195,7 @@ func writeReplaySlotNoReplace(path string, payload []byte) error {
 			unlockReplaySlot(file)
 		}
 	}()
-	state, err := classifyReplaySlotFile(file, path)
+	state, _, err := classifyReplaySlotFile(file, path)
 	if err != nil {
 		return err
 	}
@@ -175,6 +205,11 @@ func writeReplaySlotNoReplace(path string, payload []byte) error {
 		return fs.ErrExist
 	}
 	replayStorePublishStage(replaySlotStageCreated, path)
+	if slotBeforePayloadWriteFn != nil {
+		// Test seam: the writer holds the slot lock and the slot is still the
+		// empty header, so a test can hold this exact commit window open.
+		slotBeforePayloadWriteFn(path)
+	}
 	// Reclaim an uncommitted intermediate state inside the lock: truncate to the
 	// header so a longer failed payload cannot leave a tail behind a shorter
 	// retry, then write the payload at its fixed offset.
@@ -260,6 +295,42 @@ func loadCompletionRecordSlot(path, requestID string) (AgentRunnerCompletionReco
 	return record, true, nil
 }
 
+// loadLaunchIntentSlot is the launch-intent form of loadRequestRecordSlot:
+// identical classification order, identical corruption wording as the plain
+// launch receipt loader.
+func loadLaunchIntentSlot(path, requestID string) (AgentRunnerLaunchReceiptRecord, bool, error) {
+	payload, found, err := readReplaySlot(path)
+	if err != nil || !found {
+		return AgentRunnerLaunchReceiptRecord{}, false, err
+	}
+	record, err := DecodeAgentRunnerLaunchReceiptRecord(payload)
+	if err != nil {
+		return AgentRunnerLaunchReceiptRecord{}, false, replayStoreCorruption(path, "launch receipt decode failed", err)
+	}
+	if record.Receipt.RequestID != requestID {
+		return AgentRunnerLaunchReceiptRecord{}, false, replayStoreCorruption(path, fmt.Sprintf("launch receipt requestId mismatch on disk (want %s, got %s)", requestID, record.Receipt.RequestID), nil)
+	}
+	return record, true, nil
+}
+
+// loadTerminalIntentSlot is the terminal-intent form of loadRequestRecordSlot:
+// identical classification order, identical corruption wording as the plain
+// terminal intent loader.
+func loadTerminalIntentSlot(path, requestID string) (AgentRunnerTerminalIntentRecord, bool, error) {
+	payload, found, err := readReplaySlot(path)
+	if err != nil || !found {
+		return AgentRunnerTerminalIntentRecord{}, false, err
+	}
+	record, err := DecodeAgentRunnerTerminalIntentRecord(payload)
+	if err != nil {
+		return AgentRunnerTerminalIntentRecord{}, false, replayStoreCorruption(path, "terminal intent decode failed", err)
+	}
+	if record.Intent.RequestID != requestID {
+		return AgentRunnerTerminalIntentRecord{}, false, replayStoreCorruption(path, fmt.Sprintf("terminal intent requestId mismatch on disk (want %s, got %s)", requestID, record.Intent.RequestID), nil)
+	}
+	return record, true, nil
+}
+
 // inspectReplaySlot is the readReplaySlot form that keeps the missing-file case
 // distinguishable from the empty-slot case: a caller that must tell "never
 // prebuilt" from "prebuilt but not committed" needs that difference, and the
@@ -274,21 +345,20 @@ func inspectReplaySlot(path string) ([]byte, replaySlotState, error) {
 		return nil, replaySlotStateEmpty, err
 	}
 	defer func() { _ = file.Close() }()
-	state, err := classifyReplaySlotFile(file, path)
+	state, payloadLen, err := classifyReplaySlotFile(file, path)
 	if err != nil {
 		return nil, replaySlotStateEmpty, err
 	}
 	if state != replaySlotStatePublished {
 		return nil, state, nil
 	}
-	info, err := file.Stat()
-	if err != nil {
-		return nil, replaySlotStateEmpty, replayStoreCorruption(path, "slot stat failed", err)
-	}
-	payloadLen := info.Size() - replaySlotHeaderSize
-	payload := make([]byte, payloadLen)
-	if _, err := file.ReadAt(payload, replaySlotHeaderSize); err != nil {
-		return nil, replaySlotStateEmpty, replayStoreCorruption(path, "slot payload read failed", err)
+	// The payload length comes from the same validated header and total-length
+	// observation that classified the slot, never from a second stat: a writer
+	// committing in between can otherwise pair a pre-commit size with a
+	// post-commit header and report a false length mismatch.
+	payload := make([]byte, int(payloadLen))
+	if err := readReplaySlotPayload(file, path, payload); err != nil {
+		return nil, replaySlotStateEmpty, err
 	}
 	// Strict decode at the container boundary: the payload must be exactly one
 	// strict JSON value (canonicalization refuses duplicate keys, invalid UTF-8
@@ -301,63 +371,204 @@ func inspectReplaySlot(path string) ([]byte, replaySlotState, error) {
 }
 
 // classifyReplaySlotFile applies the frozen validation order to one open slot:
-// magic first, then the length class, and the payload length bound before any
-// length arithmetic.
-func classifyReplaySlotFile(file *os.File, path string) (replaySlotState, error) {
+// the header is read first, magic is checked before any length class, and the
+// payload length bound is checked before the total-length arithmetic. The
+// returned payload length is the one committed by the same validated header, so
+// the caller reads a fixed-length payload instead of deriving a length from a
+// second stat.
+//
+// A read that fails with ERROR_LOCK_VIOLATION while a writer holds the exclusive
+// slot lock is retried within replaySlotReadWaitLimit; exhausting that limit is
+// convergence/uncertain, never corruption. A stable bad slot still classifies
+// as corruption in the unchanged order and wording.
+func classifyReplaySlotFile(file *os.File, path string) (replaySlotState, uint64, error) {
 	if file == nil {
-		return replaySlotStateEmpty, replayStoreCorruption(path, "slot file is nil", nil)
-	}
-	info, err := file.Stat()
-	if err != nil {
-		return replaySlotStateEmpty, replayStoreCorruption(path, "slot stat failed", err)
-	}
-	total := info.Size()
-	if total < replaySlotHeaderSize {
-		return replaySlotStateEmpty, replayStoreCorruption(path, fmt.Sprintf("slot is shorter than its %d-byte header (%d bytes)", replaySlotHeaderSize, total), nil)
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, "slot file is nil", nil)
 	}
 	header := make([]byte, replaySlotHeaderSize)
-	if _, err := file.ReadAt(header, 0); err != nil {
-		return replaySlotStateEmpty, replayStoreCorruption(path, "slot header read failed", err)
+	n, err := readReplaySlotAt(file, path, header, 0)
+	if err != nil {
+		if errors.Is(err, ErrAgentRunnerReplayStoreConvergence) {
+			return replaySlotStateEmpty, 0, err
+		}
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, "slot header read failed", err)
+	}
+	if n < replaySlotHeaderSize {
+		info, statErr := file.Stat()
+		if statErr != nil {
+			return replaySlotStateEmpty, 0, replayStoreCorruption(path, "slot stat failed", statErr)
+		}
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, fmt.Sprintf("slot is shorter than its %d-byte header (%d bytes)", replaySlotHeaderSize, info.Size()), nil)
 	}
 	if !bytes.Equal(header[:len(replaySlotMagic)], replaySlotMagic[:]) {
-		return replaySlotStateEmpty, replayStoreCorruption(path, "slot magic mismatch", nil)
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, "slot magic mismatch", nil)
 	}
 	payloadLen := binary.LittleEndian.Uint64(header[len(replaySlotMagic):])
 	switch {
 	case payloadLen == 0:
 		// 16 bytes is the prebuilt empty slot; more than 16 is a payload written
 		// without a header commit. Both are absent, and neither is corruption.
-		return replaySlotStateEmpty, nil
+		return replaySlotStateEmpty, 0, nil
 	case payloadLen > uint64(replayStoreRecordBound):
-		return replaySlotStateEmpty, replayStoreCorruption(path, fmt.Sprintf("slot payload length %d exceeds the %d byte bound", payloadLen, replayStoreRecordBound), nil)
-	case total != int64(replaySlotHeaderSize)+int64(payloadLen):
-		return replaySlotStateEmpty, replayStoreCorruption(path, fmt.Sprintf("slot length %d does not match its committed payload length %d", total, payloadLen), nil)
-	default:
-		return replaySlotStatePublished, nil
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, fmt.Sprintf("slot payload length %d exceeds the %d byte bound", payloadLen, replayStoreRecordBound), nil)
+	}
+	// One total-length observation taken after the header: the total must equal
+	// the header's committed payload length. A writer commits the header last and
+	// never rewrites a committed slot, so a header read after the commit is
+	// paired with a total that already includes its payload.
+	info, err := file.Stat()
+	if err != nil {
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, "slot stat failed", err)
+	}
+	total := info.Size()
+	if total != int64(replaySlotHeaderSize)+int64(payloadLen) {
+		return replaySlotStateEmpty, 0, replayStoreCorruption(path, fmt.Sprintf("slot length %d does not match its committed payload length %d", total, payloadLen), nil)
+	}
+	return replaySlotStatePublished, payloadLen, nil
+}
+
+// readReplaySlotAt reads len(buffer) bytes at offset, retrying a transient
+// ERROR_LOCK_VIOLATION while a writer holds the exclusive slot lock within
+// replaySlotReadWaitLimit. A short read is reported through n with a nil error;
+// exhausting the limit returns an error wrapping
+// ErrAgentRunnerReplayStoreConvergence.
+func readReplaySlotAt(file *os.File, path string, buffer []byte, offset int64) (int, error) {
+	deadline := time.Now().Add(replaySlotReadWaitLimit)
+	for {
+		n, err := file.ReadAt(buffer, offset)
+		if err == nil || errors.Is(err, io.EOF) {
+			return n, nil
+		}
+		if errors.Is(err, replaySlotErrorLockViolation) {
+			if replaySlotReadLockObservedFn != nil {
+				// Test seam (F-1 fix6): reports that this read really hit the
+				// slot lock, before the retry wait. Production leaves it nil.
+				replaySlotReadLockObservedFn(path)
+			}
+			if !time.Now().Before(deadline) {
+				return 0, fmt.Errorf("%w: replay slot %s read was blocked by the slot lock for %s", ErrAgentRunnerReplayStoreConvergence, path, replaySlotReadWaitLimit)
+			}
+			time.Sleep(replaySlotLockPollInterval)
+			continue
+		}
+		return n, err
 	}
 }
 
+// readReplaySlotPayload reads the committed payload at the fixed header offset.
+// The header and total length already matched, so a short read or any other
+// read failure is corruption; a lock held past replaySlotReadWaitLimit is
+// convergence, never corruption. The payload is read with the length committed
+// by the validated header, never from a second stat.
+func readReplaySlotPayload(file *os.File, path string, payload []byte) error {
+	n, err := readReplaySlotAt(file, path, payload, replaySlotHeaderSize)
+	if err != nil {
+		if errors.Is(err, ErrAgentRunnerReplayStoreConvergence) {
+			return err
+		}
+		return replayStoreCorruption(path, "slot payload read failed", err)
+	}
+	if n != len(payload) {
+		return replayStoreCorruption(path, "slot payload read failed", io.ErrUnexpectedEOF)
+	}
+	return nil
+}
+
 // openReplaySlot opens a slot with the access and sharing the arbitration
-// protocol fixes: readers take read access, writers read and write, and both
+// protocol fixes: readers and writers both take read and write access, and both
 // share read and write so the lock, not the share mode, arbitrates.
+//
+// F-6 fix5: the handle handed to the caller is opened with ordinary access
+// semantics - FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT and never
+// FILE_FLAG_BACKUP_SEMANTICS. FILE_FLAG_BACKUP_SEMANTICS would let a token that
+// holds backup/restore privileges open a regular slot the DACL denies, so it is
+// confined to a separate attribute-only probe handle that is never used for
+// payload or header I/O and never returned to the caller.
+//
+// The leaf is still opened as itself (FILE_FLAG_OPEN_REPARSE_POINT) and the
+// actual handle's attributes are verified before it is returned: a reparse
+// point, a directory and any other non-regular object are refused as an unsafe
+// path, so a slot name can never redirect a read or a write to another file. If
+// the actual open fails, the probe classifies the leaf so a directory or
+// reparse point still reports the unsafe path error; otherwise the actual
+// *os.PathError is returned unchanged, keeping fs.ErrNotExist and access-denied
+// recognizable.
 func openReplaySlot(path string, access uint32) (*os.File, error) {
 	pointer, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
-		return nil, err
+		return nil, &os.PathError{Op: "open", Path: path, Err: err}
 	}
-	handle, err := syscall.CreateFile(
+	handle, openErr := syscall.CreateFile(
 		pointer,
 		access,
 		replaySlotShareRead|replaySlotShareWrite,
 		nil,
 		replaySlotOpenExisting,
-		replaySlotFileAttributeNormal,
+		replaySlotFileAttributeNormal|replaySlotFlagOpenReparsePoint,
 		0,
 	)
-	if err != nil {
+	if openErr != nil {
+		pathErr := &os.PathError{Op: "open", Path: path, Err: openErr}
+		if unsafeErr := probeReplaySlotLeafUnsafe(pointer, path); unsafeErr != nil {
+			return nil, unsafeErr
+		}
+		return nil, pathErr
+	}
+	if err := verifyReplaySlotHandle(handle, path); err != nil {
+		_ = syscall.CloseHandle(handle)
 		return nil, err
 	}
 	return os.NewFile(uintptr(handle), path), nil
+}
+
+// probeReplaySlotLeafUnsafe is the attribute-only probe of F-6 fix5. It opens
+// the leaf as itself with FILE_READ_ATTRIBUTES and FILE_FLAG_BACKUP_SEMANTICS so
+// a directory or reparse point is reachable for classification, reads the
+// attributes and closes the handle without touching payload or header bytes. It
+// returns nil when the probe cannot open or the leaf is an ordinary file, so the
+// caller keeps the actual open error.
+func probeReplaySlotLeafUnsafe(pointer *uint16, path string) error {
+	probe, err := syscall.CreateFile(
+		pointer,
+		replaySlotFileReadAttributes,
+		replaySlotShareRead|replaySlotShareWrite,
+		nil,
+		replaySlotOpenExisting,
+		replaySlotFileAttributeNormal|replaySlotFlagOpenReparsePoint|replaySlotFlagBackupSemantics,
+		0,
+	)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = syscall.CloseHandle(probe) }()
+	var info syscall.ByHandleFileInformation
+	if err := syscall.GetFileInformationByHandle(probe, &info); err != nil {
+		return nil
+	}
+	return replaySlotLeafUnsafe(path, info.FileAttributes)
+}
+
+// verifyReplaySlotHandle classifies the actual I/O handle before it is handed
+// out: an unavailable attribute read, a reparse point, a directory or a device
+// refuses the handle as an unsafe path.
+func verifyReplaySlotHandle(handle syscall.Handle, path string) error {
+	var info syscall.ByHandleFileInformation
+	if err := syscall.GetFileInformationByHandle(handle, &info); err != nil {
+		return fmt.Errorf("%w: replay slot %s attributes unavailable: %v", ErrAgentRunnerReplayRootUnsafePath, path, err)
+	}
+	return replaySlotLeafUnsafe(path, info.FileAttributes)
+}
+
+// replaySlotLeafUnsafe maps file attributes to the unsafe-path refusal in the
+// unchanged order and wording: reparse point first, then non-regular objects.
+func replaySlotLeafUnsafe(path string, attributes uint32) error {
+	if attributes&replaySlotFileAttributeReparsePoint != 0 {
+		return fmt.Errorf("%w: replay slot %s is a reparse point (attributes 0x%08x)", ErrAgentRunnerReplayRootUnsafePath, path, attributes)
+	}
+	if attributes&(replaySlotFileAttributeDirectory|replaySlotFileAttributeDevice) != 0 {
+		return fmt.Errorf("%w: replay slot %s is not a regular file (attributes 0x%08x)", ErrAgentRunnerReplayRootUnsafePath, path, attributes)
+	}
+	return nil
 }
 
 // lockReplaySlot takes the exclusive slot lock whose range covers the whole

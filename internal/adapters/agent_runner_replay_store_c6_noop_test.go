@@ -19,6 +19,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -70,6 +71,20 @@ func TestC6PrebuildNoopWithoutActivation(t *testing.T) {
 	}
 	if replayStorePrebuildSlotsFn != nil {
 		t.Fatal("this build must leave the prebuild seam nil")
+	}
+	// P138: the two L/T intent slot read hooks join the shared hook set. Every
+	// non-Windows build leaves them statically nil. The Windows default build
+	// installs the inert Windows slot primitives (its primitive file carries no
+	// c6slot constraint) but replayStoreSlotEnabled stays false, so the dispatch
+	// in readLaunchIntentLocked / readTerminalIntentLocked never takes the slot
+	// form and always falls back to the ordinary record readers.
+	if runtime.GOOS != "windows" {
+		if replayStoreSlotReadLaunchHook != nil {
+			t.Fatal("this build must leave the launch intent slot read hook nil")
+		}
+		if replayStoreSlotReadTerminalHook != nil {
+			t.Fatal("this build must leave the terminal intent slot read hook nil")
+		}
 	}
 	for _, requestIDs := range [][]string{nil, {"request-one", "request-two"}} {
 		if err := (*AgentRunnerReplayStore)(nil).PrebuildReplaySlots(requestIDs); err != nil {

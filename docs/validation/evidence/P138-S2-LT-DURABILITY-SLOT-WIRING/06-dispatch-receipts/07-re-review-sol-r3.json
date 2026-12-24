@@ -1,0 +1,8 @@
+{
+  "role": "⑦",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-re-review-sol-r3",
+  "startedAt": "2026-12-25T01:24:56+08:00",
+  "reason": "终审 r3（收窄复审，1+4 第 3 读）：核 F-6（BACKUP_SEMANTICS 限于属性探针）与 F-1/F-2 测试补强（扩容前持锁同步点 L/T 回归、junction 重开臂）闭合；确认共享原语例外登记口径",
+  "retryOf": "07-re-review-sol-r2"
+}

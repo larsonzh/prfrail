@@ -54,7 +54,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
 	if err != nil {
 		return "", err
 	}
-	existing, foundReceipt, err := replayStoreLoadLaunchReceipt(path, body.RequestID)
+	existing, foundReceipt, err := store.readLaunchIntentLocked(path, body.RequestID)
 	if err != nil {
 		return "", err
 	}
@@ -104,7 +104,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
 	collided := false
 	for attempt := 0; attempt < replayStoreReadCollisionRetries; attempt++ {
 		if !collided {
-			writeErr := writeReplayRecordNoReplace(path, receipt)
+			writeErr := store.publishReplayLTNoReplace(path, receipt)
 			if writeErr == nil {
 				return AgentRunnerLaunchDecisionFirstLaunch, nil
 			}
@@ -113,7 +113,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
 			}
 			collided = true
 		}
-		visible, visibleOK, loadErr := replayStoreLoadLaunchReceipt(path, body.RequestID)
+		visible, visibleOK, loadErr := store.readLaunchIntentLocked(path, body.RequestID)
 		if loadErr != nil {
 			return "", loadErr
 		}
@@ -146,7 +146,7 @@ func (store *AgentRunnerReplayStore) LaunchReceipt(requestID string) (AgentRunne
 	if err != nil {
 		return AgentRunnerLaunchReceiptRecord{}, false, err
 	}
-	record, found, err := replayStoreLoadLaunchReceipt(path, requestID)
+	record, found, err := store.readLaunchIntentLocked(path, requestID)
 	if err != nil || !found {
 		return record, found, err
 	}
@@ -180,7 +180,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchIdentity(identity AgentRunnerLa
 	if err != nil {
 		return false, err
 	}
-	receipt, foundReceipt, err := replayStoreLoadLaunchReceipt(intentPath, body.RequestID)
+	receipt, foundReceipt, err := store.readLaunchIntentLocked(intentPath, body.RequestID)
 	if err != nil {
 		return false, err
 	}

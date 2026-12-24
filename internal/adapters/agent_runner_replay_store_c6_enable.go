@@ -35,8 +35,8 @@ import (
 //     way "missing slot" can be told apart from "never prebuilt".
 //
 // A lost prebuild-set therefore loses plan-drift detection and nothing else: R/C
-// binding, orphan detection and runId validation still run, which is the
-// degradation the contract accepts and registers.
+// binding, L/T slot verification, orphan detection and runId validation still
+// run, which is the degradation the contract accepts and registers.
 
 const (
 	agentRunnerReplayPrebuildSetFileName      = "prebuild-set.jsonl"
@@ -117,15 +117,17 @@ func activateReplaySlotsLocked(store *AgentRunnerReplayStore) {
 // prebuildReplaySlots is the C6 prebuild implementation behind the shared seam.
 // A failure is fail-closed for the whole run: partially created empty slots may
 // stay (a reopen verifies them), but nothing dispatches, and the store-level
-// durability claim is kept unproven.
+// durability claim is kept unproven. On a store already activated by an earlier
+// successful call, a failed re-validation only lowers publicationDurability to
+// unproven: slotsActive is kept so reads stay on the slot path (a prebuilt but
+// uncommitted slot still reads as absent), which the P134 downgrade regression
+// test pins.
 //
 // Success is also the only thing that activates the slot path for this store
 // (CONTRACTS.md §7 「A2 激活语义」) and lifts the store-level R/C durability
 // claim: slotsActive and publicationDurability are set after the first prebuild
 // published the set record, and after a reopen verified the declared set and
-// every declared slot. Both branches therefore leave the store on the slot path
-// only when every slot is in place, and a failure leaves it on the ordinary
-// record path with an unproven claim.
+// every declared slot. slotsActive is never cleared during the run.
 func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) error {
 	if err := store.validateConstructed(); err != nil {
 		return err
@@ -180,9 +182,10 @@ func replayPrebuildSetIDs(requestIDs []string) ([]string, error) {
 	return declared, nil
 }
 
-// replayPrebuildSlotPaths returns the two slots a requestId owns. Only R/C
-// records use the slot container; every other store-local record keeps its
-// original publication and read path.
+// replayPrebuildSlotPaths returns the four slots a requestId owns, in the fixed
+// canonical order R, C, L, T. Only R/C records and L/T intents use the slot
+// container; every other store-local record (identity, closure, prebuild set)
+// keeps its original publication and read path.
 func replayPrebuildSlotPaths(store *AgentRunnerReplayStore, requestID string) ([]string, error) {
 	request, err := store.requestPath(requestID)
 	if err != nil {
@@ -192,7 +195,15 @@ func replayPrebuildSlotPaths(store *AgentRunnerReplayStore, requestID string) ([
 	if err != nil {
 		return nil, err
 	}
-	return []string{request, completion}, nil
+	launch, err := store.launchReceiptPath(requestID)
+	if err != nil {
+		return nil, err
+	}
+	terminal, err := store.terminalIntentPath(requestID)
+	if err != nil {
+		return nil, err
+	}
+	return []string{request, completion, launch, terminal}, nil
 }
 
 // firstReplayPrebuild runs the prebuild when no set record exists yet: verify

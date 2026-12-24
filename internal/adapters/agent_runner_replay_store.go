@@ -243,24 +243,28 @@ var replayStorePrebuildSlotsFn func(store *AgentRunnerReplayStore, requestIDs []
 // slotsActive is only set when that store's PrebuildReplaySlots completed.
 var replayStoreSlotEnabled bool
 
-// The three hooks below are the C6 slot primitives behind the R/C publication
-// and read points (CONTRACTS.md §7 「C6 判定路径」, ADR-013). The shared layer
-// only declares them; the Windows C6 implementation assigns them at package
-// initialization, and every consumer first checks the build capability bit and
-// the store activation bit, so an unactivated build and an unprebuilt store both
-// keep their existing path.
+// The five hooks below are the C6 slot primitives behind the R/C publication
+// and read points and the L/T intent publication and read points
+// (CONTRACTS.md §7 「C6 判定路径」, ADR-013). The shared layer only declares
+// them; the Windows C6 implementation assigns them at package initialization,
+// and every consumer first checks the build capability bit and the store
+// activation bit, so an unactivated build and an unprebuilt store both keep
+// their existing path. Identity and closure records never migrate into the slot
+// container.
 //
 // Seam contract: the publish hook receives the canonical JSONL payload the
 // ordinary publication would have written and must publish it into an existing
 // slot without creating, replacing or truncating a slot that already committed a
 // payload. The read hooks return the record the slot carries with the same
-// absent/corruption classification the plain record readers use. All three run
+// absent/corruption classification the plain record readers use. All five run
 // while the caller holds the store lock and may not carry decisions or call back
 // into the store.
 var (
 	replayStoreSlotPublishHook        func(path string, payload []byte) error
 	replayStoreSlotReadRequestHook    func(path, requestID string) (AgentRunnerRequestRecord, bool, error)
 	replayStoreSlotReadCompletionHook func(path, requestID string) (AgentRunnerCompletionRecord, bool, error)
+	replayStoreSlotReadLaunchHook     func(path, requestID string) (AgentRunnerLaunchReceiptRecord, bool, error)
+	replayStoreSlotReadTerminalHook   func(path, requestID string) (AgentRunnerTerminalIntentRecord, bool, error)
 )
 
 // AgentRunnerReplayState describes replay-state visibility for one requestId.
@@ -303,8 +307,11 @@ type AgentRunnerReplayStore struct {
 	// completed (first prebuild or reopen verification), which is what puts this
 	// store - and only this store - on the C6 slot path (CONTRACTS.md §7
 	// 「A2 激活语义」, ADR-013). It is guarded by mu, memory only, never
-	// persisted, and never cleared during the run: it is rebuilt by the same
-	// call on every run rather than recovered from disk.
+	// persisted, and never cleared during the run: a failed re-validation only
+	// lowers publicationDurability to unproven while reads stay on the slot path
+	// (a prebuilt but uncommitted slot reads as absent), which the P134 downgrade
+	// regression test pins. It is rebuilt by the same call on every run rather
+	// than recovered from disk.
 	slotsActive bool
 	// boundDirs holds the per-request evidence directory handles bound by
 	// RunEvidenceDir (P42 Q2). The handle, not the path, is the evidence identity:
@@ -457,8 +464,9 @@ func (store *AgentRunnerReplayStore) TerminalPublicationDurability() PublishDura
 	return PublishDurabilityProven
 }
 
-// PrebuildReplaySlots prebuilds the fixed request/completion slots of a run
-// (CONTRACTS.md §7 「C6 判定路径」, ADR-013). The production assembly calls it
+// PrebuildReplaySlots prebuilds the four fixed slots of a run - the request and
+// completion records plus the launch and terminal intents (CONTRACTS.md §7
+// 「C6 判定路径」, ADR-013). The production assembly calls it
 // once, after the store exists and before the first dispatch, with the full
 // declared requestId set.
 //
@@ -762,6 +770,27 @@ func (store *AgentRunnerReplayStore) readCompletionRecordLocked(path, requestID 
 	return replayStoreLoadCompletionRecord(path, requestID)
 }
 
+// readLaunchIntentLocked is readRequestRecordLocked for the launch-intent
+// slot: same three conditions, same fallback to the ordinary reader (the
+// replayStoreLoadLaunchReceipt seam variable keeps existing test patches
+// working). The caller holds store.mu.
+func (store *AgentRunnerReplayStore) readLaunchIntentLocked(path, requestID string) (AgentRunnerLaunchReceiptRecord, bool, error) {
+	if replayStoreSlotEnabled && store.slotsActive && replayStoreSlotReadLaunchHook != nil {
+		return replayStoreSlotReadLaunchHook(path, requestID)
+	}
+	return replayStoreLoadLaunchReceipt(path, requestID)
+}
+
+// readTerminalIntentLocked is readRequestRecordLocked for the terminal-intent
+// slot: same three conditions, same fallback to the ordinary reader. The
+// caller holds store.mu.
+func (store *AgentRunnerReplayStore) readTerminalIntentLocked(path, requestID string) (AgentRunnerTerminalIntentRecord, bool, error) {
+	if replayStoreSlotEnabled && store.slotsActive && replayStoreSlotReadTerminalHook != nil {
+		return replayStoreSlotReadTerminalHook(path, requestID)
+	}
+	return replayStoreLoadTerminalIntent(path, requestID)
+}
+
 func (store *AgentRunnerReplayStore) loadRequestLocked(requestID string) (AgentRunnerRequestRecord, bool, error) {
 	path, err := store.requestPath(requestID)
 	if err != nil {
@@ -954,18 +983,13 @@ func loadCompletionRecord(path, requestID string) (AgentRunnerCompletionRecord, 
 	return record, true, nil
 }
 
-// publishReplayRCNoReplace is the request/completion publication point
-// (CONTRACTS.md §7 「C6 判定路径」, ADR-013). Only the two R/C publish points call
-// it, and both hold store.mu. The slot form is reached only when this build
-// carries the slot implementation, this store's own prebuild completed, and the
-// publish hook is installed (CONTRACTS.md §7 「A2 激活语义」); every other case
-// calls writeReplayRecordNoReplace unchanged.
-//
-// The slot container is R/C-only by contract. Every other store-local record
-// (ownership, launch receipts and identities, terminal intents and closures, the
-// prebuild set) keeps calling writeReplayRecordNoReplace directly; migrating one
-// of them into the container is not a local decision.
-func (store *AgentRunnerReplayStore) publishReplayRCNoReplace(path string, record any) error {
+// publishReplaySlotOrPlain is the shared publication body behind the R/C and
+// L/T intent publication wrappers (CONTRACTS.md §7 「C6 判定路径」, ADR-013). The
+// slot form is reached only when this build carries the slot implementation, this
+// store's own prebuild completed, and the publish hook is installed
+// (CONTRACTS.md §7 「A2 激活语义」); every other case calls
+// writeReplayRecordNoReplace unchanged.
+func (store *AgentRunnerReplayStore) publishReplaySlotOrPlain(path string, record any) error {
 	if !replayStoreSlotEnabled || !store.slotsActive || replayStoreSlotPublishHook == nil {
 		return writeReplayRecordNoReplace(path, record)
 	}
@@ -977,6 +1001,22 @@ func (store *AgentRunnerReplayStore) publishReplayRCNoReplace(path string, recor
 	// JSONL newline. The slot container holds it byte for byte.
 	payload := append(canonical, '\n')
 	return replayStoreSlotPublishHook(path, payload)
+}
+
+// publishReplayRCNoReplace is the request/completion publication point. Only the
+// two R/C publish points call it, and both hold store.mu.
+func (store *AgentRunnerReplayStore) publishReplayRCNoReplace(path string, record any) error {
+	return store.publishReplaySlotOrPlain(path, record)
+}
+
+// publishReplayLTNoReplace is the launch-intent/terminal-intent publication
+// point. Only the two L/T intent publish points call it, and both hold store.mu.
+// The slot container holds R/C records and L/T intents only: every other
+// store-local record (ownership, launch identity, terminal closure, prebuild
+// set) keeps calling writeReplayRecordNoReplace directly; migrating one of them
+// into the container is not a local decision.
+func (store *AgentRunnerReplayStore) publishReplayLTNoReplace(path string, record any) error {
+	return store.publishReplaySlotOrPlain(path, record)
 }
 
 func writeReplayRecordNoReplace(path string, record any) error {

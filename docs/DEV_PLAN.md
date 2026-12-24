@@ -240,6 +240,8 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 
 - [x] S2-LT-DURABILITY-CONTRACT-AMENDMENT（P137）[Plan:P1.9]：L/T 发布耐久协议先行修订 + 独立评审（协议修订类 docs-only；CONTRACTS 修订 = 机制裁决 + 三要件映射 + 允许集表形态 + 记录类覆盖边界句 + C6 接缝范围句落地；零生产代码、零解析器接线；P136 结论在修订生效前逐字不变；不宣称解锁、门表零改动；停点 1 已裁定 S1（2026-12-24）；⑦ r4 `RE-REVIEW: PASS`（第 4 读额度例外）；停于 ⑩ 报授权）；报告 `docs/validation/p137-s2-lt-durability-contract-amendment{,_EN}.md`。
 
+- [x] S2-LT-DURABILITY-SLOT-WIRING（P138）[Plan:P1.9]：L/T 槽容器接线（实现类；槽发布函数族扩展到 L/T 发布点 + 预建全集扩展（F-4）+ 读取按槽头分派 + F-3/F-7 落地；槽实现仅 c6slot 构建面；行为守恒：默认构建逐字节不变、c6slot 构建 L/T 恒 unproven、`RecordLaunchReceipt` fail-closed 拒绝串逐字不变；零契约 / 准则 / 门表改动；停点 1 已裁定（2026-12-24）；停点 2 已裁定（2026-12-25）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p138-s2-lt-durability-slot-wiring{,_EN}.md`。
+
 ## 3. 需求映射
 
 除明确标记完成的任务外，Implementation evidence 是计划证据，不代表实现。
