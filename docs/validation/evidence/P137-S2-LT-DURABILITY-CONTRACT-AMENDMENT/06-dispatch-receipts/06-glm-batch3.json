@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-24（精确时刻未捕获；批次 3）",
+  "reason": "文档同步面交叉核对（ADR/台账/DEV_PLAN/证据包/零改动确认）",
+  "retryOf": null
+}

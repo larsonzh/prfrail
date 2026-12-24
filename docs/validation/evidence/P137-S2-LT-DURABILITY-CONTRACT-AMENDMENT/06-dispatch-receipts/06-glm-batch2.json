@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch2",
+  "startedAt": "2026-12-24（精确时刻未捕获；批次 2）",
+  "reason": "守恒句与越界清单机械核对（计数枚举）",
+  "retryOf": null
+}

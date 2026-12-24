@@ -3525,9 +3525,41 @@ R/D 记账（2026-12-22）：R = 3（R-1 ③ 阻断后补证复验（主控兜�
 
 
 
-**P137 候选登记（未启动，2026-12-22 停点 1 裁定 a 后续登记）**：`S2-LT-DURABILITY-CONTRACT-AMENDMENT`（L/T 发布耐久协议先行修订 + 独立评审 + CONTRACTS「C6 判定路径」接缝范围句「停下升级用户裁决」落地；修订闭环后再另立接线片）；依赖 = P136 闭环 + 用户点名；状态 = 候选未启动（不占切片号；编号顺延建议 P137）；边界 = 不自行改 CONTRACTS、不宣称 S-G1/S-G8 解锁。
+**P137 候选登记（2026-12-22 停点 1 裁定 a 后续登记；2026-12-24 已启动为 P137，见下方 P137 段）**：`S2-LT-DURABILITY-CONTRACT-AMENDMENT`（L/T 发布耐久协议先行修订 + 独立评审 + CONTRACTS「C6 判定路径」接缝范围句「停下升级用户裁决」落地；修订闭环后再另立接线片）；依赖 = P136 闭环 + 用户点名；状态 = 已启动（台账编号 P137；见下方 P137 段）；边界 = 不自行改 CONTRACTS、不宣称 S-G1/S-G8 解锁。
 
 
+
+### P137 — `S2-LT-DURABILITY-CONTRACT-AMENDMENT`（L/T 发布耐久协议先行修订 + 独立评审 · 协议修订类 docs-only）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S2-LT-DURABILITY-CONTRACT-AMENDMENT`（台账编号 = P137；来源 = v116 快照 §四/§六「下一项 = 待用户点名新方向」+ P136 停点 1 裁定（机制 D）登记的 P137 候选 + 用户 2026-12-24 点名） |
+| 状态 | ✅ **已完成**（2026-12-24；停点 1 裁定 S1，② 契约修订完成，③⑤⑥⑦/盲审/Neon/GLM 全部闭环，⑦ r4 `RE-REVIEW: PASS`（第 4 读额度例外）；证据包定稿 + 报告对已产出；停于 ⑩ 报授权，未执行 commit/push） |
+| 类型 / 规模 / 风险 | 协议修订类 docs-only（CONTRACTS 修订 + 独立评审 + 报告/证据；零生产代码、零解析器接线）；M；中高风险（触契约语义——发布耐久等级与升级条件、C6 接缝范围、附件 C；⑦ 深水轮） |
+| 目标 | ① 按 B1 升级前置 (i) 完成 L/T 发布耐久协议先行修订（机制裁决 = L/T 发布耐久机制选型（候选 = 槽容器扩展 / flush 类新机制 / 其它）+ 三要件映射 + 允许集表形态 + 记录类覆盖边界句），并落实 C6 接缝范围句「若后续评估认为必须迁，停下升级用户裁决」——本片即该裁决的落地片；② 修订经独立评审（⑤⑥⑦ + 盲审；与 P79 型安全评审的关系在方案书明确——不触安全信任边界 ⇒ 不需 P79 型评审，若裁定触及 ⇒ 停报）；③ 不接线生产解析器（接线另立 P138 候选，本片只登记不启动），P136 结论（L/T 恒 unproven、反外推守恒、B7 钉住）在修订生效前保持逐字不变；④ 不宣称 S-G1/S-G8 解锁、不改门表、不宣称 Windows 平台等级升级 |
+| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-24；理由 = v116 快照 §六「下一项 = 待用户点名新方向」+ P136 停点 1 裁定（机制 D）登记的 P137 候选；依据 = 本起跑消息 + v116 快照 §四/§六；范围 = `docs/CONTRACTS{,_EN}.md` 修订 + 报告对 `docs/validation/p137-s2-lt-durability-contract-amendment{,_EN}.md` + 证据包 `docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/` + 本台账 + `docs/DEV_PLAN{,_EN}.md` P1.9 + `docs/ADR_REGISTER{,_EN}.md`（ADR-064）+ `tools/gates/cjk-newwords.txt`（按需）；代价 = ① V4 Pro 1+1 + ③ Flash 必派 ≥1（G7-g）+ ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 必做 + 盲审必抽 1（另计 +1）+ ⑦ Sol Max 深度档 M 档 1+2 + Neon 交叉 1（同环）+ ⑧ Flash 实派 + GLM ×3 + 探针 0；边界 = 不自行解锁 S-G1/S-G8、不改门表、不改准则（v1.99）、不改生产代码/解析器、不 commit/push（停于 ⑩ 报授权）、不做 gitee、全档不得加轮（② 临时升级条款为唯一例外且须 ADR 登记） |
+| 停点 1 | 五项候选已报（回执给推荐 + 风险标注，不得自行决定）：a 修订方案书（机制选型 + 允许集表形态（附件 C 扩展或新附件）+ 三要件映射 + 独立评审计划 + 修订草案全文）+ ⑦ 锁定复核（Sol Max 深度档 M 档 1+2 + Neon 交叉必配，已授权）；b 双语等价与守恒计划；c 波及面与文档同步清单；d 环境确认；e 轮次确认 |
+| 步骤与产出 | 0 → ① 修订方案书（含协议修订草案全文）→ 停点 1（方案裁定）→ ② 修订执行（按裁定；默认不派，修订执行由主控承担、⑧ 把关）→ ③ 契约事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审 1 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存不提交） |
+| 文档同步 | 本台账 P137 段；`docs/CONTRACTS{,_EN}.md`（C6 接缝范围句 / 发布耐久升级条件 L/T 记录类机制句 / 允许集表（附件 C 扩展或新附件，按停点 1 裁定）/ 覆盖边界句）；`docs/ADR_REGISTER{,_EN}.md`（ADR-064：本片立项 + 停点 1 裁定 + ② 升级条款如触发）；报告对 `docs/validation/p137-s2-lt-durability-contract-amendment{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/`（`MANIFEST.md` + `SHA256SUMS.txt` 同轮）；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P137 条目（§1.8.2）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；不动（显式列全）：准则（v1.99）、门表 s1-exit、schemas 与 fixtures（157）（仅当停点 1 裁定触及协议形状时属裁定面，否则零改动）、`tools/gates/**` 判据本体、v116 及更早快照（冻结）、P125–P136 报告对与证据包（冻结不追改）、README、INSTALLATION{,_EN}、OPERATIONS{,_EN}、ARCHITECTURE / BUSINESS_WORKFLOWS（若连带波及 ⇒ 停报）、SECURITY（若连带信任边界 ⇒ 停报）、sessbridge、`tmp/P135-S2-REAL-DISPATCH-PILOT/`（工作集，只读复用） |
+| 编码纪律 | `.md` / `.ps1` = UTF-8 with BOM + LF；`.json` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 协议先行（硬）：先修订 CONTRACTS{,_EN}.md 及（若裁定触及）Schema/样例，再谈任何下游；本片零生产代码、零解析器改动；修订只做「机制裁决 + 允许集表 + 三要件映射 + 覆盖边界句」的契约层落地；修订结论仅记录类级（launch/terminal）、不宣称平台级升级；三态口径照 CONTRACTS 既有句；CN/EN 逐句等价（G3(a.1) 镜像硬门）；G4b/G6-4 规避；DR-23 观察中（再现同断言串仅如实登记）；提交信息英文、`git add <具体文件>` 禁 `-A`；探针 0 |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（单案不双打）；② = 默认不派（docs-only 先例，修订执行由主控承担、⑧ 把关）；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；盲审 = 必抽 1 次（触「停机」触发词——发布耐久 / 崩溃恢复语义；⑦ 前、不附清单、另计 +1、Codex 常规档；不推进窗口）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档 M 档 1+2 + `Gemini 4 Neon (copilot)` Extra High 交叉 1（§5.2 组合条款、双腿同环排期；本消息 = 用户同轮授权 Max）；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3（按需实派、未派如实登记）；探针 0；K3.1 Pro 不派；② 整改角色临时升级预授权（仅当 ⑦ 复审额度用尽且残余问题缺口较大时、如裁定需派；下不为例、须 ADR 登记、不得作先例） |
+| 起跑条件 | 用户点名（2026-12-24，本起跑消息）；四要素留痕；v116 快照闭环；〇.5 承接项登记（工作集复用 + 接线不启动口径） |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/`（⑧c 前只增不删） |
+
+起跑登记（2026-12-24）：步骤 0 锚点核对通过（HEAD = origin/main = `78f8354`；porcelain 0；准则 v1.99；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`（index changed=0 / tree changed=0 / ci changed=4）；滚动窗口 v114=259 / v115=269 / v116=267（no-tail）；机械读数 ADR 63 / OB 166 / DR 23 / 顺延 33；P136 报告对 no-tail = 754；sessbridge 零改动；tmp 顶层 = `.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/`（〇.5 工作集，只读复用、⑧c 不清除））；〇.5 承接项照录（L/T 恒 unproven、反外推守恒、B7 钉住不动；P135 提升腿重跑已完成、本片不代执行；接线片候选 = P138，登记不启动；工作集只读）；三件落盘（00-briefing / freedom-list / input-list）；ADR 顺延预告 = ADR-064（停点 1 裁定后登记）；① 修订方案书进行中。
+
+停点 1 裁定（2026-12-24，用户真实裁定；转录 `docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/02-stop1/02-stop1-ruling.md`）：a = 采纳 S1（槽容器扩展），六处改动照 `01-proposal-r1.md` 草案全文执行；连带裁定 = 迁移范围 L/T 两项入 C6 槽容器、launch-identity / terminal-closure 及其它 store-local 记录维持禁迁、空槽口径（R2）冻结、附件 C 表头注记扩展适用（不复制表体）+ 各记录类独立复算、R4 硬口径（P136 五十轮证据不得外推 L/T 槽证据、L/T 仍恒 unproven 直至各自槽证据满足三要件）、⑦ 锁定复核维持授权不重开；b 双语等价与守恒采纳；c 波及面与文档同步采纳（补：② 前步骤 0 件归位证据包；schemas 与 fixtures 触及即停报）；d 环境确认；e 轮次确认锁定（② 默认不派；② 临时升级条款仅按预授权触发且须 ADR 登记、不得作先例）；新增候选登记（不启动）= P138 接线片 + P139 L/T 槽取证证据片；ADR-064 已登记。
+
+**P138 接线片候选登记（未启动，2026-12-24 送达）**：L/T 槽容器接线（`S2-LT-DURABILITY-SLOT-WIRING`；编号顺延建议 P138；依赖 = P137 修订闭环 + 用户点名；修订闭环后再另立；输入 = F-3（L/T 协议段激活条件括注）、F-4（prebuild-set L/T 字段形态）、F-7（同目录混存读取互不影响边界））；**P139 候选登记（未启动，2026-12-24 送达）**：L/T 槽取证证据片（`S2-LT-DURABILITY-SLOT-EVIDENCE`；编号顺延建议 P139；依赖 = P138 接线 + 用户点名；五阶段允许集 × 区分力门 × 机制证据；三要件达标前 L/T 恒 unproven）。
+
+⑦ r3 额度用尽停报（2026-12-24）：⑦ Sol 深度档 1+2 三读用尽（r1 `FINAL REVIEW: FINDINGS` → r2 `RE-REVIEW: FINDINGS` → r3 `RE-REVIEW: FINDINGS`）；r3 两项 Medium（N-3 措辞限定、N-4 证据包编码）已由主控原位修正但未获 ⑦ 复核 ⇒ 命中停止条件 ⑤，停在 ⑦ 之后、⑧a 之前；证据包初步件（含 MANIFEST/SHA256SUMS 初步版）已建、报告对未产出；待用户裁定是否授权追加收窄复审；用户同日停报裁决授权 ⑦ 第 4 读（额度例外、收窄、一次性）→ r4 `RE-REVIEW: PASS`（N-3 / N-4 闭合），停于 ⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）。
+
+完成记录（2026-12-24）：停点 1 裁定 S1（槽容器扩展）；CONTRACTS{,_EN}.md 修订到位（CN/EN 各 `+4/-4`，SHA256 CN `767a9468…` / EN `4086c159…`，守恒句零改动）；③ 正式结论 `TEST: DONE`（实质 7 项 Low）；⑤ r2 `PRE-REVIEW: PASS`；⑥ 2 次格式偏离已如实登记（不宣告通过、不加轮）；盲审 1 次（Medium 已整改）；⑦ 主读 4 读（r4 `RE-REVIEW: PASS`，第 4 读为额度例外并入 ADR-064）与 Neon 交叉 N-1…N-6 全部闭合；GLM 3 批通过；证据包定稿（`MANIFEST.md` 条目集合 ≡ `SHA256SUMS.txt` 条目集合）；⑨ 读数三作用域 `TOTAL_FAIL=0`、`SELFTEST: PASS 849/849`、15 包 Go 测试全 `ok`、contracts 4/4；D = 0、探针 0；停于 ⑩ 报授权（2 commit + 2 push，仅 origin SSH，绝不 gitee）；P138 / P139 候选登记（未启动）；不宣称 S-G1 / S-G8 解锁，L/T 仍恒 unproven。
 
 ## 已知缺陷（后续切片前处理）
 

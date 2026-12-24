@@ -1,0 +1,8 @@
+{
+  "role": "⑧",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a",
+  "startedAt": "2026-12-24T09:50:26+08:00",
+  "reason": "⑧a 只读复核报告对 + 台账 + ADR + 证据包（未写文件）；结论 DOCS-A REVIEW: DONE，16 项发现（Blocker 3 / Major 7 / Minor 6）",
+  "retryOf": null
+}

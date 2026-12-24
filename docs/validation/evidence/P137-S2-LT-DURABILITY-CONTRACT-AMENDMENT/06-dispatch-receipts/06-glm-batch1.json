@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-24T06:09:28+08:00",
+  "reason": "中英句级等价核对（可独立核对事实）",
+  "retryOf": null
+}
