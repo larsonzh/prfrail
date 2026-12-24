@@ -167,7 +167,7 @@ INDEPENDENT SCAN: PASS
 ## 10 ⑧c closeout
 
 - Temp-file closed set = `tmp/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/`; ⑧c cleared only that directory (step-0 artifacts already relocated into the evidence pack); `tmp/P135-S2-REAL-DISPATCH-PILOT/` and `tmp/gates-cache/` kept.
-- After cleanup, a second read confirmed no residue (the editor-buffer re-persistence risk is re-checked before the ⑩ receipt).
+- After cleanup, a second read confirmed no residue; the pre-authorization recheck found one editor-buffer re-persisted file `build-manifest.mjs` (P70 precedent), deleted and re-read to confirm the three tmp top-level entries (`.gitkeep`, `gates-cache`, `P135-S2-REAL-DISPATCH-PILOT/`), registered as-is, no D.
 
 ## 11 Metering
 
@@ -178,8 +178,14 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- This section is added after CI double green by a docs-only commit (§11.2); as of the ⑧b finalization this slice executed no commit or push.
-- Main-commit and backfill-commit hashes, CI run ids and both-leg readings will be filled after ⑩ authorization; the backfill commit's own CI run is observation-only and adds no further commit (§11.2).
+| Slot | Content |
+|---|---|
+| Commit / push | same-turn user authorization of 1 commit + 1 push (main commit): `78f8354..85fb0a1 main -> main`, origin (SSH) only, never gitee |
+| Commit id | `85fb0a1` (message `feat: P137 L/T slot-durability contract amendment (S1)`, staged set 63 files) |
+| CI run id | `51542083194` (head `85fb0a1`) |
+| CI conclusion | **success**: Go windows-latest / Go ubuntu-latest both legs success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs 15 packages all `ok`, `FAIL github.com/...` count 0; package-level ok evidence: windows `internal/adapters 123.829s`, ubuntu `internal/adapters 16.955s`; both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=63`, `TOTAL_FAIL=0` |
+| §11.2 backfill | docs-only backfill commit (message `docs: P137 closeout backfill CI evidence (§11.2)`), origin only; the backfill commit's CI run is observation-only and adds no further commit |
+| §11.2 writeback check | Report pair: written back (§12 table fully filled + §10 records ⑧c editor-buffer re-persistence); ledger P137 section: written back (status row CI evidence + completion record backfill note); DEV_PLAN: not applicable (P137 entry tracks slice completion only, no commit/CI slot); ADR: not applicable (ADR-064 records project kickoff and stop-point ruling, no commit/CI slot) |
 
 ## 13 Dispatch record (five columns)
 

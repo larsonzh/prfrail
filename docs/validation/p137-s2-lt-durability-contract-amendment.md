@@ -167,7 +167,7 @@ INDEPENDENT SCAN: PASS
 ## 10 ⑧c 收尾
 
 - 临时件闭集 = `tmp/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/`；⑧c 已仅清该目录（步骤 0 件已归位证据包）；`tmp/P135-S2-REAL-DISPATCH-PILOT/` 与 `tmp/gates-cache/` 保留。
-- ⑧c 清理后已二次回读确认无残留（编辑器缓冲二次落盘风险在 ⑩ 回执前复查）。
+- ⑧c 清理后已二次回读确认无残留；授权前复查发现 `build-manifest.mjs` 单件编辑器缓冲二次落盘（P70 先例），已删除并二次回读确认 tmp 顶层三件（`.gitkeep`、`gates-cache`、`P135-S2-REAL-DISPATCH-PILOT/`），如实登记、不记 D。
 
 ## 11 计量
 
@@ -178,8 +178,14 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 本节在 CI 双绿后由 docs-only 提交补入（§11.2）；截至 ⑧b 定稿时本片未执行提交与推送。
-- 主提交与回填提交哈希、CI run 号与双腿读数将在 ⑩ 授权后回填；回填提交自身的 CI run 只作观察记录、不再新增提交（§11.2）。
+| 槽位 | 内容 |
+|---|---|
+| 提交 / 推送 | 用户同轮授权 1 次 commit + 1 次 push（主提交）：`78f8354..85fb0a1 main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `85fb0a1`（提交信息 `feat: P137 L/T slot-durability contract amendment (S1)`，暂存集 63 件） |
+| CI run 号 | `51542083194`（head `85fb0a1`） |
+| CI 结论 | **success**：Go windows-latest / Go ubuntu-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿各 15 包全 `ok`、`FAIL github.com/...` 计数 0；包级 ok 证据：windows `internal/adapters 123.829s`、ubuntu `internal/adapters 16.955s`；两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=63`、`TOTAL_FAIL=0` |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P137 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实 + §10 记 ⑧c 编辑器缓冲二次落盘）；台账 P137 段：已回写（状态行 CI 证据 + 完成记录回填注记）；DEV_PLAN：不适用（P137 条目仅跟踪切片完成，无提交/CI 槽）；ADR：不适用（ADR-064 为立项与停点裁定，无提交/CI 槽） |
 
 ## 13 派单记录（五列）
 
