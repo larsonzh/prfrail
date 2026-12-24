@@ -231,12 +231,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 未执行——停于 ⑩ 报授权（用户同轮授权后执行主提交 + §11.2 回填（如发生）；仅 origin SSH、绝不 gitee） |
-| 提交号 | 未生成（等待 ⑩ 同轮授权；§11.2 回填槽） |
-| CI run 号 | 未生成（推送后回填；含双绿结论与包级 `ok` 行） |
-| CI 结论 | 未生成；推送后必须观察 windows / ubuntu 双腿与 ubuntu **Race 腿**（停点 2 补强义务：Race 腿红 ⇒ 停报，不得静默处理） |
-| §11.2 回填 | 授权后按主提交 + 回填提交执行；回填提交 CI 只作观察记录、不再新增提交 |
-| §11.2 回写核对 | 报告对：定稿后经同轮授权回填；台账 P138 段：完成记录已落盘；DEV_PLAN：已回写 `[x]`；ADR：不适用（ADR-065 未触发，无 ADR 条目） |
+| 提交 / 推送 | 用户同轮授权 1 次 commit + 1 次 push（主提交）：`82c5913..b6bfcb1 main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `b6bfcb1`（提交信息 `feat: P138 L/T slot-container wiring (S2)`，暂存集 90 件） |
+| CI run 号 | `51684826468`（head `b6bfcb1`） |
+| CI 结论 | **success**：Go windows-latest / Go ubuntu-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿各 15 包全 `ok`、`FAIL github.com/...` 计数 0；包级 ok 证据：windows `internal/adapters 111.518s` / `internal/console 59.925s`、ubuntu `internal/adapters 16.714s` / `internal/console 7.914s`；两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=90`、`TOTAL_FAIL=0`；ubuntu **Race 腿** success（6 包全 `ok`：adapters 106.946s / chain 2.548s / console 28.028s / gates 4.332s / guard 4.755s / tickets 5.730s；-race 机器复核通过） |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P138 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P138 段：已回写（状态行 CI 证据 + 完成记录回填注记）；DEV_PLAN：不适用（P138 条目仅跟踪切片完成，无提交/CI 槽）；ADR：不适用（ADR-065 未触发，无 ADR 条目） |
 
 ## 13 派单记录（五列）
 

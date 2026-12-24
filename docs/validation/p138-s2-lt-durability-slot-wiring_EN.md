@@ -231,12 +231,12 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | not executed — stopped at ⑩ pending authorization (execute main commit + §11.2 backfill if any after same-turn user authorization; origin SSH only, never gitee) |
-| Commit id | not generated (waiting for ⑩ same-turn authorization; §11.2 backfill slot) |
-| CI run id | not generated (backfill after push; include both-green conclusion and package-level `ok` lines) |
-| CI conclusion | not generated; after pushing must observe both windows / ubuntu legs and the ubuntu **Race leg** (stop point 2 strengthening duty: red Race leg ⇒ stop-report, no silent handling) |
-| §11.2 backfill | after authorization execute main commit + backfill commit; the backfill commit's CI is observation only, no further commit |
-| §11.2 write-back check | report pair: backfilled after same-turn authorization following freeze; ledger P138 section: completion record landed; DEV_PLAN: `[x]` written back; ADR: not applicable (ADR-065 not triggered, no ADR entry) |
+| Commit / push | same-turn user authorization of 1 commit + 1 push (main commit): `82c5913..b6bfcb1 main -> main`, origin (SSH) only, never gitee |
+| Commit id | `b6bfcb1` (message `feat: P138 L/T slot-container wiring (S2)`, staged set 90 files) |
+| CI run id | `51684826468` (head `b6bfcb1`) |
+| CI conclusion | **success**: Go windows-latest / Go ubuntu-latest both legs success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs 15 packages all `ok`, `FAIL github.com/...` count 0; package-level ok evidence: windows `internal/adapters 111.518s` / `internal/console 59.925s`, ubuntu `internal/adapters 16.714s` / `internal/console 7.914s`; both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=90`, `TOTAL_FAIL=0`; ubuntu **Race leg** success (6 packages all `ok`: adapters 106.946s / chain 2.548s / console 28.028s / gates 4.332s / guard 4.755s / tickets 5.730s; -race machine re-check passed) |
+| §11.2 backfill | docs-only backfill commit (message `docs: P138 closeout backfill CI evidence (§11.2)`), origin only; the backfill commit's CI run is observation-only and adds no further commit |
+| §11.2 write-back check | Report pair: written back (§12 table fully filled); ledger P138 section: written back (status row CI evidence + completion record backfill note); DEV_PLAN: not applicable (P138 entry tracks slice completion only, no commit/CI slot); ADR: not applicable (ADR-065 not triggered, no ADR entry) |
 
 ## 13 Dispatch record (five columns)
 
