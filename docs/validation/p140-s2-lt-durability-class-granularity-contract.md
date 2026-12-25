@@ -216,8 +216,14 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 本节在 CI 双绿后由 docs-only 提交补入（§11.2）。
-- 截至 ⑧b 定稿时本片未执行提交与推送；主提交与回填提交哈希、CI run 号与双腿读数将在 ⑩ 授权后回填；回填提交自身 CI run 只作观察记录、不再新增提交。
+| 槽位 | 内容 |
+|---|---|
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填）；主提交 push：`886a206..286ce37 main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `286ce37`（提交信息 `docs: P140 L/T record-class granularity and coverage boundary contract amendment (S2)`，暂存集 61 项）；§11.2 回填提交：`docs: P140 closeout backfill CI evidence (§11.2)`（docs-only，hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `51845424351`（head `286ce37`，https://github.com/larsonzh/prfrail/actions/runs/51845424351） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=61`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：ubuntu `internal/adapters 15.780s`、windows `internal/adapters 105.111s`；ubuntu **Race 腿** success（6 包 `ok`：adapters 106.890s / chain 2.496s / console 28.206s / gates 4.351s / guard 4.939s / tickets 5.723s）；windows Race 与 Contract fixtures 腿 skipped 属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P140 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P140 段：已补注（主提交 hash + CI run + 双腿读数）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 

@@ -216,8 +216,14 @@ INDEPENDENT SCAN: PASS
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- This section is added by a docs-only commit after both CI legs turn green (§11.2).
-- As of ⑧b finalization this slice has not executed any commit or push; the main commit and backfill commit hashes, CI run ids, and both-leg readings will be backfilled after ⑩ authorization; the backfill commit's own CI run is observation-only and adds no further commit.
+| Slot | Content |
+|---|---|
+| Commit / push | same-turn user authorization 2 commit + 2 push (main commit + §11.2 backfill); main push: `886a206..286ce37 main -> main`, origin only (SSH), never gitee |
+| Commit id | `286ce37` (message `docs: P140 L/T record-class granularity and coverage boundary contract amendment (S2)`, staged set 61 items); §11.2 backfill commit: `docs: P140 closeout backfill CI evidence (§11.2)` (docs-only; hash and backfill CI run in the ⑩ final receipt) |
+| CI run id | `51845424351` (head `286ce37`, https://github.com/larsonzh/prfrail/actions/runs/51845424351) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest both-leg success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs `GATE REPORT scope=ci changed=61`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: ubuntu `internal/adapters 15.780s`, windows `internal/adapters 105.111s`; ubuntu **Race leg** success (6 packages `ok`: adapters 106.890s / chain 2.496s / console 28.206s / gates 4.351s / guard 4.939s / tickets 5.723s); windows Race and Contract fixtures legs skipped as expected |
+| §11.2 backfill | docs-only backfill commit (message `docs: P140 closeout backfill CI evidence (§11.2)`), origin only; the backfill commit's CI run is observation-only and adds no further commit |
+| §11.2 writeback check | report pair: written back (§12 table fully filled); ledger P140 section: note appended (main commit hash + CI run + both-leg readings); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch record (five columns)
 
