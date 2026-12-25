@@ -330,12 +330,12 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | `[⑩ backfill]` (expected request = 2 commits + 2 pushes in the same turn: main commit + §11.2 backfill if any, origin SSH only, never gitee) |
-| Commit id | `[⑩ backfill]` |
-| CI run id | `[⑩ backfill]` |
-| CI conclusion | `[⑩ backfill]` (both legs and package-level `ok` evidence, `SELFTEST`, `TOTAL_FAIL`, Race-leg observation conclusion) |
-| §11.2 backfill | `[⑩ backfill]` |
-| §11.2 write-back check | `[⑩ backfill]` |
+| Commit / push | user-authorized 2 commits + 2 pushes in the same turn (main commit + §11.2 backfill); main-commit push: `5bd520c..3f70aed main -> main`, origin (SSH) only, never gitee |
+| Commit id | `3f70aed` (message `feat: P139 L/T slot durability evidence (S2)`, staged set 255 items); §11.2 backfill commit: `docs: P139 closeout backfill CI evidence (§11.2)` |
+| CI run id | `51793973253` (head `3f70aed`, https://github.com/larsonzh/prfrail/actions/runs/51793973253) |
+| CI conclusion | **success**: Go windows-latest / Go ubuntu-latest both success (Candidate build / Candidate probe / Bootstrap and release evidence skipped as expected); both legs `GATE REPORT scope=ci changed=255`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: windows `internal/adapters 128.127s` / `internal/console 57.734s`, ubuntu `internal/adapters 14.020s` / `internal/console 4.675s`; ubuntu **Race leg** success (6 packages `ok`: adapters 104.225s / chain 2.040s / console 24.125s / gates 4.229s / guard 4.346s / tickets 5.420s; `-race` machine check passed); windows Race and Contract fixtures legs skipped as expected |
+| §11.2 backfill | docs-only backfill commit (message `docs: P139 closeout backfill CI evidence (§11.2)`), origin only; the backfill-commit CI is for observation only and triggers no further commit |
+| §11.2 write-back check | report pair: backfilled (§12 table fully filled); ledger P139 section: not applicable (this authorization covers only the report §12 slot backfill, no semantic change); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch record (five columns)
 

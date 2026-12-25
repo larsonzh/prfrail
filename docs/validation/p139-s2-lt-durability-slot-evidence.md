@@ -330,12 +330,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | `[⑩ 回填]`（预期请求 = 2 commit + 2 push 同轮授权：主提交 + §11.2 回填（如发生），仅 origin SSH、绝不 gitee） |
-| 提交号 | `[⑩ 回填]` |
-| CI run 号 | `[⑩ 回填]` |
-| CI 结论 | `[⑩ 回填]`（双腿与包级 `ok` 证据、`SELFTEST`、`TOTAL_FAIL`、Race 腿观察结论） |
-| §11.2 回填 | `[⑩ 回填]` |
-| §11.2 回写核对 | `[⑩ 回填]` |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填）；主提交 push：`5bd520c..3f70aed main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `3f70aed`（提交信息 `feat: P139 L/T slot durability evidence (S2)`，暂存集 255 项）；§11.2 回填提交：`docs: P139 closeout backfill CI evidence (§11.2)` |
+| CI run 号 | `51793973253`（head `3f70aed`，https://github.com/larsonzh/prfrail/actions/runs/51793973253） |
+| CI 结论 | **success**：Go windows-latest / Go ubuntu-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=255`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：windows `internal/adapters 128.127s` / `internal/console 57.734s`、ubuntu `internal/adapters 14.020s` / `internal/console 4.675s`；ubuntu **Race 腿** success（6 包 `ok`：adapters 104.225s / chain 2.040s / console 24.125s / gates 4.229s / guard 4.346s / tickets 5.420s；-race 机器复核通过）；windows Race 与 Contract fixtures 腿 skipped 属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P139 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P139 段：不适用（本次授权仅报告 §12 槽回填，不含语义变更）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 
