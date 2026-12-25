@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-26T02:27:20+08:00",
+  "reason": "预审 r1：CONTRACTS G1 修订的契约一致性、停点 1 裁定 R1-R4/b 覆盖确认、守恒句、CN/EN 等价与 numstat、越界与适用范围审查",
+  "retryOf": null
+}

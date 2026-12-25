@@ -1,0 +1,8 @@
+{
+  "role": "⑦ 主读",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-re-review-sol-r2",
+  "startedAt": "2026-12-26T03:06:11+08:00",
+  "reason": "复审 r2（Max 深度档 M 档 1+2 第 2 读）：核 r1 M-1/L-1/L-2 与 Neon N-1…N-8、③ F-2 的整改闭合及无回归",
+  "retryOf": null
+}

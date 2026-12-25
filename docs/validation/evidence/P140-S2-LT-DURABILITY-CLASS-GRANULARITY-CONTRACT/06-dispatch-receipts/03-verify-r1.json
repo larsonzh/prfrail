@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-r1",
+  "startedAt": "2026-12-26T02:18:57+08:00",
+  "reason": "契约事实核对 r1（G7-g）：修订句与裁定/草案逐字比对、守恒句零改动、CN/EN 逐句等价与 numstat 对称、五名闭集与 P141/ADR 登记核验、越界检查",
+  "retryOf": null
+}

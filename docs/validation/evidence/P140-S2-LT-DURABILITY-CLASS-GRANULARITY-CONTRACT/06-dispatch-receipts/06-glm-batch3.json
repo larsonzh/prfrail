@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助 batch 3",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-26T03:53:32+08:00",
+  "reason": "收尾前批量审计：文档同步面（ADR-066/台账/DEV_PLAN）、报告对镜像与 sixstage、编码逐件、范围锁定、证据包清单与 §5/§11/§13 声明核对",
+  "retryOf": null
+}

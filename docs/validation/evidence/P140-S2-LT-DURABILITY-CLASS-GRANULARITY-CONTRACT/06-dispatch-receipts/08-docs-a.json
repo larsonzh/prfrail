@@ -1,0 +1,8 @@
+{
+  "role": "⑧ 文档 a",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a",
+  "startedAt": "2026-12-26T03:23:16+08:00",
+  "reason": "⑧a 报告对初稿（CN/EN 严格镜像，含 §6 ⑥ sixstage 逐字转录、§7 发现处置、§8 P141 承接与守恒、§13 派单表、artifacts 围栏骨架；§9/§10/§12 由 ⑧b 按 ⑨ 与提交事实定稿）",
+  "retryOf": null
+}

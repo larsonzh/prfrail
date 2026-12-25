@@ -1,0 +1,8 @@
+{
+  "role": "①",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "01-design-r1",
+  "startedAt": "2026-12-26T01:17:32+08:00",
+  "reason": "修订方案书首读（粒度/作用句选型 G1/G2/G3 对照 + 允许集表形态 + 三要件映射 + 独立评审计划 + 修订草案全文 CN/EN + 停点 1 五项候选推荐与风险标注；只给推荐与风险，不代裁）",
+  "retryOf": null
+}

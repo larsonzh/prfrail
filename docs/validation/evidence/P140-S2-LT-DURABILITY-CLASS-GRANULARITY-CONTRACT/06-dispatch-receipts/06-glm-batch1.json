@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助 batch 1",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-26T03:11:41+08:00",
+  "reason": "枚举与数字核对：核对 P140 证据包/登记/数值（HEAD、numstat、SHA256、行锚点、额度、机械读数）与文档同步清单覆盖",
+  "retryOf": null
+}
