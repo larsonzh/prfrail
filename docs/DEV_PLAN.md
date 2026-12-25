@@ -241,6 +241,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-LT-DURABILITY-CONTRACT-AMENDMENT（P137）[Plan:P1.9]：L/T 发布耐久协议先行修订 + 独立评审（协议修订类 docs-only；CONTRACTS 修订 = 机制裁决 + 三要件映射 + 允许集表形态 + 记录类覆盖边界句 + C6 接缝范围句落地；零生产代码、零解析器接线；P136 结论在修订生效前逐字不变；不宣称解锁、门表零改动；停点 1 已裁定 S1（2026-12-24）；⑦ r4 `RE-REVIEW: PASS`（第 4 读额度例外）；停于 ⑩ 报授权）；报告 `docs/validation/p137-s2-lt-durability-contract-amendment{,_EN}.md`。
 
 - [x] S2-LT-DURABILITY-SLOT-WIRING（P138）[Plan:P1.9]：L/T 槽容器接线（实现类；槽发布函数族扩展到 L/T 发布点 + 预建全集扩展（F-4）+ 读取按槽头分派 + F-3/F-7 落地；槽实现仅 c6slot 构建面；行为守恒：默认构建逐字节不变、c6slot 构建 L/T 恒 unproven、`RecordLaunchReceipt` fail-closed 拒绝串逐字不变；零契约 / 准则 / 门表改动；停点 1 已裁定（2026-12-24）；停点 2 已裁定（2026-12-25）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p138-s2-lt-durability-slot-wiring{,_EN}.md`。
+- [x] S2-LT-DURABILITY-SLOT-EVIDENCE（P139）[Plan:P1.9]：L/T 槽耐久证据生产（实现/验证类；五阶段允许集 × 区分力门 × 机制证据；L/T 槽矩阵各自独立复算、禁止跨类混算；进程 kill 必做、断电恢复不覆盖；停点 1 已裁定 H-1-A（仅取证、暂不接线，2026-12-25）：解析器零改动，三要件结论与接线暂缓因记录类覆盖边界冲突如实写入报告 §7/§8，未达标 honest unresolved 收口；提升腿维持阻断、不代执行；P138 交接残余 F-4 / L-1 / L-3 / M-2 照裁定收口；零契约 / 准则 / 门表改动；不宣称解锁；停点 1 已裁定 H-1-A（2026-12-25）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p139-s2-lt-durability-slot-evidence{,_EN}.md`。
 
 ## 3. 需求映射
 

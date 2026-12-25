@@ -1,0 +1,652 @@
+[
+  {
+    "roundId": "L-slot-created-1",
+    "class": "L",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 8972,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "892358429ca69fa999b034889523a866f87f95ca0f48807957c1fdac67cabfb8"
+  },
+  {
+    "roundId": "L-slot-created-2",
+    "class": "L",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 24008,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "337f3fd9046bbb7a09bcdc9c152880ead53e4365017966af718a777393350acf"
+  },
+  {
+    "roundId": "L-slot-created-3",
+    "class": "L",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 26992,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "672067c53f081409ac90686217ab1903fef9e26b7127f9ecb069e08a996a9361"
+  },
+  {
+    "roundId": "L-slot-created-4",
+    "class": "L",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 17636,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "d8e0f9c0f358c87458ae2aec46f2ea57d46a053adef33b761537be8e8ca304bc"
+  },
+  {
+    "roundId": "L-slot-created-5",
+    "class": "L",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 19100,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "7b3f3f87d634bc2b1f79cf45e4312f6c2ef9fa3805d9628e6d2390e7124ad16f"
+  },
+  {
+    "roundId": "L-slot-written-1",
+    "class": "L",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 1760,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "7a8fded432c5d3cba25c2b93265a34235a9020244b564058d4d8e0355b9d1b29"
+  },
+  {
+    "roundId": "L-slot-written-2",
+    "class": "L",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 20372,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "9b7b6bab5affd2fb0b97a389bcb8fd8d9de7972e56a101eeb1cb746fd18449fa"
+  },
+  {
+    "roundId": "L-slot-written-3",
+    "class": "L",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 25404,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "2f727c11be46362cdce252d3855c478af3f0bc5a402687bf397f02a69f518b53"
+  },
+  {
+    "roundId": "L-slot-written-4",
+    "class": "L",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 27496,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "1fcf818345f92d6c0aaf009a94e41c7e679efc56afc5073f2845c86cdd7cdae0"
+  },
+  {
+    "roundId": "L-slot-written-5",
+    "class": "L",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 2580,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "6aaf914a4e861f75ad51fb6cb2f7e8ddc82efe66de49acdaf27ed17699aad864"
+  },
+  {
+    "roundId": "L-slot-data-synced-1",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 24660,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "1046317c63509e91449fd22de038ab6a6ec2afc10f190803849a1dc581ae9355"
+  },
+  {
+    "roundId": "L-slot-data-synced-2",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 27544,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "85c44f49572e18f5fc425253dd3923f9f5794c8c544ca747eeb0186feaa95070"
+  },
+  {
+    "roundId": "L-slot-data-synced-3",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 18680,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "97cdeed3322fd4bc28268c65382afa6164cd476e19b183130fa6f3c77b136230"
+  },
+  {
+    "roundId": "L-slot-data-synced-4",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 15032,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "ba97c6d102bcae54b6fbbb8c60a0b6636fd7617de777d43cb8c41a41fdc8a56b"
+  },
+  {
+    "roundId": "L-slot-data-synced-5",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 28584,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "5105f98ec2ed31c8ba66f2e874abef13e45da6db978d7bc76f4a65b1f4db673f"
+  },
+  {
+    "roundId": "L-slot-header-written-1",
+    "class": "L",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 6180,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "d039a26a0a4b484c3c977db12bc0c155072ef271356109e6a6b44e01b772c278"
+  },
+  {
+    "roundId": "L-slot-header-written-2",
+    "class": "L",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 21060,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "999ac254db9d33626601fc8af7753ada372eb623322361c33bc53c61e135e49c"
+  },
+  {
+    "roundId": "L-slot-header-written-3",
+    "class": "L",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 26708,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "f9bd90edf7a64e859feb32718cf3ff13012b439b0f46ac4b9fccd9fa34e5b601"
+  },
+  {
+    "roundId": "L-slot-header-written-4",
+    "class": "L",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 16696,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "3923b7af5f74510b0494068e805dc68bec0a2cc7765a72aa54b3d14ca8cde81c"
+  },
+  {
+    "roundId": "L-slot-header-written-5",
+    "class": "L",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 27664,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "783cf083d7ec493e7a46fa59cc199f6dbf0381c0df8f8978e97f06f2d699ff7f"
+  },
+  {
+    "roundId": "L-slot-header-synced-1",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 8456,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "94dd03a2c1683a03e46d8fba03ebe399c2f8e579ef4ed7531e1c175d1c656a1b"
+  },
+  {
+    "roundId": "L-slot-header-synced-2",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 11964,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "100cd13079faaf9215bdc6835e566f3a49bae143a90d2ba9127111150d43cf83"
+  },
+  {
+    "roundId": "L-slot-header-synced-3",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 26752,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "69692f836e73f2d06294060086b9b1eb7cec41088ff8b70da6b65301485d4350"
+  },
+  {
+    "roundId": "L-slot-header-synced-4",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 11764,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "6cec0d30c74a39a9056239ec99ba9c5e075750ea300d82bad398a5233d49fc30"
+  },
+  {
+    "roundId": "L-slot-header-synced-5",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 24412,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "3a099a58d86a33adf6add957c8b66f2c6c5b4cd5efbb56fc400ca2a37a691328"
+  },
+  {
+    "roundId": "T-slot-created-1",
+    "class": "T",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 16444,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "c8436bbb75ee44fc38cd3b68c53127de453db8e7bf6c3cd6555c02ccf618da24"
+  },
+  {
+    "roundId": "T-slot-created-2",
+    "class": "T",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 4812,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "b90affa5438c95edc6aa8d9c74074e4b1b810ef8995d5dbe2570f6d88b70ea3a"
+  },
+  {
+    "roundId": "T-slot-created-3",
+    "class": "T",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 14160,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "919bead38de5c8e29dfdff433d1cacc5fd0e5796c9ee71feccabd24b5cce3db1"
+  },
+  {
+    "roundId": "T-slot-created-4",
+    "class": "T",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 26528,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "71eb45f44c92a4f037d36103b15284a14b409967f7a2288d9a0105be94d23c74"
+  },
+  {
+    "roundId": "T-slot-created-5",
+    "class": "T",
+    "stage": "slot-created",
+    "cut": "slot-created",
+    "pid": 13832,
+    "trace": [
+      "slot-created"
+    ],
+    "markerSha256": "176a3ad0118c23622e2cabfb3c8afaa4ad0bcb9c9047d33856266156349b7106"
+  },
+  {
+    "roundId": "T-slot-written-1",
+    "class": "T",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 17044,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "2bfdb3ade948384f663e69ab1d9fd9e1d7bfad403f3cc2bf1f1e1e50bba1713d"
+  },
+  {
+    "roundId": "T-slot-written-2",
+    "class": "T",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 24828,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "5cd8ff8c7bf4d5a02e8593b214aaa2ad32bceb0ebe6ebcec65dcc6a1508e1b2d"
+  },
+  {
+    "roundId": "T-slot-written-3",
+    "class": "T",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 25268,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "e28f271f9b33f90ddb7c4c55f57acc77cadd1904013caea9600665e5871e213e"
+  },
+  {
+    "roundId": "T-slot-written-4",
+    "class": "T",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 27904,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "e380820b785634ec80c6d7f0467c2a90a6e7a2fdedfb5bd73efbe9cb7cd4bd3d"
+  },
+  {
+    "roundId": "T-slot-written-5",
+    "class": "T",
+    "stage": "slot-written",
+    "cut": "slot-written",
+    "pid": 23188,
+    "trace": [
+      "slot-created",
+      "slot-written"
+    ],
+    "markerSha256": "46281b793d1c646f89ad43b1c63486ba36d4c8306560db516eb7ff7e0505148e"
+  },
+  {
+    "roundId": "T-slot-data-synced-1",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 24472,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "e24a5a1445a1f910e1b0fa003dd0700954dbbde37b8542f4372c0ab96171bb76"
+  },
+  {
+    "roundId": "T-slot-data-synced-2",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 22104,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "bd3cf7911742cc2370e95ff6635fcd4f8885ab5dab16c9a5dc62eb508c189272"
+  },
+  {
+    "roundId": "T-slot-data-synced-3",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 19672,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "5130c2c0dcf3f95a17317fde6235502878378d2072ed0e21d0f2b079ce3c6f9e"
+  },
+  {
+    "roundId": "T-slot-data-synced-4",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 2636,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "e8d1f85460fc27851d1168098ea0d1cb707e60288cd135bda9522b96ca494f23"
+  },
+  {
+    "roundId": "T-slot-data-synced-5",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "cut": "slot-data-synced",
+    "pid": 17064,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced"
+    ],
+    "markerSha256": "3bc4e78d593bf79d1f7a779caeb4f7374ea8cbcb10ccbea47767f155b45bb48a"
+  },
+  {
+    "roundId": "T-slot-header-written-1",
+    "class": "T",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 19132,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "ee6cd70e3afd21e2b035f8b45738798004c2b76a569037ec3a396da2f39eae1a"
+  },
+  {
+    "roundId": "T-slot-header-written-2",
+    "class": "T",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 12648,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "08fd75e1b1946db787214730bda475768ad46de48fa208255828fc56fa545685"
+  },
+  {
+    "roundId": "T-slot-header-written-3",
+    "class": "T",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 26208,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "92d5dada37a844dbe8fca469afb1e92af73b5e3f49b40473b43034598020182d"
+  },
+  {
+    "roundId": "T-slot-header-written-4",
+    "class": "T",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 13692,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "674a70671b859aed374f6997e0ff63162e540bb95a79a4a76fab9adb5f9eb683"
+  },
+  {
+    "roundId": "T-slot-header-written-5",
+    "class": "T",
+    "stage": "slot-header-written",
+    "cut": "slot-header-written",
+    "pid": 11292,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written"
+    ],
+    "markerSha256": "d076c3c5f21d4f624dfca769a3aece60142cb81ee5af0b0fe06f845d8361751e"
+  },
+  {
+    "roundId": "T-slot-header-synced-1",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 9152,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "0fca09b27f724ab6a35d8884d161a11405724e4a0d0e304138aa63f618056696"
+  },
+  {
+    "roundId": "T-slot-header-synced-2",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 3016,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "08d24803e59be95ec37421723044985be7716b388f1602dd641bdd854f062b64"
+  },
+  {
+    "roundId": "T-slot-header-synced-3",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 24872,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "e2e19499f3264ccf5e91a7864c1feeb379d4b84ffd13099f84ee41ae516120ae"
+  },
+  {
+    "roundId": "T-slot-header-synced-4",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 22164,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "90f4fcb7775fac899a15856ecc2efd6f873c4e8eddadfd3aa77dbb91d35a0ec0"
+  },
+  {
+    "roundId": "T-slot-header-synced-5",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "cut": "slot-header-synced",
+    "pid": 1904,
+    "trace": [
+      "slot-created",
+      "slot-written",
+      "slot-data-synced",
+      "slot-header-written",
+      "slot-header-synced"
+    ],
+    "markerSha256": "57d83ebbe1664f214c268812fbfb9a5969a2011a1334db255914bec4efab42a3"
+  }
+]

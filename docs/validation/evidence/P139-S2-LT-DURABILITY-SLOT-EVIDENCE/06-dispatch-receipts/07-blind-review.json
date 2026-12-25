@@ -1,0 +1,8 @@
+{
+  "role": "盲审",
+  "model": "GPT-5.3-Codex (copilot)",
+  "stage": "07-blind-review-r1",
+  "startedAt": "2026-12-25T11:41:01+08:00",
+  "reason": "盲审必抽 1 次（触「停机」触发词——真实进程 kill/崩溃矩阵与槽写入语义；⑦ 前、不附清单、另计 +1、Codex 常规档、不推进窗口）",
+  "retryOf": null
+}

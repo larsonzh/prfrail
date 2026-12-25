@@ -1,0 +1,33 @@
+{
+  "schema": "proofrail.p139.premise.v1",
+  "platform": "windows",
+  "premise": "windows-local-ntfs-fixed-c6slot-process-kill",
+  "buildTags": [
+    "p139native",
+    "c6slot"
+  ],
+  "volume": {
+    "satisfied": true,
+    "driveType": "fixed",
+    "filesystem": "NTFS",
+    "local": true
+  },
+  "injection": "process-kill",
+  "powerLossCovered": false,
+  "roundsPerCell": 5,
+  "classes": [
+    "L",
+    "T"
+  ],
+  "stages": [
+    "slot-created",
+    "slot-written",
+    "slot-data-synced",
+    "slot-header-written",
+    "slot-header-synced"
+  ],
+  "launchIntentPayloadBytes": 632,
+  "terminalIntentPayloadBytes": 2312,
+  "launchIntentPayloadSha256": "9cae4ed9e1b9e984d1ad35fc924d14c8630cc8e80bbc7bc1e0159a6e3a15f3e8",
+  "terminalIntentPayloadSha256": "8b9f69fa5166eccbab0fc1db9b833151ce2fd546809b9339dd5bef37d4684541"
+}

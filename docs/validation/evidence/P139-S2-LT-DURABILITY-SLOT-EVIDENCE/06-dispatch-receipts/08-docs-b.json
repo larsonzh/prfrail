@@ -1,0 +1,8 @@
+{
+  "role": "⑧",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-b",
+  "startedAt": "2026-12-25T20:23:10+08:00",
+  "reason": "⑧b 报告对/台账/证据包定稿回填（⑨ 读数、GLM 批次 1-3、artifacts 清单、占位符清零；不触碰证据包文件）",
+  "retryOf": "08-docs-a"
+}

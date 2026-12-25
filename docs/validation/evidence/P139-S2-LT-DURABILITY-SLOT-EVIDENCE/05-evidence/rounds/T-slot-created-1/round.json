@@ -1,0 +1,27 @@
+{
+  "schema": "proofrail.p139.round.v1",
+  "roundId": "T-slot-created-1",
+  "class": "T",
+  "stage": "slot-created",
+  "cut": "slot-created",
+  "roundIndex": 1,
+  "requestId": "request-p139-t",
+  "pid": 16444,
+  "killed": true,
+  "exitCode": 1,
+  "markerFile": "marker.json",
+  "markerSha256": "c8436bbb75ee44fc38cd3b68c53127de453db8e7bf6c3cd6555c02ccf618da24",
+  "slotFile": "slot.bin",
+  "slotSize": 16,
+  "slotSha256": "a9b0b63e8010f12860bc0c1d7440692ed301a678b0b0323cdabea8eb38615cc1",
+  "headerMagicOk": true,
+  "headerPayloadLen": 0,
+  "reopen": {
+    "prebuildSetConsistent": true,
+    "state": "absent",
+    "found": false,
+    "decodeOk": false,
+    "corruption": false
+  },
+  "recordedAt": "2026-12-25T08:43:48Z"
+}

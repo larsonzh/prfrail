@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-25T19:09:52+08:00",
+  "reason": "GLM 批量辅助批次 1：P139 fix6 证据矩阵/归档枚举与数字核对（50 轮、L/T 25、闸门 20/20+10/10、机制 5/5、journal 50/50、载荷 632/2312、157 文件与哈希）",
+  "retryOf": null
+}

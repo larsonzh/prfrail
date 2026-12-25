@@ -1,0 +1,43 @@
+{
+  "schema": "proofrail.p139.verdict.v1",
+  "premise": "windows-local-ntfs-fixed-c6slot-process-kill",
+  "classes": {
+    "L": {
+      "roundsPlanned": 25,
+      "roundsObserved": 25,
+      "requirementA": true,
+      "requirementB": true,
+      "requirementC": true,
+      "negativeControlsPassed": 10,
+      "negativeControlsTotal": 10,
+      "positiveControlsPassed": 5,
+      "positiveControlsTotal": 5,
+      "mechanismHeaderWritten": 5,
+      "mechanismHeaderSynced": 5,
+      "verdict": "proven"
+    },
+    "T": {
+      "roundsPlanned": 25,
+      "roundsObserved": 25,
+      "requirementA": true,
+      "requirementB": true,
+      "requirementC": true,
+      "negativeControlsPassed": 10,
+      "negativeControlsTotal": 10,
+      "positiveControlsPassed": 5,
+      "positiveControlsTotal": 5,
+      "mechanismHeaderWritten": 5,
+      "mechanismHeaderSynced": 5,
+      "verdict": "proven"
+    }
+  },
+  "discriminationGate": true,
+  "globalChecks": {
+    "totalRounds": 50,
+    "corruption": 0,
+    "orphans": 0,
+    "journalBindings": 50,
+    "premiseSatisfied": true
+  },
+  "verdict": "proven"
+}

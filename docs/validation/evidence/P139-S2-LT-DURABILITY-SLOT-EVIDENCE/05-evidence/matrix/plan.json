@@ -1,0 +1,302 @@
+[
+  {
+    "roundId": "L-slot-created-1",
+    "class": "L",
+    "stage": "slot-created",
+    "index": 1
+  },
+  {
+    "roundId": "L-slot-created-2",
+    "class": "L",
+    "stage": "slot-created",
+    "index": 2
+  },
+  {
+    "roundId": "L-slot-created-3",
+    "class": "L",
+    "stage": "slot-created",
+    "index": 3
+  },
+  {
+    "roundId": "L-slot-created-4",
+    "class": "L",
+    "stage": "slot-created",
+    "index": 4
+  },
+  {
+    "roundId": "L-slot-created-5",
+    "class": "L",
+    "stage": "slot-created",
+    "index": 5
+  },
+  {
+    "roundId": "L-slot-written-1",
+    "class": "L",
+    "stage": "slot-written",
+    "index": 1
+  },
+  {
+    "roundId": "L-slot-written-2",
+    "class": "L",
+    "stage": "slot-written",
+    "index": 2
+  },
+  {
+    "roundId": "L-slot-written-3",
+    "class": "L",
+    "stage": "slot-written",
+    "index": 3
+  },
+  {
+    "roundId": "L-slot-written-4",
+    "class": "L",
+    "stage": "slot-written",
+    "index": 4
+  },
+  {
+    "roundId": "L-slot-written-5",
+    "class": "L",
+    "stage": "slot-written",
+    "index": 5
+  },
+  {
+    "roundId": "L-slot-data-synced-1",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "index": 1
+  },
+  {
+    "roundId": "L-slot-data-synced-2",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "index": 2
+  },
+  {
+    "roundId": "L-slot-data-synced-3",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "index": 3
+  },
+  {
+    "roundId": "L-slot-data-synced-4",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "index": 4
+  },
+  {
+    "roundId": "L-slot-data-synced-5",
+    "class": "L",
+    "stage": "slot-data-synced",
+    "index": 5
+  },
+  {
+    "roundId": "L-slot-header-written-1",
+    "class": "L",
+    "stage": "slot-header-written",
+    "index": 1
+  },
+  {
+    "roundId": "L-slot-header-written-2",
+    "class": "L",
+    "stage": "slot-header-written",
+    "index": 2
+  },
+  {
+    "roundId": "L-slot-header-written-3",
+    "class": "L",
+    "stage": "slot-header-written",
+    "index": 3
+  },
+  {
+    "roundId": "L-slot-header-written-4",
+    "class": "L",
+    "stage": "slot-header-written",
+    "index": 4
+  },
+  {
+    "roundId": "L-slot-header-written-5",
+    "class": "L",
+    "stage": "slot-header-written",
+    "index": 5
+  },
+  {
+    "roundId": "L-slot-header-synced-1",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "index": 1
+  },
+  {
+    "roundId": "L-slot-header-synced-2",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "index": 2
+  },
+  {
+    "roundId": "L-slot-header-synced-3",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "index": 3
+  },
+  {
+    "roundId": "L-slot-header-synced-4",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "index": 4
+  },
+  {
+    "roundId": "L-slot-header-synced-5",
+    "class": "L",
+    "stage": "slot-header-synced",
+    "index": 5
+  },
+  {
+    "roundId": "T-slot-created-1",
+    "class": "T",
+    "stage": "slot-created",
+    "index": 1
+  },
+  {
+    "roundId": "T-slot-created-2",
+    "class": "T",
+    "stage": "slot-created",
+    "index": 2
+  },
+  {
+    "roundId": "T-slot-created-3",
+    "class": "T",
+    "stage": "slot-created",
+    "index": 3
+  },
+  {
+    "roundId": "T-slot-created-4",
+    "class": "T",
+    "stage": "slot-created",
+    "index": 4
+  },
+  {
+    "roundId": "T-slot-created-5",
+    "class": "T",
+    "stage": "slot-created",
+    "index": 5
+  },
+  {
+    "roundId": "T-slot-written-1",
+    "class": "T",
+    "stage": "slot-written",
+    "index": 1
+  },
+  {
+    "roundId": "T-slot-written-2",
+    "class": "T",
+    "stage": "slot-written",
+    "index": 2
+  },
+  {
+    "roundId": "T-slot-written-3",
+    "class": "T",
+    "stage": "slot-written",
+    "index": 3
+  },
+  {
+    "roundId": "T-slot-written-4",
+    "class": "T",
+    "stage": "slot-written",
+    "index": 4
+  },
+  {
+    "roundId": "T-slot-written-5",
+    "class": "T",
+    "stage": "slot-written",
+    "index": 5
+  },
+  {
+    "roundId": "T-slot-data-synced-1",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "index": 1
+  },
+  {
+    "roundId": "T-slot-data-synced-2",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "index": 2
+  },
+  {
+    "roundId": "T-slot-data-synced-3",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "index": 3
+  },
+  {
+    "roundId": "T-slot-data-synced-4",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "index": 4
+  },
+  {
+    "roundId": "T-slot-data-synced-5",
+    "class": "T",
+    "stage": "slot-data-synced",
+    "index": 5
+  },
+  {
+    "roundId": "T-slot-header-written-1",
+    "class": "T",
+    "stage": "slot-header-written",
+    "index": 1
+  },
+  {
+    "roundId": "T-slot-header-written-2",
+    "class": "T",
+    "stage": "slot-header-written",
+    "index": 2
+  },
+  {
+    "roundId": "T-slot-header-written-3",
+    "class": "T",
+    "stage": "slot-header-written",
+    "index": 3
+  },
+  {
+    "roundId": "T-slot-header-written-4",
+    "class": "T",
+    "stage": "slot-header-written",
+    "index": 4
+  },
+  {
+    "roundId": "T-slot-header-written-5",
+    "class": "T",
+    "stage": "slot-header-written",
+    "index": 5
+  },
+  {
+    "roundId": "T-slot-header-synced-1",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "index": 1
+  },
+  {
+    "roundId": "T-slot-header-synced-2",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "index": 2
+  },
+  {
+    "roundId": "T-slot-header-synced-3",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "index": 3
+  },
+  {
+    "roundId": "T-slot-header-synced-4",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "index": 4
+  },
+  {
+    "roundId": "T-slot-header-synced-5",
+    "class": "T",
+    "stage": "slot-header-synced",
+    "index": 5
+  }
+]

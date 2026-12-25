@@ -887,6 +887,8 @@ func c6RunCommitWindowReadRace(t *testing.T, iteration int, arm, path string, pa
 	firstFlush := true
 	entered := make(chan struct{})
 	proceed := make(chan struct{})
+	var proceedOnce sync.Once
+	releaseWriter := func() { proceedOnce.Do(func() { close(proceed) }) }
 	slotFlushFn = func(file *os.File) error {
 		var err error
 		if originalFlush != nil {
@@ -904,25 +906,59 @@ func c6RunCommitWindowReadRace(t *testing.T, iteration int, arm, path string, pa
 		}
 		return nil
 	}
-	defer func() { slotFlushFn = originalFlush }()
-
-	writeDone := make(chan error, 1)
-	go func() { writeDone <- writeReplaySlotNoReplace(path, payload) }()
-	select {
-	case <-entered:
-	case err := <-writeDone:
-		t.Fatalf("iteration %d %s: writer returned before the pre-commit window: %v", iteration, arm, err)
-	case <-time.After(2 * time.Second):
-		close(proceed)
-		t.Fatalf("iteration %d %s: writer did not reach the pre-commit window", iteration, arm)
-	}
 
 	type readOutcome struct {
 		payload []byte
 		found   bool
 		err     error
 	}
+	writeDone := make(chan error, 1)
 	readDone := make(chan readOutcome, 1)
+	writeStarted, readStarted := false, false
+	writeReaped, readReaped := false, false
+	const waitLimit = 5 * time.Second
+
+	// L-1 cleanup ordering: a single deferred cleanup runs on every exit path,
+	// including t.Fatalf. It releases the writer at most once, waits for the
+	// writer goroutine and then the reader goroutine if they were started and
+	// not already reaped, and only THEN restores the global slotFlushFn. A
+	// timed-out goroutine may still touch the seam, so on that timeout the test
+	// fails and leaves the seam in place instead of racing a live goroutine.
+	defer func() {
+		releaseWriter()
+		if writeStarted && !writeReaped {
+			select {
+			case <-writeDone:
+				writeReaped = true
+			case <-time.After(waitLimit):
+				t.Errorf("iteration %d %s: writer goroutine did not exit within %s; leaving slotFlushFn in place", iteration, arm, waitLimit)
+				return
+			}
+		}
+		if readStarted && !readReaped {
+			select {
+			case <-readDone:
+				readReaped = true
+			case <-time.After(waitLimit):
+				t.Errorf("iteration %d %s: reader goroutine did not exit within %s; leaving slotFlushFn in place", iteration, arm, waitLimit)
+				return
+			}
+		}
+		slotFlushFn = originalFlush
+	}()
+
+	writeStarted = true
+	go func() { writeDone <- writeReplaySlotNoReplace(path, payload) }()
+	select {
+	case <-entered:
+	case err := <-writeDone:
+		writeReaped = true
+		t.Fatalf("iteration %d %s: writer returned before the pre-commit window: %v", iteration, arm, err)
+	case <-time.After(waitLimit):
+		t.Fatalf("iteration %d %s: writer did not reach the pre-commit window", iteration, arm)
+	}
+
+	readStarted = true
 	go func() {
 		payloadRead, found, err := readReplaySlot(path)
 		readDone <- readOutcome{payload: payloadRead, found: found, err: err}
@@ -931,17 +967,28 @@ func c6RunCommitWindowReadRace(t *testing.T, iteration int, arm, path string, pa
 	// While the writer holds the exclusive slot lock, a correct reader waits.
 	select {
 	case result := <-readDone:
-		close(proceed)
-		<-writeDone
+		readReaped = true
 		t.Fatalf("iteration %d %s: reader returned while the writer held the slot lock: found=%t err=%v", iteration, arm, result.found, result.err)
 	case <-time.After(10 * time.Millisecond):
 	}
-	close(proceed)
+	releaseWriter()
 
-	if err := <-writeDone; err != nil {
-		t.Fatalf("iteration %d %s: writer failed: %v", iteration, arm, err)
+	select {
+	case err := <-writeDone:
+		writeReaped = true
+		if err != nil {
+			t.Fatalf("iteration %d %s: writer failed: %v", iteration, arm, err)
+		}
+	case <-time.After(waitLimit):
+		t.Fatalf("iteration %d %s: writer did not complete after the pre-commit window was released", iteration, arm)
 	}
-	result := <-readDone
+	var result readOutcome
+	select {
+	case result = <-readDone:
+		readReaped = true
+	case <-time.After(waitLimit):
+		t.Fatalf("iteration %d %s: reader did not complete after the slot commit", iteration, arm)
+	}
 	if result.err != nil {
 		if errors.Is(result.err, ErrAgentRunnerReplayStoreCorruption) {
 			t.Fatalf("iteration %d %s: reader reported corruption during the commit window: %v", iteration, arm, result.err)

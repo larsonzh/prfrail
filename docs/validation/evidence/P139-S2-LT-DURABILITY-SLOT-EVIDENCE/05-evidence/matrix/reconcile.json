@@ -1,0 +1,24 @@
+{
+  "schema": "proofrail.p139.reconcile.v1",
+  "total": 50,
+  "classes": {
+    "L": {
+      "rounds": 25,
+      "states": {
+        "absent": 15,
+        "corruption": 0,
+        "dispatched-unknown": 10,
+        "void": 0
+      }
+    },
+    "T": {
+      "rounds": 25,
+      "states": {
+        "absent": 15,
+        "corruption": 0,
+        "dispatched-unknown": 10,
+        "void": 0
+      }
+    }
+  }
+}

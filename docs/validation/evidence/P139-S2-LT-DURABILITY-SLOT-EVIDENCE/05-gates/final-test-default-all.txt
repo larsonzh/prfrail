@@ -1,0 +1,21 @@
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	1.494s
+ok  	github.com/larsonzh/prfrail/internal/adapters	343.171s
+ok  	github.com/larsonzh/prfrail/internal/applier	2.742s
+ok  	github.com/larsonzh/prfrail/internal/chain	3.545s
+ok  	github.com/larsonzh/prfrail/internal/console	34.135s
+ok  	github.com/larsonzh/prfrail/internal/evidence	5.990s
+ok  	github.com/larsonzh/prfrail/internal/gates	4.311s
+ok  	github.com/larsonzh/prfrail/internal/guard	13.380s
+ok  	github.com/larsonzh/prfrail/internal/release	15.643s
+ok  	github.com/larsonzh/prfrail/internal/repair	0.696s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	4.660s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	1.320s
+ok  	github.com/larsonzh/prfrail/internal/tickets	4.625s
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/gen	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.291s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	6.253s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]

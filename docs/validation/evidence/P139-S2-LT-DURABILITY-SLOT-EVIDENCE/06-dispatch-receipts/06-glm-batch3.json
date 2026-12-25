@@ -1,0 +1,8 @@
+{
+  "role": "批量辅助",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-25T20:10:11+08:00",
+  "reason": "GLM 批量辅助批次 3：P139 文档同步面/越界/编码/artifacts 清单与证据包枚举交叉核对（ADR-065、台账、DEV_PLAN、报告 artifacts 路径、编码/numstat、零越界）",
+  "retryOf": null
+}
