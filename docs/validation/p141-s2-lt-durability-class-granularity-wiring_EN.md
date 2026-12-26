@@ -309,12 +309,12 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | stops at ⑩, backfilled after same-turn user authorization (origin SSH only, never gitee; main commit + §11.2 backfill if it happens + ledger note if needed) |
-| Commit id | backfilled after same-turn user authorization and push; no fabricated hash/run id |
-| CI run id | backfilled after same-turn user authorization and push; no fabricated hash/run id |
-| CI conclusion | backfilled after same-turn user authorization and push; no fabricated hash/run id |
-| §11.2 backfill | backfilled per same-turn authorization if it happens; no unauthorized commit added |
-| §11.2 writeback check | ⑧b finalization complete; recorded by the authorization round after §12 backfill |
+| Commit / push | same-turn user authorization for 2 commits + 2 pushes (main commit + §11.2 backfill); main push: `fd66f08..a1aa8be main -> main`, origin only (SSH), never gitee |
+| Commit id | `a1aa8be` (`a1aa8bee545e2ac3c0408baaca0b27013742a622`; message `feat: wire five-class record durability gates and c6slot evidence (P141)`, staged set 111 items); §11.2 backfill commit: `docs: P141 closeout backfill CI evidence (§11.2)` (docs-only; hash and backfill CI run see the ⑩ final receipt) |
+| CI run id | `51919547554` (head `a1aa8be`, https://github.com/larsonzh/prfrail/actions/runs/51919547554) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest both legs success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs `GATE REPORT scope=ci changed=111`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: ubuntu `internal/adapters 18.563s`, windows `internal/adapters 114.442s`; ubuntu **Race leg** success (6 packages `ok`: adapters 106.036s / chain 2.151s / console 27.881s / gates 5.189s / guard 4.556s / tickets 5.541s); windows Race and Contract fixtures legs skipped as expected |
+| §11.2 backfill | docs-only backfill commit (message `docs: P141 closeout backfill CI evidence (§11.2)`), origin only; the backfill commit CI is observed only, no further commit |
+| §11.2 writeback check | Report pair: written back (§12 table fully populated); ledger P141 section: annotated (main commit hash + CI run + both-leg readings); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch record (five columns)
 

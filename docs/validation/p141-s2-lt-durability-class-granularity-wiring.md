@@ -309,12 +309,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 停于 ⑩，由用户同轮授权后回填（仅 origin SSH、绝不 gitee；主提交 + §11.2 回填（如发生）+ 台账补记（如需）） |
-| 提交号 | 用户同轮授权并推送后回填；不虚构 hash/run 号 |
-| CI run 号 | 用户同轮授权并推送后回填；不虚构 hash/run 号 |
-| CI 结论 | 用户同轮授权并推送后回填；不虚构 hash/run 号 |
-| §11.2 回填 | 如发生按同轮授权回填；不新增未授权提交 |
-| §11.2 回写核对 | ⑧b 定稿完成；§12 回填后由授权轮补记 |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填）；主提交 push：`fd66f08..a1aa8be main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `a1aa8be`（`a1aa8bee545e2ac3c0408baaca0b27013742a622`；提交信息 `feat: wire five-class record durability gates and c6slot evidence (P141)`，暂存集 111 项）；§11.2 回填提交：`docs: P141 closeout backfill CI evidence (§11.2)`（docs-only；hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `51919547554`（head `a1aa8be`，https://github.com/larsonzh/prfrail/actions/runs/51919547554） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=111`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：ubuntu `internal/adapters 18.563s`、windows `internal/adapters 114.442s`；ubuntu **Race 腿** success（6 包 `ok`：adapters 106.036s / chain 2.151s / console 27.881s / gates 5.189s / guard 4.556s / tickets 5.541s）；windows Race 与 Contract fixtures 腿 skipped 属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P141 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P141 段：已补注（主提交 hash + CI run + 双腿读数）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 
