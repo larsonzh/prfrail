@@ -63,9 +63,14 @@ func replayStoreMustNew(t *testing.T, root string) *AgentRunnerReplayStore {
 		t.Fatal(err)
 	}
 	if runtime.GOOS == "windows" {
+		// P141 (compat layer C1): the old launch/terminal fields now gate only
+		// the intent record class, so a test helper that preserves the pre-split
+		// "every class publishable" semantics lifts all five record classes.
 		store.publicationDurability = PublishDurabilityProven
 		store.launchPublicationDurability = PublishDurabilityProven
+		store.launchIdentityPublicationDurability = PublishDurabilityProven
 		store.terminalPublicationDurability = PublishDurabilityProven
+		store.terminalClosurePublicationDurability = PublishDurabilityProven
 	}
 	return store
 }

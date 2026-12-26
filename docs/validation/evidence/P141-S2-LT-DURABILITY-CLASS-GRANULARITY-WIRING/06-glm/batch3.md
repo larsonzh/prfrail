@@ -1,0 +1,27 @@
+﻿# P141 GLM 批量辅助核对 batch3
+
+核对基线：HEAD `fd66f086c522610cadf79f45942e750e01cc4087`（= 报告声称的 `fd66f08`）；`git status --porcelain -uall` = 93 件（31 M + 62 ??），全部落在 P141 范围；无暂存内容。只读执行，未修改任何文件。
+
+## 逐项核对表
+
+| # | 项 | 结果 | 证据/读数 |
+|---|---|---|---|
+| 1 | 报告对 CN/EN 镜像（G3(a)） | **PASS（mismatch=0）** | 双方均 465 行、BOM+LF、CRLF=0；整文件计数全等：反引号 1132 / 竖线 692 / 加粗 12 / 空行 54 / bullet 56 / 引用行 4；**逐行 (反引号, 竖线，加粗) 三元组 mismatch = 0**；标题 22 个逐行同位同层级（1:h1 + 21 个 h2/h3 序列完全一致）；围栏布局同位（sixstage L153-181、L185-219，artifacts L352-462）；表格 143 行逐行同位同竖线数；EN artifacts 109 条与 CN **逐条序列全等** |
+| 2 | sixstage 围栏（G7-f） | **PASS** | CN/EN 各 2 个 `sixstage` 围栏、全部闭合；围栏内 `## Section A`…`## Section E` 各恰一次且有序；最后非空行分别为 `INDEPENDENT SCAN: FINDINGS`（r1）/ `INDEPENDENT SCAN: PASS`（r2），结论行后无其它文字；围栏正文 CN==EN、且与 `04-reviews/06-independent-scan-a1-r1.md` / `a2-r2.md` 去 BOM 后**逐字节一致**（r1 2563 B、r2 2750 B；源文件 = BOM 3B + 正文 + 尾 LF，字节数自洽）；报告非围栏处 7 处提及 `INDEPENDENT SCAN` + 2 个合规围栏；⑥ r3（无 Section A，结论 `INDEPENDENT SCAN: FINDINGS`，唯一发现 `P141-E1 | Low`）未放入任何 sixstage 围栏，围栏体内无 `P141-E1` |
+| 3 | artifacts 围栏（G7-a/e） | **PASS（⑧a 时点口径自洽；1 条时序观察见 G3-1）** | info 恰为 `artifacts`；109 条全部 `<path>\t<disposition>`、Tab 分隔、disposition 全为 `repo`；格式违例 0、重复 0。与 `git status -uall`（93 件）对比：覆盖 92 件、missing=1（`06-dispatch-receipts/06-glm-batch3.json`，为本 batch3 派单回执，mtime `2026-12-26T11:14:19+08:00`，晚于 ⑧a 落盘，围栏脚注明示「⑧b 按最终清单机械重写」）；围栏中尚未落盘 17 条**全部**为 §3.3/§5 明列预期 ⑧b/⑨ 产物（`05-gates/` 13 件 + `08-docs-b.json` + `06-glm/batch3.md` + `MANIFEST.md` + `SHA256SUMS.txt`）。构成与脚注一致：31 已跟踪修改（8 docs + 23 代码）+ 3 新增测试 + 报告对 2 + 证据包 73 = 109 ✓ |
+| 4 | 数字与事实一致 | **PASS** | ① 契约终局 SHA256：CN `31d7b59f…ec23d` ✓、EN `d5f3a69b…088d` ✓（实算吻合）；②a 初始 `157e0337…`/`c12d31f5…` 在 `02-contract/contract-revision-record.md` 与 ⑥ r1 围栏（`157e0337…263d1`/`c12d31f5…892f`）双向吻合；numstat 双方 `+2/-2` ✓，-U0 hunk 恰为 CN `@@257`/`@@263`、EN `@@251`/`@@257`，行数 417/417、409/409 不变；`contracts.diff` 26,784 B、无 BOM+LF、**与实时 `git diff` 逐字节一致** ✓；② P140 五名闭集句 CN L245 / EN L239 工作区==HEAD，整行 sha256（无 NL）= `02153100…2d7` / `21ec3586…05d` 与报告一致 ✓；附件 C CN L310 / EN L298 未动 ✓；③ 代码事实：五值闭集于 `agent_runner_replay_store.go:55-63`；`RecordClassLaunch`/`RecordClassTerminal` 精确标识符（词边界）全仓 **0 残留**；c6 证据恰 3 条按序 `request-completion`(P134) → `launch-intent`(P139) → `terminal-intent`(P139)，均 `{windows,""}`，无 identity/closure 条目；`p134/p139EvidenceBundlePath` 在；publisher 三门 `:142→145` / `:276-277` / `:304→307` 与报告行号锚一致；4 条发布点串 + 2 条 R/C 串 HEAD==工作区逐字守恒；2 条新 closure 拒绝串在 publisher 各恰 1 次；P134/P139/P140 证据路径在 git status 中 0 条 ✓；④ 审查链与归档全吻合：③ a1/a2 `TEST: PASS WITH FINDINGS`→`TEST: DONE`（a1 F-1 Low + F-2/3/4 Info；a2 F-1/F-2 Low + F-3 Info）；⑤ a1 `PASS WITH FIXES`（F-⑤1 Low + F-⑤2/3/4 Info）、⑤ a2（承接 F-1/F-2 Low + F-⑤1..3 Info 3）；⑥ r1/r2/r3、盲审、Sol r1–r5（r2「M-1 未闭合」、r3 M-1 OPEN/E-1 CLOSED/E-2 新增、r4 `FINAL REVIEW: PASS`/M-1 CLOSED/E-2 闭合/E-3 新增、r5 N-1/N-2/N-3 CLOSED + N-4/N-5 Info 不改 + **R5-1 = r5 派工回执 CRLF（现该回执已无 CRLF，主控归一属实）**）、Neon N-1 Medium/N-2 Medium/N-3 Low/N-4/N-5 Info、GLM batch1 唯一发现=输入文件名笔误、GLM batch2 唯一 FAIL=自身回执 CRLF——全部与报告/台账一致；回执 25 件（⑧a 时点）OB-161 六字段（role/model/stage/startedAt/reason/retryOf）齐全、含精确 startedAt、无 BOM/无 CRLF；②a/②b/fix1–fix5/①/⑧a 回执 stage/role/model 与 §13 一致；⑤ 台账 P141 段 `✅ 已完成`（2026-12-26）、无「② 待执行」残留、完成记录含契约哈希/审查链/GLM batch3 待 ⑧b 前实派/② 升级条款未触发/额度/⑨ 待回填，CN/EN 对称；DEV_PLAN P141 CN L246 / EN L247 均 `- [x]` 且对称；ADR-067 已登记（立项 + 停点 1 a–e + 硬边界 + 「② 临时升级条款截至本轮未触发」+ ADR max 66→67），CN/EN 对称，无需改；模型名 7 个在报告/回执/台账一致；「不宣称 S-G1/S-G8 解锁」×4、无任何正向解锁措辞（0）、P135 提升腿维持阻断在文 ✓ |
+| 5 | 编码/格式 | **PASS（本批新回执 1 项时序观察见 G3-2）** | 65 件逐字节扫描（33 `.md` / 26 `.json` / 2 `.diff` / 4 `.txt`）：报告对、台账对、DEV_PLAN 对、证据包全部合规（.md BOM+LF；.json/.diff/.txt no-BOM+LF；无双 BOM；无 loneCR）；唯一违例 = `06-dispatch-receipts/06-glm-batch3.json` CRLF×8（本 batch3 派单刚产生，不属 ⑧a「25 件回执全合规」断言范围，该断言对 25 件仍成立）；`git diff --check` **exit 0、输出空** ✓；`ADR_REGISTER{,_EN}.md` 末尾无 LF 系 HEAD 先决状态（尾字节与 HEAD 逐字节相同，P141 仅 +1/-0），非本片引入 |
+| 6 | G4b 预检 | **PASS** | `node tools/gates/gate.js --check=G4b --scope=tree` → `PASS G4b CJK diff minus whitelist :: newCjk=621 unknown=[] (whitelist=65 whitelist-source=worktree)`、`TOTAL_FAIL=0`；白名单 65 未扩 ✓ |
+| 7 | 占位符/虚构检查 | **PASS** | §9 除步骤 0 基线行（已实测）外全部「⑨ 待 ⑧b 回填」；§10 明确待执行且 `tmp/P141-…/baseline-wt` 实存（tmp 顶层 = `.gitkeep`/`gates-cache`/`P135-…`/`P141-…`，与报告口径一致）；§12 CN/EN 全部为「待用户同轮授权后回填；不虚构 hash/run 号」，§12 内 40 位 hex 哈希 0、7 位以上数字 0；GLM batch3 一致标注「待 ⑧b 前实派」；台账状态「⑧a 报告初稿完成；⑨/⑧b 待回填；停于 ⑩」与报告自洽，未发现矛盾措辞 |
+
+## 发现列表
+
+| 编号 | 级别 | 文件：行 | 说明 | 建议 |
+|---|---|---|---|---|
+| G3-1 | Info | `docs/validation/p141-s2-lt-durability-class-granularity-wiring.md:352-462`（artifacts 围栏） | 相对当前 `git status -uall` 唯一 missing：`…/06-dispatch-receipts/06-glm-batch3.json`。该文件为本 batch3 派单回执（startedAt `2026-12-26T11:14:19+08:00`），在 ⑧a 围栏落盘之后产生；围栏脚注已明示「由 ⑧b 按最终清单机械重写」，⑧a 时点口径（92/93 + 17 条预期未来产物）自洽，非报告错误 | ⑧b 机械重写清单时纳入该回执 |
+| G3-2 | Info | `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/06-dispatch-receipts/06-glm-batch3.json:1-8` | 当前 8 行全 CRLF（无 BOM）。与 GLM batch2 自身回执同类（batch2 已由主控归一，现无 CRLF）；不属于 ⑧a 报告「已落盘回执 25 件全合规」断言范围，该断言对其 25 件仍逐件成立 | batch3 返回后由主控按 batch2 同一惯例做行尾归一 + 复扫 |
+| G3-3 | Info | `docs/ADR_REGISTER.md`（EOF）/ `docs/ADR_REGISTER_EN.md`（EOF） | 文件末尾无换行符；尾 8 字节与 HEAD 逐字节相同（先决状态），P141 仅追加 +1/-0 行未改变尾部。不在本片编码扫描范围（报告对/台账/DEV_PLAN/证据包均合规） | 本片无需处置；留仓库级后续轮顺手处理 |
+
+## 总评
+
+**全部 PASS**（7/7 项通过；0 项 FAIL；3 条 Info 级观察，均系本 batch3 派单时序副产物或 HEAD 先决状态，不构成 ⑧a 报告/台账/DEV_PLAN/ADR-067 的不实或漂移）。核对方式：结构化逐字节/逐行脚本比对 + 只读 git 命令 + 只读 G4b 门禁，未修改、未暂存、未提交任何文件。

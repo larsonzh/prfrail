@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-a1-r1",
+  "startedAt": "2026-12-26T06:06:55+08:00",
+  "reason": "门 A1 ⑤ 预审首读（仅契约 diff：裁定遵循、守恒句 hash、CN/EN 逐句等价、launch/terminal 耦合语义充分性、F-1 定性、安全边界）",
+  "retryOf": null
+}

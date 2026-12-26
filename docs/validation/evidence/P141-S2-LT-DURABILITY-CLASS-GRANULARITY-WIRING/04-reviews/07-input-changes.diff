@@ -1,0 +1,2231 @@
+diff --git a/docs/ADR_REGISTER.md b/docs/ADR_REGISTER.md
+index 0f33bb9..0b2253c 100644
+--- a/docs/ADR_REGISTER.md
++++ b/docs/ADR_REGISTER.md
+@@ -75,6 +75,7 @@
+ | ADR-064 | **P137 停点 1 裁定（S2-LT-DURABILITY-CONTRACT-AMENDMENT）**：a = 采纳 S1（槽容器扩展）并按 01-proposal-r1 草案六处执行（迁移范围 = L/T 两项入 C6 槽容器；launch-identity / terminal-closure 及其它 store-local 记录维持禁迁；空槽口径 = 预建未发布 L/T 槽恒 absent、不判 corruption；允许集 = 附件 C 表头注记扩展适用（不复制表体）+ L/T 与 R/C 槽各自独立复算、禁止跨记录类混算；P136 五十轮 plain link 证据不得外推为 L/T 槽证据、L/T 仍恒 unproven 直至各自槽证据满足三要件；⑦ 锁定复核维持 Sol Max 深度档 M 档 1+2 + Neon 交叉 1 同环、不重开）；b 双语等价与守恒计划采纳；c 波及面与文档同步采纳（补：② 前步骤 0 件归位证据包；schemas 与 fixtures 触及即停报）；d 环境确认；e 轮次锁定（② 默认不派；② 临时升级条款仅按预授权触发且须 ADR 登记、不得作先例）；新增候选登记（不启动）= P138 接线片 + P139 L/T 槽取证证据片 | 理由：停点 1 五项候选经用户真实裁定（2026-12-24）；方案书 §一–§十二；未采纳的备选 = S2 flush 类新机制（起点弱）与 S3 其它（不解决升级路径） | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-24；理由 = L/T 发布耐久协议先行修订（B1 升级前置 (i)）+ C6 接缝句用户裁决落地；依据 = 用户 2026-12-24 停点 1 裁定原文（`docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁、门表 / 准则 v1.99 / `tools/gates/**` / 冻结快照与冻结证据零改动；② 临时升级条款本次未触发；ADR max 63→64。 **⑦ 第 4 读额度例外（用户 2026-12-24 裁定）**：§1.7.4 五要素 = 触发：P137 r3 两项 Medium 已原位修正、修正面小且机械可验；裁决人 = 用户；日期 = 2026-12-24；理由 = 收窄核实 N-3/N-4 闭合后方可进入 ⑧a；依据 = 用户 2026-12-24 停报裁决原文；范围 = 仅核 r3 两项 Medium 的闭合（N-3 措辞、N-4 编码）、不重开全量；**性质 = 一次性额度例外、不得作先例、同类例外计数 +1（P134 r4/r5、P136 r4 之后第 4 例）→ §7.5 修订片挂账输入**；同轮如实登记、回执标注。 |
+ | ADR-065 | **P139 停点 1 裁定（H-1-A 仅取证、暂不接线）+ 目标调整 + P140 候选登记（用户 2026-12-25 直接裁定）**：① H-1 关键裁定点 = 采 H-1-A：直接增填 L/T 两条会连带放开 identity/closure，违反 CONTRACTS 记录类覆盖边界句并击穿 B7 守恒钉住 ⇒ 本片仅取证、暂不接线；H-1-B 否决（实现先行违反协议先行前置且越出取证授权）；H-1-C 不在本片执行，转登记新候选切片 P140 = `S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT`（L/T 记录类粒度/覆盖句协议修订 + 独立评审；依赖 = P139 取证闭环 + 用户点名；不启动）；② 目标调整 = ③ 解析器零改动（三要件结论与「证据满足 (a)(b)(c)，但生产解析器接线因记录类覆盖边界冲突暂缓，生产 L/T 保持 unproven」如实写入报告 §7/§8）、④ 提升腿维持阻断不代执行、⑤ 照做（F-4 由 ③ 补专测 / L-1 由 ② 收口 / L-3 仅接线路径触发、本片不动 / M-2 维持）；③ 五项候选：a 采纳证据方案（L/T 各 5 切点 × N=5 = 50 轮、`tools/p139-rig/` 四脚本、断电恢复不覆盖、区分力门口径、机制证据只由轨迹、独立 PS 复算器）+ H-1-A 路径，⑦ 锁定复核维持起跑授权不重开；b 双语守恒采纳；c 波及面采纳（零 CONTRACTS / 准则 / 门表 / schemas / fixtures（157）/ `tools/gates/**` 改动；P140 候选入台账）；d 环境确认；e 轮次锁定（① 1+1 余 1；② Flash 必派；③ Flash ≥1；⑤ 1+1；⑥ MAI ≤3；盲审 1；⑦ Sol Max 深度档高风险 1+4 + Neon Extra High 交叉 1 同环；⑧ 实派；GLM ×3 实派；探针 0；全档不加轮，② 升级条款唯一例外且须 ADR-065） | 理由：H-1 论断经磁盘实证成立；直接接线违反 CONTRACTS 覆盖边界与协议先行前置；未采纳的替代 = H-1-B（高风险、越权）/ H-1-C（不在本片零契约边界） | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-25；理由 = P139 停点 1 方案书 H-1 契约冲突 + 用户点名；依据 = 用户 2026-12-25 停点 1 裁定原文（`docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁；门表 / CONTRACTS / 准则 v1.99 / schemas / fixtures（157）/ `tools/gates/**` / P136 rig 与冻结证据零改动；ADR max 64→65；P140 未启动；②→⑩ 无人值守。另并入 **额度例外登记（2026-12-25 用户 ⑦ r5 停止点裁定）**：⑦ Sol Max 1+4 用尽后为收口 ⑦ r5 Medium R5-1（PS 空 `reopen.state` 校验对齐 Go + 新增负例）采方案 A 做最小整改与确定性复核（不追加 ⑦ 第 6 读、不重跑固定批次），构成同类额度例外第 5 例（前四例 = OB-165 / OB-166 / ADR-063 / ADR-064）；性质 = 一次性额度例外、**不得作为先例**、§7.5 修订片挂账 +1；四要素：裁决人 = 用户；日期 = 2026-12-25；理由 = ⑦ 1+4 额度用尽且残余仅为单点 PS/Go 口径一致化缺口，确定性复核可闭合；依据 = 用户 2026-12-25 r5 停止点裁定原文（`docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/02-stop1/02-stop1-ruling-r5.md`）；范围 = 仅空 `reopen.state` 拒绝与负例、双 shell 复算 fix6 归档不回归、确定性对齐自证，不新增模型轮次、不重启 ⑦。 |
+ | ADR-066 | **P140 立项 + 停点 1 裁定（G1 粒度拆分；S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT）**：a = 采纳 G1（记录类闭集五名：`request-completion` / `launch-intent` / `launch-identity` / `terminal-intent` / `terminal-closure`；C6 覆盖 = `request-completion`、`launch-intent`、`terminal-intent`；`launch-identity` 与 `terminal-closure` 独立门控、恒拒直至各自证据覆盖）+ 附件 C 表头注记扩展适用（不改表体、不新增附件），修订草案全文按 01-proposal-r1 第六章 / 第七章执行；G2 否决（补丁式映射、P141 仍须门控分离）、G3a 否决（不消解 H-1）、G3b 否决（无 identity/closure 证据且推翻 P137 禁迁裁定）、G3c 否决（= G2 接线形态）；连带裁定 = R1 解锁边界句维持守恒 + spawn/identity 耦合列为 P141 契约义务（台账 P141 候选登记追加 + 报告 §8 承接项；含 terminal-intent 与 terminal-closure 的对称耦合）、「经本修订扩展后」沿用现行措辞、R2 兜底句随修订落地且与 P139 结论逐字一致（生产 L/T 恒 `unproven`、P135 阻断维持）、R3 B7 两件钉住测试随 P141 改钉（本片零 diff）、R4 ③ G7-g 逐锚核五名闭集与 CN/EN 逐句等价；b 采纳（守恒句逐字不动；「其发布门维持独立门控」句与现实现「同门控」的窗口由 R2 兜底句覆盖，⑤ 预审确认、报告 §8 注明该句为 P141 实现义务）；c 采纳（ADR-066 必登记；其余按候选清单执行）；d 确认（Windows 本机、不开 VM/代理、探针 0）；e 确认（⑦ 锁定 Sol Max 深度档 M 档 1+2 + Neon Extra High 交叉 1 同环；② 默认不派 + 升级条款须 ADR-066；①⑤ 1+1；③ Flash ≥1；⑥ MAI ≤3；盲审必抽 1；GLM ×3 实派；全档不得加轮） | 理由：P139 H-1 记录类覆盖边界冲突的契约层消解（B1 升级前置 (i)）；方案书 §一–§十一；用户 2026-12-26 停点 1 裁定原文 | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-26；理由 = P140 立项 + L/T 记录类粒度/覆盖句协议先行修订（B1 升级前置 (i)）；依据 = 用户 2026-12-26 停点 1 裁定原文（`docs/validation/evidence/P140-S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁、不改门表 / 准则 v1.99 / `tools/gates/**` / schemas / fixtures（157）/ 生产代码 / 冻结快照与冻结证据；② 临时升级条款截至本轮未触发；ADR max 65→66。 |
++| ADR-067 | **P141 立项 + 停点 1 裁定（S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING）**：a = 采纳枚举形态 A（五值拆值）+ 兼容层 C1（旧字段语义收窄为 intent 门、旧聚合访问器双门 AND；P136/P139 冻结 rig 零改动）；b = 采纳 §3 门控重映射表 + publisher 三门顺序（TerminalIntent 原串 → TerminalClosure 新串 → R/C 原串），认可两条新 closure 拒绝串并须钉住逐字断言，EN 锚点修正为 `postflight acceptance is out of scope for this protocol.`；c = 采纳 §4 三条证据条目（request-completion + launch-intent + terminal-intent）仅引用 P139 证据包、P134 注释 needle 逐字保留、TestP134 `len==1→3` 预期改钉；d = 采纳耦合契约修订形态 A（单片内协议先行 + 分段子门 ②a → 门 A1 ③⑤⑥ → ②b → 门 A2）+ §8 修订草案；e = 采纳 §6 钉住矩阵 + §9 配额映射，TestP136 改钉精确 | 理由：停点 1 五项候选经用户真实裁定（2026-12-26）；方案书 §一–§十一；未采纳的替代 = 形态 B（子粒度键）/ 拆片 / C2 改 rig | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-26；理由 = P141 立项 + L/T 记录类粒度解析器接线（协议先行耦合契约修订 + 接线）；依据 = 用户 2026-12-26 停点 1 裁定原文（`docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁、不改门表 / 准则 v1.99 / `tools/gates/**` / schemas / fixtures（157）/ 冻结快照与冻结证据 / P136 rig / P139 证据包；② 临时升级条款截至本轮未触发（如触发须并入本 ADR 且不得作先例）；ADR max 66→67。 |
+ 
+ 模块最低 Go 1.22 不因本机 Go 1.27.0 自动提升；发布使用实施时仍获安全维护的固定补丁版本，CI 同时验证最低兼容版本。若 TUI/依赖要求更高版本，先提 ADR/RFC 变更，不偷偷改 go.mod。纯 Go 核心优先标准库；TOML、Schema、canonical、TUI 采用成熟纯 Go 库，精确版本、许可证、漏洞和最低 Go 要求由 T001/T002 核对后锁定。本轮不安装项目依赖。
+ 
+diff --git a/docs/ADR_REGISTER_EN.md b/docs/ADR_REGISTER_EN.md
+index 23c46cc..ea901f5 100644
+--- a/docs/ADR_REGISTER_EN.md
++++ b/docs/ADR_REGISTER_EN.md
+@@ -76,6 +76,7 @@ Date: 2026-09-06. Distinguish RFC-decided, proposed and experimental decisions.
+ | ADR-064 | **P137 stop-point-1 ruling (S2-LT-DURABILITY-CONTRACT-AMENDMENT)**: a = adopt S1 (slot-container extension) and execute the six changes as drafted in 01-proposal-r1 (migration scope = L/T two classes into the C6 slot container; launch-identity / terminal-closure and other store-local records keep the migration ban; empty-slot caliber = prebuilt-never-published L/T slots always read as absent, never corruption; allowed set = Annex C header applicability extension (no table copy) + independent recomputation per L/T and R/C slot class, no cross-class mixing; P136 fifty-round plain-link evidence must not be extrapolated as L/T slot evidence, and L/T stays always unproven until each class's own slot evidence meets the three requirements; ⑦ lock re-check keeps Sol Max depth tier M-tier 1+2 + Neon cross 1 in the same round, not reopened); b bilingual-equivalence and conservation plan adopted; c impact and doc-sync adopted (adds: step-0 artifacts relocated into the evidence pack before ②; schemas and fixtures stopping on touch); d environment confirmed; e rounds locked (② default not dispatched; the ② temporary-upgrade clause only on the pre-authorized trigger and requires ADR registration, no precedent); new candidates registered (not started) = P138 wiring slice + P139 L/T slot evidence slice | Rationale: real user ruling on the five stop-point-1 candidates (2026-12-24); proposal §1–§12; rejected alternatives = S2 flush-class new mechanism (weak starting point) and S3 other (does not solve the upgrade path) | **Decided (direct user ruling; effective for this slice)**. Four elements: arbiter = user; date = 2026-12-24; reason = L/T publication-durability protocol-first amendment (B1 upgrade precondition (i)) + C6 seam-sentence user ruling landing; basis = the user stop-point-1 ruling text of 2026-12-24 (`docs/validation/evidence/P137-S2-LT-DURABILITY-CONTRACT-AMENDMENT/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim, zero change to gate table / directive v1.99 / `tools/gates/**` / frozen snapshots and frozen evidence; the ② temporary-upgrade clause not triggered this time; ADR max 63→64. **⑦ 4th-read quota exception (user ruling of 2026-12-24)**: §1.7.4 five elements = trigger: P137 r3 two Mediums fixed in place, small mechanically verifiable surface; arbiter = user; date = 2026-12-24; reason = confirm N-3/N-4 closure narrowly before ⑧a; basis = user stop-report ruling text of 2026-12-24; scope = verify only the closure of r3's two Mediums (N-3 wording, N-4 encoding), no full reopening; **nature = one-time quota exception, not a precedent, same-class exception count +1 (4th after P134 r4/r5 and P136 r4) → §7.5 revision-slice input**; registered in the same round and marked in the receipt. |
+ | ADR-065 | **P139 stop-point-1 ruling (H-1-A evidence-only, no wiring for now) + goal adjustment + P140 candidate registration (direct user ruling of 2026-12-25)**: ① H-1 key ruling = H-1-A: directly adding the two L/T entries would also release identity/closure, violating the CONTRACTS record-class coverage boundary sentence and breaking the B7 conservation pins ⇒ this slice produces evidence only and does not wire; H-1-B rejected (implementation first violates the protocol-first prerequisite and exceeds the evidence-only authorization); H-1-C not executed in this slice and transferred to a new candidate slice P140 = `S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT` (L/T record-class granularity / coverage-sentence protocol amendment + independent review; dependency = P139 evidence closure + user naming; not started); ② goal adjustment = ③ resolver zero change (record truthfully in report §7/§8 that "evidence satisfies (a)(b)(c), but production resolver wiring is deferred due to the record-class coverage boundary conflict, and production L/T stays unproven"), ④ elevated leg stays blocked and is not executed here, ⑤ P138 hand-off residuals closed as ruled (F-4 covered by ③ dedicated tests / L-1 closed by ② / L-3 triggered only on the wiring path, untouched here / M-2 maintained); ③ five candidates: a adopt the evidence proposal (L/T each 5 cut points × N=5 = 50 rounds, `tools/p139-rig/` four scripts, power loss not covered, discrimination-gate caliber, mechanism evidence only from traces, independent PS recomputer) + the H-1-A path, ⑦ lock re-check keeps the kickoff authorization without reopening; b bilingual conservation adopted; c impact adopted (zero CONTRACTS / directive / gate-table / schemas / fixtures (157) / `tools/gates/**` change; P140 candidate registered in the ledger); d environment confirmed; e rounds locked (① 1+1 with 1 left; ② Flash mandatory; ③ Flash ≥1; ⑤ 1+1; ⑥ MAI ≤3; blind review mandatory 1; ⑦ Sol Max deep tier high-risk 1+4 + Neon Extra High cross 1 same ring; ⑧ dispatched; GLM ×3 dispatched; probes 0; no extra rounds, the ② upgrade clause is the only exception and requires ADR-065) | Rationale: the H-1 claim is proven on disk; direct wiring violates the CONTRACTS coverage boundary and the protocol-first prerequisite; rejected alternatives = H-1-B (high risk, out of scope) / H-1-C (not inside this slice's zero-contract boundary) | **Decided (direct user ruling; effective for this slice)**. Four elements: arbiter = user; date = 2026-12-25; reason = P139 stop-point-1 proposal H-1 contract conflict + user naming; basis = the user stop-point-1 ruling text of 2026-12-25 (`docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim; zero change to gate table / CONTRACTS / directive v1.99 / schemas / fixtures (157) / `tools/gates/**` / P136 rig and frozen evidence; ADR max 64→65; P140 not started; ②→⑩ unattended. Also incorporates **quota-exception registration (user ⑦ r5 stop-point ruling of 2026-12-25)**: after the ⑦ Sol Max 1+4 budget was exhausted, closing ⑦ r5 Medium R5-1 (PS empty `reopen.state` check aligned with Go + new negative fixture) under option A via minimal remediation and deterministic re-verification (no 6th ⑦ read, no fixed-batch rerun) constitutes the 5th same-class quota exception (first four = OB-165 / OB-166 / ADR-063 / ADR-064); nature = one-time quota exception, **not a precedent**, §7.5 revision-slice ledger +1; four elements: arbiter = user; date = 2026-12-25; reason = ⑦ 1+4 budget exhausted and residual was a single-point PS/Go parity gap closable by deterministic verification; basis = the user r5 stop-point ruling text of 2026-12-25 (`docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/02-stop1/02-stop1-ruling-r5.md`); scope = only empty `reopen.state` rejection and negative fixture, dual-shell recomputation of fix6 archive with no regression, and deterministic alignment self-proof; no additional model round and no ⑦ restart. |
+ | ADR-066 | **P140 inception + stop-point-1 ruling (G1 granularity split; S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT)**: a = adopt G1 (closed set of five record classes: `request-completion` / `launch-intent` / `launch-identity` / `terminal-intent` / `terminal-closure`; C6 coverage = `request-completion`, `launch-intent`, `terminal-intent`; `launch-identity` and `terminal-closure` independently gated and refusing until each has its own evidence) + Annex C header-note applicability extension (table body unchanged, no new annex); the full amendment draft is executed per 01-proposal-r1 chapters 6 / 7; G2 rejected (patch-style mapping, P141 would still need gate separation), G3a rejected (does not resolve H-1), G3b rejected (no identity/closure evidence and would overturn the P137 migration ban), G3c rejected (= G2 wiring form); linked rulings = R1 unlock-boundary sentence conserved + spawn/identity coupling recorded as a P141 contract obligation (appended to the ledger P141 candidate registration + report §8 carry-over; including the symmetric terminal-intent / terminal-closure coupling), "after this amendment" wording kept, R2 fallback sentence lands and stays consistent with the P139 conclusions (production L/T always `unproven`, P135 stays blocked), R3 the two B7 pin tests are re-pinned with P141 (zero diff in this slice), R4 ③ G7-g checks the five-name closed set and CN/EN sentence equivalence; b adopted (conservation sentences verbatim; the window between the "publication gates stay independently gated" sentence and the current "same gate" implementation is covered by the R2 fallback sentence, confirmed by ⑤ pre-review and recorded in report §8 as a P141 implementation obligation); c adopted (ADR-066 mandatory; otherwise per the candidate list); d confirmed (Windows host, no VM/proxy, probes 0); e confirmed (⑦ locked Sol Max deep tier M tier 1+2 + Neon Extra High cross 1 same ring; ② not dispatched by default + upgrade clause requires ADR-066; ①⑤ 1+1; ③ Flash ≥1; ⑥ MAI ≤3; blind review mandatory 1; GLM ×3 dispatched; no extra rounds in any tier) | Rationale: contract-layer resolution of the P139 H-1 record-class coverage-boundary conflict (B1 upgrade precondition (i)); proposal §1–§11; user stop-point-1 ruling text of 2026-12-26 | **Decided (direct user ruling; effective for this slice)**. Four elements: arbiter = user; date = 2026-12-26; reason = P140 inception + L/T record-class granularity / coverage-sentence protocol-first amendment (B1 upgrade precondition (i)); basis = user stop-point-1 ruling text of 2026-12-26 (`docs/validation/evidence/P140-S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim, zero change to gate table / directive v1.99 / `tools/gates/**` / schemas / fixtures (157) / production code / frozen snapshots and frozen evidence; the ② temporary-upgrade clause not triggered as of this round; ADR max 65→66. |
++| ADR-067 | **P141 inception + stop-point-1 ruling (S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING)**: a = adopt enumeration form A (five-value split) + compatibility layer C1 (legacy fields narrowed to intent gates, legacy aggregate accessors become two-gate AND; P136/P139 frozen rigs unchanged); b = adopt the §3 gate remapping table + publisher three-gate order (TerminalIntent original string → TerminalClosure new string → R/C original string), accepting the two new closure refusal strings which must be pinned verbatim, EN anchor corrected to `postflight acceptance is out of scope for this protocol.`; c = adopt the §4 three evidence entries (request-completion + launch-intent + terminal-intent) referencing only the P139 evidence bundle, P134 comment needle kept verbatim, TestP134 `len==1→3` expected re-pin; d = adopt coupling contract amendment form A (in-slice protocol-first + staged sub-gates ②a → Gate A1 ③⑤⑥ → ②b → Gate A2) + §8 amendment draft; e = adopt the §6 pin matrix + §9 quota mapping, TestP136 re-pin precise | Rationale: stop point 1 five candidates ruled by the user (2026-12-26); proposal §1–§11; alternatives not adopted = form B (sub-granularity keys) / split slice / C2 rig change | **Ruled (direct user ruling; valid for this slice)**. Four elements: arbiter = user; date = 2026-12-26; reason = P141 inception + L/T record-class granularity resolver wiring (protocol-first coupling contract amendment + wiring); basis = user stop-point-1 ruling text of 2026-12-26 (`docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim, zero change to gate table / directive v1.99 / `tools/gates/**` / schemas / fixtures (157) / frozen snapshots and frozen evidence / P136 rig / P139 evidence bundle; the ② temporary-upgrade clause not triggered as of this round (if triggered it must be folded into this ADR and is no precedent); ADR max 66→67. |
+ 
+ Do not raise the module's Go 1.22 minimum just because local Go is 1.27.0. Pin a security-supported patch toolchain at implementation time and verify minimum compatibility separately. A higher TUI/dependency requirement needs an ADR/RFC change before go.mod. Prefer standard library and mature pure-Go TOML/schema/canonical/TUI libraries; T001/T002 verify exact versions, licenses, vulnerabilities and minimum Go before locking. No project dependencies are installed here.
+ 
+diff --git a/docs/CONTRACTS.md b/docs/CONTRACTS.md
+index 536f659..6639634 100644
+--- a/docs/CONTRACTS.md
++++ b/docs/CONTRACTS.md
+@@ -254,13 +254,13 @@ replay root 内 `ownership.json` 是 store-local 元数据：不进 wire、不
+ 
+ 生产 dispatcher 必须 replay-aware 且先发布 R：admission 通过后，dispatch 先调用 replay store 的 `RecordRequest`，仅当返回 `first-dispatch` 可继续；`unknown-block` 与终局收据各自阻断且绝不启动。在发布 R 之后、允许 launch 之前，dispatch 必须执行窄重确认：以 dispatch 时刻的新授权账本快照与预算账本重检授权 active/未撤销/未过期与 reservation outstanding；任一不满足即 fail-closed（错误可由 `errors.Is` 识别为 launch-reconfirmation 失败并保留底层原因），R 保留审计、不得写 launch 回执、不得启动进程、不得自动重试；admission 通过永远不是 launch 许可。
+ 
+-launch 回执为二文件 store-local 协议（不进 wire、不参与 R/C 的 recordHash）：spawn 之前必须先以 no-replace 单调发布 `launches/intent.<requestId>.jsonl`（launch-intent，含 `launchId`、`requestId` 与 `requestHash`、run/task/step/attempt、`adapterId`、重确认时刻与授权/预算绑定摘要，以及请求 argv 摘要 `requestArgvDigest`/`requestArgvTokenCount`/`requestArgvBytes`（摘要口径见本节 CLI Agent 段；仅当请求显式携带 argv 时记录）；碰撞后有界重读收敛，无法判定即 convergence failure），且仅首个 launch 槽赢家可 spawn；某平台的发布耐久等级为 `unproven` 时（逐平台、逐前提判定，见本节「发布耐久等级与升级条件」），launch-intent 与 R 同规则——pre-write 拒绝、绝不 spawn、绝不返回 first-launch；等级升级只改变**该平台在该前提下的**本规则取值，不影响其它平台或其它前提。spawn 成功后必须以同样规则发布 `launches/identity.<launchId>.jsonl`（process-identity，绑定 intent 摘要、不透明进程身份与实际 spawn argv 摘要 `spawnArgvDigest`/`spawnArgvTokenCount`/`spawnArgvBytes`）。跨平台不变式：无 launch-intent ⇒ 该 requestId 从未 spawn；identity 缺失表示 launch 身份未证；两者都不允许任何盲目 relaunch。
++launch 回执为二文件 store-local 协议（不进 wire、不参与 R/C 的 recordHash）：spawn 之前必须先以 no-replace 单调发布 `launches/intent.<requestId>.jsonl`（launch-intent，含 `launchId`、`requestId` 与 `requestHash`、run/task/step/attempt、`adapterId`、重确认时刻与授权/预算绑定摘要，以及请求 argv 摘要 `requestArgvDigest`/`requestArgvTokenCount`/`requestArgvBytes`（摘要口径见本节 CLI Agent 段；仅当请求显式携带 argv 时记录）；碰撞后有界重读收敛，无法判定即 convergence failure），且仅首个 launch 槽赢家可 spawn；某平台的发布耐久等级为 `unproven` 时（逐平台、逐前提判定，见本节「发布耐久等级与升级条件」），launch-intent 与 R 同规则——pre-write 拒绝、绝不 spawn、绝不返回 first-launch；等级升级只改变**该平台在该前提下的**本规则取值，不影响其它平台或其它前提。spawn 成功后必须以同样规则发布 `launches/identity.<launchId>.jsonl`（process-identity，绑定 intent 摘要、不透明进程身份与实际 spawn argv 摘要 `spawnArgvDigest`/`spawnArgvTokenCount`/`spawnArgvBytes`）。跨平台不变式：无 launch-intent ⇒ 该 requestId 从未 spawn；identity 缺失表示 launch 身份未证；两者都不允许任何盲目 relaunch。等级升级按记录类分别生效：某（平台 × 前提）的 `launch-intent` 发布耐久等级为 `proven` 仅解除该记录类的 pre-write 拒绝——launch-intent 可发布并允许 spawn；`launch-identity` 独立门控、在取得各自证据覆盖前恒拒，launch-intent proven 不解除 launch-identity 的拒绝、不宣称 launch 身份已证；dispatch 的 spawn 后 identity 发布失败路径维持既有回收纪律（停止并回收、不重发 intent、不盲目 relaunch），launch 身份未证缺口如实记录。
+ 
+ dispatch 的 replay 处置规则：仅 R（`unknown-block`）不得 launch；launch-intent 已存在时不得重发或 relaunch；intent+identity 证明已启动，不得 relaunch；R+C 为终局，永不 launch。唯一允许的同进程重试是启动端口按契约保证未 spawn 的失败返回（例如 Start 返回 error），但不得因此重发 launch-intent。接管仍留给后续 operator 切片；结算与终局发布由下段终局发布协议定义。
+ 
+ `launches/` 与 `requests/`、`completions/` 适用同一路径安全、所有权与同步纪律：生产构造器创建或确认它，运行期读写入口复检其组件级 symlink/reparse，标记缺失时非空即 corruption。本切片（A2）本身不结算、不发布 completion、不接 Engine、不运行真实候选（结算与终局发布见下段）；T027 仍为 `BLOCKED / NOT IMPLEMENTED`，AT-23 未通过。
+ 
+-终局发布与结算为 store-local 二文件协议（不进 wire、不参与 R/C 的 recordHash）：`AgentRunnerTerminalPublisher` 必须先以 no-replace 单调发布 `terminals/terminal-intent.<requestId>.jsonl`（terminal-intent，内嵌完整 completion 记录与结算计划：`settlementEntryId`、`settlementIdempotencyKey`、`reservationHash`、结算状态与金额、调用/token 与证据摘要；碰撞后有界重读收敛，无法判定即 convergence failure），随后向成本账本 `Settle` 该计划（账本按 `idempotencyKey` 去重：同键同载荷幂等、同 reservation 异键按结算冲突拒绝，重复回执不可重复结算），再经 replay store 发布 C，最后以同样规则发布 `terminals/terminal-closure.<requestId>.jsonl` 完成链。结算条目的证据必须包含被判定的 C recordHash 与 R recordHash，使“已入账结算必有可审计 C”由条目自身成立。某平台的发布耐久等级为 `unproven` 时（逐平台、逐前提判定，见本节「发布耐久等级与升级条件」），发布器必须在任何结算之前拒绝新的终局发布（不写意图、不结算、不发布 C、不写 closure），已有完整链只可无写重放；等级升级只改变**该平台在该前提下的**本规则取值，不影响其它平台或其它前提。无 terminal-intent 的 C 是孤儿（无法证明任何结算决策记录）必须 fail-closed，且不得回写意图“收养”； reservation 已被异键结算占用时不得发布 C；结算状态为 unknown 时 reservation 保持占用（继续计入 unknown 占用与共享上限、不得复用、不得 relaunch），不得据此伪造完成。崩溃恢复只依据 store-local 记录：intent 是结算计划与完成体的唯一可恢复来源，账本只作强制者（幂等与冲突判定）而非查询源；恢复是完成自己已赢得槽位的幂等补写，不等于接管，接管仍属后续 operator 切片；postflight 接受不在本协议范围内。
++终局发布与结算为 store-local 二文件协议（不进 wire、不参与 R/C 的 recordHash）：`AgentRunnerTerminalPublisher` 必须先以 no-replace 单调发布 `terminals/terminal-intent.<requestId>.jsonl`（terminal-intent，内嵌完整 completion 记录与结算计划：`settlementEntryId`、`settlementIdempotencyKey`、`reservationHash`、结算状态与金额、调用/token 与证据摘要；碰撞后有界重读收敛，无法判定即 convergence failure），随后向成本账本 `Settle` 该计划（账本按 `idempotencyKey` 去重：同键同载荷幂等、同 reservation 异键按结算冲突拒绝，重复回执不可重复结算），再经 replay store 发布 C，最后以同样规则发布 `terminals/terminal-closure.<requestId>.jsonl` 完成链。结算条目的证据必须包含被判定的 C recordHash 与 R recordHash，使“已入账结算必有可审计 C”由条目自身成立。某平台的发布耐久等级为 `unproven` 时（逐平台、逐前提判定，见本节「发布耐久等级与升级条件」），发布器必须在任何结算之前拒绝新的终局发布（不写意图、不结算、不发布 C、不写 closure），已有完整链只可无写重放；等级升级只改变**该平台在该前提下的**本规则取值，不影响其它平台或其它前提。无 terminal-intent 的 C 是孤儿（无法证明任何结算决策记录）必须 fail-closed，且不得回写意图“收养”； reservation 已被异键结算占用时不得发布 C；结算状态为 unknown 时 reservation 保持占用（继续计入 unknown 占用与共享上限、不得复用、不得 relaunch），不得据此伪造完成。崩溃恢复只依据 store-local 记录：intent 是结算计划与完成体的唯一可恢复来源，账本只作强制者（幂等与冲突判定）而非查询源；恢复是完成自己已赢得槽位的幂等补写，不等于接管，接管仍属后续 operator 切片；postflight 接受不在本协议范围内。等级升级按记录类分别生效：某（平台 × 前提）的 `terminal-intent` 发布耐久等级为 `proven` 仅解除该记录类的 pre-write 拒绝；`terminal-closure` 独立门控、在取得各自证据覆盖前恒拒。`AgentRunnerTerminalPublisher` 的 pre-settlement 拒绝、完整链无写重放与不完整链恢复三门，及「不得记录无法闭合的结算」不变式，按各记录类自身等级判定：结算前终端侧任一待写记录类（`terminal-intent`、`terminal-closure`）或 R/C 记录类未证即按相应拒绝执行——terminal-intent proven 不解除 terminal-closure 的拒绝、不允许结算无法闭合的终局。
+ 
+ chain terminal 路由（A4）：`agent-runner-completion` 的任何状态只表示外部执行结束，不直接驱动任务结论。终端回执必须翻译为 chain 自有 terminal 事实并经核心 `SubmitAgentRunnerTerminal` 显式路由：completed 只允许 step `TERMINAL_PENDING→PASSED`，任务仍依次经过 gates（门禁挂钩步）、postflight、freeze、review 与 completed promotion 才可 PASSED，chain 仅在全部任务接受后 COMPLETED；failed 与 uncertain 落 task `FAILED`（uncertain 另保持 chain `PAUSED` 且禁止重试），cancelled 先归档停机证据再写终态，operator-action-required 在写入 task/step `WAITING_FOR_OPERATOR`（证据含完成记录哈希）的同时把 chain `RUNNING→PAUSED`（同证据）并进入既有 operator-interaction 机器，使“路由即暂停”成立：重启同样能开出交互并收敛。该等待态由 Open 侧加法式接受——等待中的 task/step 与暂停的 chain 可匹配 agent 终局路由写入的转移；控制台账本仍是交互排他性的唯一所有者（该路径上 Open 不校验交互记录哈希，与经典路径的差异是有意的边界）。uncertain 终局只把处于 `RUNNING` 的 chain 置为 `PAUSED`；chain 已因其他原因暂停时不改写暂停原因（转移表不允许 `PAUSED→PAUSED`），使用方须在 task `FAILED` 边界停止而非自动续跑。同一请求的重复终局必须幂等收敛，不同终局为冲突。resume 必须绑定 `priorSessionId` 与 `priorCompletionHash`，且 `priorCompletionHash` 必须存在于该 step 的事件证据历史中；无法证明连续性时拒绝路由并由调用方从持久 envelope 建立新 attempt，禁止猜测续接成功。本段不包含 postflight 接受判定，也不改变下游 acceptance 政策所有权。
+ 
+diff --git a/docs/CONTRACTS_EN.md b/docs/CONTRACTS_EN.md
+index cf9522f..dd0c8ae 100644
+--- a/docs/CONTRACTS_EN.md
++++ b/docs/CONTRACTS_EN.md
+@@ -248,13 +248,13 @@ The replay root must be disjoint in both directions from writer roots (isolated
+ 
+ A production dispatcher must be replay-aware and publish R first: after admission passes, dispatch calls the replay store's `RecordRequest` and may continue only when it returns `first-dispatch`; `unknown-block` and a terminal receipt each block, and dispatch never launches. After publishing R and before allowing launch, dispatch must perform a narrow reconfirmation: using a fresh authorization-ledger snapshot and the budget ledger taken at dispatch time, it rechecks that the authorization is active, unrevoked, and unexpired and that the reservation is outstanding; any failure fails closed (the error is `errors.Is`-identifiable as a launch-reconfirmation failure that preserves the underlying cause), keeps R for audit, writes no launch receipt, spawns nothing, and never retries automatically; a passing admission is never a launch permit.
+ 
+-Launch receipts use a two-file store-local protocol (never on the wire, never part of any R/C recordHash): before spawning, dispatch must publish `launches/intent.<requestId>.jsonl` (launch-intent, carrying `launchId`, `requestId` and `requestHash`, run/task/step/attempt, `adapterId`, the reconfirmation timestamp, the authorization/budget binding digests, and the requested-argv digest `requestArgvDigest`/`requestArgvTokenCount`/`requestArgvBytes` per the CLI Agent paragraph of this section, recorded only when the request explicitly carries argv) monotonically without replacement, converging through bounded rereads and reporting a convergence failure when it cannot decide, and only the single first-launch slot winner may spawn; on a platform whose publication-durability tier is `unproven` (determined per platform and per premise; see the **publication-durability tiers and upgrade conditions** clause of this section), launch-intent follows the same rule as R — rejected pre-write, never spawning, never returning first-launch, and a tier upgrade changes the value of this rule only **for that platform under that premise**, never for any other platform or premise. After a successful spawn, the dispatcher must publish `launches/identity.<launchId>.jsonl` (process-identity, binding the intent digest, an opaque process identity and the actual-spawn argv digest `spawnArgvDigest`/`spawnArgvTokenCount`/`spawnArgvBytes`) under the same rules. Cross-platform invariants: no launch-intent means the requestId never spawned; a missing identity means the launch identity is unproven; neither permits any blind relaunch.
++Launch receipts use a two-file store-local protocol (never on the wire, never part of any R/C recordHash): before spawning, dispatch must publish `launches/intent.<requestId>.jsonl` (launch-intent, carrying `launchId`, `requestId` and `requestHash`, run/task/step/attempt, `adapterId`, the reconfirmation timestamp, the authorization/budget binding digests, and the requested-argv digest `requestArgvDigest`/`requestArgvTokenCount`/`requestArgvBytes` per the CLI Agent paragraph of this section, recorded only when the request explicitly carries argv) monotonically without replacement, converging through bounded rereads and reporting a convergence failure when it cannot decide, and only the single first-launch slot winner may spawn; on a platform whose publication-durability tier is `unproven` (determined per platform and per premise; see the **publication-durability tiers and upgrade conditions** clause of this section), launch-intent follows the same rule as R — rejected pre-write, never spawning, never returning first-launch, and a tier upgrade changes the value of this rule only **for that platform under that premise**, never for any other platform or premise. After a successful spawn, the dispatcher must publish `launches/identity.<launchId>.jsonl` (process-identity, binding the intent digest, an opaque process identity and the actual-spawn argv digest `spawnArgvDigest`/`spawnArgvTokenCount`/`spawnArgvBytes`) under the same rules. Cross-platform invariants: no launch-intent means the requestId never spawned; a missing identity means the launch identity is unproven; neither permits any blind relaunch. A tier upgrade takes effect per record class: a `launch-intent` publication-durability tier of `proven` for a (platform × premise) lifts only that record class's pre-write refusal — launch-intent may be published and may allow spawn; `launch-identity` is gated independently and keeps refusing until its own evidence covers it, a proven launch-intent lifts neither the launch-identity refusal nor any claim that the launch identity is proven; the post-spawn identity-publication failure path keeps the existing reclaim discipline (stop and reclaim, no intent republish, no blind relaunch), and the unproven-launch-identity gap is recorded truthfully.
+ 
+ Dispatch replay handling: R-only (`unknown-block`) never launches; an existing launch-intent is neither republished nor relaunched; intent plus identity proves a launch and never relaunches; R+C is terminal and never launches. The only permitted in-process retry is a start-port failure that the port contractually guarantees did not spawn (for example Start returning an error), and even then the launch-intent must not be republished. Takeover remains with a later operator slice; settlement and terminal publication are defined by the terminal-publication protocol below.
+ 
+ `launches/` shares the path-safety, ownership, and sync discipline of `requests/` and `completions/`: the production constructor creates or confirms it, runtime read/write entry points re-check its components for symlinks and reparse points, and a non-empty directory without ownership metadata is corruption. A2 itself settles nothing, publishes no completion, wires no Engine, and runs no real candidate (settlement and terminal publication follow in the next paragraph); T027 remains `BLOCKED / NOT IMPLEMENTED` and AT-23 has not passed.
+ 
+-Terminal publication and settlement use a two-file store-local protocol (never on the wire, never part of any R/C recordHash): `AgentRunnerTerminalPublisher` must first monotonically publish `terminals/terminal-intent.<requestId>.jsonl` without replacement (terminal-intent, embedding the full completion record and the settlement plan: `settlementEntryId`, `settlementIdempotencyKey`, `reservationHash`, settlement status, amount, calls/tokens and evidence digests; collisions converge through bounded rereads, and an undecidable state is a convergence failure), then call the cost ledger's `Settle` on that plan (the ledger deduplicates by `idempotencyKey`: same key with the same payload is idempotent, a different key for the same reservation is rejected as a settlement conflict, and a repeated receipt never settles twice), then publish C through the replay store, and finally complete the chain by publishing `terminals/terminal-closure.<requestId>.jsonl` under the same rules. Settlement entries must carry the judged C recordHash and the R recordHash in their evidence, so that "every booked settlement has an auditable C" holds within the entry itself. On a platform whose publication-durability tier is `unproven` (determined per platform and per premise; see the **publication-durability tiers and upgrade conditions** clause of this section), the publisher must reject any new terminal publication before any settlement (no intent, no settlement, no C, no closure), and only an already-complete chain may be replayed write-free, while a tier upgrade changes the value of this rule only **for that platform under that premise**, never for any other platform or premise. A C without a terminal-intent is an orphan (no settlement decision record can be proven) and must fail closed, and an intent must never be written back to "adopt" it; a reservation already settled under a different key must not receive a C; an unknown settlement keeps the reservation held (still counted in unknown holds and shared caps, never reusable, never relaunchable) and must not be used to fake completion. Crash recovery relies only on store-local records: the intent is the sole recoverable source of the settlement plan and the completion body, while the ledger acts as an enforcer (idempotency and conflict detection), not as a query source; recovery is an idempotent completion of a slot we already won and is not takeover, which remains a later operator slice; postflight acceptance is out of scope for this protocol.
++Terminal publication and settlement use a two-file store-local protocol (never on the wire, never part of any R/C recordHash): `AgentRunnerTerminalPublisher` must first monotonically publish `terminals/terminal-intent.<requestId>.jsonl` without replacement (terminal-intent, embedding the full completion record and the settlement plan: `settlementEntryId`, `settlementIdempotencyKey`, `reservationHash`, settlement status, amount, calls/tokens and evidence digests; collisions converge through bounded rereads, and an undecidable state is a convergence failure), then call the cost ledger's `Settle` on that plan (the ledger deduplicates by `idempotencyKey`: same key with the same payload is idempotent, a different key for the same reservation is rejected as a settlement conflict, and a repeated receipt never settles twice), then publish C through the replay store, and finally complete the chain by publishing `terminals/terminal-closure.<requestId>.jsonl` under the same rules. Settlement entries must carry the judged C recordHash and the R recordHash in their evidence, so that "every booked settlement has an auditable C" holds within the entry itself. On a platform whose publication-durability tier is `unproven` (determined per platform and per premise; see the **publication-durability tiers and upgrade conditions** clause of this section), the publisher must reject any new terminal publication before any settlement (no intent, no settlement, no C, no closure), and only an already-complete chain may be replayed write-free, while a tier upgrade changes the value of this rule only **for that platform under that premise**, never for any other platform or premise. A C without a terminal-intent is an orphan (no settlement decision record can be proven) and must fail closed, and an intent must never be written back to "adopt" it; a reservation already settled under a different key must not receive a C; an unknown settlement keeps the reservation held (still counted in unknown holds and shared caps, never reusable, never relaunchable) and must not be used to fake completion. Crash recovery relies only on store-local records: the intent is the sole recoverable source of the settlement plan and the completion body, while the ledger acts as an enforcer (idempotency and conflict detection), not as a query source; recovery is an idempotent completion of a slot we already won and is not takeover, which remains a later operator slice; postflight acceptance is out of scope for this protocol. A tier upgrade takes effect per record class: a `terminal-intent` publication-durability tier of `proven` for a (platform × premise) lifts only that record class's pre-write refusal; `terminal-closure` is gated independently and keeps refusing until its own evidence covers it. The three `AgentRunnerTerminalPublisher` gates — the pre-settlement refusal, the write-free replay of a complete chain and the incomplete-chain recovery — and the invariant that no settlement that cannot be closed may be recorded, are judged per record class by its own tier: before settlement, any terminal-side record class still to be written (`terminal-intent`, `terminal-closure`) or the R/C record class being unproven executes the corresponding refusal — a proven terminal-intent lifts neither the terminal-closure refusal nor any settlement of a terminal that cannot be closed.
+ 
+ Chain terminal routing (A4): no `agent-runner-completion` status ever drives a task conclusion directly. A terminal receipt must be translated into a chain-owned terminal fact and routed explicitly by the core `SubmitAgentRunnerTerminal`: completed only permits step `TERMINAL_PENDING→PASSED`, while the task still passes gates (gate hook steps), postflight, freeze, review, and a completed promotion before PASSED, and the chain reaches COMPLETED only after every task is accepted; failed and uncertain land the task in `FAILED` (uncertain additionally keeps the chain `PAUSED` and never retries), cancelled archives stop evidence before recording its terminal state, and operator-action-required writes the task/step `WAITING_FOR_OPERATOR` (evidence carrying the completion-record hash) while pausing the chain `RUNNING→PAUSED` with the same evidence and enters the existing operator-interaction machinery, so routing itself pauses the run and a restart can still open the interaction and converge. That waiting state is accepted additively on the open side: a waiting task/step and a paused chain may match the transitions the agent terminal route wrote; the control ledger remains the only owner of interaction exclusivity (on this path open does not verify the interaction-record hash, a deliberate difference from the classic path). An uncertain terminal only pauses a chain that is `RUNNING`; when the chain is already paused for another reason the pause reason is not rewritten (the transition table forbids `PAUSED→PAUSED`), so callers must stop at the task `FAILED` boundary instead of resuming automatically. A repeated terminal for the same request converges idempotently; a different terminal is a conflict. Resume must bind `priorSessionId` and `priorCompletionHash`, and `priorCompletionHash` must exist in that step's event-evidence history; when continuity cannot be proven the routing is refused and the caller builds a new attempt from the durable envelope, never guessing a successful handover. This paragraph excludes postflight acceptance and does not change downstream acceptance-policy ownership.
+ 
+diff --git a/docs/DEV_PLAN.md b/docs/DEV_PLAN.md
+index 359bfc8..6ecb31a 100644
+--- a/docs/DEV_PLAN.md
++++ b/docs/DEV_PLAN.md
+@@ -243,6 +243,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
+ - [x] S2-LT-DURABILITY-SLOT-WIRING（P138）[Plan:P1.9]：L/T 槽容器接线（实现类；槽发布函数族扩展到 L/T 发布点 + 预建全集扩展（F-4）+ 读取按槽头分派 + F-3/F-7 落地；槽实现仅 c6slot 构建面；行为守恒：默认构建逐字节不变、c6slot 构建 L/T 恒 unproven、`RecordLaunchReceipt` fail-closed 拒绝串逐字不变；零契约 / 准则 / 门表改动；停点 1 已裁定（2026-12-24）；停点 2 已裁定（2026-12-25）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p138-s2-lt-durability-slot-wiring{,_EN}.md`。
+ - [x] S2-LT-DURABILITY-SLOT-EVIDENCE（P139）[Plan:P1.9]：L/T 槽耐久证据生产（实现/验证类；五阶段允许集 × 区分力门 × 机制证据；L/T 槽矩阵各自独立复算、禁止跨类混算；进程 kill 必做、断电恢复不覆盖；停点 1 已裁定 H-1-A（仅取证、暂不接线，2026-12-25）：解析器零改动，三要件结论与接线暂缓因记录类覆盖边界冲突如实写入报告 §7/§8，未达标 honest unresolved 收口；提升腿维持阻断、不代执行；P138 交接残余 F-4 / L-1 / L-3 / M-2 照裁定收口；零契约 / 准则 / 门表改动；不宣称解锁；停点 1 已裁定 H-1-A（2026-12-25）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p139-s2-lt-durability-slot-evidence{,_EN}.md`。
+ - [x] S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT（P140）[Plan:P1.9]：L/T 记录类粒度/覆盖句协议修订（协议修订类 docs-only；停点 1 已裁定 G1（粒度拆分：记录类闭集五名）+ 附件 C 表头注记扩展适用（不改表体）；零生产代码、零解析器接线；P139 结论在修订生效前逐字不变；不宣称解锁、门表零改动；起跑 2026-12-26；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p140-s2-lt-durability-class-granularity-contract{,_EN}.md`。
++- [ ] S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING（P141）[Plan:P1.9]：L/T 记录类粒度解析器接线（实现类；枚举拆五值 + 门控按粒度重映射 + c6slot 构建证据条目增填 launch-intent / terminal-intent + B7 改钉 + P140 遗留耦合契约小额修订——协议先行；起跑 2026-12-26；步骤 0 完成、① 实现方案书完成、停点 1 五项候选待用户裁定）；报告 `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md`。
+ 
+ ## 3. 需求映射
+ 
+diff --git a/docs/DEV_PLAN_EN.md b/docs/DEV_PLAN_EN.md
+index ea08b8f..76d6001 100644
+--- a/docs/DEV_PLAN_EN.md
++++ b/docs/DEV_PLAN_EN.md
+@@ -244,6 +244,7 @@ Slice registration of the S2 main line (a product-task section; registration cal
+ - [x] S2-LT-DURABILITY-SLOT-WIRING (P138) [Plan:P1.9]: L/T slot-container wiring (implementation type; slot-publish function family extended to the L/T publish points + prebuild full-set extension (F-4) + read dispatch by slot header + F-3/F-7 landing; slot implementation on the c6slot build surface only; behaviour conservation: default build byte-identical, c6slot build L/T always unproven, `RecordLaunchReceipt` fail-closed refusal string verbatim unchanged; zero contract / directive / gate-table change; stop point 1 ruled (2026-12-24); stop point 2 ruled (2026-12-25); completed (stopped at ⑩ pending authorization)); report `docs/validation/p138-s2-lt-durability-slot-wiring{,_EN}.md`.
+ - [x] S2-LT-DURABILITY-SLOT-EVIDENCE (P139) [Plan:P1.9]: L/T slot durability evidence production (implementation/validation type; five-stage allow-set × discriminating gate × mechanism evidence; L/T slot matrices recomputed independently, no cross-class mixing; process kill mandatory, power-loss not covered; stop point 1 ruled H-1-A (evidence-only, no wiring for now, 2026-12-25): resolver zero change, the three-requirement conclusion and deferred wiring due to the record-class coverage boundary conflict recorded truthfully in report §7/§8, otherwise honest unresolved closeout; elevated leg stays blocked and is not executed here; P138 hand-off residuals F-4 / L-1 / L-3 / M-2 closed as ruled; zero contract / directive / gate-table change; no unlock claim; stop point 1 ruled H-1-A (2026-12-25); completed (stopped at ⑩ pending authorization)); report `docs/validation/p139-s2-lt-durability-slot-evidence{,_EN}.md`.
+ - [x] S2-LT-DURABILITY-CLASS-GRANULARITY-CONTRACT (P140) [Plan:P1.9]: L/T record-class granularity / coverage-sentence protocol amendment (protocol-amendment docs-only; stop point 1 ruled G1 (granularity split: closed set of five record classes) + Annex C header-note applicability extension (table body unchanged); zero production code, zero resolver wiring; P139 conclusions unchanged verbatim until the amendment takes effect; no unlock claim, zero gate-table change; started 2026-12-26; completed (stopped at ⑩ pending authorization)); report `docs/validation/p140-s2-lt-durability-class-granularity-contract{,_EN}.md`.
++- [ ] S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING (P141) [Plan:P1.9]: L/T record-class granularity resolver wiring (implementation; enumeration split into five values + granular gate remapping + c6slot production evidence entries launch-intent / terminal-intent + B7 re-pin + P140 leftover coupling contract small amendment — protocol first; started 2026-12-26; step 0 complete, ① implementation proposal complete, stop point 1 five candidates pending user ruling); report `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md`.
+ 
+ ## 3. Requirement Mapping
+ 
+diff --git a/docs/t027/REMAINING_SLICES.md b/docs/t027/REMAINING_SLICES.md
+index 5d50682..0187bd3 100644
+--- a/docs/t027/REMAINING_SLICES.md
++++ b/docs/t027/REMAINING_SLICES.md
+@@ -3651,6 +3651,32 @@ R/D 记账（2026-12-22）：R = 3（R-1 ③ 阻断后补证复验（主控兜
+ 
+ 完成记录（2026-12-26）：CONTRACTS 两处修订落地（CN `:245` / EN `:239` 记录类覆盖边界句整体替换；CN `:310` / EN `:298` 附件 C 表头注记追加适用对象句；CN/EN 各 +2/-2 对称，改后 SHA256 CN `0ae2baea…` / EN `2e4f6ac2…`）；G1 粒度拆分五名闭集 + C6 覆盖 `request-completion` / `launch-intent` / `terminal-intent` + `launch-identity` / `terminal-closure` 独立门控恒拒直至各自证据覆盖 + 附件 C 表头注记扩展适用（不改表体、不新增附件）；ADR-066 登记；P141 接线片候选登记（launch spawn/identity 耦合 + terminal-intent/terminal-closure 对称耦合；不启动）；P139 结论逐字守恒（H-1-A 仅取证暂不接线、三要件满足、生产 L/T 恒 `unproven`、P135 提升腿维持阻断、identity/closure 未覆盖）；零生产代码、零解析器接线、零门表改动、零准则（v1.99）/ schemas / fixtures（157）/ `tools/gates/**` 改动；审查：③ `TEST: DONE`（Low 3）、⑤ `PRE-REVIEW: PASS`（Medium+ 0）、⑥ `INDEPENDENT SCAN: PASS`（Low 2）、盲审 `BLIND REVIEW: PASS`（0 发现）、⑦ Sol r1 `FINAL REVIEW: FINDINGS` → r2 `RE-REVIEW: PASS`、Neon `CROSS-REVIEW: FINDINGS`（全部闭合或承 ⑨）、GLM batch1 / batch2 / batch3 均实派（batch3 G3-1 Medium 编码已修、G3-2 / G3-3 / G3-4 Info）；⑨ 全量复验：tree / index / ci 三作用域 `TOTAL_FAIL=0`、`SELFTEST: PASS 849/849`、go test 15 包 `ok`、npm contracts tests 4 / pass 4 / fail 0（fixtures 157 未改）、G4b `unknown=[]`（白名单 65 未扩）；证据包 51 件（`MANIFEST.md` + `SHA256SUMS.txt` 自洽）；报告 `docs/validation/p140-s2-lt-durability-class-granularity-contract{,_EN}.md`；用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填，仅 origin SSH、绝不 gitee）；§11.2 回填（2026-12-26）：主提交 `286ce37` 推送后 CI run `51845424351` 双腿 success（两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=61`、`TOTAL_FAIL=0`、15 包全 `ok`；ubuntu Race 腿 success（6 包 `ok`））；回填提交 docs-only（提交信息 `docs: P140 closeout backfill CI evidence (§11.2)`，仅报告对 §12 与本节注记）；回填提交 hash 与回填 CI run 由 ⑩ 终态回执登记（本授权仅 2 次提交）。
+ 
++### P141 — `S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING`（L/T 记录类粒度解析器接线 · 实现类）· 🔄 进行中
++
++| 字段 | 内容 |
++|---|---|
++| 标识 | `S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING`（台账编号 = P141；来源 = 台账 P140 段 P141 接线片候选登记（2026-12-26 送达）+ v118 快照 §四/§六「下一项 = 待用户点名新方向」+ 用户 2026-12-26 点名） |
++| 状态 | 🔄 **进行中**（2026-12-26 起跑；步骤 0 完成；① 实现方案书完成；停点 1 已裁定（a–e 全采）；② 待执行） |
++| 类型 / 规模 / 风险 | 实现类（解析器枚举拆五值 + 门控按粒度重映射 + c6slot 构建证据条目增填 + B7 钉住改钉 + P140 遗留耦合契约小额修订——协议先行）；M-L；**高风险**（触生产 replay-store 写路径 / 发布耐久门控 / no-replace 并发语义；⑦ 深水轮） |
++| 目标 | ① 解析器枚举按 P140 五名闭集拆分（`request-completion` / `launch-intent` / `launch-identity` / `terminal-intent` / `terminal-closure`；拆五值或 resolver 增子粒度键——① 方案书呈列、停点 1 用户裁定）；门控按粒度重映射：`RecordLaunchReceipt`（launch-intent）与 `RecordLaunchIdentity`（launch-identity）分用独立门控、`RecordTerminalIntent`（terminal-intent）与 `RecordTerminalClosure`（terminal-closure）分用独立门控；`AgentRunnerTerminalPublisher` 三门（pre-settlement 门、完整链无写重放门、不完整链恢复门）与「不得记录无法闭合的结算」不变式按粒度重映射（映射表由 ① 方案书呈列）；② c6slot 构建证据条目按新粒度增填 `{windows,"",launch-intent}` 与 `{windows,"",terminal-intent}` 两条（三要件映射 = P140 报告 §五：P139 前提 P 下 L/T 各 25 轮证据按新粒度归位；仅引用 P139 证据包 `docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/`，原包零改动、不重建）；`launch-identity` / `terminal-closure` 无条目 ⇒ 恒 unproven ⇒ `RecordLaunchIdentity` / `RecordTerminalClosure` 恒拒（fail-closed，拒绝串与拆分前逐字一致）；③ P140 遗留耦合契约小额修订（协议先行）：launch 侧「launch-intent 可发布并允许 spawn」与 launch-identity 未证之间的耦合句、terminal 侧 terminal-intent（C6 覆盖）与 terminal-closure（独立门控恒拒）在 AgentRunnerTerminalPublisher 上的耦合句（修订形态 = 单片内协议先行 / 拆片，① 方案书呈列、停点 1 用户裁定；修订面仅 CONTRACTS{,_EN}.md 相关既有句的最小扩展）；④ 行为守恒（核心验收）：默认构建（无证据条目）判定值与拒绝行为与 P138/P139 后逐字不变（默认构建守恒钉住 = `agent_runner_publication_durability_default_windows_test.go`，`windows && !c6slot`）；c6slot 构建 R/C 路径与 request-completion 条目零变化；唯一预期变化 = c6slot 构建 launch-intent / terminal-intent 门由 unproven 拒绝 → proven 通过（仅（platform=windows × 前提 P）且引用 P139 证据）；identity/closure 恒 unproven、不因 intent proven 联动；⑤ B7 反外推守恒两件钉住测试改钉（`agent_runner_publication_durability_p136_windows_test.go` `TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows`、`agent_runner_publication_durability_c6slot_windows_test.go` `TestP134PublicationDurabilityWiringC6Slot`；对象 3 值 → 5 值 + 补 identity/closure 恒拒臂）+ 新钉住臂（c6slot 构建 L/T intent proven 正例、identity/closure 恒拒反例、默认构建恒 unproven 反例）；⑥ P135 提升腿维持阻断、本片不代执行；不宣称 S-G1/S-G8 解锁、不改门表、不宣称 Windows 平台等级升级（L/T intent proven 仅限（platform × 前提 P）表述，identity/closure 不宣称） |
++| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-26；理由 = P140 闭环 + 台账 P140 段 P141 候选（依赖 = P140 协议修订闭环 + 用户点名）+ v118 §六 待点名新方向 + 用户 2026-12-26 点名；依据 = 本起跑消息 + v118 快照 §四/§六 + P140 报告与停点 1 裁定 + CONTRACTS（P140 修订后）；范围 = `docs/CONTRACTS{,_EN}.md`（按停点 1 裁定）+ 生产代码 `internal/adapters/**` + 报告对 `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md` + 证据包 `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/` + 本台账 + `docs/DEV_PLAN{,_EN}.md` P1.9 + `docs/ADR_REGISTER{,_EN}.md`（ADR-067 必登记）+ `tools/gates/cjk-newwords.txt`（按需）；代价 = ① V4 Pro 1+1 + ② Flash 必派 + ③ Flash 必派 ≥1（G7-g）+ ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 必做 + 盲审必抽 1（另计 +1）+ ⑦ Sol Max 深度档高风险 1+4 + Neon Extra High 交叉 1（同环）+ ⑧ Flash 实派 + GLM ×3 实派 + 探针 0；边界 = 不自行解锁 S-G1/S-G8、不改门表、不改准则（v1.99）、不代执行提升腿、不 commit/push（停于 ⑩ 报授权）、不做 gitee、全档不得加轮（② 升级条款为唯一例外且须 ADR 登记）、不得自动代裁、不宣称 identity/closure proven |
++| 停点 1 | 五项候选已报（回执给推荐 + 风险标注，不得自行决定）：a 实现方案书（枚举拆分形态选型 + 门控重映射表（四发布点 + publisher 三门 + 结算不变式）+ 证据条目形态 + 行为守恒论证与钉住测试矩阵（B7 改钉 + 恒拒臂）+ 耦合契约修订形态选型（单片内协议先行 / 拆片）+ 修订草案全文 CN/EN + 独立评审计划）+ ⑦ 锁定复核；b 双语等价与守恒计划；c 波及面与文档同步清单；d 环境确认；e 轮次确认 |
++| 步骤与产出 | 0 → ① 实现方案书（含耦合契约修订草案全文）→ 停点 1（方案裁定）→ ② 实现（必派：契约修订按裁定先行 + 接线）→ ③ 契约事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审 1 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存不提交） |
++| 文档同步 | 本台账 P141 段；`docs/CONTRACTS{,_EN}.md`（按停点 1 裁定：launch spawn/identity 耦合句 + terminal publisher 三门/结算不变式耦合句的最小扩展）；生产代码 `internal/adapters/**`（枚举拆分 + 门控重映射 + c6slot 构建证据条目增填 + B7 改钉与新钉住测试；仅接线面，c6slot 构建面）；报告对 `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/`（`MANIFEST.md` + `SHA256SUMS.txt` 同轮）；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P141 条目（§1.8.2）；`docs/ADR_REGISTER{,_EN}.md` ADR-067（本片立项 + 停点 1 裁定 + ② 升级条款如触发，比照 ADR-064 / ADR-066 先例）；`tools/gates/cjk-newwords.txt`（按需，unknown 即停报）；不动（显式列全）：准则（v1.99）、门表 s1-exit、schemas 与 fixtures（157）、`tools/gates/**` 判据本体、v118 及更早快照（冻结）、P125–P140 报告对与证据包（冻结不追改；含 P136 rig、P139 证据、P140 证据）、README、INSTALLATION{,_EN}、OPERATIONS{,_EN}、ARCHITECTURE / BUSINESS_WORKFLOWS（若连带波及 ⇒ 停报）、SECURITY（若连带信任边界 ⇒ 停报）、DOCUMENTATION_PLAN{,_EN}（本片不动——v119 快照片届时更新指针）、S1_SUPPORT_MATRIX / RELEASE_NOTES（未到发布，不涉）、sessbridge、P135-S2-REAL-DISPATCH-PILOT（工作集只读复用）、.github（含 copilot-instructions） |
++| 编码纪律 | `.md` / `.ps1` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.txt` / `.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
++| 执行要点 | 协议先行（硬）：耦合契约修订先落地并通过独立评审，再谈接线；修订面仅 CONTRACTS{,_EN}.md 相关既有句的最小扩展，P140 五名闭集句与 R2 兜底句逐字不动；行为守恒（硬）：默认构建判定值与拒绝行为与 P138/P139 后逐字不变；c6slot 构建 R/C 路径零变化；唯一预期变化 = c6slot 构建 launch-intent / terminal-intent 门 unproven → proven（仅（platform=windows × 前提 P）、引用 P139 证据）；identity/closure 恒 unproven、拒绝串逐字不变；零准则（v1.99）/门表/schemas/fixtures（157）/`tools/gates/**` 判据本体改动；P139/P140 报告对与证据包/P136 rig 冻结不追改；G4b/G6-4 规避；DR-23 观察中（再现同断言串仅如实登记）；探针 0；提交信息英文、`git add <具体文件>` 禁 `-A`；不代执行提升腿 |
++| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（单案不双打；Sol 不出场 ① 位、K3.1 Pro 不派）；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` 必派（实现片）；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；盲审 = 必抽 1 次（触「身份」与「停机」触发词——launch-identity / terminal-closure 门控重映射 + 发布耐久门控语义；⑦ 前、不附清单、另计 +1、Codex 常规档；不推进窗口）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 深度档高风险 1+4（1 终审 + 4 复审；第 2、3 次复审收窄输入，第 4 次只核第 3 次 Medium+ 闭合路径）+ `Gemini 4 Neon (copilot)` Extra High 交叉 1（§5.2 组合条款、双腿同环排期；本消息 = 用户同轮授权 Max）；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3 实派（枚举/门控映射表核对、双语镜像与数字核对、B7 改钉矩阵复核；未派如实登记）；探针 0；K3.1 Pro 不派；② 整改角色临时升级预授权（仅当 ⑦ 复审额度用尽且残余问题缺口较大且裁定需派 ② 时；下不为例、须 ADR-067 登记（比照 ADR-061 / ADR-063 / ADR-064 / ADR-065 / ADR-066）、回执如实标注、不得作先例；其余角色与档位不变） |
++| 起跑条件 | 用户点名（2026-12-26，本起跑消息）；四要素留痕；P140 协议修订闭环；v118 快照闭环；〇.5 承接项登记（P140 协议修订生效与 R2 兜底句解除条件；P139 取证结论与证据包冻结不追改；P138 接线/行为守恒、P136 rig 与冻结证据零改动；B7 两件钉住随本片改钉；P140 裁定 R1 与 Neon N-2 = 本片耦合契约修订对象；P135 提升腿维持阻断；§7.5 修订片挂账维持；工作集只读） |
++| 分级 | `[SLICE]` |
++| 探针额度 | 0 |
++| 执行自由度清单落盘路径 | `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/freedom-list.md` |
++| R/D 基线 | R = 0、D = 0（起跑时登记） |
++| 临时件落点声明 | `tmp/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/`（⑧c 前只增不删） |
++
++起跑登记（2026-12-26）：步骤 0 锚点核对通过（HEAD = origin/main = `fd66f08`；porcelain 0；准则 v1.99；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`（index changed=0 / tree changed=0 / ci changed=4，基于 HEAD 干净 detached worktree）；滚动窗口 v116=267 / v117=279 / v118=303（no-tail）；机械读数 ADR 66 / OB 166 / DR 23 / 顺延 33；P140 报告对 no-tail = 316；c6slot 构建证据条目现状 = 1 条（request-completion）；sessbridge 零改动；tmp 顶层 = `.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/`（〇.5 工作集，只读复用、⑧c 不清除））；〇.5 承接项照录（P140 协议修订生效与 R2 兜底句解除条件；P139 取证结论与证据包冻结不追改；P138 接线/行为守恒、P136 rig 与冻结证据零改动；B7 两件钉住随本片改钉；P140 裁定 R1 与 Neon N-2 = 本片耦合契约修订对象；P135 提升腿维持阻断；§7.5 修订片挂账维持；工作集只读）；三件落盘（00-briefing / freedom-list / input-list）；ADR 顺延预告 = ADR-067（停点 1 裁定后登记）；① 实现方案书完成（`01-plan/01-proposal-r1.md`）；停点 1 五项候选已报（`02-stop1/02-stop1-candidates.md`，待用户裁定）。
++
++停点 1 裁定（2026-12-26，用户真实裁定；转录 `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/02-stop1/02-stop1-ruling.md`）：a = 采纳枚举形态 A（五值拆值）+ 兼容层 C1；b = 采纳 §3 门控重映射表与 publisher 三门顺序（TerminalIntent 原串 → TerminalClosure 新串 → R/C 原串），认可两条新 closure 拒绝串并须钉住逐字断言，EN 锚点修正为 `postflight acceptance is out of scope for this protocol.`；c = 采纳 §4 三条证据条目（request-completion + launch-intent + terminal-intent）+ P139 证据包仅引用（原包零改动）、P134 注释 needle 逐字保留、TestP134 `len==1→3` 属预期改钉；d = 采纳耦合契约修订形态 A（单片内协议先行 + 分段子门：②a 契约落盘 → 门 A1（③+⑤r1+⑥r1 仅审契约 diff）→ ②b 接线 → 门 A2 全量链）+ §8 修订草案，ADR-067 登记本片立项 + 停点 1 裁定；e = 采纳 §6 钉住测试矩阵 + §9 审查链配额；②→⑩ 无人值守，门 A1 任一审报 Medium+ 未清零 ⇒ 停报不触接线；② 整改角色临时升级条款如触发须并入 ADR-067、不得作先例；P135 提升腿维持阻断、§7.5 挂账维持。
++
+ ## 已知缺陷（后续切片前处理）
+ 
+ > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
+diff --git a/docs/t027/REMAINING_SLICES_EN.md b/docs/t027/REMAINING_SLICES_EN.md
+index 61c3192..6cbaa19 100644
+--- a/docs/t027/REMAINING_SLICES_EN.md
++++ b/docs/t027/REMAINING_SLICES_EN.md
+@@ -3638,6 +3638,32 @@ Stop point 1 ruling (2026-12-26, real user ruling; transcript `docs/validation/e
+ 
+ Completion record (2026-12-26): two CONTRACTS revisions landed (CN `:245` / EN `:239` record-class coverage boundary sentence wholesale replaced; CN `:310` / EN `:298` Annex C header note appended with the applicability sentence; CN/EN each +2/-2 symmetric, post SHA256 CN `0ae2baea…` / EN `2e4f6ac2…`); G1 granularity split with the five-name closed set + C6 coverage of `request-completion` / `launch-intent` / `terminal-intent` + `launch-identity` / `terminal-closure` independently gated and refusing until each has its own evidence + Annex C header-note applicability extension (table body unchanged, no new annex); ADR-066 registered; P141 wiring-candidate registration (launch spawn/identity coupling + terminal-intent/terminal-closure symmetric coupling; not started); P139 conclusions conserved verbatim (H-1-A evidence-only and wiring deferred, three requirements met, production L/T always `unproven`, P135 elevated leg stays blocked, identity/closure uncovered); zero production code, zero resolver wiring, zero gate-table change, zero directive (v1.99) / schemas / fixtures (157) / `tools/gates/**` change; review: ③ `TEST: DONE` (3 Low), ⑤ `PRE-REVIEW: PASS` (Medium+ 0), ⑥ `INDEPENDENT SCAN: PASS` (2 Low), blind `BLIND REVIEW: PASS` (0 findings), ⑦ Sol r1 `FINAL REVIEW: FINDINGS` → r2 `RE-REVIEW: PASS`, Neon `CROSS-REVIEW: FINDINGS` (all closed or carried to ⑨), GLM batch1 / batch2 / batch3 all dispatched (batch3 G3-1 Medium encoding fixed, G3-2 / G3-3 / G3-4 Info); ⑨ full re-verification: tree / index / ci three scopes `TOTAL_FAIL=0`, `SELFTEST: PASS 849/849`, go test 15 packages `ok`, npm contracts tests 4 / pass 4 / fail 0 (fixtures 157 unchanged), G4b `unknown=[]` (whitelist 65 not expanded); evidence pack 51 files (`MANIFEST.md` + `SHA256SUMS.txt` self-consistent); report `docs/validation/p140-s2-lt-durability-class-granularity-contract{,_EN}.md`; user same-turn authorization 2 commit + 2 push (main commit + §11.2 backfill, origin SSH only, never gitee); §11.2 backfill (2026-12-26): after main commit `286ce37` was pushed, CI run `51845424351` both legs success (both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=61`, `TOTAL_FAIL=0`, all 15 packages `ok`; ubuntu Race leg success (6 packages `ok`)); backfill commit docs-only (message `docs: P140 closeout backfill CI evidence (§11.2)`, report pair §12 and this note only); backfill commit hash and backfill CI run recorded in the ⑩ final receipt (this authorization covers 2 commits only).
+ 
++### P141 — `S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING` (L/T record-class granularity resolver wiring · implementation) · 🔄 In progress
++
++| Field | Content |
++|---|---|
++| Identifier | `S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING` (ledger number = P141; source = ledger P140 section P141 wiring-candidate registration (delivered 2026-12-26) + v118 snapshot §4/§6 "next item = awaiting user naming" + user naming on 2026-12-26) |
++| Status | 🔄 **In progress** (started 2026-12-26; step 0 complete; ① implementation proposal complete; stop point 1 ruled (a–e adopted); ② pending) |
++| Type / size / risk | implementation (resolver enumeration split into five values + granular gate remapping + c6slot production evidence entries + B7 pin-test re-pinning + P140 leftover coupling contract small amendment — protocol first); M-L; **high risk** (touches the production replay-store write path / publication-durability gates / no-replace concurrency semantics; ⑦ deep-water round) |
++| Goal | ① split the resolver enumeration per the P140 five-name closed set (`request-completion` / `launch-intent` / `launch-identity` / `terminal-intent` / `terminal-closure`; five-value split or resolver sub-granularity keys — listed by the ① proposal, ruled by the user at stop point 1); remap the gates by granularity: `RecordLaunchReceipt` (launch-intent) and `RecordLaunchIdentity` (launch-identity) use independent gates, `RecordTerminalIntent` (terminal-intent) and `RecordTerminalClosure` (terminal-closure) use independent gates; remap the three `AgentRunnerTerminalPublisher` gates (pre-settlement gate, complete-chain write-free replay gate, incomplete-chain recovery gate) and the no-unclosable-settlement invariant by granularity (mapping table listed by the ① proposal); ② add two c6slot production evidence entries `{windows,"",launch-intent}` and `{windows,"",terminal-intent}` per the new granularity (three-requirement mapping = P140 report §5: P139 premise-P L/T 25-round evidence relocated per the new granularity; reference only the P139 evidence bundle `docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/`, zero change to the bundle, no rebuild); `launch-identity` / `terminal-closure` have no entry ⇒ always unproven ⇒ `RecordLaunchIdentity` / `RecordTerminalClosure` always refuse (fail-closed, refusal strings verbatim identical to pre-split); ③ P140 leftover coupling contract small amendment (protocol first): the launch-side coupling sentence between "launch-intent may publish and allow spawn" and launch-identity not yet proven, and the terminal-side coupling sentence between terminal-intent (C6 coverage) and terminal-closure (independently gated, always refusing) on AgentRunnerTerminalPublisher (amendment form = in-slice protocol-first / split slice, listed by the ① proposal, ruled by the user at stop point 1; amendment surface = minimal extension of existing CONTRACTS{,_EN}.md sentences only); ④ behaviour conservation (core acceptance): default build (no evidence entries) verdicts and refusal behaviour stay verbatim identical to post-P138/P139 (default-build conservation pin = `agent_runner_publication_durability_default_windows_test.go`, `windows && !c6slot`); c6slot build R/C path and request-completion entry zero change; the only expected change = the c6slot build launch-intent / terminal-intent gates move from unproven refusal to proven pass (only (platform=windows × premise P), referencing P139 evidence); identity/closure stay always unproven and never link to intent proven; ⑤ re-pin the two B7 anti-extrapolation conservation pin tests (`agent_runner_publication_durability_p136_windows_test.go` `TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows`, `agent_runner_publication_durability_c6slot_windows_test.go` `TestP134PublicationDurabilityWiringC6Slot`; object 3 values → 5 values + identity/closure always-refuse arms) + new pin arms (c6slot build L/T intent proven positive, identity/closure always-refuse negative, default build always-unproven negative); ⑥ P135 elevated leg stays blocked and is not executed here; no S-G1/S-G8 unlock claim, no gate-table change, no Windows platform-level escalation claim (L/T intent proven only under the (platform × premise P) wording; identity/closure not claimed) |
++| Authorization source (four elements) | arbiter = user; date = 2026-12-26; reason = P140 closure + ledger P140 section P141 candidate (dependency = P140 protocol-amendment closure + user naming) + v118 §6 awaiting user naming + user naming on 2026-12-26; basis = this kickoff message + v118 snapshot §4/§6 + P140 report and stop point 1 ruling + CONTRACTS (post-P140 amendment); scope = `docs/CONTRACTS{,_EN}.md` (per stop point 1 ruling) + production code `internal/adapters/**` + report pair `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md` + evidence pack `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/` + this ledger + `docs/DEV_PLAN{,_EN}.md` P1.9 + `docs/ADR_REGISTER{,_EN}.md` (ADR-067 mandatory) + `tools/gates/cjk-newwords.txt` (as needed); cost = ① V4 Pro 1+1 + ② Flash mandatory + ③ Flash mandatory ≥1 (G7-g) + ⑤ V4 Pro 1+1 + ⑥ MAI ≤3 mandatory + blind review mandatory 1 (counted separately +1) + ⑦ Sol Max deep tier high-risk 1+4 + Neon Extra High cross 1 (same ring) + ⑧ Flash dispatched + GLM ×3 dispatched + probes 0; boundary = no self-unlock of S-G1/S-G8, no gate-table change, no directive change (v1.99), no elevated-leg execution, no commit/push (stop at ⑩ pending authorization), no gitee, no extra rounds (the ② upgrade clause is the only exception and requires ADR registration), no auto-ruling, no identity/closure proven claim |
++| Stop point 1 | five candidates reported (recommendation + risk annotation, no self-ruling): a implementation proposal (enumeration split selection + gate remapping table (four publication points + publisher three gates + settlement invariant) + evidence-entry shape + behaviour-conservation argument and pin-test matrix (B7 re-pin + always-refuse arms) + coupling contract amendment form selection (in-slice protocol-first / split slice) + full CN/EN amendment draft + independent review plan) + ⑦ locked check; b bilingual equivalence and conservation plan; c impact and doc-sync checklist; d environment confirmation; e round confirmation |
++| Steps and outputs | 0 → ① implementation proposal (with full coupling contract amendment draft) → stop point 1 (proposal ruling) → ② implementation (mandatory: contract amendment first per ruling + wiring) → ③ contract fact check (mandatory ≥1, G7-g) → ④ → ⑤ 1+1 → ⑥ ≤3 mandatory → blind review 1 → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ (staged, not committed) |
++| Doc sync | this ledger P141 section; `docs/CONTRACTS{,_EN}.md` (per stop point 1 ruling: minimal extension for the launch spawn/identity coupling sentence + terminal publisher three-gate/settlement-invariant coupling sentence); production code `internal/adapters/**` (enumeration split + gate remapping + c6slot production evidence entries + B7 re-pin and new pin tests; wiring surface only, c6slot build surface); report pair `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md` (bilingual mirror, including §12 backfill slot); evidence pack `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/` (`MANIFEST.md` + `SHA256SUMS.txt` in the same round); `docs/DEV_PLAN{,_EN}.md` P1.9 appends the P141 entry (§1.8.2); `docs/ADR_REGISTER{,_EN}.md` ADR-067 (slice inception + stop point 1 ruling + ② upgrade clause if triggered, following ADR-064 / ADR-066 precedent); `tools/gates/cjk-newwords.txt` (as needed, unknown ⇒ stop-report); untouched (explicit full list): directive (v1.99), gate table s1-exit, schemas and fixtures (157), `tools/gates/**` criteria proper, v118 and earlier snapshots (frozen), P125–P140 report pairs and evidence packs (frozen, not modified; including P136 rig, P139 evidence, P140 evidence), README, INSTALLATION{,_EN}, OPERATIONS{,_EN}, ARCHITECTURE / BUSINESS_WORKFLOWS (stop-report if incidentally impacted), SECURITY (stop-report if a trust boundary is touched), DOCUMENTATION_PLAN{,_EN} (untouched here — the v119 snapshot will update the pointer when generated), S1_SUPPORT_MATRIX / RELEASE_NOTES (not at release, not involved), sessbridge, P135-S2-REAL-DISPATCH-PILOT (working set read-only reuse), .github (including copilot-instructions) |
++| Encoding discipline | `.md` / `.ps1` = UTF-8 with BOM + LF; `.json` = without BOM + LF; `.txt` / `.go` = without BOM + LF; G4b new-character pre-check with rewrite avoidance, never widen the whitelist; G6-4 avoid "number + 行" wording |
++| Execution points | protocol first (hard): the coupling contract amendment lands first and passes independent review before wiring; amendment surface = minimal extension of existing CONTRACTS{,_EN}.md sentences only, P140 five-name closed-set sentence and R2 fallback sentence verbatim unchanged; behaviour conservation (hard): default build verdicts and refusal behaviour verbatim identical to post-P138/P139; c6slot build R/C path zero change; the only expected change = c6slot build launch-intent / terminal-intent gates unproven → proven (only (platform=windows × premise P), referencing P139 evidence); identity/closure always unproven, refusal strings verbatim unchanged; zero directive (v1.99) / gate-table / schemas / fixtures (157) / `tools/gates/**` criteria proper change; P139/P140 report pairs and evidence packs / P136 rig frozen and not modified; G4b/G6-4 avoidance; DR-23 observed (only truthful registration on recurrence of the same assertion string); probes 0; commit messages in English, `git add <specific files>` not `-A`; no elevated-leg execution |
++| Quota disclosure | controller = `DeepSeek V4.1 Flash (deepseek)` Max (single tier throughout); ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1 (single case, no double dispatch; Sol never sits at ①, K3.1 Pro not dispatched); ② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` mandatory (implementation slice); ③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` mandatory ≥1 (G7-g); ⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1; ⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 mandatory; blind review = mandatory 1 (trigger words "identity" and "stop" — launch-identity / terminal-closure gate remapping + publication-durability gate semantics; before ⑦, no checklist attached, counted separately +1, Codex regular tier; does not advance the window); ⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max deep tier high-risk 1+4 (1 final + 4 re-reviews; re-reviews 2 and 3 take narrowed inputs, re-review 4 checks only re-review 3's Medium+ closure path) + `Gemini 4 Neon (copilot)` Extra High cross 1 (§5.2 combination clause, both legs scheduled in the same ring; this message = same-turn user authorization for Max); ⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` dispatched; batch assist = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3 dispatched (enumeration/gate-mapping-table check, bilingual mirror and number check, B7 re-pin matrix check; record truthfully if not dispatched); probes 0; K3.1 Pro not dispatched; ② remediation-role temporary upgrade pre-authorization (only when ⑦ re-review quota is exhausted and residual gaps are large and a ruling requires dispatching ②; never again, must be registered via ADR-067 (following ADR-061 / ADR-063 / ADR-064 / ADR-065 / ADR-066), truthfully noted in receipts, no precedent; other roles and tiers unchanged) |
++| Start condition | user naming (2026-12-26, this kickoff message); four elements recorded; P140 protocol-amendment closure; v118 snapshot closure; §0.5 carry-over registered (P140 protocol amendment in force and R2 fallback sentence lifting condition; P139 evidence conclusions and evidence pack frozen and not modified; P138 wiring/behaviour conservation, P136 rig and frozen evidence zero change; the two B7 pins re-pinned with this slice; P140 ruling R1 and Neon N-2 = this slice's coupling contract amendment objects; P135 elevated leg stays blocked; §7.5 amendment candidate stays on the ledger; working set read-only) |
++| Tier | `[SLICE]` |
++| Probe quota | 0 |
++| Freedom-list landing path | `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/freedom-list.md` |
++| R/D baseline | R = 0, D = 0 (registered at start) |
++| Temp-file landing declaration | `tmp/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/` (append-only until ⑧c) |
++
++Startup registration (2026-12-26): step-0 anchor check passed (HEAD = origin/main = `fd66f08`; porcelain 0; directive v1.99; SELFTEST 849/849; three scopes `TOTAL_FAIL=0` (index changed=0 / tree changed=0 / ci changed=4, based on a clean detached worktree at HEAD); rolling window v116=267 / v117=279 / v118=303 (no-tail); mechanical readings ADR 66 / OB 166 / DR 23 / deferrals 33; P140 report pair no-tail = 316; c6slot production evidence entries currently 1 (request-completion); sessbridge zero change; tmp top level = `.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/` (§0.5 working set, read-only reuse, not cleared by ⑧c)); §0.5 carry-over recorded (P140 protocol amendment in force and R2 fallback sentence lifting condition; P139 evidence conclusions and evidence pack frozen and not modified; P138 wiring/behaviour conservation, P136 rig and frozen evidence zero change; the two B7 pins re-pinned with this slice; P140 ruling R1 and Neon N-2 = this slice's coupling contract amendment objects; P135 elevated leg stays blocked; §7.5 amendment candidate stays on the ledger; working set read-only); three artifacts landed (00-briefing / freedom-list / input-list); ADR deferral pre-notice = ADR-067 (registered after stop point 1 ruling); ① implementation proposal complete (`01-plan/01-proposal-r1.md`); stop point 1 five candidates reported (`02-stop1/02-stop1-candidates.md`, pending user ruling).
++
++Stop point 1 ruling (2026-12-26, real user ruling; transcript `docs/validation/evidence/P141-S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING/02-stop1/02-stop1-ruling.md`): a = adopt enumeration form A (five-value split) + compatibility layer C1; b = adopt the §3 gate remapping table and the publisher three-gate order (TerminalIntent original string → TerminalClosure new string → R/C original string), accepting the two new closure refusal strings which must be pinned verbatim, EN anchor corrected to `postflight acceptance is out of scope for this protocol.`; c = adopt the §4 three evidence entries (request-completion + launch-intent + terminal-intent) + P139 evidence bundle reference only (bundle unchanged), P134 comment needle kept verbatim, TestP134 `len==1→3` is an expected re-pin; d = adopt coupling contract amendment form A (in-slice protocol-first + staged sub-gates: ②a contract landing → Gate A1 (③+⑤r1+⑥r1 reviewing only the contract diff) → ②b wiring → Gate A2 full chain) + §8 amendment draft, ADR-067 registers this slice inception + stop-point-1 ruling; e = adopt the §6 pin-test matrix + §9 review-chain quota; ②→⑩ unattended, any Gate A1 Medium+ not cleared ⇒ stop-report without wiring; the ② remediation-role temporary upgrade clause if triggered must be folded into ADR-067 with no precedent; P135 elevated leg stays blocked, §7.5 ledger maintained.
++
+ ## Known defects (to be handled before later slices)
+ 
+ > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.
+diff --git a/internal/adapters/agent_runner_launch_receipt_test.go b/internal/adapters/agent_runner_launch_receipt_test.go
+index 301b36a..9596c4c 100644
+--- a/internal/adapters/agent_runner_launch_receipt_test.go
++++ b/internal/adapters/agent_runner_launch_receipt_test.go
+@@ -311,16 +311,16 @@ func TestAgentRunnerReplayStoreLaunchIdentityUnprovenReplayOnly(t *testing.T) {
+ 	if _, err := store.RecordLaunchReceipt(receipt); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	store.launchPublicationDurability = PublishDurabilityUnproven
++	store.launchIdentityPublicationDurability = PublishDurabilityUnproven
+ 	identity := launchIdentityRecordFor(t, receipt)
+ 	if _, err := store.RecordLaunchIdentity(identity); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate for new identity, got %v", err)
+ 	}
+-	store.launchPublicationDurability = PublishDurabilityProven
++	store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || replay {
+ 		t.Fatalf("expected publication after durability restore, got replay=%v err=%v", replay, err)
+ 	}
+-	store.launchPublicationDurability = PublishDurabilityUnproven
++	store.launchIdentityPublicationDurability = PublishDurabilityUnproven
+ 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || !replay {
+ 		t.Fatalf("expected unproven store to allow exact identity replay, got replay=%v err=%v", replay, err)
+ 	}
+diff --git a/internal/adapters/agent_runner_publication_durability_c6slot_windows_test.go b/internal/adapters/agent_runner_publication_durability_c6slot_windows_test.go
+index b94afa0..322ab2a 100644
+--- a/internal/adapters/agent_runner_publication_durability_c6slot_windows_test.go
++++ b/internal/adapters/agent_runner_publication_durability_c6slot_windows_test.go
+@@ -11,42 +11,68 @@ import (
+ 	"testing"
+ )
+ 
+-// TestP134PublicationDurabilityWiringC6Slot pins the scheme X wiring: the
+-// windows && c6slot build carries exactly one production evidence entry for
+-// (windows, "", request-completion), and no other platform, premise or record
+-// class is covered (anti-extrapolation).
++// TestP134PublicationDurabilityWiringC6Slot pins the scheme X wiring, re-pinned
++// by P141 to the record-class granularity: the windows && c6slot build carries
++// exactly three production evidence entries in fixed order (request-completion,
++// launch-intent, terminal-intent) for (windows, ""), and no other platform,
++// premise or record class is covered (anti-extrapolation). launch-identity and
++// terminal-closure stay unproven in every case.
+ func TestP134PublicationDurabilityWiringC6Slot(t *testing.T) {
+-	if got := len(publicationDurabilityProductionEvidence); got != 1 {
+-		t.Fatalf("c6slot production evidence set has %d entries, want exactly 1", got)
+-	}
+-	want := publicationDurabilityEvidence{
+-		Platform:           "windows",
+-		Premise:            "",
+-		RecordClass:        RecordClassRequestCompletion,
+-		InjectionEvidence:  true,
+-		DiscriminatingGate: true,
+-		MechanismEvidence:  true,
+-		Counterexample:     false,
+-	}
+-	if got := publicationDurabilityProductionEvidence[0]; got != want {
+-		t.Fatalf("production evidence entry = %+v, want %+v", got, want)
+-	}
+-	if got := PublicationDurabilityFor("windows", "", RecordClassRequestCompletion); got != PublishDurabilityProven {
+-		t.Fatalf("PublicationDurabilityFor(windows, \"\", request-completion) = %s, want proven", got)
+-	}
+-	// A different premise must not match the entry.
+-	if got := PublicationDurabilityFor("windows", "other-premise", RecordClassRequestCompletion); got != PublishDurabilityUnproven {
+-		t.Fatalf("other premise resolved to %s, want unproven", got)
+-	}
+-	// The R/C evidence never covers launch or terminal.
+-	for _, recordClass := range []AgentRunnerReplayRecordClass{RecordClassLaunch, RecordClassTerminal} {
++	if got := len(publicationDurabilityProductionEvidence); got != 3 {
++		t.Fatalf("c6slot production evidence set has %d entries, want exactly 3", got)
++	}
++	for index, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassRequestCompletion,
++		RecordClassLaunchIntent,
++		RecordClassTerminalIntent,
++	} {
++		want := publicationDurabilityEvidence{
++			Platform:           "windows",
++			Premise:            "",
++			RecordClass:        recordClass,
++			InjectionEvidence:  true,
++			DiscriminatingGate: true,
++			MechanismEvidence:  true,
++			Counterexample:     false,
++		}
++		if got := publicationDurabilityProductionEvidence[index]; got != want {
++			t.Fatalf("production evidence entry[%d] = %+v, want %+v", index, got, want)
++		}
++	}
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassRequestCompletion,
++		RecordClassLaunchIntent,
++		RecordClassTerminalIntent,
++	} {
++		if got := PublicationDurabilityFor("windows", "", recordClass); got != PublishDurabilityProven {
++			t.Fatalf("PublicationDurabilityFor(windows, \"\", %q) = %s, want proven", recordClass, got)
++		}
++	}
++	// launch-identity and terminal-closure have no evidence entry and never
++	// inherit the intent entries.
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassLaunchIdentity,
++		RecordClassTerminalClosure,
++	} {
+ 		if got := PublicationDurabilityFor("windows", "", recordClass); got != PublishDurabilityUnproven {
+-			t.Fatalf("windows record class %q resolved to %s, want unproven", recordClass, got)
++			t.Fatalf("PublicationDurabilityFor(windows, \"\", %q) = %s, want unproven", recordClass, got)
+ 		}
+ 	}
+-	// The R/C evidence never covers another platform.
+-	if got := PublicationDurabilityFor("linux", "local-unix-filesystem", RecordClassRequestCompletion); got != PublishDurabilityUnproven {
+-		t.Fatalf("linux request-completion resolved to %s, want unproven", got)
++	// A different premise must not match any entry, and no entry covers another
++	// platform.
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassRequestCompletion,
++		RecordClassLaunchIntent,
++		RecordClassLaunchIdentity,
++		RecordClassTerminalIntent,
++		RecordClassTerminalClosure,
++	} {
++		if got := PublicationDurabilityFor("windows", "other-premise", recordClass); got != PublishDurabilityUnproven {
++			t.Fatalf("PublicationDurabilityFor(windows, other-premise, %q) = %s, want unproven", recordClass, got)
++		}
++		if got := PublicationDurabilityFor("linux", "local-unix-filesystem", recordClass); got != PublishDurabilityUnproven {
++			t.Fatalf("PublicationDurabilityFor(linux, local-unix-filesystem, %q) = %s, want unproven", recordClass, got)
++		}
+ 	}
+ }
+ 
+@@ -54,9 +80,12 @@ func TestP134PublicationDurabilityWiringC6Slot(t *testing.T) {
+ // durability on the windows && c6slot build (P134 fix round 3, MEDIUM): a fresh
+ // store is unproven and refuses RecordRequest with zero writes (nothing was
+ // prebuilt, so it would take the ordinary JSONL path the evidence does not
+-// cover); after its own PrebuildReplaySlots succeeds the store becomes proven
+-// (R/C only; launch/terminal stay unproven) and RecordRequest returns
+-// first-dispatch for a fresh declared requestId.
++// cover); after its own PrebuildReplaySlots succeeds the three covered record
++// classes become proven (request-completion, plus launch-intent and
++// terminal-intent from the P139 evidence), while launch-identity and
++// terminal-closure stay unproven and the legacy launch/terminal aggregates stay
++// unproven because their strict AND still includes identity / closure;
++// RecordRequest returns first-dispatch for a fresh declared requestId.
+ func TestP134C6SlotStoreDurabilityAndFirstDispatch(t *testing.T) {
+ 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+ 	if err != nil {
+@@ -65,11 +94,17 @@ func TestP134C6SlotStoreDurabilityAndFirstDispatch(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("fresh store request-completion durability = %s, want unproven before prebuild", got)
+ 	}
+-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("launch durability = %s, want unproven", got)
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-intent durability = %s, want unproven before prebuild", got)
+ 	}
+-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("terminal durability = %s, want unproven", got)
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-identity durability = %s, want unproven before prebuild", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-intent durability = %s, want unproven before prebuild", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-closure durability = %s, want unproven before prebuild", got)
+ 	}
+ 	requestID := "request-p134-c6slot"
+ 	record := replayStoreRequestRecord(t, requestID)
+@@ -100,11 +135,25 @@ func TestP134C6SlotStoreDurabilityAndFirstDispatch(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("prebuilt store request-completion durability = %s, want proven", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("launch-intent durability after prebuild = %s, want proven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability after prebuild = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("terminal-intent durability after prebuild = %s, want proven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability after prebuild = %s, want unproven", got)
++	}
++	// The legacy aggregates stay unproven (strict AND over intent + identity /
++	// closure).
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("launch durability after prebuild = %s, want unproven", got)
++		t.Fatalf("launch aggregate after prebuild = %s, want unproven", got)
+ 	}
+ 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("terminal durability after prebuild = %s, want unproven", got)
++		t.Fatalf("terminal aggregate after prebuild = %s, want unproven", got)
+ 	}
+ 	decision, err = store.RecordRequest(record)
+ 	if err != nil {
+@@ -139,6 +188,18 @@ func TestP134C6SlotDurabilityStaysUnprovenWhenPrebuildFails(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("fresh store request-completion durability = %s, want unproven", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-intent durability = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-identity durability = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-intent durability = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-closure durability = %s, want unproven", got)
++	}
+ 	original := slotCreateFn
+ 	slotCreateFn = func(string, string) (*os.File, error) {
+ 		return nil, errors.New("injected slot creation failure")
+@@ -154,6 +215,18 @@ func TestP134C6SlotDurabilityStaysUnprovenWhenPrebuildFails(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("durability after failed prebuild = %s, want unproven", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-intent durability after failed prebuild = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability after failed prebuild = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-intent durability after failed prebuild = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability after failed prebuild = %s, want unproven", got)
++	}
+ 	record := replayStoreRequestRecord(t, requestID)
+ 	decision, err := store.RecordRequest(record)
+ 	if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+@@ -192,6 +265,18 @@ func TestP134C6SlotDurabilityActivatedOnReopenVerification(t *testing.T) {
+ 	if got := first.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("first store durability = %s, want proven", got)
+ 	}
++	if got := first.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("first store launch-intent durability = %s, want proven", got)
++	}
++	if got := first.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("first store terminal-intent durability = %s, want proven", got)
++	}
++	if got := first.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("first store launch-identity durability = %s, want unproven", got)
++	}
++	if got := first.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("first store terminal-closure durability = %s, want unproven", got)
++	}
+ 
+ 	reopened, err := newAgentRunnerReplayStoreAt(root)
+ 	if err != nil {
+@@ -200,6 +285,18 @@ func TestP134C6SlotDurabilityActivatedOnReopenVerification(t *testing.T) {
+ 	if got := reopened.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("reopened store durability before prebuild = %s, want unproven", got)
+ 	}
++	if got := reopened.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store launch-intent durability before prebuild = %s, want unproven", got)
++	}
++	if got := reopened.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store launch-identity durability before prebuild = %s, want unproven", got)
++	}
++	if got := reopened.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store terminal-intent durability before prebuild = %s, want unproven", got)
++	}
++	if got := reopened.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store terminal-closure durability before prebuild = %s, want unproven", got)
++	}
+ 	if err := reopened.PrebuildReplaySlots([]string{requestID}); err != nil {
+ 		t.Fatalf("reopen prebuild verification: %v", err)
+ 	}
+@@ -209,6 +306,18 @@ func TestP134C6SlotDurabilityActivatedOnReopenVerification(t *testing.T) {
+ 	if got := reopened.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("reopened store durability after prebuild = %s, want proven", got)
+ 	}
++	if got := reopened.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened store launch-intent durability after prebuild = %s, want proven", got)
++	}
++	if got := reopened.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store launch-identity durability after prebuild = %s, want unproven", got)
++	}
++	if got := reopened.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened store terminal-intent durability after prebuild = %s, want proven", got)
++	}
++	if got := reopened.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("reopened store terminal-closure durability after prebuild = %s, want unproven", got)
++	}
+ 	record := replayStoreRequestRecord(t, requestID)
+ 	decision, err := reopened.RecordRequest(record)
+ 	if err != nil || decision != AgentRunnerReplayDecisionFirstDispatch {
+@@ -289,6 +398,18 @@ func TestP134C6SlotDurabilityStaysUnprovenOnPremisePVolumeMismatch(t *testing.T)
+ 			if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 				t.Fatalf("durability on a non-premise volume = %s, want unproven", got)
+ 			}
++			if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++				t.Fatalf("launch-intent durability on a non-premise volume = %s, want unproven", got)
++			}
++			if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++				t.Fatalf("launch-identity durability on a non-premise volume = %s, want unproven", got)
++			}
++			if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++				t.Fatalf("terminal-intent durability on a non-premise volume = %s, want unproven", got)
++			}
++			if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++				t.Fatalf("terminal-closure durability on a non-premise volume = %s, want unproven", got)
++			}
+ 			request := replayStoreRequestRecord(t, requestID)
+ 			decision, err := store.RecordRequest(request)
+ 			if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+@@ -355,6 +476,18 @@ func TestP134C6SlotDurabilityReadsAndDowngradesAreLocked(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("durability after failed revalidation = %s, want unproven", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-intent durability after failed revalidation = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-intent durability after failed revalidation = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability after failed revalidation = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability after failed revalidation = %s, want unproven", got)
++	}
+ 	request := replayStoreRequestRecord(t, requestID)
+ 	decision, err := store.RecordRequest(request)
+ 	if !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+@@ -407,3 +540,84 @@ func TestP134C6EvidenceSourceTraceability(t *testing.T) {
+ 		}
+ 	}
+ }
++
++// TestP141C6SlotIntentGatesProvenIdentityClosureRefuse pins the P141
++// record-class granularity on an activated c6slot store: prebuild proves the
++// three covered classes (R/C, launch-intent, terminal-intent), so RecordRequest,
++// RecordLaunchReceipt and RecordTerminalIntent publish, while launch-identity
++// and terminal-closure stay independently gated and refuse with their exact
++// refusal wording and zero writes.
++func TestP141C6SlotIntentGatesProvenIdentityClosureRefuse(t *testing.T) {
++	requestID := "request-p141-granularity"
++	store := c6PrebuiltStore(t, requestID)
++	request := replayStoreRequestRecord(t, requestID)
++	if decision, err := store.RecordRequest(request); err != nil || decision != AgentRunnerReplayDecisionFirstDispatch {
++		t.Fatalf("RecordRequest = decision=%q err=%v, want first-dispatch", decision, err)
++	}
++	receipt := launchReceiptRecordFor(t, request)
++	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
++		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want first-launch", decision, err)
++	}
++	identityPath, err := store.launchIdentityPath(receipt.Receipt.LaunchID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	identity := launchIdentityRecordFor(t, receipt)
++	if replay, err := store.RecordLaunchIdentity(identity); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordLaunchIdentity = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: process identity publication"; err.Error() != want {
++		t.Fatalf("identity refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if _, statErr := os.Stat(identityPath); !errors.Is(statErr, fs.ErrNotExist) {
++		t.Fatalf("a refused identity publication must not create an identity file, stat error = %v", statErr)
++	}
++	intent := terminalIntentRecordFor(t, request, "completion-p141")
++	if decision, err := store.RecordTerminalIntent(intent); err != nil || decision != AgentRunnerTerminalIntentDecisionFirst {
++		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want first-intent", decision, err)
++	}
++	closurePath, err := store.terminalClosurePath(requestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	closure := terminalClosureRecordFor(t, intent)
++	if replay, err := store.RecordTerminalClosure(closure); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordTerminalClosure = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal closure publication"; err.Error() != want {
++		t.Fatalf("closure refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if _, statErr := os.Stat(closurePath); !errors.Is(statErr, fs.ErrNotExist) {
++		t.Fatalf("a refused closure publication must not create a closure file, stat error = %v", statErr)
++	}
++}
++
++// TestP141C6EvidenceP139SourceTraceability pins the P139 evidence bundle path and
++// the premise-P tokens in the evidence source text itself, so deleting the
++// comment references turns this test red.
++func TestP141C6EvidenceP139SourceTraceability(t *testing.T) {
++	const bundlePath = "docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/"
++	if p139EvidenceBundlePath != bundlePath {
++		t.Fatalf("p139EvidenceBundlePath = %q, want %q", p139EvidenceBundlePath, bundlePath)
++	}
++	sourceBytes, err := os.ReadFile("agent_runner_replay_store_c6_evidence.go")
++	if err != nil {
++		t.Fatalf("read evidence source: %v", err)
++	}
++	source := string(sourceBytes)
++	for _, needle := range []string{
++		bundlePath,
++		"Premise P",
++		"Windows host",
++		"NTFS",
++		"process kill",
++		"page cache",
++		"N=5",
++		"PrebuildReplaySlots",
++		"632",
++		"2312",
++		"NOT covered",
++	} {
++		if !strings.Contains(source, needle) {
++			t.Fatalf("evidence source is missing P139 premise/evidence token %q", needle)
++		}
++	}
++}
+diff --git a/internal/adapters/agent_runner_publication_durability_default_windows_test.go b/internal/adapters/agent_runner_publication_durability_default_windows_test.go
+index 14fa414..4398e8f 100644
+--- a/internal/adapters/agent_runner_publication_durability_default_windows_test.go
++++ b/internal/adapters/agent_runner_publication_durability_default_windows_test.go
+@@ -9,21 +9,23 @@ import (
+ 	"testing"
+ )
+ 
+-// The default Windows build (!c6slot) carries no C6 evidence entry (scheme X):
+-// the production evidence set stays empty, every class and platform resolves
+-// unproven, and RecordRequest keeps refusing before any write (fail-closed).
++// The default Windows build (!c6slot) carries no C6 evidence entry: the
++// production evidence set stays empty, every class and platform resolves
++// unproven, and every publication point keeps refusing before any write
++// (fail-closed).
+ // P134 fix round 7 (MEDIUM): this file is compiled only for windows && !c6slot
+ // and explicitly asserts unproven; it never skips based on the tested resolver
+ // result, so a default-build regression to proven fails instead of skipping.
+ func TestPublicationDurabilityForProductionEvidenceIsUnprovenWindows(t *testing.T) {
+-
+ 	if got := len(publicationDurabilityProductionEvidence); got != 0 {
+ 		t.Fatalf("default Windows build production evidence set has %d entries, want empty", got)
+ 	}
+ 	for _, recordClass := range []AgentRunnerReplayRecordClass{
+ 		RecordClassRequestCompletion,
+-		RecordClassLaunch,
+-		RecordClassTerminal,
++		RecordClassLaunchIntent,
++		RecordClassLaunchIdentity,
++		RecordClassTerminalIntent,
++		RecordClassTerminalClosure,
+ 	} {
+ 		if got := PublicationDurabilityFor("windows", "", recordClass); got != PublishDurabilityUnproven {
+ 			t.Fatalf("windows record class %q durability = %s, want unproven", recordClass, got)
+@@ -42,11 +44,23 @@ func TestAgentRunnerReplayStoreProductionRecordRequestRefusesWindows(t *testing.
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("R/C durability = %s, want unproven", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-intent durability = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-intent durability = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability = %s, want unproven", got)
++	}
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("launch durability = %s, want unproven", got)
++		t.Fatalf("legacy launch aggregate durability = %s, want unproven", got)
+ 	}
+ 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("terminal durability = %s, want unproven", got)
++		t.Fatalf("legacy terminal aggregate durability = %s, want unproven", got)
+ 	}
+ 	request := replayStoreRequestRecord(t, "request-p127")
+ 	decision, err := store.RecordRequest(request)
+@@ -64,3 +78,63 @@ func TestAgentRunnerReplayStoreProductionRecordRequestRefusesWindows(t *testing.
+ 		t.Fatalf("an unproven request must not create a request file, stat error = %v", statErr)
+ 	}
+ }
++
++// TestP141DefaultWindowsPublicationPointsRefuseZeroWrites pins the P141
++// re-mapped publication gates on the default Windows build: every one of the
++// four L/T publication points refuses with the exact record-class refusal
++// wording and leaves no file behind.
++func TestP141DefaultWindowsPublicationPointsRefuseZeroWrites(t *testing.T) {
++	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	request := replayStoreRequestRecord(t, "request-p141")
++	receipt := launchReceiptRecordFor(t, request)
++	identity := launchIdentityRecordFor(t, receipt)
++	intent := terminalIntentRecordFor(t, request, "completion-p141")
++	closure := terminalClosureRecordFor(t, intent)
++
++	launchPath, err := store.launchReceiptPath(request.Request.RequestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	identityPath, err := store.launchIdentityPath(receipt.Receipt.LaunchID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	intentPath, err := store.terminalIntentPath(request.Request.RequestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	closurePath, err := store.terminalClosurePath(request.Request.RequestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	if decision, err := store.RecordLaunchReceipt(receipt); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want durability unproven", decision, err)
++	} else if want := "AgentRunner replay store publication durability unproven: launch receipt publication"; err.Error() != want {
++		t.Fatalf("launch receipt refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if replay, err := store.RecordLaunchIdentity(identity); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordLaunchIdentity = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: process identity publication"; err.Error() != want {
++		t.Fatalf("process identity refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if decision, err := store.RecordTerminalIntent(intent); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want durability unproven", decision, err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal intent publication"; err.Error() != want {
++		t.Fatalf("terminal intent refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if replay, err := store.RecordTerminalClosure(closure); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordTerminalClosure = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal closure publication"; err.Error() != want {
++		t.Fatalf("terminal closure refusal error = %q, want exact %q", err.Error(), want)
++	}
++
++	for _, path := range []string{launchPath, identityPath, intentPath, closurePath} {
++		if _, statErr := os.Stat(path); !errors.Is(statErr, fs.ErrNotExist) {
++			t.Fatalf("a refused publication must not create %s, stat error = %v", path, statErr)
++		}
++	}
++}
+diff --git a/internal/adapters/agent_runner_publication_durability_p136_windows_test.go b/internal/adapters/agent_runner_publication_durability_p136_windows_test.go
+index 9b80552..204dd11 100644
+--- a/internal/adapters/agent_runner_publication_durability_p136_windows_test.go
++++ b/internal/adapters/agent_runner_publication_durability_p136_windows_test.go
+@@ -5,18 +5,29 @@ package adapters
+ import "testing"
+ 
+ // TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows is the P136
+-// mechanical verification (stop-1 ruling item 3, D = honest unresolved):
++// historical pin, re-pinned by P141 to the five-name record-class closed set
++// (stop-1 ruling e: precise re-pin, no over-claiming in the c6slot build):
+ //
+-//   - PublicationDurabilityFor("windows", "", Launch) == unproven
+-//   - PublicationDurabilityFor("windows", "", Terminal) == unproven
++//   - LaunchIdentity and TerminalClosure have no evidence entry in any build:
++//     ("windows", ""), ("windows", "other-premise") and
++//     ("linux", "local-unix-filesystem") all resolve unproven.
++//   - LaunchIntent and TerminalIntent are covered by the P139 entries in the
++//     windows && c6slot build, so this file asserts them unproven only on
++//     ("windows", "other-premise") and ("linux", "local-unix-filesystem"); the
++//     ("windows", "") proven arm is pinned in
++//     agent_runner_publication_durability_c6slot_windows_test.go.
+ //
+-// in BOTH the default Windows build and the windows && c6slot build. The
+-// launch/terminal classes never inherit the single request-completion evidence
+-// entry, and no platform or premise may be extrapolated. Store-level
+-// LaunchPublicationDurability / TerminalPublicationDurability stay unproven even
+-// when the R/C store instance is marked proven by a test seam.
++// At the store level a fresh store reports every granular accessor unproven; a
++// proven R/C seam never leaks into the four L/T classes; and a proven legacy
++// intent-field seam never lifts launch-identity or terminal-closure (the legacy
++// aggregates stay unproven because they are strict AND over intent + identity /
++// intent + closure).
+ func TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows(t *testing.T) {
+-	for _, recordClass := range []AgentRunnerReplayRecordClass{RecordClassLaunch, RecordClassTerminal} {
++	alwaysUnproven := []AgentRunnerReplayRecordClass{
++		RecordClassLaunchIdentity,
++		RecordClassTerminalClosure,
++	}
++	for _, recordClass := range alwaysUnproven {
+ 		if got := PublicationDurabilityFor("windows", "", recordClass); got != PublishDurabilityUnproven {
+ 			t.Fatalf("PublicationDurabilityFor(windows, \"\", %q) = %s, want unproven", recordClass, got)
+ 		}
+@@ -27,24 +38,76 @@ func TestP136PublicationDurabilityLaunchTerminalAlwaysUnprovenWindows(t *testing
+ 			t.Fatalf("PublicationDurabilityFor(linux, local-unix-filesystem, %q) = %s, want unproven", recordClass, got)
+ 		}
+ 	}
++	for _, recordClass := range []AgentRunnerReplayRecordClass{RecordClassLaunchIntent, RecordClassTerminalIntent} {
++		if got := PublicationDurabilityFor("windows", "other-premise", recordClass); got != PublishDurabilityUnproven {
++			t.Fatalf("PublicationDurabilityFor(windows, other-premise, %q) = %s, want unproven", recordClass, got)
++		}
++		if got := PublicationDurabilityFor("linux", "local-unix-filesystem", recordClass); got != PublishDurabilityUnproven {
++			t.Fatalf("PublicationDurabilityFor(linux, local-unix-filesystem, %q) = %s, want unproven", recordClass, got)
++		}
++	}
+ 
+ 	store, err := newAgentRunnerReplayStoreAt(t.TempDir())
+ 	if err != nil {
+ 		t.Fatalf("construct replay store: %v", err)
+ 	}
++	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store R/C durability = %s, want unproven", got)
++	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-intent durability = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store launch-identity durability = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-intent durability = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh store terminal-closure durability = %s, want unproven", got)
++	}
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("fresh store launch durability = %s, want unproven", got)
++		t.Fatalf("fresh store legacy launch aggregate = %s, want unproven", got)
+ 	}
+ 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("fresh store terminal durability = %s, want unproven", got)
++		t.Fatalf("fresh store legacy terminal aggregate = %s, want unproven", got)
+ 	}
+-	// A proven R/C instance claim must never leak into the launch or terminal
+-	// record class (anti-extrapolation at the store-accessor level).
++	// A proven R/C instance claim must never leak into the four L/T classes
++	// (anti-extrapolation at the store-accessor level).
+ 	store.publicationDurability = PublishDurabilityProven
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-intent durability after R/C proven seam = %s, want unproven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability after R/C proven seam = %s, want unproven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-intent durability after R/C proven seam = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability after R/C proven seam = %s, want unproven", got)
++	}
++	// A proven legacy intent-field seam lifts only the intent record classes:
++	// launch-identity and terminal-closure stay unproven, and the legacy
++	// aggregates (strict AND) stay unproven too (anti-linkage arms).
++	store.launchPublicationDurability = PublishDurabilityProven
++	store.terminalPublicationDurability = PublishDurabilityProven
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("launch-intent durability after intent seam = %s, want proven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("terminal-intent durability after intent seam = %s, want proven", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("launch-identity durability after intent seam = %s, want unproven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("terminal-closure durability after intent seam = %s, want unproven", got)
++	}
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("launch durability after R/C proven seam = %s, want unproven", got)
++		t.Fatalf("legacy launch aggregate after intent seam = %s, want unproven (intent AND identity)", got)
+ 	}
+ 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("terminal durability after R/C proven seam = %s, want unproven", got)
++		t.Fatalf("legacy terminal aggregate after intent seam = %s, want unproven (intent AND closure)", got)
+ 	}
+ }
+diff --git a/internal/adapters/agent_runner_publication_durability_windows_test.go b/internal/adapters/agent_runner_publication_durability_windows_test.go
+index 8a07037..596691a 100644
+--- a/internal/adapters/agent_runner_publication_durability_windows_test.go
++++ b/internal/adapters/agent_runner_publication_durability_windows_test.go
+@@ -23,15 +23,17 @@ func TestResolvePublicationDurabilityFalsifiableMatrix(t *testing.T) {
+ 		DiscriminatingGate: true,
+ 		MechanismEvidence:  true,
+ 	}
+-	counterexample := publicationDurabilityEvidence{
+-		Platform:           platform,
+-		Premise:            premise,
+-		RecordClass:        RecordClassRequestCompletion,
+-		InjectionEvidence:  true,
+-		DiscriminatingGate: true,
+-		MechanismEvidence:  true,
+-		Counterexample:     true,
+-	}
++	completeLaunchIntent := complete
++	completeLaunchIntent.RecordClass = RecordClassLaunchIntent
++	completeTerminalIntent := complete
++	completeTerminalIntent.RecordClass = RecordClassTerminalIntent
++	counterexample := complete
++	counterexample.Counterexample = true
++	counterexampleLaunchIntent := completeLaunchIntent
++	counterexampleLaunchIntent.Counterexample = true
++	counterexampleTerminalIntent := completeTerminalIntent
++	counterexampleTerminalIntent.Counterexample = true
++	allComplete := []publicationDurabilityEvidence{complete, completeLaunchIntent, completeTerminalIntent}
+ 	for _, testCase := range []struct {
+ 		name       string
+ 		record     AgentRunnerReplayRecordClass
+@@ -44,7 +46,24 @@ func TestResolvePublicationDurabilityFalsifiableMatrix(t *testing.T) {
+ 		{name: "missing discriminating gate", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{{Platform: platform, Premise: premise, RecordClass: RecordClassRequestCompletion, InjectionEvidence: true, MechanismEvidence: true}}, wantResult: PublishDurabilityUnproven},
+ 		{name: "missing mechanism evidence", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{{Platform: platform, Premise: premise, RecordClass: RecordClassRequestCompletion, InjectionEvidence: true, DiscriminatingGate: true}}, wantResult: PublishDurabilityUnproven},
+ 		{name: "attributable counterexample", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{complete, counterexample}, wantResult: PublishDurabilityUnproven},
+-		{name: "covering class only", record: RecordClassLaunch, evidence: []publicationDurabilityEvidence{complete}, wantResult: PublishDurabilityUnproven},
++		{name: "launch-intent complete evidence", record: RecordClassLaunchIntent, evidence: []publicationDurabilityEvidence{completeLaunchIntent}, wantResult: PublishDurabilityProven},
++		{name: "terminal-intent complete evidence", record: RecordClassTerminalIntent, evidence: []publicationDurabilityEvidence{completeTerminalIntent}, wantResult: PublishDurabilityProven},
++		{name: "launch-identity has no entry", record: RecordClassLaunchIdentity, evidence: allComplete, wantResult: PublishDurabilityUnproven},
++		{name: "terminal-closure has no entry", record: RecordClassTerminalClosure, evidence: allComplete, wantResult: PublishDurabilityUnproven},
++		{name: "request-completion evidence does not cover launch-intent", record: RecordClassLaunchIntent, evidence: []publicationDurabilityEvidence{complete}, wantResult: PublishDurabilityUnproven},
++		{name: "request-completion evidence does not cover launch-identity", record: RecordClassLaunchIdentity, evidence: []publicationDurabilityEvidence{complete}, wantResult: PublishDurabilityUnproven},
++		{name: "request-completion evidence does not cover terminal-intent", record: RecordClassTerminalIntent, evidence: []publicationDurabilityEvidence{complete}, wantResult: PublishDurabilityUnproven},
++		{name: "request-completion evidence does not cover terminal-closure", record: RecordClassTerminalClosure, evidence: []publicationDurabilityEvidence{complete}, wantResult: PublishDurabilityUnproven},
++		{name: "launch-intent evidence does not cover request-completion", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{completeLaunchIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "launch-intent evidence does not cover launch-identity", record: RecordClassLaunchIdentity, evidence: []publicationDurabilityEvidence{completeLaunchIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "launch-intent evidence does not cover terminal-intent", record: RecordClassTerminalIntent, evidence: []publicationDurabilityEvidence{completeLaunchIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "launch-intent evidence does not cover terminal-closure", record: RecordClassTerminalClosure, evidence: []publicationDurabilityEvidence{completeLaunchIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "terminal-intent evidence does not cover request-completion", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{completeTerminalIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "terminal-intent evidence does not cover launch-intent", record: RecordClassLaunchIntent, evidence: []publicationDurabilityEvidence{completeTerminalIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "terminal-intent evidence does not cover launch-identity", record: RecordClassLaunchIdentity, evidence: []publicationDurabilityEvidence{completeTerminalIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "terminal-intent evidence does not cover terminal-closure", record: RecordClassTerminalClosure, evidence: []publicationDurabilityEvidence{completeTerminalIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "counterexample overrides launch-intent complete evidence", record: RecordClassLaunchIntent, evidence: []publicationDurabilityEvidence{completeLaunchIntent, counterexampleLaunchIntent}, wantResult: PublishDurabilityUnproven},
++		{name: "counterexample overrides terminal-intent complete evidence", record: RecordClassTerminalIntent, evidence: []publicationDurabilityEvidence{completeTerminalIntent, counterexampleTerminalIntent}, wantResult: PublishDurabilityUnproven},
+ 		{name: "other premise", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{{Platform: platform, Premise: "other", RecordClass: RecordClassRequestCompletion, InjectionEvidence: true, DiscriminatingGate: true, MechanismEvidence: true}}, wantResult: PublishDurabilityUnproven},
+ 		{name: "other platform", record: RecordClassRequestCompletion, evidence: []publicationDurabilityEvidence{{Platform: "linux", Premise: premise, RecordClass: RecordClassRequestCompletion, InjectionEvidence: true, DiscriminatingGate: true, MechanismEvidence: true}}, wantResult: PublishDurabilityUnproven},
+ 	} {
+@@ -66,33 +85,83 @@ func TestAgentRunnerReplayStoreLaunchAndTerminalDoNotInheritRequestCompletionDur
+ 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("R/C durability = %s, want proven after the test seam", got)
+ 	}
+-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("R/C evidence must not make launch durability proven, got %s", got)
+-	}
+-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("R/C evidence must not make terminal durability proven, got %s", got)
++	for _, testCase := range []struct {
++		name string
++		got  PublishDurability
++	}{
++		{name: "launch-intent", got: store.LaunchIntentPublicationDurability()},
++		{name: "launch-identity", got: store.LaunchIdentityPublicationDurability()},
++		{name: "terminal-intent", got: store.TerminalIntentPublicationDurability()},
++		{name: "terminal-closure", got: store.TerminalClosurePublicationDurability()},
++		{name: "legacy launch aggregate", got: store.LaunchPublicationDurability()},
++		{name: "legacy terminal aggregate", got: store.TerminalPublicationDurability()},
++	} {
++		if testCase.got != PublishDurabilityUnproven {
++			t.Fatalf("R/C evidence must not make %s durability proven, got %s", testCase.name, testCase.got)
++		}
+ 	}
+-	proven := resolvePublicationDurability("windows", "", RecordClassRequestCompletion, []publicationDurabilityEvidence{{
++	rcEvidence := []publicationDurabilityEvidence{{
+ 		Platform:           "windows",
+ 		Premise:            "",
+ 		RecordClass:        RecordClassRequestCompletion,
+ 		InjectionEvidence:  true,
+ 		DiscriminatingGate: true,
+ 		MechanismEvidence:  true,
+-	}})
++	}}
++	proven := resolvePublicationDurability("windows", "", RecordClassRequestCompletion, rcEvidence)
+ 	if proven != PublishDurabilityProven {
+ 		t.Fatalf("resolver-level R/C evidence should be proven, got %s", proven)
+ 	}
+-	for _, recordClass := range []AgentRunnerReplayRecordClass{RecordClassLaunch, RecordClassTerminal} {
+-		if got := resolvePublicationDurability("windows", "", recordClass, []publicationDurabilityEvidence{{
+-			Platform:           "windows",
+-			Premise:            "",
+-			RecordClass:        RecordClassRequestCompletion,
+-			InjectionEvidence:  true,
+-			DiscriminatingGate: true,
+-			MechanismEvidence:  true,
+-		}}); got != PublishDurabilityUnproven {
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassLaunchIntent,
++		RecordClassLaunchIdentity,
++		RecordClassTerminalIntent,
++		RecordClassTerminalClosure,
++	} {
++		if got := resolvePublicationDurability("windows", "", recordClass, rcEvidence); got != PublishDurabilityUnproven {
+ 			t.Fatalf("R/C evidence must not cover %q at resolver level, got %s", recordClass, got)
+ 		}
+ 	}
++	launchIntentEvidence := []publicationDurabilityEvidence{{
++		Platform:           "windows",
++		Premise:            "",
++		RecordClass:        RecordClassLaunchIntent,
++		InjectionEvidence:  true,
++		DiscriminatingGate: true,
++		MechanismEvidence:  true,
++	}}
++	if got := resolvePublicationDurability("windows", "", RecordClassLaunchIntent, launchIntentEvidence); got != PublishDurabilityProven {
++		t.Fatalf("resolver-level launch-intent evidence should be proven, got %s", got)
++	}
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassRequestCompletion,
++		RecordClassLaunchIdentity,
++		RecordClassTerminalIntent,
++		RecordClassTerminalClosure,
++	} {
++		if got := resolvePublicationDurability("windows", "", recordClass, launchIntentEvidence); got != PublishDurabilityUnproven {
++			t.Fatalf("launch-intent evidence must not cover %q at resolver level, got %s", recordClass, got)
++		}
++	}
++	terminalIntentEvidence := []publicationDurabilityEvidence{{
++		Platform:           "windows",
++		Premise:            "",
++		RecordClass:        RecordClassTerminalIntent,
++		InjectionEvidence:  true,
++		DiscriminatingGate: true,
++		MechanismEvidence:  true,
++	}}
++	if got := resolvePublicationDurability("windows", "", RecordClassTerminalIntent, terminalIntentEvidence); got != PublishDurabilityProven {
++		t.Fatalf("resolver-level terminal-intent evidence should be proven, got %s", got)
++	}
++	for _, recordClass := range []AgentRunnerReplayRecordClass{
++		RecordClassRequestCompletion,
++		RecordClassLaunchIntent,
++		RecordClassLaunchIdentity,
++		RecordClassTerminalClosure,
++	} {
++		if got := resolvePublicationDurability("windows", "", recordClass, terminalIntentEvidence); got != PublishDurabilityUnproven {
++			t.Fatalf("terminal-intent evidence must not cover %q at resolver level, got %s", recordClass, got)
++		}
++	}
+ }
+diff --git a/internal/adapters/agent_runner_replay_dispatcher_test.go b/internal/adapters/agent_runner_replay_dispatcher_test.go
+index 350b5d2..571be11 100644
+--- a/internal/adapters/agent_runner_replay_dispatcher_test.go
++++ b/internal/adapters/agent_runner_replay_dispatcher_test.go
+@@ -857,11 +857,12 @@ func TestAgentRunnerReplayDispatcherReclaimsRealProcessWhenIdentityPublicationFa
+ 	request.Workspace.Root = t.TempDir()
+ 	runRoot := t.TempDir()
+ 	store := replayStoreForRunRoot(t, runRoot)
+-	// The dispatcher publishes request records and launch receipts, so the store
+-	// needs a proven R/C gate and a proven launch-class gate; the launcher keeps
+-	// using the very same store and run root.
++	// The dispatcher publishes request records, launch receipts and process
++	// identities, so the store needs proven R/C, launch-intent and launch-identity
++	// gates; the launcher keeps using the very same store and run root.
+ 	store.publicationDurability = PublishDurabilityProven
+ 	store.launchPublicationDurability = PublishDurabilityProven
++	store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 	launcher, err := NewAgentRunnerPinnedCLILauncher(agentRunnerPinnedCLIConfigForMode("run"), store)
+ 	if err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/adapters/agent_runner_replay_root_test.go b/internal/adapters/agent_runner_replay_root_test.go
+index e7eac14..a26052c 100644
+--- a/internal/adapters/agent_runner_replay_root_test.go
++++ b/internal/adapters/agent_runner_replay_root_test.go
+@@ -33,9 +33,13 @@ func replayRootTestStore(t *testing.T, runRoot, runID string) *AgentRunnerReplay
+ 		t.Fatal(err)
+ 	}
+ 	if runtime.GOOS == "windows" {
++		// P141 (compat layer C1): keep the pre-split "every class publishable"
++		// semantics by lifting all five record-class gates.
+ 		store.publicationDurability = PublishDurabilityProven
+ 		store.launchPublicationDurability = PublishDurabilityProven
++		store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 		store.terminalPublicationDurability = PublishDurabilityProven
++		store.terminalClosurePublicationDurability = PublishDurabilityProven
+ 	}
+ 	return store
+ }
+diff --git a/internal/adapters/agent_runner_replay_store.go b/internal/adapters/agent_runner_replay_store.go
+index 18e57a5..20b7590 100644
+--- a/internal/adapters/agent_runner_replay_store.go
++++ b/internal/adapters/agent_runner_replay_store.go
+@@ -42,19 +42,25 @@ const (
+ )
+ 
+ // AgentRunnerReplayRecordClass names one publication record class of the replay
+-// store. The set is closed (CONTRACTS.md, record-class coverage boundary): C6
+-// evidence covers the request/completion class only and never extrapolates to the
+-// launch or terminal classes.
++// store. The set is closed to five names (CONTRACTS.md, record-class coverage
++// boundary): request-completion, launch-intent, launch-identity, terminal-intent
++// and terminal-closure. C6 evidence covers the first three (request-completion,
++// launch-intent and terminal-intent); launch-identity and terminal-closure have
++// no entry, are independently gated, and always refuse until their own evidence
++// covers them. No class ever inherits another class's evidence.
+ type AgentRunnerReplayRecordClass string
+ 
+ const (
+ 	// RecordClassRequestCompletion covers the R and C record files.
+ 	RecordClassRequestCompletion AgentRunnerReplayRecordClass = "request-completion"
+-	// RecordClassLaunch covers launch-intent and process-identity records.
+-	RecordClassLaunch AgentRunnerReplayRecordClass = "launch"
+-	// RecordClassTerminal covers terminal-intent and terminal-closure records and
+-	// the terminal publisher gates.
+-	RecordClassTerminal AgentRunnerReplayRecordClass = "terminal"
++	// RecordClassLaunchIntent covers the pre-spawn launch-intent receipt.
++	RecordClassLaunchIntent AgentRunnerReplayRecordClass = "launch-intent"
++	// RecordClassLaunchIdentity covers the post-spawn process-identity record.
++	RecordClassLaunchIdentity AgentRunnerReplayRecordClass = "launch-identity"
++	// RecordClassTerminalIntent covers the terminal-intent record.
++	RecordClassTerminalIntent AgentRunnerReplayRecordClass = "terminal-intent"
++	// RecordClassTerminalClosure covers the terminal-closure record.
++	RecordClassTerminalClosure AgentRunnerReplayRecordClass = "terminal-closure"
+ )
+ 
+ // publicationDurabilityEvidence is one evidence entry of the publication
+@@ -77,15 +83,15 @@ type publicationDurabilityEvidence struct {
+ // every Unix build leave it empty, so every (platform, premise, record class)
+ // resolves to unproven and RecordRequest stays fail-closed. Only the
+ // `windows && c6slot` build populates it, in
+-// agent_runner_replay_store_c6_evidence.go (scheme X): exactly one entry for
+-// (platform "windows", premise "", record class request-completion), derived
+-// from the process-kill matrix in
+-// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/ under
+-// premise P (Windows host, local NTFS volume, windows && c6slot build with
+-// prebuilt slots active, process kill with page cache retained, record-level
+-// ~1 KiB payload, single host, N=5 per cell; not power loss). Launch and
+-// terminal record classes have no entry and never inherit this one, and no
+-// platform or class may be extrapolated from it.
++// agent_runner_replay_store_c6_evidence.go: exactly three entries for
++// (platform "windows", premise ""), one per covered record class
++// (request-completion derived from
++// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/, plus
++// launch-intent and terminal-intent derived from
++// docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/). The two
++// remaining closed-set classes, launch-identity and terminal-closure, have no
++// entry and never inherit the intent entries; no platform, premise or class may
++// be extrapolated from another.
+ //
+ // There is deliberately no registration surface: the resolver is pure and tests
+ // exercise it through resolvePublicationDurability.
+@@ -98,8 +104,8 @@ var publicationDurabilityProductionEvidence []publicationDurabilityEvidence
+ // matching entry carries an attributable counterexample. The shared production
+ // evidence set is empty, so the default Windows build and every Unix build resolve
+ // unproven on every platform and class; only the windows && c6slot build carries
+-// the single request-completion entry described above. unresolved and disproven
+-// both behave as unproven at runtime (CONTRACTS.md B1).
++// the three entries described above. unresolved and disproven both behave as
++// unproven at runtime (CONTRACTS.md B1).
+ func PublicationDurabilityFor(platform, premise string, recordClass AgentRunnerReplayRecordClass) PublishDurability {
+ 	return resolvePublicationDurability(platform, premise, recordClass, publicationDurabilityProductionEvidence)
+ }
+@@ -295,23 +301,36 @@ const (
+ 
+ // AgentRunnerReplayStore persists request/completion replay records under one absolute root.
+ type AgentRunnerReplayStore struct {
+-	root                          string
+-	runID                         string
+-	runRoot                       string
+-	publicationDurability         PublishDurability
+-	launchPublicationDurability   PublishDurability
++	root                  string
++	runID                 string
++	runRoot               string
++	publicationDurability PublishDurability
++	// launchPublicationDurability is the launch-intent publication gate. The
++	// historical field name is kept for the P136/P139 rig seam; it is no longer
++	// an aggregate of the whole launch class.
++	launchPublicationDurability PublishDurability
++	// launchIdentityPublicationDurability is the launch-identity publication gate.
++	// It has no C6 evidence entry and is never lifted by launch-intent proven.
++	launchIdentityPublicationDurability PublishDurability
++	// terminalPublicationDurability is the terminal-intent publication gate. The
++	// historical field name is kept for the P136/P139 rig seam; it is no longer
++	// an aggregate of the whole terminal class.
+ 	terminalPublicationDurability PublishDurability
+-	mu                            sync.Mutex
+-	afterRequestReadLocked        func()
++	// terminalClosurePublicationDurability is the terminal-closure publication
++	// gate. It has no C6 evidence entry and is never lifted by terminal-intent
++	// proven.
++	terminalClosurePublicationDurability PublishDurability
++	mu                                   sync.Mutex
++	afterRequestReadLocked               func()
+ 	// slotsActive records whether this store instance's own PrebuildReplaySlots
+ 	// completed (first prebuild or reopen verification), which is what puts this
+ 	// store - and only this store - on the C6 slot path (CONTRACTS.md §7
+ 	// 「A2 激活语义」, ADR-013). It is guarded by mu, memory only, never
+ 	// persisted, and never cleared during the run: a failed re-validation only
+-	// lowers publicationDurability to unproven while reads stay on the slot path
+-	// (a prebuilt but uncommitted slot reads as absent), which the P134 downgrade
+-	// regression test pins. It is rebuilt by the same call on every run rather
+-	// than recovered from disk.
++	// lowers the three covered claims (R/C plus both intent gates) to unproven
++	// while reads stay on the slot path (a prebuilt but uncommitted slot reads
++	// as absent), which the P134 downgrade regression test pins. It is rebuilt
++	// by the same call on every run rather than recovered from disk.
+ 	slotsActive bool
+ 	// boundDirs holds the per-request evidence directory handles bound by
+ 	// RunEvidenceDir (P42 Q2). The handle, not the path, is the evidence identity:
+@@ -334,10 +353,12 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
+ 		return nil, fmt.Errorf("%w: replay root must be absolute", ErrInvalidAgentRunnerReplayStore)
+ 	}
+ 	store := &AgentRunnerReplayStore{
+-		root:                          cleanRoot,
+-		publicationDurability:         replayStoreInitialPublicationDurability(),
+-		launchPublicationDurability:   replayStoreLaunchPublicationDurability(),
+-		terminalPublicationDurability: replayStoreTerminalPublicationDurability(),
++		root:                                 cleanRoot,
++		publicationDurability:                replayStoreInitialPublicationDurability(),
++		launchPublicationDurability:          replayStoreInitialLaunchIntentPublicationDurability(),
++		launchIdentityPublicationDurability:  replayStoreInitialLaunchIdentityPublicationDurability(),
++		terminalPublicationDurability:        replayStoreInitialTerminalIntentPublicationDurability(),
++		terminalClosurePublicationDurability: replayStoreInitialTerminalClosurePublicationDurability(),
+ 	}
+ 	if store.publicationDurability == PublishDurabilityProven {
+ 		if err := bootstrapReplayStoreRoot(cleanRoot); err != nil {
+@@ -427,6 +448,43 @@ func (store *AgentRunnerReplayStore) publicationDurabilityLocked() PublishDurabi
+ 	return PublishDurabilityProven
+ }
+ 
++// launchIntentPublicationDurabilityLocked reports the launch-intent durability
++// claim while the caller holds store.mu. Production write gates that already
++// hold the lock must use this helper (never an exporter that re-acquires mu).
++func (store *AgentRunnerReplayStore) launchIntentPublicationDurabilityLocked() PublishDurability {
++	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
++// launchIdentityPublicationDurabilityLocked reports the launch-identity
++// durability claim while the caller holds store.mu.
++func (store *AgentRunnerReplayStore) launchIdentityPublicationDurabilityLocked() PublishDurability {
++	if store == nil || store.launchIdentityPublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
++// terminalIntentPublicationDurabilityLocked reports the terminal-intent
++// durability claim while the caller holds store.mu.
++func (store *AgentRunnerReplayStore) terminalIntentPublicationDurabilityLocked() PublishDurability {
++	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
++// terminalClosurePublicationDurabilityLocked reports the terminal-closure
++// durability claim while the caller holds store.mu.
++func (store *AgentRunnerReplayStore) terminalClosurePublicationDurabilityLocked() PublishDurability {
++	if store == nil || store.terminalClosurePublicationDurability != PublishDurabilityProven {
++		return PublishDurabilityUnproven
++	}
++	return PublishDurabilityProven
++}
++
+ // PublicationDurability reports whether this platform-specific replay-store
+ // implementation can prove request/completion publication durability (the R/C
+ // record class).
+@@ -444,21 +502,85 @@ func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
+ 	return store.publicationDurabilityLocked()
+ }
+ 
+-// LaunchPublicationDurability reports the launch record-class durability of this
+-// store instance. It is tracked separately so R/C evidence can never make the
+-// launch class proven by extrapolation.
++// LaunchIntentPublicationDurability reports the launch-intent record-class
++// durability of this store instance. It is the production gate for launch-intent
++// publication and is tracked separately so no other class can make it proven by
++// extrapolation.
++func (store *AgentRunnerReplayStore) LaunchIntentPublicationDurability() PublishDurability {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	return store.launchIntentPublicationDurabilityLocked()
++}
++
++// LaunchIdentityPublicationDurability reports the launch-identity record-class
++// durability of this store instance. It is the production gate for process
++// identity publication; a proven launch-intent never lifts it.
++func (store *AgentRunnerReplayStore) LaunchIdentityPublicationDurability() PublishDurability {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	return store.launchIdentityPublicationDurabilityLocked()
++}
++
++// TerminalIntentPublicationDurability reports the terminal-intent record-class
++// durability of this store instance. It is the production gate for terminal
++// intent publication and is tracked separately so no other class can make it
++// proven by extrapolation.
++func (store *AgentRunnerReplayStore) TerminalIntentPublicationDurability() PublishDurability {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	return store.terminalIntentPublicationDurabilityLocked()
++}
++
++// TerminalClosurePublicationDurability reports the terminal-closure record-class
++// durability of this store instance. It is the production gate for terminal
++// closure publication; a proven terminal-intent never lifts it.
++func (store *AgentRunnerReplayStore) TerminalClosurePublicationDurability() PublishDurability {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	return store.terminalClosurePublicationDurabilityLocked()
++}
++
++// LaunchPublicationDurability is the legacy launch aggregate kept for existing
++// probes and the frozen P136/P139 rig seam: proven only when BOTH launch-intent
++// and launch-identity are proven (strict AND). Production gates use the
++// granular accessors and locked helpers instead, never this aggregate.
+ func (store *AgentRunnerReplayStore) LaunchPublicationDurability() PublishDurability {
+-	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	if store.launchIntentPublicationDurabilityLocked() != PublishDurabilityProven ||
++		store.launchIdentityPublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return PublishDurabilityUnproven
+ 	}
+ 	return PublishDurabilityProven
+ }
+ 
+-// TerminalPublicationDurability reports the terminal record-class durability of
+-// this store instance. It is tracked separately so R/C evidence can never make the
+-// terminal class proven by extrapolation.
++// TerminalPublicationDurability is the legacy terminal aggregate kept for
++// existing probes and the frozen P136/P139 rig seam: proven only when BOTH
++// terminal-intent and terminal-closure are proven (strict AND). Production gates
++// use the granular accessors and locked helpers instead, never this aggregate.
+ func (store *AgentRunnerReplayStore) TerminalPublicationDurability() PublishDurability {
+-	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
++	if store == nil {
++		return PublishDurabilityUnproven
++	}
++	store.mu.Lock()
++	defer store.mu.Unlock()
++	if store.terminalIntentPublicationDurabilityLocked() != PublishDurabilityProven ||
++		store.terminalClosurePublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return PublishDurabilityUnproven
+ 	}
+ 	return PublishDurabilityProven
+diff --git a/internal/adapters/agent_runner_replay_store_c6_enable.go b/internal/adapters/agent_runner_replay_store_c6_enable.go
+index 0582010..17a9b45 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_enable.go
++++ b/internal/adapters/agent_runner_replay_store_c6_enable.go
+@@ -96,38 +96,48 @@ func replayStoreRootPremiseSatisfied(root string) bool {
+ 	return p134VolumePremiseSatisfied(premise)
+ }
+ 
+-// activateReplaySlotsLocked marks this store as activated and lifts its R/C
+-// publication durability to the resolver's value only when store.root's volume
+-// can be confirmed to satisfy premise P (local fixed drive + NTFS). It runs only
+-// after the first prebuild published the set record or a reopen verified the
+-// declared set and every declared slot. The caller holds store.mu.
++// activateReplaySlotsLocked marks this store as activated and lifts the three
++// evidence-covered record classes (request-completion, launch-intent and
++// terminal-intent) to the resolver's values only when store.root's volume can be
++// confirmed to satisfy premise P (local fixed drive + NTFS). It runs only after
++// the first prebuild published the set record or a reopen verified the declared
++// set and every declared slot. The caller holds store.mu.
++//
++// launch-identity and terminal-closure have no evidence entry and are never
++// lifted here: both stay unproven regardless of activation or intent gates.
+ //
+ // P134 fix round 4 (HIGH): activation alone is not enough for the durability
+ // claim. A store on a volume that does not match premise P keeps slotsActive but
+-// stays unproven, so the durability gate still refuses the first write.
++// stays unproven on all three covered classes, so the durability gates still
++// refuse the first write.
+ func activateReplaySlotsLocked(store *AgentRunnerReplayStore) {
+ 	store.slotsActive = true
+ 	if !replayStoreRootPremiseSatisfied(store.root) {
+ 		store.publicationDurability = PublishDurabilityUnproven
++		store.launchPublicationDurability = PublishDurabilityUnproven
++		store.terminalPublicationDurability = PublishDurabilityUnproven
+ 		return
+ 	}
+ 	store.publicationDurability = replayStorePublicationDurability()
++	store.launchPublicationDurability = replayStoreLaunchIntentPublicationDurability()
++	store.terminalPublicationDurability = replayStoreTerminalIntentPublicationDurability()
+ }
+ 
+ // prebuildReplaySlots is the C6 prebuild implementation behind the shared seam.
+ // A failure is fail-closed for the whole run: partially created empty slots may
+ // stay (a reopen verifies them), but nothing dispatches, and the store-level
+-// durability claim is kept unproven. On a store already activated by an earlier
+-// successful call, a failed re-validation only lowers publicationDurability to
+-// unproven: slotsActive is kept so reads stay on the slot path (a prebuilt but
+-// uncommitted slot still reads as absent), which the P134 downgrade regression
+-// test pins.
++// durability claims (request-completion, launch-intent, terminal-intent) are
++// kept unproven. On a store already activated by an earlier successful call, a
++// failed re-validation lowers all three covered claims to unproven: slotsActive
++// is kept so reads stay on the slot path (a prebuilt but uncommitted slot still
++// reads as absent), which the P134 downgrade regression test pins.
+ //
+ // Success is also the only thing that activates the slot path for this store
+-// (CONTRACTS.md §7 「A2 激活语义」) and lifts the store-level R/C durability
+-// claim: slotsActive and publicationDurability are set after the first prebuild
+-// published the set record, and after a reopen verified the declared set and
+-// every declared slot. slotsActive is never cleared during the run.
++// (CONTRACTS.md §7 「A2 激活语义」) and lifts the three covered durability
++// claims: slotsActive and the R/C plus both intent claims are set after the
++// first prebuild published the set record, and after a reopen verified the
++// declared set and every declared slot. slotsActive is never cleared during the
++// run.
+ func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) error {
+ 	if err := store.validateConstructed(); err != nil {
+ 		return err
+@@ -137,8 +147,10 @@ func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) err
+ 	store.mu.Lock()
+ 	defer store.mu.Unlock()
+ 	// Fail closed until this call completes: any validation or prebuild failure
+-	// must leave the store-level claim unproven.
++	// must leave the three covered store-level claims unproven.
+ 	store.publicationDurability = PublishDurabilityUnproven
++	store.launchPublicationDurability = PublishDurabilityUnproven
++	store.terminalPublicationDurability = PublishDurabilityUnproven
+ 	declared, err := replayPrebuildSetIDs(requestIDs)
+ 	if err != nil {
+ 		return err
+diff --git a/internal/adapters/agent_runner_replay_store_c6_evidence.go b/internal/adapters/agent_runner_replay_store_c6_evidence.go
+index 9da3bf3..b14bd40 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_evidence.go
++++ b/internal/adapters/agent_runner_replay_store_c6_evidence.go
+@@ -2,17 +2,23 @@
+ 
+ package adapters
+ 
+-// P134 production evidence wiring (scheme X). This file is compiled only for
+-// windows && c6slot; the shared declaration
++// P134/P139 production evidence wiring at record-class granularity. This file is
++// compiled only for windows && c6slot; the shared declaration
+ // publicationDurabilityProductionEvidence stays empty in every other build, so
+ // the default Windows build and every Unix build keep resolving every
+ // (platform, premise, record class) unit to unproven and keep refusing
+ // RecordRequest (fail-closed).
+ //
+-// The single evidence entry below covers the request-completion record class
+-// (R/C slot files) on Windows under premise P. Launch and terminal record
+-// classes have no entry and never inherit this one (CONTRACTS.md record-class
+-// coverage boundary).
++// The three entries below cover exactly three record classes on Windows under
++// premise P: request-completion (R/C slot files, P134), launch-intent (L slot,
++// P139) and terminal-intent (T slot, P139). The five-name closed set also has
++// launch-identity and terminal-closure; neither has an entry, so both are
++// independently gated and always refuse until their own evidence covers them.
++// A launch-intent entry never lifts launch-identity, a terminal-intent entry
++// never lifts terminal-closure, and no platform, premise or record class may be
++// extrapolated from another. The legacy launch and terminal aggregate classes
++// are NOT covered as aggregates; the two intent entries cover only their own
++// record class.
+ //
+ // Premise P (frozen; the single authority for its measured values is
+ // docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/premise.json):
+@@ -30,24 +36,68 @@ package adapters
+ //   - record class coverage: request-completion only; launch and terminal are
+ //     NOT covered.
+ //
++// P139 premise P (launch-intent and terminal-intent; the single authority for
++// its measured values is
++// docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/):
++//
++//   - host/platform: Windows host, local fixed NTFS volume.
++//   - build: windows && c6slot (C6 prebuilt slots active through
++//     PrebuildReplaySlots, four slots R/C/L/T).
++//   - injection: real child-process kill with the OS page cache retained; this
++//     is NOT power loss.
++//   - payload: launch-intent L payload 632 B, terminal-intent T payload 2312 B
++//     (16-byte slot header plus canonical JSONL record).
++//   - matrix: each class 25 rounds (5 stages x N=5).
++//   - controls: negative 20/20 absent, positive 10/10 dispatched-unknown,
++//     mechanism 5/5 + 5/5, corruption 0, orphans 0; 95% one-sided upper bound
++//     ~45.1%.
++//   - record class coverage: launch-intent and terminal-intent only;
++//     launch-identity and terminal-closure are NOT covered.
++//
+ // Boundary: does not cover power loss, physical hardware or firmware write-back,
+ // other platforms, other filesystems, SMB or shared volumes, elevated runs,
+-// launch/terminal record classes, or long-term guarantees.
++// launch-identity and terminal-closure record classes, or long-term guarantees.
+ //
+-// Evidence bundle: docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/
++// Evidence bundles:
++// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/
++// docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/
+ 
+ // p134EvidenceBundlePath is the repository-relative evidence bundle the
+-// production evidence entry is traceable to.
++// request-completion production evidence entry is traceable to.
+ const p134EvidenceBundlePath = "docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/"
+ 
++// p139EvidenceBundlePath is the repository-relative evidence bundle the
++// launch-intent and terminal-intent production evidence entries are traceable to.
++const p139EvidenceBundlePath = "docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/"
++
+ func init() {
+-	publicationDurabilityProductionEvidence = []publicationDurabilityEvidence{{
+-		Platform:           "windows",
+-		Premise:            "",
+-		RecordClass:        RecordClassRequestCompletion,
+-		InjectionEvidence:  true,
+-		DiscriminatingGate: true,
+-		MechanismEvidence:  true,
+-		Counterexample:     false,
+-	}}
++	publicationDurabilityProductionEvidence = []publicationDurabilityEvidence{
++		{
++			Platform:           "windows",
++			Premise:            "",
++			RecordClass:        RecordClassRequestCompletion,
++			InjectionEvidence:  true,
++			DiscriminatingGate: true,
++			MechanismEvidence:  true,
++			Counterexample:     false,
++		},
++		{
++			Platform:           "windows",
++			Premise:            "",
++			RecordClass:        RecordClassLaunchIntent,
++			InjectionEvidence:  true,
++			DiscriminatingGate: true,
++			MechanismEvidence:  true,
++			Counterexample:     false,
++		},
++		{
++			Platform:           "windows",
++			Premise:            "",
++			RecordClass:        RecordClassTerminalIntent,
++			InjectionEvidence:  true,
++			DiscriminatingGate: true,
++			MechanismEvidence:  true,
++			Counterexample:     false,
++		},
++	}
+ }
+diff --git a/internal/adapters/agent_runner_replay_store_c6_lt_active_windows_test.go b/internal/adapters/agent_runner_replay_store_c6_lt_active_windows_test.go
+index f2800ac..2fc66e0 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_lt_active_windows_test.go
++++ b/internal/adapters/agent_runner_replay_store_c6_lt_active_windows_test.go
+@@ -8,12 +8,15 @@ package adapters
+ // AgentRunnerTerminalPublisher end-to-end chain (intent -> settle -> C ->
+ // closure) and its write-free reopen replay.
+ //
+-// Durability seam note (P139 stop-1 ruling H-1-A): c6LTProvenStore and
+-// c6LTProvenReopenedStore lift the L/T durability claim in store-instance
+-// memory only, exactly like the other C6 tests. The production resolver stays
+-// single-class (R/C) and L/T remain unproven in production builds. These tests
+-// exercise the active slot publication/read/convergence behaviour, not the
+-// production gate.
++// Durability seam note (P139 stop-1 ruling H-1-A, re-pinned by P141 to the
++// record-class granularity): the production resolver covers three record
++// classes on windows && c6slot (request-completion, launch-intent and
++// terminal-intent, with both intent classes backed by the P139 evidence), while
++// launch-identity and terminal-closure stay unproven in production builds.
++// c6LTProvenStore and c6LTProvenReopenedStore lift the launch/terminal
++// durability gates in store-instance memory only; that lift is a test seam
++// only, exactly like the other C6 tests. These tests exercise the active slot
++// publication/read/convergence behaviour, not the production gate.
+ 
+ import (
+ 	"bytes"
+@@ -54,13 +57,30 @@ func c6LTProvenReopenedStore(t *testing.T, root string, requestIDs ...string) *A
+ 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("reopened R/C durability after prebuild verification = %s, want proven", got)
+ 	}
++	// P141 (compat layer C1): the historical launch/terminal fields gate only
++	// the intent record classes now, so the same "all classes publishable" test
++	// seam also lifts launch-identity and terminal-closure.
+ 	store.launchPublicationDurability = PublishDurabilityProven
++	store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 	store.terminalPublicationDurability = PublishDurabilityProven
++	store.terminalClosurePublicationDurability = PublishDurabilityProven
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened launch-intent durability = %s, want proven via test seam", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened launch-identity durability = %s, want proven via test seam", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened terminal-intent durability = %s, want proven via test seam", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("reopened terminal-closure durability = %s, want proven via test seam", got)
++	}
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityProven {
+-		t.Fatalf("reopened launch durability = %s, want proven via test seam", got)
++		t.Fatalf("reopened launch aggregate durability = %s, want proven once intent and identity are proven", got)
+ 	}
+ 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityProven {
+-		t.Fatalf("reopened terminal durability = %s, want proven via test seam", got)
++		t.Fatalf("reopened terminal aggregate durability = %s, want proven once intent and closure are proven", got)
+ 	}
+ 	return store
+ }
+@@ -645,11 +665,17 @@ func TestC6LTActiveTerminalPublisherEndToEnd(t *testing.T) {
+ 	// Test-only durability seam: c6LTProvenStore lifts L/T in store-instance
+ 	// memory only; the production resolver remains unproven for L/T under H-1-A.
+ 	store := c6LTProvenStore(t, requestID)
+-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityProven {
+-		t.Fatalf("test seam launch durability = %s, want proven", got)
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("test seam launch-intent durability = %s, want proven", got)
+ 	}
+-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityProven {
+-		t.Fatalf("test seam terminal durability = %s, want proven", got)
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("test seam launch-identity durability = %s, want proven", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("test seam terminal-intent durability = %s, want proven", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("test seam terminal-closure durability = %s, want proven", got)
+ 	}
+ 	if decision, err := store.RecordRequest(admission.RequestRecord); err != nil || decision != AgentRunnerReplayDecisionFirstDispatch {
+ 		t.Fatalf("RecordRequest: decision=%s err=%v, want first-dispatch", decision, err)
+diff --git a/internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go b/internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go
+index fcc21a3..232ab94 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go
++++ b/internal/adapters/agent_runner_replay_store_c6_lt_windows_test.go
+@@ -54,15 +54,20 @@ func c6LTSlotPaths(t *testing.T, store *AgentRunnerReplayStore, requestID string
+ 
+ // c6LTProvenStore builds a prebuilt, activated store and lifts the launch and
+ // terminal durability claims through the store-instance test seam only (memory,
+-// never persisted). R/C are proven by the activation; the 16-byte slot files
+-// stay untouched, so a test can publish L/T payloads through the production
+-// publication points while every durability gate remains fail-closed in
+-// production builds.
++// never persisted). R/C are proven by the activation and both intent gates are
++// proven by the P139 evidence entries; launch-identity and terminal-closure
++// have no evidence entry, so this helper lifts those two new fields as well to
++// preserve the pre-split "every class publishable" test semantics (P141 compat
++// layer C1). The 16-byte slot files stay untouched, so a test can publish L/T
++// payloads through the production publication points while every durability
++// gate remains fail-closed in production builds.
+ func c6LTProvenStore(t *testing.T, requestIDs ...string) *AgentRunnerReplayStore {
+ 	t.Helper()
+ 	store := c6PrebuiltStore(t, requestIDs...)
+ 	store.launchPublicationDurability = PublishDurabilityProven
++	store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 	store.terminalPublicationDurability = PublishDurabilityProven
++	store.terminalClosurePublicationDurability = PublishDurabilityProven
+ 	return store
+ }
+ 
+@@ -528,64 +533,84 @@ func TestC6LTSlotValidationOrder(t *testing.T) {
+ 	})
+ }
+ 
+-// TestC6LTUnprovenGateRejectsBeforeAnyWrite pins that R/C activation proves only
+-// the request-completion class: the L/T durability gates still refuse new
+-// publications with the exact refusal wording and zero slot writes.
+-func TestC6LTUnprovenGateRejectsBeforeAnyWrite(t *testing.T) {
+-	if got := PublicationDurabilityFor("windows", "", RecordClassLaunch); got != PublishDurabilityUnproven {
+-		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch) = %s, want unproven", got)
++// TestP141C6LTIntentGatesProvenIdentityClosureRefuse is the P141 re-pin of the
++// former TestC6LTUnprovenGateRejectsBeforeAnyWrite. Under c6slot activation the
++// P139 evidence entries prove the two intent record classes (launch-intent and
++// terminal-intent), so RecordLaunchReceipt and RecordTerminalIntent publish
++// into their prebuilt slots; launch-identity and terminal-closure have no
++// evidence entry and still refuse with their exact refusal wording and zero
++// writes.
++func TestP141C6LTIntentGatesProvenIdentityClosureRefuse(t *testing.T) {
++	if got := PublicationDurabilityFor("windows", "", RecordClassLaunchIntent); got != PublishDurabilityProven {
++		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch-intent) = %s, want proven", got)
+ 	}
+-	if got := PublicationDurabilityFor("windows", "", RecordClassTerminal); got != PublishDurabilityUnproven {
+-		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal) = %s, want unproven", got)
++	if got := PublicationDurabilityFor("windows", "", RecordClassTerminalIntent); got != PublishDurabilityProven {
++		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal-intent) = %s, want proven", got)
++	}
++	if got := PublicationDurabilityFor("windows", "", RecordClassLaunchIdentity); got != PublishDurabilityUnproven {
++		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch-identity) = %s, want unproven", got)
++	}
++	if got := PublicationDurabilityFor("windows", "", RecordClassTerminalClosure); got != PublishDurabilityUnproven {
++		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal-closure) = %s, want unproven", got)
+ 	}
+ 
+ 	store := c6PrebuiltStore(t, "request-one")
+-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("store launch durability = %s, want unproven", got)
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("store launch-intent durability = %s, want proven after prebuild", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("store terminal-intent durability = %s, want proven after prebuild", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("store launch-identity durability = %s, want unproven", got)
+ 	}
+-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
+-		t.Fatalf("store terminal durability = %s, want unproven", got)
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("store terminal-closure durability = %s, want unproven", got)
+ 	}
+ 	request := c6LTSeedRequest(t, store, "request-one")
+ 	paths := c6LTSlotPaths(t, store, "request-one")
+-	requestRaw := c6ReadFile(t, paths[0])
+-	if len(requestRaw) <= replaySlotHeaderSize {
+-		t.Fatalf("seeded request slot size = %d, want a committed payload", len(requestRaw))
+-	}
+-	launchBefore := c6ReadFile(t, paths[2])
+-	terminalBefore := c6ReadFile(t, paths[3])
+ 
+ 	receipt := launchReceiptRecordFor(t, request)
+-	if decision, err := store.RecordLaunchReceipt(receipt); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+-		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want durability unproven", decision, err)
+-	} else if want := "AgentRunner replay store publication durability unproven: launch receipt publication"; err.Error() != want {
+-		t.Fatalf("launch refusal error = %q, want exact %q", err.Error(), want)
++	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
++		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want first-launch", decision, err)
++	}
++	if payload := c6LTReadCommittedSlot(t, paths[2]); len(payload) == 0 {
++		t.Fatal("launch-intent slot must hold a committed payload")
+ 	}
+ 	intent := terminalIntentRecordFor(t, request, "completion-one")
+-	if decision, err := store.RecordTerminalIntent(intent); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+-		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want durability unproven", decision, err)
+-	} else if want := "AgentRunner replay store publication durability unproven: terminal intent publication"; err.Error() != want {
+-		t.Fatalf("terminal refusal error = %q, want exact %q", err.Error(), want)
++	if decision, err := store.RecordTerminalIntent(intent); err != nil || decision != AgentRunnerTerminalIntentDecisionFirst {
++		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want first-intent", decision, err)
++	}
++	if payload := c6LTReadCommittedSlot(t, paths[3]); len(payload) == 0 {
++		t.Fatal("terminal-intent slot must hold a committed payload")
+ 	}
+ 
+-	for _, arm := range []struct {
+-		name   string
+-		path   string
+-		before []byte
+-	}{
+-		{name: "launch-intent", path: paths[2], before: launchBefore},
+-		{name: "terminal-intent", path: paths[3], before: terminalBefore},
+-	} {
+-		after := c6ReadFile(t, arm.path)
+-		if !bytes.Equal(arm.before, after) {
+-			t.Fatalf("%s slot was written despite an unproven durability gate", arm.name)
+-		}
+-		if len(after) != replaySlotHeaderSize {
+-			t.Fatalf("%s slot size = %d, want the untouched %d-byte prebuilt header", arm.name, len(after), replaySlotHeaderSize)
+-		}
+-		if payload, found, err := readReplaySlot(arm.path); err != nil || found || payload != nil {
+-			t.Fatalf("%s slot must stay absent: found=%t err=%v", arm.name, found, err)
+-		}
++	identityPath, err := store.launchIdentityPath(receipt.Receipt.LaunchID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	identity := launchIdentityRecordFor(t, receipt)
++	if replay, err := store.RecordLaunchIdentity(identity); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordLaunchIdentity = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: process identity publication"; err.Error() != want {
++		t.Fatalf("identity refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if _, statErr := os.Stat(identityPath); !errors.Is(statErr, fs.ErrNotExist) {
++		t.Fatalf("a refused identity publication must not create an identity file, stat error = %v", statErr)
++	}
++
++	closurePath, err := store.terminalClosurePath("request-one")
++	if err != nil {
++		t.Fatal(err)
++	}
++	closure := terminalClosureRecordFor(t, intent)
++	if replay, err := store.RecordTerminalClosure(closure); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("RecordTerminalClosure = replay=%t err=%v, want durability unproven", replay, err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal closure publication"; err.Error() != want {
++		t.Fatalf("closure refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if _, statErr := os.Stat(closurePath); !errors.Is(statErr, fs.ErrNotExist) {
++		t.Fatalf("a refused closure publication must not create a closure file, stat error = %v", statErr)
+ 	}
+ }
+ 
+diff --git a/internal/adapters/agent_runner_replay_store_c6_windows_test.go b/internal/adapters/agent_runner_replay_store_c6_windows_test.go
+index 1fc5ca7..36c62f2 100644
+--- a/internal/adapters/agent_runner_replay_store_c6_windows_test.go
++++ b/internal/adapters/agent_runner_replay_store_c6_windows_test.go
+@@ -1291,9 +1291,11 @@ func TestC6BA3RecordRequestFirstDispatchAndReplayUnknownBlock(t *testing.T) {
+ // ---------------------------------------------------------------------------
+ 
+ // TestC6GateActivationReportsEvidenceDrivenDurability pins that under scheme X
+-// (P134 fix round 3) the windows && c6slot constructor starts unproven, the
+-// store's own PrebuildReplaySlots lifts R/C to the evidence-driven proven claim,
+-// and launch/terminal stay unproven and never inherit it.
++// (P134 fix round 3) and P141 record-class granularity the windows && c6slot
++// constructor starts unproven on every class, the store's own
++// PrebuildReplaySlots lifts the three evidence-covered classes (R/C plus both
++// intents) to the evidence-driven proven claim, and launch-identity /
++// terminal-closure stay unproven and never inherit the intent entries.
+ func TestC6GateActivationReportsEvidenceDrivenDurability(t *testing.T) {
+ 	if !replayStoreSlotEnabled {
+ 		t.Fatal("the c6slot build must activate the slot implementation, otherwise this file proves nothing")
+@@ -1305,12 +1307,38 @@ func TestC6GateActivationReportsEvidenceDrivenDurability(t *testing.T) {
+ 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("fresh PublicationDurability = %s, want unproven before prebuild", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh LaunchIntentPublicationDurability = %s, want unproven before prebuild", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh LaunchIdentityPublicationDurability = %s, want unproven before prebuild", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh TerminalIntentPublicationDurability = %s, want unproven before prebuild", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("fresh TerminalClosurePublicationDurability = %s, want unproven before prebuild", got)
++	}
+ 	if err := store.PrebuildReplaySlots([]string{"request-one"}); err != nil {
+ 		t.Fatalf("prebuild: %v", err)
+ 	}
+ 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
+ 		t.Fatalf("prebuilt PublicationDurability = %s, want proven from the request-completion evidence entry", got)
+ 	}
++	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("prebuilt LaunchIntentPublicationDurability = %s, want proven from the P139 launch-intent evidence entry", got)
++	}
++	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
++		t.Fatalf("prebuilt TerminalIntentPublicationDurability = %s, want proven from the P139 terminal-intent evidence entry", got)
++	}
++	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("prebuilt LaunchIdentityPublicationDurability = %s, want unproven (no evidence entry)", got)
++	}
++	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
++		t.Fatalf("prebuilt TerminalClosurePublicationDurability = %s, want unproven (no evidence entry)", got)
++	}
++	// The legacy aggregates are strict AND over intent + identity/closure, so
++	// they stay unproven even with the intent gates proven.
+ 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
+ 		t.Fatalf("LaunchPublicationDurability = %s, want unproven", got)
+ 	}
+diff --git a/internal/adapters/agent_runner_replay_store_launches.go b/internal/adapters/agent_runner_replay_store_launches.go
+index 18b7c63..aec79f4 100644
+--- a/internal/adapters/agent_runner_replay_store_launches.go
++++ b/internal/adapters/agent_runner_replay_store_launches.go
+@@ -84,7 +84,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchReceipt(receipt AgentRunnerLaun
+ 		}
+ 		return AgentRunnerLaunchDecisionAlreadyLaunched, nil
+ 	}
+-	if store.LaunchPublicationDurability() != PublishDurabilityProven {
++	if store.launchIntentPublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return "", fmt.Errorf("%w: launch receipt publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	// No launch intent exists yet: the request binding must hold before the
+@@ -202,7 +202,7 @@ func (store *AgentRunnerReplayStore) RecordLaunchIdentity(identity AgentRunnerLa
+ 		}
+ 		return true, nil
+ 	}
+-	if store.LaunchPublicationDurability() != PublishDurabilityProven {
++	if store.launchIdentityPublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return false, fmt.Errorf("%w: process identity publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	// No identity exists yet: the launch intent must exist and bind before the
+diff --git a/internal/adapters/agent_runner_replay_store_terminals.go b/internal/adapters/agent_runner_replay_store_terminals.go
+index 37dd1a8..8b5c9d0 100644
+--- a/internal/adapters/agent_runner_replay_store_terminals.go
++++ b/internal/adapters/agent_runner_replay_store_terminals.go
+@@ -83,7 +83,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
+ 		}
+ 		return AgentRunnerTerminalIntentDecisionPresent, nil
+ 	}
+-	if store.TerminalPublicationDurability() != PublishDurabilityProven {
++	if store.terminalIntentPublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return "", fmt.Errorf("%w: terminal intent publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if !foundRequest {
+@@ -203,7 +203,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalClosure(closure AgentRunnerTe
+ 		}
+ 		return true, nil
+ 	}
+-	if store.TerminalPublicationDurability() != PublishDurabilityProven {
++	if store.terminalClosurePublicationDurabilityLocked() != PublishDurabilityProven {
+ 		return false, fmt.Errorf("%w: terminal closure publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+ 	if !foundIntent {
+diff --git a/internal/adapters/agent_runner_replay_store_terminals_test.go b/internal/adapters/agent_runner_replay_store_terminals_test.go
+index ad693e9..41f9f0f 100644
+--- a/internal/adapters/agent_runner_replay_store_terminals_test.go
++++ b/internal/adapters/agent_runner_replay_store_terminals_test.go
+@@ -285,15 +285,15 @@ func TestAgentRunnerReplayStoreTerminalUnprovenReplayOnly(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	closure := terminalClosureRecordFor(t, intent)
+-	store.terminalPublicationDurability = PublishDurabilityUnproven
++	store.terminalClosurePublicationDurability = PublishDurabilityUnproven
+ 	if _, err := store.RecordTerminalClosure(closure); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+ 		t.Fatalf("expected durability gate for new closure, got %v", err)
+ 	}
+-	store.terminalPublicationDurability = PublishDurabilityProven
++	store.terminalClosurePublicationDurability = PublishDurabilityProven
+ 	if _, err := store.RecordTerminalClosure(closure); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	store.terminalPublicationDurability = PublishDurabilityUnproven
++	store.terminalClosurePublicationDurability = PublishDurabilityUnproven
+ 	if replayed, err := store.RecordTerminalClosure(closure); err != nil || !replayed {
+ 		t.Fatalf("expected unproven store to allow exact closure replay, got replayed=%v err=%v", replayed, err)
+ 	}
+diff --git a/internal/adapters/agent_runner_replay_store_test.go b/internal/adapters/agent_runner_replay_store_test.go
+index f6c4d17..bfef3b3 100644
+--- a/internal/adapters/agent_runner_replay_store_test.go
++++ b/internal/adapters/agent_runner_replay_store_test.go
+@@ -63,9 +63,14 @@ func replayStoreMustNew(t *testing.T, root string) *AgentRunnerReplayStore {
+ 		t.Fatal(err)
+ 	}
+ 	if runtime.GOOS == "windows" {
++		// P141 (compat layer C1): the old launch/terminal fields now gate only
++		// the intent record class, so a test helper that preserves the pre-split
++		// "every class publishable" semantics lifts all five record classes.
+ 		store.publicationDurability = PublishDurabilityProven
+ 		store.launchPublicationDurability = PublishDurabilityProven
++		store.launchIdentityPublicationDurability = PublishDurabilityProven
+ 		store.terminalPublicationDurability = PublishDurabilityProven
++		store.terminalClosurePublicationDurability = PublishDurabilityProven
+ 	}
+ 	return store
+ }
+diff --git a/internal/adapters/agent_runner_replay_store_unix.go b/internal/adapters/agent_runner_replay_store_unix.go
+index ebe0fee..23b6c47 100644
+--- a/internal/adapters/agent_runner_replay_store_unix.go
++++ b/internal/adapters/agent_runner_replay_store_unix.go
+@@ -4,27 +4,58 @@ package adapters
+ 
+ import "os"
+ 
++// Every record class resolves proven on Unix: the local Unix filesystem premise
++// instance (new link created and parent-directory fsync succeeded) is the same
++// premise the R/C class already satisfies, so the five-name closed set is
++// behavior-conserving with the pre-split class-level proven default.
+ func replayStorePublicationDurability() PublishDurability {
+ 	return PublishDurabilityProven
+ }
+ 
++func replayStoreLaunchIntentPublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
++func replayStoreLaunchIdentityPublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
++func replayStoreTerminalIntentPublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
++func replayStoreTerminalClosurePublicationDurability() PublishDurability {
++	return PublishDurabilityProven
++}
++
+ // replayStoreInitialPublicationDurability keeps the Unix constructor proven,
+ // byte for byte the existing platform default.
+ func replayStoreInitialPublicationDurability() PublishDurability {
+ 	return replayStorePublicationDurability()
+ }
+ 
+-// replayStoreLaunchPublicationDurability keeps the local Unix filesystem premise
+-// instance proven for the launch record class (the same premise the R/C class
+-// already satisfies: new link created and parent directory fsync succeeded).
+-func replayStoreLaunchPublicationDurability() PublishDurability {
+-	return PublishDurabilityProven
++// replayStoreInitialLaunchIntentPublicationDurability keeps the Unix constructor
++// proven for the launch-intent record class.
++func replayStoreInitialLaunchIntentPublicationDurability() PublishDurability {
++	return replayStoreLaunchIntentPublicationDurability()
+ }
+ 
+-// replayStoreTerminalPublicationDurability keeps the local Unix filesystem premise
+-// instance proven for the terminal record class.
+-func replayStoreTerminalPublicationDurability() PublishDurability {
+-	return PublishDurabilityProven
++// replayStoreInitialLaunchIdentityPublicationDurability keeps the Unix
++// constructor proven for the launch-identity record class.
++func replayStoreInitialLaunchIdentityPublicationDurability() PublishDurability {
++	return replayStoreLaunchIdentityPublicationDurability()
++}
++
++// replayStoreInitialTerminalIntentPublicationDurability keeps the Unix
++// constructor proven for the terminal-intent record class.
++func replayStoreInitialTerminalIntentPublicationDurability() PublishDurability {
++	return replayStoreTerminalIntentPublicationDurability()
++}
++
++// replayStoreInitialTerminalClosurePublicationDurability keeps the Unix
++// constructor proven for the terminal-closure record class.
++func replayStoreInitialTerminalClosurePublicationDurability() PublishDurability {
++	return replayStoreTerminalClosurePublicationDurability()
+ }
+ 
+ func syncReplayStoreParentDirectory(path string) error {
+diff --git a/internal/adapters/agent_runner_replay_store_windows.go b/internal/adapters/agent_runner_replay_store_windows.go
+index 44579d3..8e43b3a 100644
+--- a/internal/adapters/agent_runner_replay_store_windows.go
++++ b/internal/adapters/agent_runner_replay_store_windows.go
+@@ -7,22 +7,38 @@ import "runtime"
+ // replayStorePublicationDurability resolves the R/C record-class durability
+ // through the evidence-driven resolver on Windows. The shared production
+ // evidence set is empty on the default Windows build, so the result is unproven
+-// there; the windows && c6slot build populates the single request-completion
+-// entry in agent_runner_replay_store_c6_evidence.go.
++// there; the windows && c6slot build populates the request-completion entry in
++// agent_runner_replay_store_c6_evidence.go.
+ func replayStorePublicationDurability() PublishDurability {
+ 	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassRequestCompletion)
+ }
+ 
+-// replayStoreLaunchPublicationDurability resolves the launch record-class
+-// durability on Windows. No launch-class evidence exists, so it is unproven.
+-func replayStoreLaunchPublicationDurability() PublishDurability {
+-	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunch)
++// replayStoreLaunchIntentPublicationDurability resolves the launch-intent
++// record-class durability on Windows. The default Windows build has no entry
++// (unproven); the windows && c6slot build carries the P139 launch-intent entry.
++func replayStoreLaunchIntentPublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunchIntent)
+ }
+ 
+-// replayStoreTerminalPublicationDurability resolves the terminal record-class
+-// durability on Windows. No terminal-class evidence exists, so it is unproven.
+-func replayStoreTerminalPublicationDurability() PublishDurability {
+-	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminal)
++// replayStoreLaunchIdentityPublicationDurability resolves the launch-identity
++// record-class durability on Windows. No launch-identity evidence exists on any
++// Windows build, so it is always unproven and never inherits launch-intent.
++func replayStoreLaunchIdentityPublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunchIdentity)
++}
++
++// replayStoreTerminalIntentPublicationDurability resolves the terminal-intent
++// record-class durability on Windows. The default Windows build has no entry
++// (unproven); the windows && c6slot build carries the P139 terminal-intent entry.
++func replayStoreTerminalIntentPublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminalIntent)
++}
++
++// replayStoreTerminalClosurePublicationDurability resolves the terminal-closure
++// record-class durability on Windows. No terminal-closure evidence exists on
++// any Windows build, so it is always unproven and never inherits terminal-intent.
++func replayStoreTerminalClosurePublicationDurability() PublishDurability {
++	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminalClosure)
+ }
+ 
+ func syncReplayStoreParentDirectory(string) error {
+@@ -44,3 +60,43 @@ func replayStoreInitialPublicationDurability() PublishDurability {
+ 	}
+ 	return replayStorePublicationDurability()
+ }
++
++// replayStoreInitialLaunchIntentPublicationDurability starts the c6slot build
++// unproven until the store's own prebuild activates the intent gates; the
++// default Windows build takes the resolver result (unproven, no entry).
++func replayStoreInitialLaunchIntentPublicationDurability() PublishDurability {
++	if replayStoreC6SlotBuild {
++		return PublishDurabilityUnproven
++	}
++	return replayStoreLaunchIntentPublicationDurability()
++}
++
++// replayStoreInitialLaunchIdentityPublicationDurability starts the c6slot build
++// unproven and takes the resolver result otherwise. Both Windows builds resolve
++// unproven (no evidence entry), so this class is never lifted by activation.
++func replayStoreInitialLaunchIdentityPublicationDurability() PublishDurability {
++	if replayStoreC6SlotBuild {
++		return PublishDurabilityUnproven
++	}
++	return replayStoreLaunchIdentityPublicationDurability()
++}
++
++// replayStoreInitialTerminalIntentPublicationDurability starts the c6slot build
++// unproven until the store's own prebuild activates the intent gates; the
++// default Windows build takes the resolver result (unproven, no entry).
++func replayStoreInitialTerminalIntentPublicationDurability() PublishDurability {
++	if replayStoreC6SlotBuild {
++		return PublishDurabilityUnproven
++	}
++	return replayStoreTerminalIntentPublicationDurability()
++}
++
++// replayStoreInitialTerminalClosurePublicationDurability starts the c6slot build
++// unproven and takes the resolver result otherwise. Both Windows builds resolve
++// unproven (no evidence entry), so this class is never lifted by activation.
++func replayStoreInitialTerminalClosurePublicationDurability() PublishDurability {
++	if replayStoreC6SlotBuild {
++		return PublishDurabilityUnproven
++	}
++	return replayStoreTerminalClosurePublicationDurability()
++}
+diff --git a/internal/adapters/agent_runner_terminal_publisher.go b/internal/adapters/agent_runner_terminal_publisher.go
+index 46bc6b9..48d5a27 100644
+--- a/internal/adapters/agent_runner_terminal_publisher.go
++++ b/internal/adapters/agent_runner_terminal_publisher.go
+@@ -128,18 +128,23 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 	default:
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: unknown replay state %s", ErrInvalidAgentRunnerRequest, state)
+ 	}
+-	// Durability is a pre-settlement gate: an unproven store must never accept a
+-	// new terminal decision, because neither the intent nor the completion could
+-	// be published afterwards.
++	// Durability is a pre-settlement gate: an unproven record class must never
++	// accept a new terminal decision, because no settlement that cannot be closed
++	// may be recorded.
+ 	//
+-	// B2: a new terminal decision writes the terminal record class AND the C
+-	// completion record (R/C class) later in this protocol. Both classes must be
+-	// proven before the intent is written, otherwise the run could settle and only
+-	// then discover on C publication that its record class is unproven ("settled
+-	// without published C").
+-	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
++	// Each record class is judged by its own tier: a new terminal decision writes
++	// the terminal-intent record class now, the terminal-closure record class
++	// after settlement, and the C completion record (R/C class) in between. All
++	// three must be proven before the intent is written, otherwise the run could
++	// settle and only then discover on C or closure publication that a class is
++	// unproven ("settled without published C" or a settlement that cannot be
++	// closed). A proven terminal-intent never lifts terminal-closure.
++	if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven {
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
++	if publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven {
++		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication requires proven terminal closure publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
++	}
+ 	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication requires proven request/completion publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
+@@ -268,13 +273,16 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 		if err := publisher.Store.verifyRecoveryCompletionBinding(publisher.RequestRecord, body.Completion); err != nil {
+ 			return AgentRunnerTerminalResult{}, err
+ 		}
+-		if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven ||
++		if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven ||
++			publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven ||
+ 			publisher.Store.PublicationDurability() != PublishDurabilityProven {
+-			// An unproven store allows only write-free replay: the closure proves the
+-			// settlement was booked in protocol order, so no ledger call is made.
+-			// B2 (P127 r2 finding 3): the R/C record class gate applies here too - a
+-			// complete chain with terminal=proven and R/C=unproven must not call Settle
+-			// (a ledger lacking the entry would gain a settlement record).
++			// An unproven record class allows only write-free replay: the closure
++			// proves the settlement was booked in protocol order, so no ledger call is
++			// made. B2 (P127 r2 finding 3): the R/C record class gate applies here too
++			// - a complete chain with terminal classes proven and R/C=unproven must not
++			// call Settle (a ledger lacking the entry would gain a settlement record).
++			// The closure gate keeps the invariant that no settlement that cannot be
++			// closed is recorded.
+ 			return AgentRunnerTerminalResult{
+ 				Evidence: []string{intent.RecordHash, body.Completion.RecordHash, closure.RecordHash},
+ 				Replayed: true,
+@@ -288,11 +296,17 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 			Replayed: true,
+ 		}, nil
+ 	}
+-	// The chain is incomplete, so publishing the remaining steps requires a
+-	// proven store; recovery must never book a settlement it cannot close.
+-	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
++	// The chain is incomplete, so publishing the remaining steps requires the
++	// relevant record classes to be proven; recovery must never book a settlement
++	// it cannot close. Recovery always has to publish the terminal-closure record
++	// class, so both the terminal-intent and terminal-closure classes must be
++	// proven before any settlement.
++	if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven {
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery", ErrAgentRunnerReplayStoreDurabilityUnproven)
+ 	}
++	if publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven {
++		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery requires proven terminal closure publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
++	}
+ 	// B2: when C has not been published yet, recovery will write it through the
+ 	// R/C record class after settling, so that class must be proven BEFORE the
+ 	// settlement rather than discovered unproven afterwards. A chain whose C
+diff --git a/internal/adapters/agent_runner_terminal_publisher_test.go b/internal/adapters/agent_runner_terminal_publisher_test.go
+index dc6c286..88fdcd6 100644
+--- a/internal/adapters/agent_runner_terminal_publisher_test.go
++++ b/internal/adapters/agent_runner_terminal_publisher_test.go
+@@ -1067,3 +1067,101 @@ func TestAgentRunnerTerminalPublisherFailsClosedOnInvalidInputs(t *testing.T) {
+ 		t.Fatalf("completion binding mismatch must fail closed, got %v", err)
+ 	}
+ }
++
++// TestP141TerminalPublisherClosureUnprovenRefusesBeforeSettlement pins the P141
++// pre-settlement closure gate: terminal-intent and R/C are proven, only
++// terminal-closure is unproven. The publisher must refuse with the exact new
++// closure refusal wording, write no intent/C/closure and book no settlement.
++func TestP141TerminalPublisherClosureUnprovenRefusesBeforeSettlement(t *testing.T) {
++	publisher, admission := terminalPublisherFixture(t)
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
++	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("expected terminal closure durability gate, got %v", err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal publication requires proven terminal closure publication durability"; err.Error() != want {
++		t.Fatalf("terminal closure refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
++		t.Fatalf("a terminal-closure-unproven refusal must not settle, entries=%d want %d", entries, entriesBefore)
++	}
++	if _, found, err := publisher.Store.TerminalIntent(request.Request.RequestID); err != nil || found {
++		t.Fatalf("a terminal-closure-unproven refusal must not publish an intent: found=%v err=%v", found, err)
++	}
++	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
++		t.Fatalf("a terminal-closure-unproven refusal must not publish a closure: found=%v err=%v", found, err)
++	}
++	if state, err := publisher.Store.State(request.Request.RequestID); err != nil || state != AgentRunnerReplayStateDispatchedUnknown {
++		t.Fatalf("state after refusal = %s err=%v, want dispatched-unknown (no C written)", state, err)
++	}
++	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
++		t.Fatalf("the reservation must stay outstanding after the refusal: %v", err)
++	}
++}
++
++// TestP141TerminalPublisherCompleteChainReplayClosureUnprovenIsWriteFree pins the
++// P141 complete-chain replay gate: with intent and R/C proven but
++// terminal-closure unproven, a complete chain must replay write-free (no Settle
++// call, no ledger entry).
++func TestP141TerminalPublisherCompleteChainReplayClosureUnprovenIsWriteFree(t *testing.T) {
++	publisher, admission := terminalPublisherFixture(t)
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); err != nil {
++		t.Fatalf("initial complete-chain publication: %v", err)
++	}
++	before := terminalLedgerEntryCount(t, admission.CostLedger)
++	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
++	publisher.beforeSettle = func() error {
++		t.Fatal("a complete-chain replay with an unproven terminal-closure class must not call Settle")
++		return nil
++	}
++	publisher.afterSettle = func() error {
++		t.Fatal("a complete-chain replay with an unproven terminal-closure class must not settle")
++		return nil
++	}
++	replay, err := publisher.PublishTerminal(context.Background(), outcome)
++	if err != nil {
++		t.Fatalf("a complete-chain replay with an unproven terminal-closure class must replay read-only, got %v", err)
++	}
++	if !replay.Replayed {
++		t.Fatalf("the complete-chain replay must be reported as a replay, got %+v", replay)
++	}
++	if after := terminalLedgerEntryCount(t, admission.CostLedger); after != before {
++		t.Fatalf("a complete-chain replay must not add a settlement entry: entries %d -> %d", before, after)
++	}
++}
++
++// TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement pins
++// the P141 incomplete-chain recovery closure gate: an existing intent with
++// intent proven, closure unproven (and R/C proven) must refuse with the exact
++// recovery closure wording before any settlement.
++func TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement(t *testing.T) {
++	publisher, admission := terminalPublisherFixture(t)
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++	sentinel := errors.New("crash after intent")
++	publisher.afterIntentWrite = func() error { return sentinel }
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, sentinel) {
++		t.Fatalf("expected injected crash, got %v", err)
++	}
++	publisher.afterIntentWrite = nil
++	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
++	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
++	publisher.beforeSettle = func() error {
++		t.Fatal("recovery must not settle while the terminal-closure class is unproven")
++		return nil
++	}
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
++		t.Fatalf("expected recovery terminal-closure gate, got %v", err)
++	} else if want := "AgentRunner replay store publication durability unproven: terminal recovery requires proven terminal closure publication durability"; err.Error() != want {
++		t.Fatalf("recovery closure refusal error = %q, want exact %q", err.Error(), want)
++	}
++	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
++		t.Fatalf("recovery with an unproven terminal-closure class must not settle, entries=%d want %d", entries, entriesBefore)
++	}
++	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
++		t.Fatalf("recovery must publish no closure: found=%v err=%v", found, err)
++	}
++}

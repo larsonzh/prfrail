@@ -8,12 +8,15 @@ package adapters
 // AgentRunnerTerminalPublisher end-to-end chain (intent -> settle -> C ->
 // closure) and its write-free reopen replay.
 //
-// Durability seam note (P139 stop-1 ruling H-1-A): c6LTProvenStore and
-// c6LTProvenReopenedStore lift the L/T durability claim in store-instance
-// memory only, exactly like the other C6 tests. The production resolver stays
-// single-class (R/C) and L/T remain unproven in production builds. These tests
-// exercise the active slot publication/read/convergence behaviour, not the
-// production gate.
+// Durability seam note (P139 stop-1 ruling H-1-A, re-pinned by P141 to the
+// record-class granularity): the production resolver covers three record
+// classes on windows && c6slot (request-completion, launch-intent and
+// terminal-intent, with both intent classes backed by the P139 evidence), while
+// launch-identity and terminal-closure stay unproven in production builds.
+// c6LTProvenStore and c6LTProvenReopenedStore lift the launch/terminal
+// durability gates in store-instance memory only; that lift is a test seam
+// only, exactly like the other C6 tests. These tests exercise the active slot
+// publication/read/convergence behaviour, not the production gate.
 
 import (
 	"bytes"
@@ -54,13 +57,30 @@ func c6LTProvenReopenedStore(t *testing.T, root string, requestIDs ...string) *A
 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
 		t.Fatalf("reopened R/C durability after prebuild verification = %s, want proven", got)
 	}
+	// P141 (compat layer C1): the historical launch/terminal fields gate only
+	// the intent record classes now, so the same "all classes publishable" test
+	// seam also lifts launch-identity and terminal-closure.
 	store.launchPublicationDurability = PublishDurabilityProven
+	store.launchIdentityPublicationDurability = PublishDurabilityProven
 	store.terminalPublicationDurability = PublishDurabilityProven
+	store.terminalClosurePublicationDurability = PublishDurabilityProven
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened launch-intent durability = %s, want proven via test seam", got)
+	}
+	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened launch-identity durability = %s, want proven via test seam", got)
+	}
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened terminal-intent durability = %s, want proven via test seam", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened terminal-closure durability = %s, want proven via test seam", got)
+	}
 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityProven {
-		t.Fatalf("reopened launch durability = %s, want proven via test seam", got)
+		t.Fatalf("reopened launch aggregate durability = %s, want proven once intent and identity are proven", got)
 	}
 	if got := store.TerminalPublicationDurability(); got != PublishDurabilityProven {
-		t.Fatalf("reopened terminal durability = %s, want proven via test seam", got)
+		t.Fatalf("reopened terminal aggregate durability = %s, want proven once intent and closure are proven", got)
 	}
 	return store
 }
@@ -642,14 +662,24 @@ func TestC6LTActiveDivergentPayloadCollisionRing(t *testing.T) {
 func TestC6LTActiveTerminalPublisherEndToEnd(t *testing.T) {
 	admission, _ := compositeAdmissionFixture(t)
 	requestID := admission.RequestRecord.Request.RequestID
-	// Test-only durability seam: c6LTProvenStore lifts L/T in store-instance
-	// memory only; the production resolver remains unproven for L/T under H-1-A.
+	// Test-only durability seam: c6LTProvenStore lifts all five record classes in
+	// store-instance memory only. Under P141 the production resolver covers
+	// request-completion, launch-intent and terminal-intent, while launch-identity
+	// and terminal-closure have no evidence entry and stay unproven in every
+	// production build; the in-memory lift preserves this helper's pre-split
+	// "every class publishable" test semantics.
 	store := c6LTProvenStore(t, requestID)
-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityProven {
-		t.Fatalf("test seam launch durability = %s, want proven", got)
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("test seam launch-intent durability = %s, want proven", got)
 	}
-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityProven {
-		t.Fatalf("test seam terminal durability = %s, want proven", got)
+	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("test seam launch-identity durability = %s, want proven", got)
+	}
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("test seam terminal-intent durability = %s, want proven", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("test seam terminal-closure durability = %s, want proven", got)
 	}
 	if decision, err := store.RecordRequest(admission.RequestRecord); err != nil || decision != AgentRunnerReplayDecisionFirstDispatch {
 		t.Fatalf("RecordRequest: decision=%s err=%v, want first-dispatch", decision, err)
@@ -750,8 +780,11 @@ func TestC6LTActiveTerminalPublisherEndToEnd(t *testing.T) {
 		t.Fatalf("reservation settlement error = %v, want ErrCostReservationSettled", err)
 	}
 
-	// Reopen the same root without any durability lift: the production L/T
-	// claims must remain unproven and the fresh publisher must replay write-free.
+	// Reopen the same root without any durability lift: after the reopen
+	// prebuild verification P141 proves request-completion, launch-intent and
+	// terminal-intent, while the legacy launch/terminal aggregates stay unproven
+	// because launch-identity and terminal-closure have no evidence entry; the
+	// fresh publisher must replay write-free.
 	reopened, err := newAgentRunnerReplayStoreAt(store.root)
 	if err != nil {
 		t.Fatalf("reopen store: %v", err)
@@ -766,10 +799,10 @@ func TestC6LTActiveTerminalPublisherEndToEnd(t *testing.T) {
 		t.Fatalf("reopened prebuild verification: %v", err)
 	}
 	if got := reopened.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("reopened launch durability = %s, want unproven (production stays unproven under H-1-A)", got)
+		t.Fatalf("reopened launch aggregate durability = %s, want unproven (launch-identity has no evidence entry under P141)", got)
 	}
 	if got := reopened.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("reopened terminal durability = %s, want unproven (production stays unproven under H-1-A)", got)
+		t.Fatalf("reopened terminal aggregate durability = %s, want unproven (terminal-closure has no evidence entry under P141)", got)
 	}
 
 	intentBeforeReplay := c6ReadFile(t, intentPath)

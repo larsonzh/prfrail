@@ -1,0 +1,8 @@
+{
+  "role": "⑦",
+  "model": "GPT-6.2 Sol (copilot)",
+  "stage": "07-final-review-sol-r5",
+  "startedAt": "2026-12-26T10:26:49+08:00",
+  "reason": "⑦ Sol Max 深度档复审 r5（1+4 第 4 次复审/额度末读；窄范围复核 Neon 交叉 N-1/N-2/N-3 闭合与 fix5 无回归；只读不改文件）",
+  "retryOf": "07-cross-review-neon"
+}

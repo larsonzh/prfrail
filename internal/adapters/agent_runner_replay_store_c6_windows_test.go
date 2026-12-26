@@ -1291,9 +1291,11 @@ func TestC6BA3RecordRequestFirstDispatchAndReplayUnknownBlock(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 // TestC6GateActivationReportsEvidenceDrivenDurability pins that under scheme X
-// (P134 fix round 3) the windows && c6slot constructor starts unproven, the
-// store's own PrebuildReplaySlots lifts R/C to the evidence-driven proven claim,
-// and launch/terminal stay unproven and never inherit it.
+// (P134 fix round 3) and P141 record-class granularity the windows && c6slot
+// constructor starts unproven on every class, the store's own
+// PrebuildReplaySlots lifts the three evidence-covered classes (R/C plus both
+// intents) to the evidence-driven proven claim, and launch-identity /
+// terminal-closure stay unproven and never inherit the intent entries.
 func TestC6GateActivationReportsEvidenceDrivenDurability(t *testing.T) {
 	if !replayStoreSlotEnabled {
 		t.Fatal("the c6slot build must activate the slot implementation, otherwise this file proves nothing")
@@ -1305,12 +1307,38 @@ func TestC6GateActivationReportsEvidenceDrivenDurability(t *testing.T) {
 	if got := store.PublicationDurability(); got != PublishDurabilityUnproven {
 		t.Fatalf("fresh PublicationDurability = %s, want unproven before prebuild", got)
 	}
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("fresh LaunchIntentPublicationDurability = %s, want unproven before prebuild", got)
+	}
+	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("fresh LaunchIdentityPublicationDurability = %s, want unproven before prebuild", got)
+	}
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("fresh TerminalIntentPublicationDurability = %s, want unproven before prebuild", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("fresh TerminalClosurePublicationDurability = %s, want unproven before prebuild", got)
+	}
 	if err := store.PrebuildReplaySlots([]string{"request-one"}); err != nil {
 		t.Fatalf("prebuild: %v", err)
 	}
 	if got := store.PublicationDurability(); got != PublishDurabilityProven {
 		t.Fatalf("prebuilt PublicationDurability = %s, want proven from the request-completion evidence entry", got)
 	}
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("prebuilt LaunchIntentPublicationDurability = %s, want proven from the P139 launch-intent evidence entry", got)
+	}
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("prebuilt TerminalIntentPublicationDurability = %s, want proven from the P139 terminal-intent evidence entry", got)
+	}
+	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("prebuilt LaunchIdentityPublicationDurability = %s, want unproven (no evidence entry)", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("prebuilt TerminalClosurePublicationDurability = %s, want unproven (no evidence entry)", got)
+	}
+	// The legacy aggregates are strict AND over intent + identity/closure, so
+	// they stay unproven even with the intent gates proven.
 	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
 		t.Fatalf("LaunchPublicationDurability = %s, want unproven", got)
 	}

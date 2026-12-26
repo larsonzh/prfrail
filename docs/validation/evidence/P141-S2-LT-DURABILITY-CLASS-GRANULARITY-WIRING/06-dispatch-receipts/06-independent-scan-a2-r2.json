@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-a2-r2",
+  "startedAt": "2026-12-26T07:11:24+08:00",
+  "reason": "门 A2 ⑥ 独立扫描第二读（全量接线 diff + fix1：枚举/C1/证据/降级激活/四发布点/publisher 三门/行为守恒/B7/冻结边界/③⑤ Low 闭合；Section A–E）",
+  "retryOf": null
+}

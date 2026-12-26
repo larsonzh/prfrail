@@ -4,9 +4,10 @@ package console
 // that can be driven without a live pinned CLI.
 //
 // F2's end-to-end leg (a revocation appended to the on-disk ledger after assembly)
-// needs the production dispatch path, which only publishes R where publication
-// durability is proven; it is TestAgentRunnerDispatchRereadsRevocationAfterAssembly
-// in this file and skips elsewhere.
+// drives the production assembly on every build: admission rereads the on-disk
+// ledger before R (and on Unix, or the activated windows && c6slot build, the
+// dispatch reconfirmation reread is reachable after R). Whichever gate observes
+// the revocation, no launch-intent is published and no process identity exists.
 //
 // F3 and F4 are pinned at the port level on purpose: each test drives exactly the
 // port the finding names and asserts the refusal plus the evidence the acceptance
@@ -18,7 +19,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -297,9 +297,6 @@ func TestSupervisedReturnRefusesDriftedPublishLease(t *testing.T) {
 // the assembly holds an active grant in memory, the operator revokes it on disk
 // after assembly, and the dispatch must observe the revocation before launching.
 func TestAgentRunnerDispatchRereadsRevocationAfterAssembly(t *testing.T) {
-	if durability := agentRunnerPublicationDurability(t); durability != adapters.PublishDurabilityProven {
-		t.Skipf("SKIP: publication durability is %s on %s, so the production dispatch refuses before R and the reread cannot be observed. The reread runs on the Ubuntu CI leg.", durability, runtime.GOOS)
-	}
 	stub := buildAssemblyStub(t)
 	fixture := newAssemblyFixture(t, assemblyKnobs{
 		declaredExecutable: stub,
@@ -346,9 +343,16 @@ func TestAgentRunnerDispatchRereadsRevocationAfterAssembly(t *testing.T) {
 	if reconfirmation && len(requests) == 0 {
 		t.Fatal("the published request record R must survive the refused launch")
 	}
+	requestID := fixture.options.RequestRecord.Request.RequestID
 	launches := agentRunnerDirEntries(t, filepath.Join(fixture.runRoot, "agent-runner-replay", "launches"))
-	if len(launches) != 0 {
-		t.Fatalf("a refused launch must publish no launch receipt, found %v", launches)
+	for _, entry := range launches {
+		if entry != "intent."+requestID+".jsonl" {
+			t.Fatalf("a refused launch must publish no launch receipt or launch identity, found launches/%s", entry)
+		}
+		// The activated c6slot prebuild leaves the 16-byte uncommitted L slot; a
+		// committed payload (or an ordinary JSONL record) would mean a launch-intent
+		// was published, which the refusal must never allow.
+		requireAgentRunnerPRSlot(t, filepath.Join(fixture.runRoot, "agent-runner-replay", "launches", entry), false)
 	}
 	if _, statErr := os.Stat(filepath.Join(fixture.runRoot, managedProcessIdentityFileName)); !errors.Is(statErr, os.ErrNotExist) {
 		t.Fatalf("a refused launch must leave no process identity, stat err=%v", statErr)

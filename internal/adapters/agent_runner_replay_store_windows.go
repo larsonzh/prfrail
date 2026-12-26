@@ -7,22 +7,38 @@ import "runtime"
 // replayStorePublicationDurability resolves the R/C record-class durability
 // through the evidence-driven resolver on Windows. The shared production
 // evidence set is empty on the default Windows build, so the result is unproven
-// there; the windows && c6slot build populates the single request-completion
-// entry in agent_runner_replay_store_c6_evidence.go.
+// there; the windows && c6slot build populates the request-completion entry in
+// agent_runner_replay_store_c6_evidence.go.
 func replayStorePublicationDurability() PublishDurability {
 	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassRequestCompletion)
 }
 
-// replayStoreLaunchPublicationDurability resolves the launch record-class
-// durability on Windows. No launch-class evidence exists, so it is unproven.
-func replayStoreLaunchPublicationDurability() PublishDurability {
-	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunch)
+// replayStoreLaunchIntentPublicationDurability resolves the launch-intent
+// record-class durability on Windows. The default Windows build has no entry
+// (unproven); the windows && c6slot build carries the P139 launch-intent entry.
+func replayStoreLaunchIntentPublicationDurability() PublishDurability {
+	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunchIntent)
 }
 
-// replayStoreTerminalPublicationDurability resolves the terminal record-class
-// durability on Windows. No terminal-class evidence exists, so it is unproven.
-func replayStoreTerminalPublicationDurability() PublishDurability {
-	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminal)
+// replayStoreLaunchIdentityPublicationDurability resolves the launch-identity
+// record-class durability on Windows. No launch-identity evidence exists on any
+// Windows build, so it is always unproven and never inherits launch-intent.
+func replayStoreLaunchIdentityPublicationDurability() PublishDurability {
+	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassLaunchIdentity)
+}
+
+// replayStoreTerminalIntentPublicationDurability resolves the terminal-intent
+// record-class durability on Windows. The default Windows build has no entry
+// (unproven); the windows && c6slot build carries the P139 terminal-intent entry.
+func replayStoreTerminalIntentPublicationDurability() PublishDurability {
+	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminalIntent)
+}
+
+// replayStoreTerminalClosurePublicationDurability resolves the terminal-closure
+// record-class durability on Windows. No terminal-closure evidence exists on
+// any Windows build, so it is always unproven and never inherits terminal-intent.
+func replayStoreTerminalClosurePublicationDurability() PublishDurability {
+	return PublicationDurabilityFor(runtime.GOOS, "", RecordClassTerminalClosure)
 }
 
 func syncReplayStoreParentDirectory(string) error {
@@ -43,4 +59,44 @@ func replayStoreInitialPublicationDurability() PublishDurability {
 		return PublishDurabilityUnproven
 	}
 	return replayStorePublicationDurability()
+}
+
+// replayStoreInitialLaunchIntentPublicationDurability starts the c6slot build
+// unproven until the store's own prebuild activates the intent gates; the
+// default Windows build takes the resolver result (unproven, no entry).
+func replayStoreInitialLaunchIntentPublicationDurability() PublishDurability {
+	if replayStoreC6SlotBuild {
+		return PublishDurabilityUnproven
+	}
+	return replayStoreLaunchIntentPublicationDurability()
+}
+
+// replayStoreInitialLaunchIdentityPublicationDurability starts the c6slot build
+// unproven and takes the resolver result otherwise. Both Windows builds resolve
+// unproven (no evidence entry), so this class is never lifted by activation.
+func replayStoreInitialLaunchIdentityPublicationDurability() PublishDurability {
+	if replayStoreC6SlotBuild {
+		return PublishDurabilityUnproven
+	}
+	return replayStoreLaunchIdentityPublicationDurability()
+}
+
+// replayStoreInitialTerminalIntentPublicationDurability starts the c6slot build
+// unproven until the store's own prebuild activates the intent gates; the
+// default Windows build takes the resolver result (unproven, no entry).
+func replayStoreInitialTerminalIntentPublicationDurability() PublishDurability {
+	if replayStoreC6SlotBuild {
+		return PublishDurabilityUnproven
+	}
+	return replayStoreTerminalIntentPublicationDurability()
+}
+
+// replayStoreInitialTerminalClosurePublicationDurability starts the c6slot build
+// unproven and takes the resolver result otherwise. Both Windows builds resolve
+// unproven (no evidence entry), so this class is never lifted by activation.
+func replayStoreInitialTerminalClosurePublicationDurability() PublishDurability {
+	if replayStoreC6SlotBuild {
+		return PublishDurabilityUnproven
+	}
+	return replayStoreTerminalClosurePublicationDurability()
 }

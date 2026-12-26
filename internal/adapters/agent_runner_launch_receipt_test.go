@@ -192,6 +192,15 @@ func TestAgentRunnerReplayStoreLaunchReceiptUnprovenStoreBlocksPublication(t *te
 	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
 		t.Fatalf("expected publication after durability restore, got decision=%v err=%v", decision, err)
 	}
+	// A proven publication followed by an unproven launch-intent gate still
+	// accepts the exact existing launch-intent replay.
+	store.launchPublicationDurability = PublishDurabilityUnproven
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("launch-intent durability = %s, want unproven before replay", got)
+	}
+	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionAlreadyLaunched {
+		t.Fatalf("expected unproven launch-intent store to allow exact launch replay, got decision=%v err=%v", decision, err)
+	}
 }
 
 func TestAgentRunnerReplayStoreLaunchReceiptRunIDBinding(t *testing.T) {
@@ -311,16 +320,16 @@ func TestAgentRunnerReplayStoreLaunchIdentityUnprovenReplayOnly(t *testing.T) {
 	if _, err := store.RecordLaunchReceipt(receipt); err != nil {
 		t.Fatal(err)
 	}
-	store.launchPublicationDurability = PublishDurabilityUnproven
+	store.launchIdentityPublicationDurability = PublishDurabilityUnproven
 	identity := launchIdentityRecordFor(t, receipt)
 	if _, err := store.RecordLaunchIdentity(identity); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate for new identity, got %v", err)
 	}
-	store.launchPublicationDurability = PublishDurabilityProven
+	store.launchIdentityPublicationDurability = PublishDurabilityProven
 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || replay {
 		t.Fatalf("expected publication after durability restore, got replay=%v err=%v", replay, err)
 	}
-	store.launchPublicationDurability = PublishDurabilityUnproven
+	store.launchIdentityPublicationDurability = PublishDurabilityUnproven
 	if replay, err := store.RecordLaunchIdentity(identity); err != nil || !replay {
 		t.Fatalf("expected unproven store to allow exact identity replay, got replay=%v err=%v", replay, err)
 	}

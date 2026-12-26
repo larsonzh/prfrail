@@ -54,15 +54,20 @@ func c6LTSlotPaths(t *testing.T, store *AgentRunnerReplayStore, requestID string
 
 // c6LTProvenStore builds a prebuilt, activated store and lifts the launch and
 // terminal durability claims through the store-instance test seam only (memory,
-// never persisted). R/C are proven by the activation; the 16-byte slot files
-// stay untouched, so a test can publish L/T payloads through the production
-// publication points while every durability gate remains fail-closed in
-// production builds.
+// never persisted). R/C are proven by the activation and both intent gates are
+// proven by the P139 evidence entries; launch-identity and terminal-closure
+// have no evidence entry, so this helper lifts those two new fields as well to
+// preserve the pre-split "every class publishable" test semantics (P141 compat
+// layer C1). The 16-byte slot files stay untouched, so a test can publish L/T
+// payloads through the production publication points while every durability
+// gate remains fail-closed in production builds.
 func c6LTProvenStore(t *testing.T, requestIDs ...string) *AgentRunnerReplayStore {
 	t.Helper()
 	store := c6PrebuiltStore(t, requestIDs...)
 	store.launchPublicationDurability = PublishDurabilityProven
+	store.launchIdentityPublicationDurability = PublishDurabilityProven
 	store.terminalPublicationDurability = PublishDurabilityProven
+	store.terminalClosurePublicationDurability = PublishDurabilityProven
 	return store
 }
 
@@ -414,6 +419,18 @@ func TestC6LTSlotCreateFailureIsFailClosed(t *testing.T) {
 			if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
 				t.Fatalf("terminal durability after failed prebuild = %s, want unproven", got)
 			}
+			if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityUnproven {
+				t.Fatalf("launch-intent durability after failed prebuild = %s, want unproven", got)
+			}
+			if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
+				t.Fatalf("launch-identity durability after failed prebuild = %s, want unproven", got)
+			}
+			if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
+				t.Fatalf("terminal-intent durability after failed prebuild = %s, want unproven", got)
+			}
+			if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
+				t.Fatalf("terminal-closure durability after failed prebuild = %s, want unproven", got)
+			}
 			if _, statErr := os.Stat(filepath.Join(store.root, agentRunnerReplayPrebuildSetFileName)); !errors.Is(statErr, fs.ErrNotExist) {
 				t.Fatalf("a failed prebuild must publish no set record, stat err = %v", statErr)
 			}
@@ -528,64 +545,84 @@ func TestC6LTSlotValidationOrder(t *testing.T) {
 	})
 }
 
-// TestC6LTUnprovenGateRejectsBeforeAnyWrite pins that R/C activation proves only
-// the request-completion class: the L/T durability gates still refuse new
-// publications with the exact refusal wording and zero slot writes.
-func TestC6LTUnprovenGateRejectsBeforeAnyWrite(t *testing.T) {
-	if got := PublicationDurabilityFor("windows", "", RecordClassLaunch); got != PublishDurabilityUnproven {
-		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch) = %s, want unproven", got)
+// TestP141C6LTIntentGatesProvenIdentityClosureRefuse is the P141 re-pin of the
+// former TestC6LTUnprovenGateRejectsBeforeAnyWrite. Under c6slot activation the
+// P139 evidence entries prove the two intent record classes (launch-intent and
+// terminal-intent), so RecordLaunchReceipt and RecordTerminalIntent publish
+// into their prebuilt slots; launch-identity and terminal-closure have no
+// evidence entry and still refuse with their exact refusal wording and zero
+// writes.
+func TestP141C6LTIntentGatesProvenIdentityClosureRefuse(t *testing.T) {
+	if got := PublicationDurabilityFor("windows", "", RecordClassLaunchIntent); got != PublishDurabilityProven {
+		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch-intent) = %s, want proven", got)
 	}
-	if got := PublicationDurabilityFor("windows", "", RecordClassTerminal); got != PublishDurabilityUnproven {
-		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal) = %s, want unproven", got)
+	if got := PublicationDurabilityFor("windows", "", RecordClassTerminalIntent); got != PublishDurabilityProven {
+		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal-intent) = %s, want proven", got)
+	}
+	if got := PublicationDurabilityFor("windows", "", RecordClassLaunchIdentity); got != PublishDurabilityUnproven {
+		t.Fatalf("PublicationDurabilityFor(windows, \"\", launch-identity) = %s, want unproven", got)
+	}
+	if got := PublicationDurabilityFor("windows", "", RecordClassTerminalClosure); got != PublishDurabilityUnproven {
+		t.Fatalf("PublicationDurabilityFor(windows, \"\", terminal-closure) = %s, want unproven", got)
 	}
 
 	store := c6PrebuiltStore(t, "request-one")
-	if got := store.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("store launch durability = %s, want unproven", got)
+	if got := store.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("store launch-intent durability = %s, want proven after prebuild", got)
 	}
-	if got := store.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("store terminal durability = %s, want unproven", got)
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("store terminal-intent durability = %s, want proven after prebuild", got)
+	}
+	if got := store.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("store launch-identity durability = %s, want unproven", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("store terminal-closure durability = %s, want unproven", got)
 	}
 	request := c6LTSeedRequest(t, store, "request-one")
 	paths := c6LTSlotPaths(t, store, "request-one")
-	requestRaw := c6ReadFile(t, paths[0])
-	if len(requestRaw) <= replaySlotHeaderSize {
-		t.Fatalf("seeded request slot size = %d, want a committed payload", len(requestRaw))
-	}
-	launchBefore := c6ReadFile(t, paths[2])
-	terminalBefore := c6ReadFile(t, paths[3])
 
 	receipt := launchReceiptRecordFor(t, request)
-	if decision, err := store.RecordLaunchReceipt(receipt); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
-		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want durability unproven", decision, err)
-	} else if want := "AgentRunner replay store publication durability unproven: launch receipt publication"; err.Error() != want {
-		t.Fatalf("launch refusal error = %q, want exact %q", err.Error(), want)
+	if decision, err := store.RecordLaunchReceipt(receipt); err != nil || decision != AgentRunnerLaunchDecisionFirstLaunch {
+		t.Fatalf("RecordLaunchReceipt = decision=%q err=%v, want first-launch", decision, err)
+	}
+	if payload := c6LTReadCommittedSlot(t, paths[2]); len(payload) == 0 {
+		t.Fatal("launch-intent slot must hold a committed payload")
 	}
 	intent := terminalIntentRecordFor(t, request, "completion-one")
-	if decision, err := store.RecordTerminalIntent(intent); decision != "" || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
-		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want durability unproven", decision, err)
-	} else if want := "AgentRunner replay store publication durability unproven: terminal intent publication"; err.Error() != want {
-		t.Fatalf("terminal refusal error = %q, want exact %q", err.Error(), want)
+	if decision, err := store.RecordTerminalIntent(intent); err != nil || decision != AgentRunnerTerminalIntentDecisionFirst {
+		t.Fatalf("RecordTerminalIntent = decision=%q err=%v, want first-intent", decision, err)
+	}
+	if payload := c6LTReadCommittedSlot(t, paths[3]); len(payload) == 0 {
+		t.Fatal("terminal-intent slot must hold a committed payload")
 	}
 
-	for _, arm := range []struct {
-		name   string
-		path   string
-		before []byte
-	}{
-		{name: "launch-intent", path: paths[2], before: launchBefore},
-		{name: "terminal-intent", path: paths[3], before: terminalBefore},
-	} {
-		after := c6ReadFile(t, arm.path)
-		if !bytes.Equal(arm.before, after) {
-			t.Fatalf("%s slot was written despite an unproven durability gate", arm.name)
-		}
-		if len(after) != replaySlotHeaderSize {
-			t.Fatalf("%s slot size = %d, want the untouched %d-byte prebuilt header", arm.name, len(after), replaySlotHeaderSize)
-		}
-		if payload, found, err := readReplaySlot(arm.path); err != nil || found || payload != nil {
-			t.Fatalf("%s slot must stay absent: found=%t err=%v", arm.name, found, err)
-		}
+	identityPath, err := store.launchIdentityPath(receipt.Receipt.LaunchID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	identity := launchIdentityRecordFor(t, receipt)
+	if replay, err := store.RecordLaunchIdentity(identity); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("RecordLaunchIdentity = replay=%t err=%v, want durability unproven", replay, err)
+	} else if want := "AgentRunner replay store publication durability unproven: process identity publication"; err.Error() != want {
+		t.Fatalf("identity refusal error = %q, want exact %q", err.Error(), want)
+	}
+	if _, statErr := os.Stat(identityPath); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Fatalf("a refused identity publication must not create an identity file, stat error = %v", statErr)
+	}
+
+	closurePath, err := store.terminalClosurePath("request-one")
+	if err != nil {
+		t.Fatal(err)
+	}
+	closure := terminalClosureRecordFor(t, intent)
+	if replay, err := store.RecordTerminalClosure(closure); replay || !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("RecordTerminalClosure = replay=%t err=%v, want durability unproven", replay, err)
+	} else if want := "AgentRunner replay store publication durability unproven: terminal closure publication"; err.Error() != want {
+		t.Fatalf("closure refusal error = %q, want exact %q", err.Error(), want)
+	}
+	if _, statErr := os.Stat(closurePath); !errors.Is(statErr, fs.ErrNotExist) {
+		t.Fatalf("a refused closure publication must not create a closure file, stat error = %v", statErr)
 	}
 }
 
@@ -701,8 +738,10 @@ func TestC6LTMixedStorageSameDirectoryIsolation(t *testing.T) {
 // TestC6LTSlotReopenRecoveryReadsSlotRecords is the end-to-end slot write and
 // recovery arm: L/T intents published into the slot container on an activated
 // store are recovered through the slot readers of a reopened store, and the
-// existing-record replay resolves without any write even while L/T durability is
-// unproven.
+// existing-record replay resolves without any write. After a verified reopen the
+// covered intent gates (launch-intent and terminal-intent) are proven again,
+// while launch-identity and terminal-closure stay unproven, so the legacy L/T
+// aggregates remain unproven under their strict AND.
 func TestC6LTSlotReopenRecoveryReadsSlotRecords(t *testing.T) {
 	ids := []string{"request-one", "request-two"}
 	store := c6LTProvenStore(t, ids...)
@@ -726,11 +765,27 @@ func TestC6LTSlotReopenRecoveryReadsSlotRecords(t *testing.T) {
 	if !reopened.slotsActive {
 		t.Fatal("a verified reopen must activate the slot path for the reopened store")
 	}
+	// P141: a verified reopen lifts the two intent gates because they have C6
+	// evidence entries, while launch-identity and terminal-closure have none and
+	// stay unproven. The legacy aggregates therefore stay unproven too: they are
+	// the strict AND of intent and identity/closure respectively.
+	if got := reopened.LaunchIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened launch-intent durability = %s, want proven", got)
+	}
+	if got := reopened.LaunchIdentityPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("reopened launch-identity durability = %s, want unproven", got)
+	}
+	if got := reopened.TerminalIntentPublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("reopened terminal-intent durability = %s, want proven", got)
+	}
+	if got := reopened.TerminalClosurePublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("reopened terminal-closure durability = %s, want unproven", got)
+	}
 	if got := reopened.LaunchPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("reopened launch durability = %s, want unproven", got)
+		t.Fatalf("reopened launch aggregate durability = %s, want unproven (identity unproven under strict AND)", got)
 	}
 	if got := reopened.TerminalPublicationDurability(); got != PublishDurabilityUnproven {
-		t.Fatalf("reopened terminal durability = %s, want unproven", got)
+		t.Fatalf("reopened terminal aggregate durability = %s, want unproven (closure unproven under strict AND)", got)
 	}
 
 	gotReceipt, found, err := reopened.LaunchReceipt("request-one")
@@ -748,8 +803,10 @@ func TestC6LTSlotReopenRecoveryReadsSlotRecords(t *testing.T) {
 		t.Fatalf("empty T slot for request-two must read absent: found=%t hash=%q err=%v", found, got.RecordHash, err)
 	}
 
-	// Existing-record replay converges on the slot record without a write while
-	// the L/T durability gate stays unproven.
+	// Existing-record replay converges on the slot record without a write. The
+	// reopened intent gates are proven; identity/closure and the legacy aggregates
+	// stay unproven, and this existing-record replay path resolves before and
+	// independently of the durability gates.
 	paths := c6LTSlotPaths(t, reopened, "request-one")
 	launchBefore := c6ReadFile(t, paths[2])
 	terminalBefore := c6ReadFile(t, paths[3])

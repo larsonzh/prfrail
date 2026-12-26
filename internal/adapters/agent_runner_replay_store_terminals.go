@@ -83,7 +83,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalIntent(intent AgentRunnerTerm
 		}
 		return AgentRunnerTerminalIntentDecisionPresent, nil
 	}
-	if store.TerminalPublicationDurability() != PublishDurabilityProven {
+	if store.terminalIntentPublicationDurabilityLocked() != PublishDurabilityProven {
 		return "", fmt.Errorf("%w: terminal intent publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	if !foundRequest {
@@ -203,7 +203,7 @@ func (store *AgentRunnerReplayStore) RecordTerminalClosure(closure AgentRunnerTe
 		}
 		return true, nil
 	}
-	if store.TerminalPublicationDurability() != PublishDurabilityProven {
+	if store.terminalClosurePublicationDurabilityLocked() != PublishDurabilityProven {
 		return false, fmt.Errorf("%w: terminal closure publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	if !foundIntent {

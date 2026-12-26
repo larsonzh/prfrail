@@ -33,9 +33,13 @@ func replayRootTestStore(t *testing.T, runRoot, runID string) *AgentRunnerReplay
 		t.Fatal(err)
 	}
 	if runtime.GOOS == "windows" {
+		// P141 (compat layer C1): keep the pre-split "every class publishable"
+		// semantics by lifting all five record-class gates.
 		store.publicationDurability = PublishDurabilityProven
 		store.launchPublicationDurability = PublishDurabilityProven
+		store.launchIdentityPublicationDurability = PublishDurabilityProven
 		store.terminalPublicationDurability = PublishDurabilityProven
+		store.terminalClosurePublicationDurability = PublishDurabilityProven
 	}
 	return store
 }

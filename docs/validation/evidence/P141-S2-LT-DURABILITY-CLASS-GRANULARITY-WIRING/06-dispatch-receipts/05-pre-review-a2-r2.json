@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-a2-r2",
+  "startedAt": "2026-12-26T07:00:59+08:00",
+  "reason": "门 A2 ⑤ 预审第二读（1+1 用尽；全量接线 diff：契约对应、C1 正确性、证据三条目、prebuild 激活降级、四发布点与 publisher 三门、行为守恒、B7 改钉、③ Low 处置意见）",
+  "retryOf": null
+}

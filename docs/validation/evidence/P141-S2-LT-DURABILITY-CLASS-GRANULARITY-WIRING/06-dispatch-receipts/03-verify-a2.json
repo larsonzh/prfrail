@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-a2",
+  "startedAt": "2026-12-26T06:38:57+08:00",
+  "reason": "门 A2 ③ 接线事实核对（全量 diff：枚举/兼容层 C1/c6slot 三证据/激活降级/四发布点/publisher 三门/B7 改钉与行为守恒/冻结件边界/全包测试读数）",
+  "retryOf": null
+}

@@ -1,7 +1,9 @@
 package adapters
 
 import (
+	"bytes"
 	"errors"
+	"os"
 	"sync"
 	"testing"
 )
@@ -285,20 +287,55 @@ func TestAgentRunnerReplayStoreTerminalUnprovenReplayOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	closure := terminalClosureRecordFor(t, intent)
-	store.terminalPublicationDurability = PublishDurabilityUnproven
+	store.terminalClosurePublicationDurability = PublishDurabilityUnproven
 	if _, err := store.RecordTerminalClosure(closure); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
 		t.Fatalf("expected durability gate for new closure, got %v", err)
 	}
-	store.terminalPublicationDurability = PublishDurabilityProven
+	store.terminalClosurePublicationDurability = PublishDurabilityProven
 	if _, err := store.RecordTerminalClosure(closure); err != nil {
 		t.Fatal(err)
 	}
-	store.terminalPublicationDurability = PublishDurabilityUnproven
+	store.terminalClosurePublicationDurability = PublishDurabilityUnproven
 	if replayed, err := store.RecordTerminalClosure(closure); err != nil || !replayed {
 		t.Fatalf("expected unproven store to allow exact closure replay, got replayed=%v err=%v", replayed, err)
 	}
+	// Replay-only coverage for the terminal-intent class: restore the closure
+	// gate so terminal-intent is the only unproven class, then prove that an
+	// exact existing intent replay is still accepted without writing.
+	store.terminalClosurePublicationDurability = PublishDurabilityProven
+	store.terminalPublicationDurability = PublishDurabilityUnproven
+	if got := store.TerminalIntentPublicationDurability(); got != PublishDurabilityUnproven {
+		t.Fatalf("terminal-intent durability = %s, want unproven before replay", got)
+	}
+	if got := store.TerminalClosurePublicationDurability(); got != PublishDurabilityProven {
+		t.Fatalf("terminal-closure durability = %s, want proven so only terminal-intent is unproven", got)
+	}
+	intentPath, err := store.terminalIntentPath("request-one")
+	if err != nil {
+		t.Fatal(err)
+	}
+	intentBefore, err := os.ReadFile(intentPath)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if decision, err := store.RecordTerminalIntent(intent); err != nil || decision != AgentRunnerTerminalIntentDecisionPresent {
-		t.Fatalf("expected unproven store to allow exact intent replay, got decision=%v err=%v", decision, err)
+		t.Fatalf("expected unproven terminal-intent store to allow exact intent replay, got decision=%v err=%v", decision, err)
+	}
+	if intentAfter, err := os.ReadFile(intentPath); err != nil {
+		t.Fatal(err)
+	} else if !bytes.Equal(intentBefore, intentAfter) {
+		t.Fatal("a replayed terminal intent must not write the record")
+	}
+
+	// Negative control: while terminal-intent stays unproven, a first publication
+	// for another persisted request must still be refused by the durability gate.
+	otherRequest := replayStoreRequestRecord(t, "request-two")
+	if _, err := store.RecordRequest(otherRequest); err != nil {
+		t.Fatal(err)
+	}
+	otherIntent := terminalIntentRecordFor(t, otherRequest, "completion-two")
+	if _, err := store.RecordTerminalIntent(otherIntent); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("expected durability gate for new intent under unproven terminal-intent, got %v", err)
 	}
 }
 

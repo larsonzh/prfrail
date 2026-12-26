@@ -215,6 +215,18 @@ func newAssemblyFixture(t *testing.T, knobs assemblyKnobs) *assemblyFixture {
 	}
 	if knobs.declaredExecutable == "" {
 		knobs.declaredExecutable = os.Args[0]
+		// P141 five-class granularity: on the activated windows && c6slot build
+		// request-completion, launch-intent and terminal-intent are proven, so
+		// an assembly fixture without an explicit executable reaches the
+		// launcher and the test binary cannot answer the pinned -version
+		// precheck (it exits 2 before the durability gate). Default to the
+		// pinned offline stub there so fixtures that only declare no executable
+		// still fail at the real durability node (process-identity publication,
+		// which wraps ErrAgentRunnerReplayStoreDurabilityUnproven). The default
+		// Windows and Unix builds keep os.Args[0].
+		if runtime.GOOS == "windows" && agentRunnerRequestCompletionEvidenceProven("windows") {
+			knobs.declaredExecutable = buildAssemblyStub(t)
+		}
 	}
 	if knobs.declaredVersion == "" {
 		knobs.declaredVersion = assemblyStubVer
@@ -520,13 +532,21 @@ func newTestProbePermit(t *testing.T) *gates.ProbePermit {
 	return gates.NewProbePermit("test-probe-permit", filepath.Join(t.TempDir(), "probe-permit.marker"), 1)
 }
 
-// agentRunnerPublicationDurability probes whether every record class the
-// production chain publishes is proven on a throwaway run root (request/
-// completion, launch and terminal). The full chain also publishes launch and
-// terminal records, so the R/C class alone is not enough: under P134 scheme X
-// the windows && c6slot build proves only request-completion while launch and
-// terminal stay unproven (no extrapolation), so the production chain remains
-// fail-closed there.
+// agentRunnerPublicationDurability probes whether all five record-class
+// publication-durability gates are proven on a throwaway run root
+// (request-completion, launch-intent, launch-identity, terminal-intent and
+// terminal-closure). P141 record-class granularity: the legacy launch/terminal
+// aggregates still equal this answer, but they can no longer imply that the
+// first-dispatch gate (R/C) is open, nor that a refusal happens before the
+// spawn. On the activated windows && c6slot build request-completion and both
+// intent classes (launch-intent, terminal-intent) are proven while
+// launch-identity and terminal-closure stay unproven, so the whole chain still
+// cannot complete: R and the launch-intent are published, the process spawns,
+// and the process-identity publication refuses afterwards. A fresh store (or a
+// zero value) in every build - including c6slot, whose claims are only lifted
+// by that store's own successful PrebuildReplaySlots - resolves unproven
+// here; Unix proves all five classes and the default Windows build proves
+// none.
 func agentRunnerPublicationDurability(t *testing.T) adapters.PublishDurability {
 	t.Helper()
 	probeRoot := t.TempDir()
@@ -538,8 +558,10 @@ func agentRunnerPublicationDurability(t *testing.T) adapters.PublishDurability {
 		t.Fatal(err)
 	}
 	if store.PublicationDurability() != adapters.PublishDurabilityProven ||
-		store.LaunchPublicationDurability() != adapters.PublishDurabilityProven ||
-		store.TerminalPublicationDurability() != adapters.PublishDurabilityProven {
+		store.LaunchIntentPublicationDurability() != adapters.PublishDurabilityProven ||
+		store.LaunchIdentityPublicationDurability() != adapters.PublishDurabilityProven ||
+		store.TerminalIntentPublicationDurability() != adapters.PublishDurabilityProven ||
+		store.TerminalClosurePublicationDurability() != adapters.PublishDurabilityProven {
 		return adapters.PublishDurabilityUnproven
 	}
 	return adapters.PublishDurabilityProven
@@ -575,11 +597,13 @@ func agentRunnerDirEntries(t *testing.T, path string) []string {
 //     bind). On the windows && c6slot evidence build all four directories must
 //     hold the prebuilt, uncommitted PRSLOT1 slots of the declared requestId
 //     (R, C, L, T); every other build must leave them empty.
-//   - zeroSpawnLaunchDurabilityRefusal: the launch-class durability refusal. On
-//     the windows && c6slot evidence build the first R publication was accepted
-//     before the launch class refused, so the disk must hold exactly one
-//     committed R slot and only uncommitted C/L/T slots; every other build
-//     refuses before R and must leave all four directories empty.
+//   - zeroSpawnLaunchDurabilityRefusal: the launch-class durability refusal.
+//     P141 proves launch-intent and terminal-intent on the windows && c6slot
+//     build, so the launch-class refusal no longer fires there; the mode is
+//     kept for the default Windows path (which refuses before R and must
+//     leave all four directories empty), while its historical c6slot branch
+//     (one committed R slot, uncommitted C/L/T slots) remains pinned for any
+//     future evidence downgrade.
 //
 // runs/ must stay completely empty in every mode and on every build.
 type agentRunnerZeroSpawnMode int
@@ -613,11 +637,11 @@ func requireAgentRunnerZeroSpawnAfterPrebuild(t *testing.T, runRoot string) {
 }
 
 // requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal is the launch-class
-// durability refusal variant. In the windows && c6slot build the assembly
-// prebuilds R/C/L/T slots and accepts the first R publication before the launch
-// class refuses, so the disk must show exactly one committed R slot
-// (PRSLOT1, payloadLen > 0) and only uncommitted C/L/T slots; a prebuild
-// failure (no slots) or any unexpected commit turns this check red.
+// durability refusal variant. The default Windows path refuses before R and
+// must leave the replay directories empty; the historical c6slot branch (used
+// only if evidence ever downgrades so the launch class refuses again) expects
+// exactly one committed R slot (PRSLOT1, payloadLen > 0) and only uncommitted
+// C/L/T slots.
 func requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t *testing.T, runRoot string, expectedRequestPayload []byte) {
 	t.Helper()
 	requireAgentRunnerZeroSpawnChecked(t, runRoot, zeroSpawnLaunchDurabilityRefusal, expectedRequestPayload)
@@ -771,8 +795,11 @@ func requireAgentRunnerEventReason(t *testing.T, runRoot, reason string) {
 }
 
 // TestAgentRunnerAssemblyFullChain is the positive production leg. It runs only
-// where the replay store proves publication durability, because the production
-// dispatcher refuses to publish R anywhere else.
+// where the replay store proves all five publication-durability record classes,
+// because the production chain also publishes launch-identity and
+// terminal-closure, which the c6slot build never proves (R/C and the two intent
+// classes are proven there, so the dispatcher gets past R and the launch-intent
+// and then refuses the process identity after spawning).
 //
 // Since P109 S2 fix round 3 (H2) this leg runs the fixture argv in its production
 // shape: -p and every enforcement flag sit inside the option region and the
@@ -783,6 +810,13 @@ func requireAgentRunnerEventReason(t *testing.T, runRoot, reason string) {
 // candidate's parse surface; whether the enforcement is EFFECTIVE against a real
 // CLI is a platform fact measured by the validation slice, not here.
 func TestAgentRunnerAssemblyFullChain(t *testing.T) {
+	// Sol r3 M-1: the c6slot build variant is chosen by the independent
+	// compile-time test flag before the generic durability query, so the c6slot
+	// leg can never fall through to a branch that depends on the production
+	// durability resolver.
+	if agentRunnerP141C6SlotBuild {
+		t.Skipf("SKIP: on the activated windows && c6slot store request-completion, launch-intent and terminal-intent are proven, but launch-identity and terminal-closure remain unproven; R and the launch-intent publish, the process spawns, and the process-identity publication refuses afterwards, so the full chain cannot complete here (pinned by TestAgentRunnerAssemblyRefusesOnUnprovenDurability). The full chain runs on Ubuntu CI (local Unix).")
+	}
 	if durability := agentRunnerPublicationDurability(t); durability != adapters.PublishDurabilityProven {
 		t.Skipf("SKIP: publication durability is %s on %s, so the production dispatcher refuses before R and the full chain cannot run here. The Windows-native evidence is TestAgentRunnerAssemblyRefusesOnUnprovenDurability; the full chain runs on Ubuntu CI (local Unix).", durability, runtime.GOOS)
 	}
@@ -819,9 +853,26 @@ func TestAgentRunnerAssemblyFullChain(t *testing.T) {
 	}
 }
 
-// TestAgentRunnerAssemblyRefusesOnUnprovenDurability is the Windows-native leg:
-// the production dispatch refuses at RecordRequest with zero spawn artifacts.
+// TestAgentRunnerAssemblyRefusesOnUnprovenDurability is the Windows-native leg.
+// On the default Windows build the production dispatch refuses at RecordRequest
+// with zero spawn artifacts. On the activated c6slot build request-completion
+// and both intent classes are proven, so R and the launch-intent are published
+// and the spawned process is reclaimed when the process-identity publication
+// refuses (P141 five-class granularity).
+//
+// Sol r3 M-1: the c6slot arm is selected before the generic durability skip by
+// the independent compile-time test build flag agentRunnerP141C6SlotBuild
+// (complementary Go build tags), never by querying the production durability
+// resolver or probing the store. Even if the production launch-intent evidence
+// is downgraded while R/C stay proven, the c6slot build still runs the identity
+// refusal arm and fails on the missing identity sentinel instead of passing the
+// legacy zero-spawn branch; and if a c6slot build cannot activate its prebuilt
+// slots at runtime, the identity refusal arm likewise runs and fails.
 func TestAgentRunnerAssemblyRefusesOnUnprovenDurability(t *testing.T) {
+	if agentRunnerP141C6SlotBuild {
+		requireAgentRunnerC6SlotIdentityRefusal(t)
+		return
+	}
 	if durability := agentRunnerPublicationDurability(t); durability == adapters.PublishDurabilityProven {
 		t.Skipf("SKIP: this leg measures the unproven-durability refusal; publication durability is proven on %s. The full chain is exercised by TestAgentRunnerAssemblyFullChain.", runtime.GOOS)
 	}
@@ -845,6 +896,179 @@ func TestAgentRunnerAssemblyRefusesOnUnprovenDurability(t *testing.T) {
 	}
 	expectedRequestPayload := append(canonicalRequest, '\n')
 	requireAgentRunnerZeroSpawnOnLaunchDurabilityRefusal(t, fixture.runRoot, expectedRequestPayload)
+}
+
+// requireAgentRunnerC6SlotIdentityRefusal is the P141 activated-c6slot refusal
+// leg: request-completion, launch-intent and terminal-intent are proven, so the
+// dispatch publishes R and the pre-built launch-intent slot, spawns the pinned
+// stub, and then refuses the process-identity publication (launch-identity has
+// no evidence entry). The dispatcher must reclaim the spawned process, keep the
+// single launch-intent untouched, publish no identity, no completion and no
+// terminal closure, and never relaunch. A re-entry of the same run must be
+// refused before any new launch and leave the single launch-intent
+// byte-identical (Sol r2 M-1).
+func requireAgentRunnerC6SlotIdentityRefusal(t *testing.T) {
+	t.Helper()
+	stub := buildAssemblyStub(t)
+	fixture := newAssemblyFixture(t, assemblyKnobs{
+		declaredExecutable: stub,
+		runArgs:            []string{"-mode", "mutate-workspace", "-sleep", "30s"},
+	})
+	summary, err := ExecuteAgentRunnerRun(context.Background(), fixture.options)
+	if err == nil {
+		t.Fatalf("the activated c6slot build cannot publish the launch identity, so the dispatch must refuse: %+v", summary)
+	}
+	if !errors.Is(err, adapters.ErrAgentRunnerLaunchIdentityUnproven) {
+		t.Fatalf("the c6slot refusal must be the launch-identity sentinel, got %v", err)
+	}
+	// Sol r2 M-1 (2): the identity refusal must also wrap the underlying
+	// record-class durability sentinel - the process-identity publication was
+	// refused because launch-identity durability is unproven.
+	if !errors.Is(err, adapters.ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("the c6slot identity refusal must wrap the durability sentinel: %v", err)
+	}
+	for _, needle := range []string{"process identity publication", "spawned process reclaimed"} {
+		if !strings.Contains(err.Error(), needle) {
+			t.Fatalf("the c6slot refusal must contain %q, got %v", needle, err)
+		}
+	}
+	for _, forbidden := range []string{"reclaim failed", "reclaim unproven"} {
+		if strings.Contains(err.Error(), forbidden) {
+			t.Fatalf("the c6slot refusal must prove the spawned process was reclaimed (found %q): %v", forbidden, err)
+		}
+	}
+	replayRoot := filepath.Join(fixture.runRoot, "agent-runner-replay")
+	requestID := fixture.options.RequestRecord.Request.RequestID
+	launchID := "launch-" + requestID
+	launchesDir := filepath.Join(replayRoot, "launches")
+	requestPath := filepath.Join(replayRoot, "requests", "request."+requestID+".jsonl")
+	completionPath := filepath.Join(replayRoot, "completions", "completion."+requestID+".jsonl")
+	terminalIntentPath := filepath.Join(replayRoot, "terminals", "terminal-intent."+requestID+".jsonl")
+	closurePath := filepath.Join(replayRoot, "terminals", "terminal-closure."+requestID+".jsonl")
+
+	launches := agentRunnerDirEntries(t, launchesDir)
+	if len(launches) != 1 || launches[0] != "intent."+requestID+".jsonl" {
+		t.Fatalf("the c6slot refusal must leave exactly the single committed launch-intent intent.%s.jsonl in launches/, found %v (no second launch-intent, no identity)", requestID, launches)
+	}
+	intentPath := filepath.Join(launchesDir, "intent."+requestID+".jsonl")
+	if payload := requireAgentRunnerPRSlot(t, intentPath, true); len(payload) == 0 {
+		t.Fatalf("the committed launch-intent slot %s carries no payload", intentPath)
+	}
+	identityPath := filepath.Join(launchesDir, "identity."+launchID+".jsonl")
+	if _, statErr := os.Stat(identityPath); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("the c6slot refusal must publish no launch identity at %s, stat error = %v", identityPath, statErr)
+	}
+	if payload := requireAgentRunnerPRSlot(t, requestPath, true); len(payload) == 0 {
+		t.Fatal("the c6slot refusal must leave the committed R slot in place")
+	}
+	if payload := requireAgentRunnerPRSlot(t, completionPath, false); payload != nil {
+		t.Fatal("the c6slot refusal must leave the C slot uncommitted (no completion published)")
+	}
+	if payload := requireAgentRunnerPRSlot(t, terminalIntentPath, false); payload != nil {
+		t.Fatal("the c6slot refusal must leave the terminal-intent slot uncommitted")
+	}
+	if _, statErr := os.Stat(closurePath); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("the c6slot refusal must publish no terminal closure at %s, stat error = %v", closurePath, statErr)
+	}
+
+	// Sol r2 M-1 (3): the single committed launch-intent file cannot by itself
+	// prove the refusal never relaunched or re-published the intent. Re-enter
+	// the same run (same runRoot, request record and options; only the one-shot
+	// probe permit is refreshed, since the first run consumed it and would
+	// otherwise stop at the permit gate before the replay store) and pin that
+	// the persisted run state refuses before any launch: the launches/ entries
+	// and the committed launch-intent bytes, the committed R bytes, and the
+	// uncommitted C/T state must stay identical, no launch identity or terminal
+	// closure may appear, and the error must not report a new spawn/reclaim.
+	intentBytesBefore, readErr := os.ReadFile(intentPath)
+	if readErr != nil {
+		t.Fatalf("read the committed launch-intent slot %s: %v", intentPath, readErr)
+	}
+	requestBytesBefore, readErr := os.ReadFile(requestPath)
+	if readErr != nil {
+		t.Fatalf("read the committed request slot %s: %v", requestPath, readErr)
+	}
+	reentryOptions := fixture.options
+	reentryOptions.ProbePermit = newTestProbePermit(t)
+	reentrySummary, reentryErr := ExecuteAgentRunnerRun(context.Background(), reentryOptions)
+	if reentryErr == nil {
+		t.Fatalf("a re-entry of the refused c6slot run must be refused before any launch: %+v", reentrySummary)
+	}
+	if strings.Contains(reentryErr.Error(), "spawned process reclaimed") {
+		t.Fatalf("a re-entry must never spawn and reclaim a new process: %v", reentryErr)
+	}
+	if errors.Is(reentryErr, adapters.ErrAgentRunnerLaunchIdentityUnproven) {
+		t.Fatalf("a re-entry must be refused before the launch-identity publication, not after a new spawn: %v", reentryErr)
+	}
+	// The first refusal persisted the chain failure, so the re-entry is refused
+	// by the terminal chain state before the engine can dispatch anything again.
+	// Sol r3: assert the typed sentinel plus the returned chain state instead of
+	// matching the error text.
+	if !errors.Is(reentryErr, chain.ErrInvalidState) || reentrySummary.ChainState != "FAILED" {
+		t.Fatalf("a re-entry must be refused by the persisted terminal chain state FAILED before launch, got chain state %q and error %v", reentrySummary.ChainState, reentryErr)
+	}
+	launchesAfter := agentRunnerDirEntries(t, launchesDir)
+	if len(launchesAfter) != 1 || launchesAfter[0] != "intent."+requestID+".jsonl" {
+		t.Fatalf("a re-entry must leave exactly the single launch-intent intent.%s.jsonl in launches/, found %v", requestID, launchesAfter)
+	}
+	intentBytesAfter, readErr := os.ReadFile(intentPath)
+	if readErr != nil {
+		t.Fatalf("re-read the launch-intent slot %s after re-entry: %v", intentPath, readErr)
+	}
+	if !bytes.Equal(intentBytesAfter, intentBytesBefore) {
+		t.Fatal("a re-entry must not rewrite the committed launch-intent slot bytes")
+	}
+	requestBytesAfter, readErr := os.ReadFile(requestPath)
+	if readErr != nil {
+		t.Fatalf("re-read the request slot %s after re-entry: %v", requestPath, readErr)
+	}
+	if !bytes.Equal(requestBytesAfter, requestBytesBefore) {
+		t.Fatal("a re-entry must not rewrite the committed request slot bytes")
+	}
+	if _, statErr := os.Stat(identityPath); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("a re-entry must publish no launch identity at %s, stat error = %v", identityPath, statErr)
+	}
+	if payload := requireAgentRunnerPRSlot(t, completionPath, false); payload != nil {
+		t.Fatal("a re-entry must leave the C slot uncommitted")
+	}
+	if payload := requireAgentRunnerPRSlot(t, terminalIntentPath, false); payload != nil {
+		t.Fatal("a re-entry must leave the terminal-intent slot uncommitted")
+	}
+	if _, statErr := os.Stat(closurePath); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("a re-entry must publish no terminal closure at %s, stat error = %v", closurePath, statErr)
+	}
+}
+
+// requireAgentRunnerPRSlot inspects one C6 prebuilt slot file and fails the
+// test unless it carries a valid PRSLOT1 header in the requested commit state.
+// A committed slot returns its payload; an uncommitted slot must be exactly the
+// 16-byte header and returns nil.
+func requireAgentRunnerPRSlot(t *testing.T, path string, wantCommitted bool) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read slot %s: %v", path, err)
+	}
+	if len(raw) < 16 || string(raw[:8]) != "PRSLOT1\x00" {
+		t.Fatalf("slot %s is not a PRSLOT1 container (size=%d)", path, len(raw))
+	}
+	payloadLen := binary.LittleEndian.Uint64(raw[8:16])
+	if wantCommitted {
+		if payloadLen == 0 {
+			t.Fatalf("slot %s is uncommitted (payloadLen=0), want committed", path)
+		}
+		if uint64(len(raw)) != 16+payloadLen {
+			t.Fatalf("committed slot %s total size = %d, want 16 + %d", path, len(raw), payloadLen)
+		}
+		return raw[16:]
+	}
+	if payloadLen != 0 {
+		t.Fatalf("slot %s is committed (payloadLen=%d), want uncommitted", path, payloadLen)
+	}
+	if len(raw) != 16 {
+		t.Fatalf("uncommitted slot %s size = %d, want exactly the 16-byte header", path, len(raw))
+	}
+	return nil
 }
 
 // TestAgentRunnerAssemblyRefusesOnUncompensatedCapability is the no-enforcement

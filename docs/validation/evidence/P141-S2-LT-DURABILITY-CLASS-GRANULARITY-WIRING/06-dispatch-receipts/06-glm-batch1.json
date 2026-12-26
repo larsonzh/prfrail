@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-26T07:17:24+08:00",
+  "reason": "GLM 批量辅助 batch1：枚举五值/证据三条目/四发布点/publisher 三门/B7 改钉矩阵机械核对（只读；唯一发现为主控输入清单文件名笔误，实际映射全 PASS）",
+  "retryOf": null
+}

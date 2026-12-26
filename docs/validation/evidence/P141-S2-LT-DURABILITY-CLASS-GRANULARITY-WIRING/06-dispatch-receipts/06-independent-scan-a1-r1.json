@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-a1-r1",
+  "startedAt": "2026-12-26T06:10:20+08:00",
+  "reason": "门 A1 ⑥ 独立扫描首读（仅契约 diff：四处追加/守恒句/EN 锚点/CN-EN 等价/变更集边界/独立复核 ③⑤ Low）",
+  "retryOf": null
+}

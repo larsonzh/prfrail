@@ -42,19 +42,25 @@ const (
 )
 
 // AgentRunnerReplayRecordClass names one publication record class of the replay
-// store. The set is closed (CONTRACTS.md, record-class coverage boundary): C6
-// evidence covers the request/completion class only and never extrapolates to the
-// launch or terminal classes.
+// store. The set is closed to five names (CONTRACTS.md, record-class coverage
+// boundary): request-completion, launch-intent, launch-identity, terminal-intent
+// and terminal-closure. C6 evidence covers three of the five (request-completion,
+// launch-intent and terminal-intent); launch-identity and terminal-closure have
+// no entry, are independently gated, and always refuse until their own evidence
+// covers them. No class ever inherits another class's evidence.
 type AgentRunnerReplayRecordClass string
 
 const (
 	// RecordClassRequestCompletion covers the R and C record files.
 	RecordClassRequestCompletion AgentRunnerReplayRecordClass = "request-completion"
-	// RecordClassLaunch covers launch-intent and process-identity records.
-	RecordClassLaunch AgentRunnerReplayRecordClass = "launch"
-	// RecordClassTerminal covers terminal-intent and terminal-closure records and
-	// the terminal publisher gates.
-	RecordClassTerminal AgentRunnerReplayRecordClass = "terminal"
+	// RecordClassLaunchIntent covers the pre-spawn launch-intent receipt.
+	RecordClassLaunchIntent AgentRunnerReplayRecordClass = "launch-intent"
+	// RecordClassLaunchIdentity covers the post-spawn process-identity record.
+	RecordClassLaunchIdentity AgentRunnerReplayRecordClass = "launch-identity"
+	// RecordClassTerminalIntent covers the terminal-intent record.
+	RecordClassTerminalIntent AgentRunnerReplayRecordClass = "terminal-intent"
+	// RecordClassTerminalClosure covers the terminal-closure record.
+	RecordClassTerminalClosure AgentRunnerReplayRecordClass = "terminal-closure"
 )
 
 // publicationDurabilityEvidence is one evidence entry of the publication
@@ -77,15 +83,15 @@ type publicationDurabilityEvidence struct {
 // every Unix build leave it empty, so every (platform, premise, record class)
 // resolves to unproven and RecordRequest stays fail-closed. Only the
 // `windows && c6slot` build populates it, in
-// agent_runner_replay_store_c6_evidence.go (scheme X): exactly one entry for
-// (platform "windows", premise "", record class request-completion), derived
-// from the process-kill matrix in
-// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/ under
-// premise P (Windows host, local NTFS volume, windows && c6slot build with
-// prebuilt slots active, process kill with page cache retained, record-level
-// ~1 KiB payload, single host, N=5 per cell; not power loss). Launch and
-// terminal record classes have no entry and never inherit this one, and no
-// platform or class may be extrapolated from it.
+// agent_runner_replay_store_c6_evidence.go: exactly three entries for
+// (platform "windows", premise ""), one per covered record class
+// (request-completion derived from
+// docs/validation/evidence/P134-S2-DURABILITY-EVIDENCE-PRODUCTION/, plus
+// launch-intent and terminal-intent derived from
+// docs/validation/evidence/P139-S2-LT-DURABILITY-SLOT-EVIDENCE/). The two
+// remaining closed-set classes, launch-identity and terminal-closure, have no
+// entry and never inherit the intent entries; no platform, premise or class may
+// be extrapolated from another.
 //
 // There is deliberately no registration surface: the resolver is pure and tests
 // exercise it through resolvePublicationDurability.
@@ -98,8 +104,8 @@ var publicationDurabilityProductionEvidence []publicationDurabilityEvidence
 // matching entry carries an attributable counterexample. The shared production
 // evidence set is empty, so the default Windows build and every Unix build resolve
 // unproven on every platform and class; only the windows && c6slot build carries
-// the single request-completion entry described above. unresolved and disproven
-// both behave as unproven at runtime (CONTRACTS.md B1).
+// the three entries described above. unresolved and disproven both behave as
+// unproven at runtime (CONTRACTS.md B1).
 func PublicationDurabilityFor(platform, premise string, recordClass AgentRunnerReplayRecordClass) PublishDurability {
 	return resolvePublicationDurability(platform, premise, recordClass, publicationDurabilityProductionEvidence)
 }
@@ -295,23 +301,36 @@ const (
 
 // AgentRunnerReplayStore persists request/completion replay records under one absolute root.
 type AgentRunnerReplayStore struct {
-	root                          string
-	runID                         string
-	runRoot                       string
-	publicationDurability         PublishDurability
-	launchPublicationDurability   PublishDurability
+	root                  string
+	runID                 string
+	runRoot               string
+	publicationDurability PublishDurability
+	// launchPublicationDurability is the launch-intent publication gate. The
+	// historical field name is kept for the P136/P139 rig seam; it is no longer
+	// an aggregate of the whole launch class.
+	launchPublicationDurability PublishDurability
+	// launchIdentityPublicationDurability is the launch-identity publication gate.
+	// It has no C6 evidence entry and is never lifted by launch-intent proven.
+	launchIdentityPublicationDurability PublishDurability
+	// terminalPublicationDurability is the terminal-intent publication gate. The
+	// historical field name is kept for the P136/P139 rig seam; it is no longer
+	// an aggregate of the whole terminal class.
 	terminalPublicationDurability PublishDurability
-	mu                            sync.Mutex
-	afterRequestReadLocked        func()
+	// terminalClosurePublicationDurability is the terminal-closure publication
+	// gate. It has no C6 evidence entry and is never lifted by terminal-intent
+	// proven.
+	terminalClosurePublicationDurability PublishDurability
+	mu                                   sync.Mutex
+	afterRequestReadLocked               func()
 	// slotsActive records whether this store instance's own PrebuildReplaySlots
 	// completed (first prebuild or reopen verification), which is what puts this
 	// store - and only this store - on the C6 slot path (CONTRACTS.md §7
 	// 「A2 激活语义」, ADR-013). It is guarded by mu, memory only, never
 	// persisted, and never cleared during the run: a failed re-validation only
-	// lowers publicationDurability to unproven while reads stay on the slot path
-	// (a prebuilt but uncommitted slot reads as absent), which the P134 downgrade
-	// regression test pins. It is rebuilt by the same call on every run rather
-	// than recovered from disk.
+	// lowers the three covered claims (R/C plus both intent gates) to unproven
+	// while reads stay on the slot path (a prebuilt but uncommitted slot reads
+	// as absent), which the P134 downgrade regression test pins. It is rebuilt
+	// by the same call on every run rather than recovered from disk.
 	slotsActive bool
 	// boundDirs holds the per-request evidence directory handles bound by
 	// RunEvidenceDir (P42 Q2). The handle, not the path, is the evidence identity:
@@ -334,10 +353,12 @@ func newAgentRunnerReplayStoreAt(root string) (*AgentRunnerReplayStore, error) {
 		return nil, fmt.Errorf("%w: replay root must be absolute", ErrInvalidAgentRunnerReplayStore)
 	}
 	store := &AgentRunnerReplayStore{
-		root:                          cleanRoot,
-		publicationDurability:         replayStoreInitialPublicationDurability(),
-		launchPublicationDurability:   replayStoreLaunchPublicationDurability(),
-		terminalPublicationDurability: replayStoreTerminalPublicationDurability(),
+		root:                                 cleanRoot,
+		publicationDurability:                replayStoreInitialPublicationDurability(),
+		launchPublicationDurability:          replayStoreInitialLaunchIntentPublicationDurability(),
+		launchIdentityPublicationDurability:  replayStoreInitialLaunchIdentityPublicationDurability(),
+		terminalPublicationDurability:        replayStoreInitialTerminalIntentPublicationDurability(),
+		terminalClosurePublicationDurability: replayStoreInitialTerminalClosurePublicationDurability(),
 	}
 	if store.publicationDurability == PublishDurabilityProven {
 		if err := bootstrapReplayStoreRoot(cleanRoot); err != nil {
@@ -427,6 +448,43 @@ func (store *AgentRunnerReplayStore) publicationDurabilityLocked() PublishDurabi
 	return PublishDurabilityProven
 }
 
+// launchIntentPublicationDurabilityLocked reports the launch-intent durability
+// claim while the caller holds store.mu. Production write gates that already
+// hold the lock must use this helper (never an exporter that re-acquires mu).
+func (store *AgentRunnerReplayStore) launchIntentPublicationDurabilityLocked() PublishDurability {
+	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
+// launchIdentityPublicationDurabilityLocked reports the launch-identity
+// durability claim while the caller holds store.mu.
+func (store *AgentRunnerReplayStore) launchIdentityPublicationDurabilityLocked() PublishDurability {
+	if store == nil || store.launchIdentityPublicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
+// terminalIntentPublicationDurabilityLocked reports the terminal-intent
+// durability claim while the caller holds store.mu.
+func (store *AgentRunnerReplayStore) terminalIntentPublicationDurabilityLocked() PublishDurability {
+	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
+// terminalClosurePublicationDurabilityLocked reports the terminal-closure
+// durability claim while the caller holds store.mu.
+func (store *AgentRunnerReplayStore) terminalClosurePublicationDurabilityLocked() PublishDurability {
+	if store == nil || store.terminalClosurePublicationDurability != PublishDurabilityProven {
+		return PublishDurabilityUnproven
+	}
+	return PublishDurabilityProven
+}
+
 // PublicationDurability reports whether this platform-specific replay-store
 // implementation can prove request/completion publication durability (the R/C
 // record class).
@@ -444,21 +502,85 @@ func (store *AgentRunnerReplayStore) PublicationDurability() PublishDurability {
 	return store.publicationDurabilityLocked()
 }
 
-// LaunchPublicationDurability reports the launch record-class durability of this
-// store instance. It is tracked separately so R/C evidence can never make the
-// launch class proven by extrapolation.
+// LaunchIntentPublicationDurability reports the launch-intent record-class
+// durability of this store instance. It is the production gate for launch-intent
+// publication and is tracked separately so no other class can make it proven by
+// extrapolation.
+func (store *AgentRunnerReplayStore) LaunchIntentPublicationDurability() PublishDurability {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	return store.launchIntentPublicationDurabilityLocked()
+}
+
+// LaunchIdentityPublicationDurability reports the launch-identity record-class
+// durability of this store instance. It is the production gate for process
+// identity publication; a proven launch-intent never lifts it.
+func (store *AgentRunnerReplayStore) LaunchIdentityPublicationDurability() PublishDurability {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	return store.launchIdentityPublicationDurabilityLocked()
+}
+
+// TerminalIntentPublicationDurability reports the terminal-intent record-class
+// durability of this store instance. It is the production gate for terminal
+// intent publication and is tracked separately so no other class can make it
+// proven by extrapolation.
+func (store *AgentRunnerReplayStore) TerminalIntentPublicationDurability() PublishDurability {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	return store.terminalIntentPublicationDurabilityLocked()
+}
+
+// TerminalClosurePublicationDurability reports the terminal-closure record-class
+// durability of this store instance. It is the production gate for terminal
+// closure publication; a proven terminal-intent never lifts it.
+func (store *AgentRunnerReplayStore) TerminalClosurePublicationDurability() PublishDurability {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	return store.terminalClosurePublicationDurabilityLocked()
+}
+
+// LaunchPublicationDurability is the legacy launch aggregate kept for existing
+// probes and the frozen P136/P139 rig seam: proven only when BOTH launch-intent
+// and launch-identity are proven (strict AND). Production gates use the
+// granular accessors and locked helpers instead, never this aggregate.
 func (store *AgentRunnerReplayStore) LaunchPublicationDurability() PublishDurability {
-	if store == nil || store.launchPublicationDurability != PublishDurabilityProven {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if store.launchIntentPublicationDurabilityLocked() != PublishDurabilityProven ||
+		store.launchIdentityPublicationDurabilityLocked() != PublishDurabilityProven {
 		return PublishDurabilityUnproven
 	}
 	return PublishDurabilityProven
 }
 
-// TerminalPublicationDurability reports the terminal record-class durability of
-// this store instance. It is tracked separately so R/C evidence can never make the
-// terminal class proven by extrapolation.
+// TerminalPublicationDurability is the legacy terminal aggregate kept for
+// existing probes and the frozen P136/P139 rig seam: proven only when BOTH
+// terminal-intent and terminal-closure are proven (strict AND). Production gates
+// use the granular accessors and locked helpers instead, never this aggregate.
 func (store *AgentRunnerReplayStore) TerminalPublicationDurability() PublishDurability {
-	if store == nil || store.terminalPublicationDurability != PublishDurabilityProven {
+	if store == nil {
+		return PublishDurabilityUnproven
+	}
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if store.terminalIntentPublicationDurabilityLocked() != PublishDurabilityProven ||
+		store.terminalClosurePublicationDurabilityLocked() != PublishDurabilityProven {
 		return PublishDurabilityUnproven
 	}
 	return PublishDurabilityProven

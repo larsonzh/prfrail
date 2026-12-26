@@ -128,17 +128,22 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 	default:
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: unknown replay state %s", ErrInvalidAgentRunnerRequest, state)
 	}
-	// Durability is a pre-settlement gate: an unproven store must never accept a
-	// new terminal decision, because neither the intent nor the completion could
-	// be published afterwards.
+	// Durability is a pre-settlement gate: an unproven record class must never
+	// accept a new terminal decision, because no settlement that cannot be closed
+	// may be recorded.
 	//
-	// B2: a new terminal decision writes the terminal record class AND the C
-	// completion record (R/C class) later in this protocol. Both classes must be
-	// proven before the intent is written, otherwise the run could settle and only
-	// then discover on C publication that its record class is unproven ("settled
-	// without published C").
-	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
+	// Each record class is judged by its own tier: a new terminal decision writes
+	// the terminal-intent record class now, the terminal-closure record class
+	// after settlement, and the C completion record (R/C class) in between. All
+	// three must be proven before the intent is written, otherwise the run could
+	// settle and only then discover on C or closure publication that a class is
+	// unproven ("settled without published C" or a settlement that cannot be
+	// closed). A proven terminal-intent never lifts terminal-closure.
+	if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven {
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
+	if publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven {
+		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication requires proven terminal closure publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	if publisher.Store.PublicationDurability() != PublishDurabilityProven {
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal publication requires proven request/completion publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
@@ -268,13 +273,16 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 		if err := publisher.Store.verifyRecoveryCompletionBinding(publisher.RequestRecord, body.Completion); err != nil {
 			return AgentRunnerTerminalResult{}, err
 		}
-		if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven ||
+		if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven ||
+			publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven ||
 			publisher.Store.PublicationDurability() != PublishDurabilityProven {
-			// An unproven store allows only write-free replay: the closure proves the
-			// settlement was booked in protocol order, so no ledger call is made.
-			// B2 (P127 r2 finding 3): the R/C record class gate applies here too - a
-			// complete chain with terminal=proven and R/C=unproven must not call Settle
-			// (a ledger lacking the entry would gain a settlement record).
+			// An unproven record class allows only write-free replay: the closure
+			// proves the settlement was booked in protocol order, so no ledger call is
+			// made. B2 (P127 r2 finding 3): the R/C record class gate applies here too
+			// - a complete chain with terminal classes proven and R/C=unproven must not
+			// call Settle (a ledger lacking the entry would gain a settlement record).
+			// The closure gate keeps the invariant that no settlement that cannot be
+			// closed is recorded.
 			return AgentRunnerTerminalResult{
 				Evidence: []string{intent.RecordHash, body.Completion.RecordHash, closure.RecordHash},
 				Replayed: true,
@@ -288,10 +296,16 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 			Replayed: true,
 		}, nil
 	}
-	// The chain is incomplete, so publishing the remaining steps requires a
-	// proven store; recovery must never book a settlement it cannot close.
-	if publisher.Store.TerminalPublicationDurability() != PublishDurabilityProven {
+	// The chain is incomplete, so publishing the remaining steps requires the
+	// relevant record classes to be proven; recovery must never book a settlement
+	// it cannot close. Recovery always has to publish the terminal-closure record
+	// class, so both the terminal-intent and terminal-closure classes must be
+	// proven before any settlement.
+	if publisher.Store.TerminalIntentPublicationDurability() != PublishDurabilityProven {
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery", ErrAgentRunnerReplayStoreDurabilityUnproven)
+	}
+	if publisher.Store.TerminalClosurePublicationDurability() != PublishDurabilityProven {
+		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: terminal recovery requires proven terminal closure publication durability", ErrAgentRunnerReplayStoreDurabilityUnproven)
 	}
 	// B2: when C has not been published yet, recovery will write it through the
 	// R/C record class after settling, so that class must be proven BEFORE the

@@ -1067,3 +1067,101 @@ func TestAgentRunnerTerminalPublisherFailsClosedOnInvalidInputs(t *testing.T) {
 		t.Fatalf("completion binding mismatch must fail closed, got %v", err)
 	}
 }
+
+// TestP141TerminalPublisherClosureUnprovenRefusesBeforeSettlement pins the P141
+// pre-settlement closure gate: terminal-intent and R/C are proven, only
+// terminal-closure is unproven. The publisher must refuse with the exact new
+// closure refusal wording, write no intent/C/closure and book no settlement.
+func TestP141TerminalPublisherClosureUnprovenRefusesBeforeSettlement(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
+	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("expected terminal closure durability gate, got %v", err)
+	} else if want := "AgentRunner replay store publication durability unproven: terminal publication requires proven terminal closure publication durability"; err.Error() != want {
+		t.Fatalf("terminal closure refusal error = %q, want exact %q", err.Error(), want)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
+		t.Fatalf("a terminal-closure-unproven refusal must not settle, entries=%d want %d", entries, entriesBefore)
+	}
+	if _, found, err := publisher.Store.TerminalIntent(request.Request.RequestID); err != nil || found {
+		t.Fatalf("a terminal-closure-unproven refusal must not publish an intent: found=%v err=%v", found, err)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("a terminal-closure-unproven refusal must not publish a closure: found=%v err=%v", found, err)
+	}
+	if state, err := publisher.Store.State(request.Request.RequestID); err != nil || state != AgentRunnerReplayStateDispatchedUnknown {
+		t.Fatalf("state after refusal = %s err=%v, want dispatched-unknown (no C written)", state, err)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("the reservation must stay outstanding after the refusal: %v", err)
+	}
+}
+
+// TestP141TerminalPublisherCompleteChainReplayClosureUnprovenIsWriteFree pins the
+// P141 complete-chain replay gate: with intent and R/C proven but
+// terminal-closure unproven, a complete chain must replay write-free (no Settle
+// call, no ledger entry).
+func TestP141TerminalPublisherCompleteChainReplayClosureUnprovenIsWriteFree(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); err != nil {
+		t.Fatalf("initial complete-chain publication: %v", err)
+	}
+	before := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
+	publisher.beforeSettle = func() error {
+		t.Fatal("a complete-chain replay with an unproven terminal-closure class must not call Settle")
+		return nil
+	}
+	publisher.afterSettle = func() error {
+		t.Fatal("a complete-chain replay with an unproven terminal-closure class must not settle")
+		return nil
+	}
+	replay, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("a complete-chain replay with an unproven terminal-closure class must replay read-only, got %v", err)
+	}
+	if !replay.Replayed {
+		t.Fatalf("the complete-chain replay must be reported as a replay, got %+v", replay)
+	}
+	if after := terminalLedgerEntryCount(t, admission.CostLedger); after != before {
+		t.Fatalf("a complete-chain replay must not add a settlement entry: entries %d -> %d", before, after)
+	}
+}
+
+// TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement pins
+// the P141 incomplete-chain recovery closure gate: an existing intent with
+// intent proven, closure unproven (and R/C proven) must refuse with the exact
+// recovery closure wording before any settlement.
+func TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement(t *testing.T) {
+	publisher, admission := terminalPublisherFixture(t)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	sentinel := errors.New("crash after intent")
+	publisher.afterIntentWrite = func() error { return sentinel }
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, sentinel) {
+		t.Fatalf("expected injected crash, got %v", err)
+	}
+	publisher.afterIntentWrite = nil
+	entriesBefore := terminalLedgerEntryCount(t, admission.CostLedger)
+	publisher.Store.terminalClosurePublicationDurability = PublishDurabilityUnproven
+	publisher.beforeSettle = func() error {
+		t.Fatal("recovery must not settle while the terminal-closure class is unproven")
+		return nil
+	}
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); !errors.Is(err, ErrAgentRunnerReplayStoreDurabilityUnproven) {
+		t.Fatalf("expected recovery terminal-closure gate, got %v", err)
+	} else if want := "AgentRunner replay store publication durability unproven: terminal recovery requires proven terminal closure publication durability"; err.Error() != want {
+		t.Fatalf("recovery closure refusal error = %q, want exact %q", err.Error(), want)
+	}
+	if entries := terminalLedgerEntryCount(t, admission.CostLedger); entries != entriesBefore {
+		t.Fatalf("recovery with an unproven terminal-closure class must not settle, entries=%d want %d", entries, entriesBefore)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("recovery must publish no closure: found=%v err=%v", found, err)
+	}
+}

@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-verify-a1",
+  "startedAt": "2026-12-26T06:02:48+08:00",
+  "reason": "门 A1 契约事实核对（仅契约 diff：四处插入位逐字、守恒句 hash、CN/EN 句数等价、numstat +2/-2、G4b unknown=[]、变更集与安全边界）",
+  "retryOf": null
+}

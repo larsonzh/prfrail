@@ -96,38 +96,48 @@ func replayStoreRootPremiseSatisfied(root string) bool {
 	return p134VolumePremiseSatisfied(premise)
 }
 
-// activateReplaySlotsLocked marks this store as activated and lifts its R/C
-// publication durability to the resolver's value only when store.root's volume
-// can be confirmed to satisfy premise P (local fixed drive + NTFS). It runs only
-// after the first prebuild published the set record or a reopen verified the
-// declared set and every declared slot. The caller holds store.mu.
+// activateReplaySlotsLocked marks this store as activated and lifts the three
+// evidence-covered record classes (request-completion, launch-intent and
+// terminal-intent) to the resolver's values only when store.root's volume can be
+// confirmed to satisfy premise P (local fixed drive + NTFS). It runs only after
+// the first prebuild published the set record or a reopen verified the declared
+// set and every declared slot. The caller holds store.mu.
+//
+// launch-identity and terminal-closure have no evidence entry and are never
+// lifted here: both stay unproven regardless of activation or intent gates.
 //
 // P134 fix round 4 (HIGH): activation alone is not enough for the durability
 // claim. A store on a volume that does not match premise P keeps slotsActive but
-// stays unproven, so the durability gate still refuses the first write.
+// stays unproven on all three covered classes, so the durability gates still
+// refuse the first write.
 func activateReplaySlotsLocked(store *AgentRunnerReplayStore) {
 	store.slotsActive = true
 	if !replayStoreRootPremiseSatisfied(store.root) {
 		store.publicationDurability = PublishDurabilityUnproven
+		store.launchPublicationDurability = PublishDurabilityUnproven
+		store.terminalPublicationDurability = PublishDurabilityUnproven
 		return
 	}
 	store.publicationDurability = replayStorePublicationDurability()
+	store.launchPublicationDurability = replayStoreLaunchIntentPublicationDurability()
+	store.terminalPublicationDurability = replayStoreTerminalIntentPublicationDurability()
 }
 
 // prebuildReplaySlots is the C6 prebuild implementation behind the shared seam.
 // A failure is fail-closed for the whole run: partially created empty slots may
 // stay (a reopen verifies them), but nothing dispatches, and the store-level
-// durability claim is kept unproven. On a store already activated by an earlier
-// successful call, a failed re-validation only lowers publicationDurability to
-// unproven: slotsActive is kept so reads stay on the slot path (a prebuilt but
-// uncommitted slot still reads as absent), which the P134 downgrade regression
-// test pins.
+// durability claims (request-completion, launch-intent, terminal-intent) are
+// kept unproven. On a store already activated by an earlier successful call, a
+// failed re-validation lowers all three covered claims to unproven: slotsActive
+// is kept so reads stay on the slot path (a prebuilt but uncommitted slot still
+// reads as absent), which the P134 downgrade regression test pins.
 //
 // Success is also the only thing that activates the slot path for this store
-// (CONTRACTS.md §7 「A2 激活语义」) and lifts the store-level R/C durability
-// claim: slotsActive and publicationDurability are set after the first prebuild
-// published the set record, and after a reopen verified the declared set and
-// every declared slot. slotsActive is never cleared during the run.
+// (CONTRACTS.md §7 「A2 激活语义」) and lifts the three covered durability
+// claims: slotsActive and the R/C plus both intent claims are set after the
+// first prebuild published the set record, and after a reopen verified the
+// declared set and every declared slot. slotsActive is never cleared during the
+// run.
 func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) error {
 	if err := store.validateConstructed(); err != nil {
 		return err
@@ -137,8 +147,10 @@ func prebuildReplaySlots(store *AgentRunnerReplayStore, requestIDs []string) err
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	// Fail closed until this call completes: any validation or prebuild failure
-	// must leave the store-level claim unproven.
+	// must leave the three covered store-level claims unproven.
 	store.publicationDurability = PublishDurabilityUnproven
+	store.launchPublicationDurability = PublishDurabilityUnproven
+	store.terminalPublicationDurability = PublishDurabilityUnproven
 	declared, err := replayPrebuildSetIDs(requestIDs)
 	if err != nil {
 		return err

@@ -1,0 +1,8 @@
+{
+  "role": "⑧",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-b",
+  "startedAt": "2026-12-26T11:49:42+08:00",
+  "reason": "⑧b 报告对定稿回填（§9 门禁实读/§7 GLM batch3/§11 计量/§13 派单/§14 artifacts 最终清单）+ 台账完成记录 ⑨ 回填 + MANIFEST/SHA256SUMS 与 ⑧c 收尾核对（由 ⑧b 落盘）",
+  "retryOf": null
+}
