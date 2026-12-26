@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-stop1-registration-and-evidence",
+  "startedAt": "2026-12-26T22:54:13+08:00",
+  "reason": "停点 1 裁定后的登记实施：INSTALLATION{,_EN}.md §1.2（案 B，+3/-0 对称）+ OB-167（DELIVERY_DIRECTIVE §12.4，CN/EN）+ ADR-068（ADR_REGISTER，CN/EN）+ 台账 P142 段停点 1 裁定段（+2/-0 对称）+ 证据包 03-p135-elevated 复制 32 件与 2 件派生件（final-error.json + slot-payloadlen-reconciliation.md）；不含报告对与 MANIFEST（⑧a/⑧b 负责）",
+  "retryOf": null
+}

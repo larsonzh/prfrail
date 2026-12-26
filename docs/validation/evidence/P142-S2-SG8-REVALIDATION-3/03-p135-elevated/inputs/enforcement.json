@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "enforcement": {
+    "kind": "agent-runner-enforcement",
+    "enforcementId": "p135-enforcement",
+    "providerId": "p135-provider",
+    "probedAt": "2026-12-26T12:27:22.715Z",
+    "capabilityRecordHash": "sha256:aefd3ea5cfa9f45eb62b85354c92448cdd43df334dbb10efe0c1a09ac7426f83",
+    "executableHash": "sha256:c435ea5c03ba5c9d6a47951f20f8cf30940705857a0aef3f58cb22a5de298569",
+    "configHash": "sha256:92c3ad5bc39a3daeee3201063f102d7e839e8ecdf6500c5cf04cb2c68bbb1238",
+    "platformHash": "sha256:7ec0879644689f91da3e82528da95115958b1097a4e6b0614b2c0efcf4136d5d",
+    "enforcementConfigHash": "sha256:a00ab51578062774702ce21b5b1d331144e68d9423c5ef91877e6bc56b16b80c",
+    "disposition": "verified",
+    "matrix": {
+      "toolControl": {
+        "status": "verified",
+        "evidence": [
+          "sha256:ea8a5ec2b50cdf4688a597f8676245d20cf4af17e2af77649367418a6c5597be"
+        ]
+      },
+      "networkControl": {
+        "status": "verified",
+        "evidence": [
+          "sha256:59dfd92efc1fa88dd5eb3214163bb794bd51330265791e7cc7d2c9cb34147a84"
+        ]
+      }
+    },
+    "evidence": [
+      "sha256:90d5f7ef68645f2a753b5474d52cd54c8e0644a21152c12045fe8983f4e680f2"
+    ]
+  },
+  "recordHash": "sha256:28de21d84c26fe5cf527c4011920aeb611b1c856c5a1b88401aeb7b5b615fc7e"
+}

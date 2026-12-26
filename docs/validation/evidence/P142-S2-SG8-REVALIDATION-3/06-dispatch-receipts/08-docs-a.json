@@ -1,0 +1,8 @@
+{
+  "role": "⑧",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a",
+  "startedAt": "2026-12-27T02:31:50+08:00",
+  "reason": "⑧a 报告对初稿 + 证据包归档（prfrail-documenter）：报告对 474 行 CN/EN 镜像 0 mismatch；回执 17 件 + 05-gates 9 件归档；MANIFEST 87 payload + SHA256SUMS 87 行；index/tree 门禁 TOTAL_FAIL=0（G7-a..g / G8-a / G8-b PASS；G4b newCjk=565 unknown=[]；G3(a) 报告对 +474/-0 对称）；暂存 101 项",
+  "retryOf": null
+}

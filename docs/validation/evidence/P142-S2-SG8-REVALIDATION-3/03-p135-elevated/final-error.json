@@ -1,0 +1,13 @@
+{
+  "provenance": {
+    "derivedFrom": "03-real-dispatch-transcript-rerun-20261226.txt §9",
+    "sourceSha256": "4CCF8B691961961D5D568A8BB0E4E12F2CDA262F3E4EB7C4EDA134FBF7C37CE1",
+    "note": "转录件 §9 围栏内 C2 终局 JSON 逐字转录"
+  },
+  "finalJson": {
+    "command": "run",
+    "ok": false,
+    "exitCode": 1,
+    "error": "AgentRunner launch identity unproven: AgentRunner replay store publication durability unproven: process identity publication: spawned process reclaimed (stopped)"
+  }
+}

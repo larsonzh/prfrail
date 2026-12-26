@@ -55,6 +55,9 @@ ProofRail has not implemented AgentRunner or a formal CLI Agent adapter; the vis
 
 The current release candidate has no graphical window or complete unified TUI. `prfrail.exe` provides line-oriented CLI text in a normal terminal, ANSI-free by default, plus `--json` for automation; T025 adds the focused `interactions list/respond/tui` inbox. It runs in Windows Terminal, PowerShell, or the VS Code integrated terminal. Bubble Tea v1.3.4 was exercised only as an isolated feasibility prototype and is not linked into the current binary. S1 therefore prioritizes one terminal, short commands, and copyable paths for quick learning instead of presenting a prototype interface as delivered functionality.
 
+### 1.2 Privilege Prerequisite for Elevated Managed-Identity Runs
+
+Starting a managed process under a `dedicated` identity (elevated run) requires the elevated token to hold `SeAssignPrimaryTokenPrivilege`; on Windows this privilege is granted by default only to LOCAL SERVICE and NETWORK SERVICE, and Administrators do not hold it by default; when missing, managed-process startup fails closed with `CreateProcessAsUserW` error 1314 and never falls back to the current operator token; environment remediation = grant the privilege (LSA authorization), then sign out and sign back in to refresh the logon token; other managed-identity privileges are not measured and are not asserted here.
 ## 2. Download and Offline Verification
 
 Select a GitHub Actions run that passed the trust matrix in the [S1 self-host evidence](validation/s1-selfhost_EN.md). The run page `head_sha` is the verifier commit, not the candidate commit. Independently check the report's run ID, verifier commit, candidate commit, and all job conclusions.

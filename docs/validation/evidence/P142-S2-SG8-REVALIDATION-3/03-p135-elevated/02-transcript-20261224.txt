@@ -1,0 +1,116 @@
+P135 S2-REAL-DISPATCH-PILOT - real dispatch elevated leg RERUN transcript
+(user-executed, 2026-12-24)
+
+Status: rerun complete - the structural block is reproduced (RecordLaunchReceipt /
+"mitigation stop outcome unproven: no launch receipt was recorded"; launch record
+class remains unproven after P136 mechanism D), plus one new honest observation
+(availability evidence stale, see C7 final). No PASS, no S-G1/S-G8 unlock claim.
+Recorded verbatim from the elevated PowerShell session. Payload: UTF-8 no BOM, LF.
+Location: tmp/ (gitignored, not committed); formal registration follows in the
+v116 snapshot.
+
+=== Phase A (normal session, repo root D:\LZProjects\prfrail) ===
+A1 rebuild both exes (HEAD 714b977; zero production-code delta vs the 2026-12-22
+   run - P136 changed tests/rig/docs only):
+  go build -tags c6slot -o tmp\P135-S2-REAL-DISPATCH-PILOT\bin\prfrail-c6slot.exe ./cmd/prfrail
+  -> exit 0 (no output)
+  go build -o tmp\P135-S2-REAL-DISPATCH-PILOT\bin\agent-stub.exe ./tools/agent-stub
+  -> exit 0 (no output)
+  tmp\P135-S2-REAL-DISPATCH-PILOT\bin\agent-stub.exe -version
+  -> agent-stub-0.1.0
+A2 reset run-root in place (consumed state removed; inputs/ kept; seed dirs
+   agent-runner-policy\ and workspace\ created; ledgers re-seeded from
+   inputs/authorization.json and inputs/cost.json):
+  $rr = 'tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root'
+  Remove-Item -LiteralPath "$rr\agent-runner-policy","$rr\agent-runner-replay","$rr\events","$rr\leases","$rr\workspace","$rr\workspaces","$rr\authorization-ledger.jsonl","$rr\cost-ledger.jsonl","$rr\cost-ledger.json" -Recurse -Force -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force -Path "$rr\workspaces\task-dispatch-attempt-1" | Out-Null
+  New-Item -ItemType File -Force -Path "$rr\events\state-events.jsonl" | Out-Null
+  Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\authorization.json "$rr\authorization-ledger.jsonl"
+  Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\cost.json "$rr\cost-ledger.json"
+  Note: the events\state-events.jsonl pre-seed was WRONG - the CLI creates the
+  event log itself on first run (exclusive-create); the seed was removed before
+  the final run (see C7 attempt 3).
+
+=== C0 second secedit export (same elevated session) ===
+  secedit /export /cfg "$env:TEMP\P135-secpol-rerun.cfg"
+  -> task succeeded (no error)
+  Select-String -Path "$env:TEMP\P135-secpol-rerun.cfg" -Pattern "SeBatchLogonRight"
+  -> SeBatchLogonRight = pfrail-agent,*S-1-5-32-544,*S-1-5-32-551,*S-1-5-32-559
+     (identical to the first archived fragment)
+  Remove-Item -LiteralPath "$env:TEMP\P135-secpol-rerun.cfg" -Force
+  -> done (fragment only, no full policy on disk)
+
+=== C6 ACL apply (attempt 1: relative-path failure, fail-closed, zero side effect) ===
+  tools\agent-probe\s2-acl\apply-policy-acl.ps1 -RunRoot tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root -AccountName pfrail-agent -BaseDir tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun
+  -> apply-failed: "the run root C:\Users\妙妙呜\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root does not exist; apply never creates the tree [result-not-written: ... WriteAllText ... 未能找到路径"C:\Users\妙妙呜\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun\apply-result.json"的一部分。]"
+  Root cause (operator-script quirk, not state corruption): the PS ACL scripts
+  resolve relative paths via [System.IO.Path]::GetFullPath against the .NET
+  process CWD (C:\Users\妙妙呜), not the PowerShell $PWD; and the reset had not
+  yet re-created the agent-runner-policy\ + workspace\ seed dirs the script
+  requires to pre-exist (fail-closed checks).
+
+=== C6 ACL apply (attempt 2: absolute paths + seed dirs, success) ===
+  New-Item -ItemType Directory -Force -Path "$rr\agent-runner-policy","$rr\workspace" | Out-Null
+  tools\agent-probe\s2-acl\apply-policy-acl.ps1 -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun'
+  -> apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=4
+
+=== C7 run attempts 1-3 (parse/init failures, zero side effect each) ===
+1) "run does not accept positional arguments" - the agent argv tokens -mode /
+   run / -sleep / 2s were passed without one --agent-run-args prefix per token.
+2) "flag provided but not defined: -available-tools" - the enforcement tokens
+   (--available-tools/--deny-tool/--deny-url) are AGENT run argv tokens
+   (runtime_agent.go:2020 validates the agent argv), not prfrail CLI flags;
+   moved into the --agent-run-args stream, one prefix per token.
+3) "event log already exists at \"...\\run-root\\events\\state-events.jsonl\""
+   - the A2 pre-seed was wrong; removed the events directory (the CLI creates
+   the event log itself on first run).
+
+=== C6 ACL apply (attempt 3, final cycle: fresh BaseDir acl-state-rerun2) ===
+  tools\agent-probe\s2-acl\apply-policy-acl.ps1 -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun2'
+  -> apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=4
+
+=== C7 real dispatch run (final, full argv, absolute paths) ===
+  tmp\P135-S2-REAL-DISPATCH-PILOT\bin\prfrail-c6slot.exe run --chain 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\chain.json' --run-id run-p135-real-dispatch --run-dir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' --json --request-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\request.json' --capability-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\capability.json' --enforcement-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\enforcement.json' --availability-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\availability.json' --agent-cli 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\bin\agent-stub.exe' --agent-version agent-stub-0.1.0 --agent-run-args -mode --agent-run-args run --agent-run-args -sleep --agent-run-args 2s --agent-run-args -p --agent-run-args p135-real-prompt --agent-run-args --available-tools --agent-run-args * --agent-run-args --deny-tool --agent-run-args * --agent-run-args --deny-url --agent-run-args https://* --agent-run-args --deny-url --agent-run-args http://* --probe-permit 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\probe-permit3.marker' --authorization-ledger 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root\authorization-ledger.jsonl' --cost-ledger 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root\cost-ledger.json' --agent-identity dedicated:pfrail-agent
+  Final output (fail-closed, exit 1):
+  {
+    "command": "run",
+    "ok": false,
+    "exitCode": 1,
+    "error": "AgentRunner composite admission blocked: AI availability admission blocked: AI unavailable: stale or future evidence: mitigation stop outcome unproven: no launch receipt was recorded"
+  }
+  Structural root cause (same terminal cause as the 2026-12-22 run):
+  PublicationDurabilityFor(windows, "", RecordClassLaunch) is unproven (P136
+  mechanism D kept launch/terminal classes unproven; c6slot evidence covers only
+  RecordClassRequestCompletion); no launch receipt can be recorded; the
+  mitigation stop outcome is therefore unproven and the composite admission
+  blocks. Run artifacts: R first-dispatch (requests=1), F01 freeze-policy PASS
+  (anchor + policy files present), launches=0, no spawn.
+  New honest observation (does not change the verdict): the availability record
+  (generated 2026-12-22) is now outside its freshness window, so the composite
+  admission additionally reports "AI unavailable: stale or future evidence".
+  Practical lesson: future elevated-leg reruns must regenerate inputs with the
+  generator (fresh evidence timestamps); do not reuse day-old inputs.
+
+=== C8 paired revert (same BaseDir as the final apply) ===
+  tools\agent-probe\s2-acl\revert-policy-acl.ps1 -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun2'
+  -> revert-diff: restoral: zero-difference
+  (An earlier paired revert on BaseDir acl-state-rerun also returned
+   "restoral: zero-difference"; it ran before the final cycle and was followed
+   by a fresh apply/revert pair on acl-state-rerun2.)
+
+=== Residue checks ===
+  Processes named *agent-stub* or *prfrail*: none (launch refused before spawn)
+  probe-permit3.marker: True (one-shot quota consumed; 153 bytes)
+  run-root final contents: agent-runner-policy, agent-runner-replay, events,
+    leases, snapshot-store, workspace, workspaces, authorization-ledger.jsonl,
+    cost-ledger.json
+  events\state-events.jsonl: 6153 bytes (same length as the 2026-12-22 run)
+  agent-runner-replay\requests: 1 (R first-dispatch)
+  agent-runner-replay\launches: 0 (launch receipt refused)
+  authorization-ledger.jsonl: 1 line (seed grant, unchanged)
+  ACL residue: zero (restoral zero-difference)
+
+Pilot conclusion: unchanged - pending user leg; no PASS; no unlock claim. The
+launch-class durability block persists after P136 (mechanism D); the only path
+to unlock remains the P137 protocol-amendment candidate slice
+(S2-LT-DURABILITY-CONTRACT-AMENDMENT).

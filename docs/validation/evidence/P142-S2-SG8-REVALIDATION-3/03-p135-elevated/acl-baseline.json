@@ -1,0 +1,34 @@
+{
+    "schemaVersion":  1,
+    "takenAtUtc":  "2026-12-26T12:27:43.6686540Z",
+    "subjectAccount":  "pfrail-agent",
+    "subjectSid":  "S-1-5-21-1534623497-3210060989-2537542992-1026",
+    "runRootPath":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root",
+    "policyDirectory":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root\\agent-runner-policy",
+    "objects":  [
+                    {
+                        "role":  "run-root",
+                        "path":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root",
+                        "kind":  "dir",
+                        "exists":  true,
+                        "sddl":  "O:S-1-5-21-1534623497-3210060989-2537542992-1001G:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(D;;DCLCDTCRSDWDWO;;;S-1-5-21-1534623497-3210060989-2537542992-1026)(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+                        "dacl":  "D:(D;;DCLCDTCRSDWDWO;;;S-1-5-21-1534623497-3210060989-2537542992-1026)"
+                    },
+                    {
+                        "role":  "policy-directory",
+                        "path":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root\\agent-runner-policy",
+                        "kind":  "dir",
+                        "exists":  true,
+                        "sddl":  "O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+                        "dacl":  "D:"
+                    },
+                    {
+                        "role":  "workspace",
+                        "path":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root\\workspace",
+                        "kind":  "dir",
+                        "exists":  true,
+                        "sddl":  "O:BAG:S-1-5-21-1534623497-3210060989-2537542992-513D:AI(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)",
+                        "dacl":  "D:"
+                    }
+                ]
+}

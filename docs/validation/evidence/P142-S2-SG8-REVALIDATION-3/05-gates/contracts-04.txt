@@ -1,0 +1,12 @@
+✔ all schemas compile and every catalog matches its independent expectation (1016.6924ms)
+✔ canonical vectors reproduce the frozen bytes and digests (7.2893ms)
+✔ AgentRunner mapping constants stay aligned across vectors and request fixtures (5.6583ms)
+✔ AgentRunner effect mapping fails closed and permits grant supersets (6.7308ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1371.5761

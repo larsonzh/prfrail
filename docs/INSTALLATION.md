@@ -55,6 +55,9 @@ SessionBridge 独立联调可验证 visible 投递、`@sbr-review` 和 silent �
 
 当前发行候选没有图形窗口或完整统一 TUI。`prfrail.exe` 使用普通终端中的逐行 CLI 文本，默认无 ANSI 颜色，并为自动化提供 `--json`；T025 已提供 `interactions list/respond/tui` 聚焦交互收件箱。它可直接在 Windows Terminal、PowerShell 或 VS Code 集成终端中运行。Bubble Tea v1.3.4 仅完成过隔离可行性原型，尚未链接进当前二进制。S1 优先用“一个终端、短命令、可复制路径”降低学习成本，而不把原型界面冒充已交付功能。
 
+### 1.2 受管身份提升运行的特权前置
+
+以 `dedicated` 身份启动受管进程（提升运行）时，提升令牌须持有 `SeAssignPrimaryTokenPrivilege`；该特权在 Windows 默认只授予 LOCAL SERVICE 与 NETWORK SERVICE，Administrators 默认不持；缺失时受管进程启动以 `CreateProcessAsUserW` 的 1314 错误 fail-closed，绝不回落当前操作员令牌；环境处置 = 授予该特权（LSA 授权）并注销重登刷新登录令牌；其余受管身份相关特权未实测、不在此声明。
 ## 2. 下载与离线核验
 
 从 [S1 自托管证据](validation/s1-selfhost.md) 选择已通过可信矩阵的 GitHub Actions run。run 页的 `head_sha` 是 verifier commit，不是 candidate commit；必须同时核对证据报告中的 run ID、verifier commit、candidate commit 和全部 job 结论。

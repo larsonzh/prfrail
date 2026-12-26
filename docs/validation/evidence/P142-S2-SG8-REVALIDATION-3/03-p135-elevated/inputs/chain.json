@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "chain": {
+    "id": "p135-real-dispatch",
+    "profile": "minimal"
+  },
+  "ai": {
+    "profiles": [
+      {
+        "profileId": "byok",
+        "providerType": "deepseek",
+        "baseUrl": "https://api.deepseek.com",
+        "model": "deepseek-flash",
+        "wireApi": "openai",
+        "authMode": "secret",
+        "secretRef": "windows-credential:ProofRail/byok/copilot-api-key"
+      }
+    ],
+    "channels": [
+      {
+        "channel": "sessionbridge-visible",
+        "profileId": "byok"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "task-dispatch",
+      "review": "manual",
+      "steps": [
+        {
+          "id": "code-dispatch",
+          "kind": "code"
+        }
+      ]
+    }
+  ],
+  "workspace": {
+    "components": [
+      {
+        "id": "ws-real-tree",
+        "root": "ws",
+        "languageScopes": [
+          {
+            "id": "generic-main",
+            "language": "generic",
+            "harness": "generic-standard",
+            "targets": [
+              "source"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

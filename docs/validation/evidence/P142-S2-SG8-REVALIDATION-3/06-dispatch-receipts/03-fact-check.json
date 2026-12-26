@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-fact-check",
+  "startedAt": "2026-12-26T23:10:56+08:00",
+  "reason": "G7-g 必派事实核对（prfrail-tester）：P1 三锚逐锚核对、P2 事实复核、P3 七项复核与 ⑥ 判读二义统一裁定、四反例与推翻条件④复核、② 登记与证据包机械核对；产出 03-verify/03-fact-check-report.md（24434 B，BOM+LF）；probes 0",
+  "retryOf": null
+}

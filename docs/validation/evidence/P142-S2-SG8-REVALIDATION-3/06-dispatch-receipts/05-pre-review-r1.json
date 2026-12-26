@@ -1,0 +1,8 @@
+{
+  "role": "⑤",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-26T23:40:40+08:00",
+  "reason": "⑤ 预审 1+1 第 1 读（deep-reasoner）：审查 ② 登记与证据包 + ③ 报告 + 停点 1 裁定一致性；结论 PRE-REVIEW: PASS WITH FIXES（Critical 0 / High 0 / Medium 0 / Low 1 / Info 2）；Low L-1（probe 复制件更名 .raw.txt 须在报告 §残余与 MANIFEST 披露）、Info I-1/I-2 不阻断",
+  "retryOf": null
+}

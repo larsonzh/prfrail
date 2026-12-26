@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "request": {
+    "kind": "agent-runner-request",
+    "requestId": "request-p135-real",
+    "runId": "run-p135-real-dispatch",
+    "taskId": "task-dispatch",
+    "stepId": "code-dispatch",
+    "attempt": 1,
+    "createdAt": "2026-12-26T12:27:22.715Z",
+    "adapterId": "p135-declared-adapter",
+    "mode": "create",
+    "workspaceHash": "sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0",
+    "contextHash": "sha256:f736aafe7795f2216643ee7f1aa7b25fcce87ba5bbc8ab95e1075a03ed2286ca",
+    "parentSnapshotHash": "sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0",
+    "authorizationHash": "sha256:da2d46bfcab696bea2e06101f6acf94723054dad071f9dbc0743a8b022fe3609",
+    "budgetHash": "sha256:01e589ea5f2800a5fe686f861040c0d8f2ef0168fc089e99b2c82702aac53002",
+    "allowedTargets": [
+      "workspace-files"
+    ],
+    "allowedEffects": [
+      "local-process",
+      "workspace-write"
+    ],
+    "effectMappingVersion": "1",
+    "effectMappingHash": "sha256:2c9609ee374bfc79bd0ed997aea6cfe4865c82ed0216d1a4a288139e0b0c92d4",
+    "evidence": [
+      "sha256:fab4a1a99d3227091f8df69900624d0f49ac0fc25135ca7079593e34d9c22bd1"
+    ]
+  },
+  "recordHash": "sha256:3c5d8e4f9787a5dca274d14a4427b3f88c009780d3da8a5cf106b33fc2c266ea"
+}

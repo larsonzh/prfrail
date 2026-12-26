@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "ledger": {
+    "ledgerId": "p135-cost-ledger",
+    "createdAt": "2026-12-26T12:27:22.715Z",
+    "scopeKind": "run",
+    "scopeHash": "sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0",
+    "currency": "USD",
+    "pricingMode": "documented",
+    "pricingVersion": "2026-12-26",
+    "entries": [
+      {
+        "entryId": "p135-allocation-1",
+        "sequence": 1,
+        "kind": "allocation",
+        "occurredAt": "2026-12-26T12:27:22.715Z",
+        "authorizationHash": "sha256:da2d46bfcab696bea2e06101f6acf94723054dad071f9dbc0743a8b022fe3609",
+        "previousLimitsHash": null,
+        "limits": {
+          "amountMicros": 1000,
+          "modelCalls": 2,
+          "tokens": 1000,
+          "wallClockMs": 600000,
+          "attempts": 1
+        }
+      },
+      {
+        "entryId": "p135-reservation-1",
+        "sequence": 2,
+        "kind": "reservation",
+        "occurredAt": "2026-12-26T12:27:22.715Z",
+        "runId": "run-p135-real-dispatch",
+        "requestId": "request-p135-real",
+        "idempotencyKey": "p135-reserve-1",
+        "authorizationHash": "sha256:da2d46bfcab696bea2e06101f6acf94723054dad071f9dbc0743a8b022fe3609",
+        "reservedAmountMicros": 1000,
+        "reservedCalls": 2,
+        "reservedTokens": 1000,
+        "pricingEvidence": [
+          "sha256:98a7ec344ee58473c6e8989cec85af512e5fe34ad99b9e63e9fbd2a59c1a148a"
+        ]
+      }
+    ],
+    "summary": {
+      "reservedAmountMicros": 1000,
+      "settledAmountMicros": 0,
+      "unknownReservedAmountMicros": 1000,
+      "reservedCalls": 2,
+      "settledCalls": 0,
+      "reservedTokens": 1000,
+      "settledTokens": 0
+    }
+  },
+  "ledgerHash": "sha256:2f5d445cdc765999c6250777fc6bb5608d402840becca07cc614e319e54e246d"
+}

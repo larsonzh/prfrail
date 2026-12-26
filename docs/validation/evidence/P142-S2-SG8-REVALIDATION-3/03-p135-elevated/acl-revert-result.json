@@ -1,0 +1,48 @@
+{
+    "ok":  true,
+    "subjectSid":  "S-1-5-21-1534623497-3210060989-2537542992-1026",
+    "runRoot":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root",
+    "baselinePath":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\acl-state-rerun7\\baseline.json",
+    "diffLines":  [
+
+                  ],
+    "rawDiffLines":  [
+
+                     ],
+    "failureLines":  [
+
+                     ],
+    "steps":  [
+                  {
+                      "name":  "admin",
+                      "detail":  "elevated token confirmed (TokenElevation)",
+                      "at":  "2026-12-26T12:27:44.9573197Z"
+                  },
+                  {
+                      "name":  "baseline",
+                      "detail":  "loaded D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\acl-state-rerun7\\baseline.json",
+                      "at":  "2026-12-26T12:27:45.0177176Z"
+                  },
+                  {
+                      "name":  "restore-run-root",
+                      "detail":  "dacl restored from baseline",
+                      "at":  "2026-12-26T12:27:45.0526011Z"
+                  },
+                  {
+                      "name":  "restore-policy-directory",
+                      "detail":  "dacl restored from baseline",
+                      "at":  "2026-12-26T12:27:45.0603722Z"
+                  },
+                  {
+                      "name":  "restore-workspace",
+                      "detail":  "dacl restored from baseline",
+                      "at":  "2026-12-26T12:27:45.0625391Z"
+                  },
+                  {
+                      "name":  "diff",
+                      "detail":  "restoral: zero-difference",
+                      "at":  "2026-12-26T12:27:45.1733113Z"
+                  }
+              ],
+    "error":  ""
+}

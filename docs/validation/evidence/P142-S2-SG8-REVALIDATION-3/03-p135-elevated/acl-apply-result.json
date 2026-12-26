@@ -1,0 +1,64 @@
+{
+    "ok":  true,
+    "subjectSid":  "S-1-5-21-1534623497-3210060989-2537542992-1026",
+    "runRoot":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\real-tree\\run-root",
+    "baselinePath":  "D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\acl-state-rerun7\\baseline.json",
+    "actions":  [
+                    {
+                        "role":  "run-root",
+                        "action":  "unchanged"
+                    },
+                    {
+                        "role":  "policy-directory",
+                        "action":  "applied"
+                    },
+                    {
+                        "role":  "policy-directory-files",
+                        "action":  "applied"
+                    },
+                    {
+                        "role":  "workspace",
+                        "action":  "applied"
+                    }
+                ],
+    "verification":  [
+                         {
+                             "check":  "run-root-deny-non-inheriting-only",
+                             "ok":  true
+                         },
+                         {
+                             "check":  "policy-directory-deny-inheriting-only",
+                             "ok":  true
+                         },
+                         {
+                             "check":  "workspace-allow-modify",
+                             "ok":  true
+                         },
+                         {
+                             "check":  "workspace-no-deny",
+                             "ok":  true
+                         },
+                         {
+                             "check":  "ancestor-no-deny",
+                             "ok":  true
+                         }
+                     ],
+    "steps":  [
+                  {
+                      "name":  "admin",
+                      "detail":  "elevated token confirmed (TokenElevation)",
+                      "at":  "2026-12-26T12:27:43.4227186Z"
+                  },
+                  {
+                      "name":  "subject",
+                      "detail":  "resolved subject SID S-1-5-21-1534623497-3210060989-2537542992-1026",
+                      "at":  "2026-12-26T12:27:43.5271250Z"
+                  },
+                  {
+                      "name":  "baseline",
+                      "detail":  "written to D:\\LZProjects\\prfrail\\tmp\\P135-S2-REAL-DISPATCH-PILOT\\acl-state-rerun7\\baseline.json",
+                      "at":  "2026-12-26T12:27:43.7667234Z"
+                  }
+              ],
+    "error":  ""
+}

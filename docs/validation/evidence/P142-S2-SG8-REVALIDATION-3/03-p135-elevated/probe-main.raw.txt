@@ -1,0 +1,144 @@
+// p135-spawn-probe: throwaway diagnostic for the P135 elevated rerun (tmp/,
+// gitignored). Mirrors the real dispatch spawn (guard.StartManaged with a
+// dedicated identity) and prints the FULL unredacted error chain so the
+// failure point can be attributed. Uses exported guard API only.
+//
+// Usage (elevated PowerShell, repo root):
+//
+//	go build -o tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe ./tmp/P135-S2-REAL-DISPATCH-PILOT/probe
+//	tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe
+//
+// Legs (each spawns agent-stub.exe -mode run -sleep 2s, terminates it, and
+// prints the outcome; any error prints the complete error text):
+//
+//	A  dedicated:pfrail-agent, dir = workspaces\task-dispatch-attempt-1 (real)
+//	B  dedicated:pfrail-agent, dir = workspace (ACL-allowed singular dir)
+//	C  current identity,          dir = workspaces\task-dispatch-attempt-1
+//	D  dedicated:pfrail-agent,    dir = real, AFTER enabling the two
+//	   CreateProcessAsUserW privileges (SeAssignPrimaryTokenPrivilege +
+//	   SeIncreaseQuotaPrivilege) on the probe's own token
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"runtime"
+	"syscall"
+	"time"
+	"unsafe"
+
+	"github.com/larsonzh/prfrail/internal/guard"
+)
+
+var (
+	baseDir = `D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT`
+	stub    = filepath.Join(baseDir, `bin`, `agent-stub.exe`)
+	runRoot = filepath.Join(baseDir, `real-tree`, `run-root`)
+	legA    = filepath.Join(runRoot, `workspaces`, `task-dispatch-attempt-1`)
+	legB    = filepath.Join(runRoot, `workspace`)
+)
+
+func run(name, dir string, identity guard.ProcessIdentitySpec) {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	process, err := guard.StartManaged(ctx, guard.ProcessSpec{
+		Command:  stub,
+		Args:     []string{"-mode", "run", "-sleep", "2s"},
+		Dir:      dir,
+		Stdout:   io.Discard,
+		Stderr:   io.Discard,
+		Identity: identity,
+	})
+	if err != nil {
+		fmt.Printf("[%s] StartManaged ERROR: %v\n", name, err)
+		return
+	}
+	id := process.Identity()
+	fmt.Printf("[%s] StartManaged OK: pid=%d token=%q\n", name, id.PID, id.StartToken)
+	proof, termErr := process.Terminate(ctx, 10*time.Second)
+	fmt.Printf("[%s] Terminate: outcome=%q err=%v\n", name, proof.Outcome, termErr)
+}
+
+const (
+	sePrivilegeEnabled    = 0x00000002
+	tokenAdjustPrivileges = 0x0020
+	tokenQuery            = 0x0008
+)
+
+type probeLUID struct {
+	LowPart  uint32
+	HighPart uint32
+}
+
+type probeLUIDAndAttributes struct {
+	Luid       probeLUID
+	Attributes uint32
+}
+
+type probeTokenPrivileges struct {
+	PrivilegeCount uint32
+	Privileges     [2]probeLUIDAndAttributes
+}
+
+var (
+	procLookupPrivilegeValueW = syscall.NewLazyDLL("advapi32.dll").NewProc("LookupPrivilegeValueW")
+	procAdjustTokenPrivileges = syscall.NewLazyDLL("advapi32.dll").NewProc("AdjustTokenPrivileges")
+)
+
+// enableSpawnPrivileges enables the two privileges CreateProcessAsUserW demands
+// of the caller on the probe's own token. Diagnostic only: production guard
+// never adjusts privileges.
+func enableSpawnPrivileges(names ...string) error {
+	process, err := syscall.GetCurrentProcess()
+	if err != nil {
+		return fmt.Errorf("get current process: %w", err)
+	}
+	var token syscall.Token
+	if err := syscall.OpenProcessToken(process, tokenAdjustPrivileges|tokenQuery, &token); err != nil {
+		return fmt.Errorf("open process token: %w", err)
+	}
+	defer func() { _ = token.Close() }()
+	var tp probeTokenPrivileges
+	for _, name := range names {
+		namePtr, err := syscall.UTF16PtrFromString(name)
+		if err != nil {
+			return err
+		}
+		var luid probeLUID
+		found, _, callErr := procLookupPrivilegeValueW.Call(0, uintptr(unsafe.Pointer(namePtr)), uintptr(unsafe.Pointer(&luid)))
+		if found == 0 {
+			return fmt.Errorf("LookupPrivilegeValueW(%s): %v", name, callErr)
+		}
+		tp.Privileges[tp.PrivilegeCount] = probeLUIDAndAttributes{Luid: luid, Attributes: sePrivilegeEnabled}
+		tp.PrivilegeCount++
+	}
+	adjusted, _, callErr := procAdjustTokenPrivileges.Call(
+		uintptr(token),
+		0,
+		uintptr(unsafe.Pointer(&tp)),
+		uintptr(unsafe.Sizeof(tp)),
+		0,
+		0,
+	)
+	runtime.KeepAlive(&tp)
+	if adjusted == 0 {
+		return fmt.Errorf("AdjustTokenPrivileges: %v", callErr)
+	}
+	return nil
+}
+
+func main() {
+	run("A dedicated real-dir", legA, guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: "pfrail-agent"})
+	run("B dedicated acl-dir", legB, guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: "pfrail-agent"})
+	run("C current real-dir", legA, guard.ProcessIdentitySpec{})
+	if err := enableSpawnPrivileges("SeAssignPrimaryTokenPrivilege", "SeIncreaseQuotaPrivilege"); err != nil {
+		fmt.Printf("[D] enable privileges ERROR: %v\n", err)
+	} else {
+		fmt.Printf("[D] privileges enabled on the probe token\n")
+		run("D dedicated real-dir privileges-on", legA, guard.ProcessIdentitySpec{Kind: guard.IdentityDedicated, Account: "pfrail-agent"})
+	}
+	os.Exit(0)
+}

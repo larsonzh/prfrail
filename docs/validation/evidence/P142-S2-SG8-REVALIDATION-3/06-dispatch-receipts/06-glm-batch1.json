@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-27T02:14:50+08:00",
+  "reason": "GLM 批量协助 batch1（deep-reasoner）：判定式逐因子 / 门表 / 台账事实核对（27 项 PASS；1 条观察 O-1 为 ③ 报告行号区间偏宽非 FAIL）；结论 GLM-BATCH1: PASS",
+  "retryOf": null
+}

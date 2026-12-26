@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "capability": {
+    "kind": "agent-runner-capability",
+    "probeId": "p135-capability",
+    "adapterId": "p135-declared-adapter",
+    "probedAt": "2026-12-26T12:26:22.715Z",
+    "os": "windows",
+    "arch": "amd64",
+    "platformHash": "sha256:7ec0879644689f91da3e82528da95115958b1097a4e6b0614b2c0efcf4136d5d",
+    "executableHash": "sha256:c435ea5c03ba5c9d6a47951f20f8cf30940705857a0aef3f58cb22a5de298569",
+    "version": "agent-stub-0.1.0",
+    "configHash": "sha256:92c3ad5bc39a3daeee3201063f102d7e839e8ecdf6500c5cf04cb2c68bbb1238",
+    "disposition": "compatible",
+    "matrix": {
+      "noninteractive": {
+        "status": "verified",
+        "evidence": [
+          "sha256:67d7574c9cac436359056673d1735f2074a2dbbf5301226842ac8452852a8299"
+        ]
+      },
+      "cwd": {
+        "status": "verified",
+        "evidence": [
+          "sha256:4b44bc198002c0769bf0b12fc47a446657fd6961b93befe0980da288c6bd1a0e"
+        ]
+      },
+      "eventStreamOrCompleteLogs": {
+        "status": "verified",
+        "evidence": [
+          "sha256:cdc17122eb84c6d6b7af01f60413cd821cf105c7866cefcbee2565dd5fbce84c"
+        ]
+      },
+      "sessionCreate": {
+        "status": "verified",
+        "evidence": [
+          "sha256:12c8c895b45693fb776602e265745710c645ceab3b274fa8535eabc4aebb9f55"
+        ]
+      },
+      "sessionResume": {
+        "status": "verified",
+        "evidence": [
+          "sha256:f88ba710a82bf65a8680a4c0b154d7f85b9dffb97fe2b62df5894c69bedf6c37"
+        ]
+      },
+      "cancellation": {
+        "status": "verified",
+        "evidence": [
+          "sha256:9e1294b65a8a85d0c18021d998690e47baa5758b1e94a981756e8ad386c219c7"
+        ]
+      },
+      "processTreeStop": {
+        "status": "verified",
+        "evidence": [
+          "sha256:20afbf2367fe0fa88c2e5d58a091c781d34b6c64e03e70152f874a759a278e53"
+        ]
+      },
+      "toolControl": {
+        "status": "verified",
+        "evidence": [
+          "sha256:ea8a5ec2b50cdf4688a597f8676245d20cf4af17e2af77649367418a6c5597be"
+        ]
+      },
+      "networkControl": {
+        "status": "verified",
+        "evidence": [
+          "sha256:59dfd92efc1fa88dd5eb3214163bb794bd51330265791e7cc7d2c9cb34147a84"
+        ]
+      },
+      "permissionControl": {
+        "status": "verified",
+        "evidence": [
+          "sha256:d03f4bc0d79e8cd9448bbbe7da653c2ba7af50d33d9675773c2116cdef5a6a65"
+        ]
+      },
+      "usage": {
+        "status": "verified",
+        "evidence": [
+          "sha256:e68cd0d25d9be4064e449d39e9d589fbd98da6bb6fa53b9d4044b276ed360fc3"
+        ]
+      },
+      "unattendedConfirmations": {
+        "status": "verified",
+        "evidence": [
+          "sha256:121fb417078bcdb25cdd765c87d684826db1c872e9bc5b370c6a4213911bbbd4"
+        ]
+      }
+    },
+    "evidence": [
+      "sha256:38b33512a5bf6afb7c19853aa52e4b75d7b795f6979bf831cc0c4ac280fbe2b6"
+    ]
+  },
+  "recordHash": "sha256:aefd3ea5cfa9f45eb62b85354c92448cdd43df334dbb10efe0c1a09ac7426f83"
+}

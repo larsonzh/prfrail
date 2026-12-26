@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "availability": {
+    "kind": "ai-availability",
+    "probeId": "p135-availability",
+    "profileId": "byok",
+    "profileConfigHash": "sha256:2e7e07e88432f76ede9bb833a310c058c15208faaf48ca7eeed01e7970727f27",
+    "channel": "agent-runner-cli",
+    "probedAt": "2026-12-26T12:26:22.715Z",
+    "status": "available",
+    "requestsUsed": 1,
+    "evidence": [
+      "sha256:412c5edcf7fa183e5f1dfe83366b679177dfac9c949adaf3adfdea3e7f01bbc7"
+    ]
+  },
+  "recordHash": "sha256:93574002d34755fc596c2ef4975b1ba0982a2d0be6e0b9337d90f767e703beb0"
+}

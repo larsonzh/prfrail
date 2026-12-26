@@ -1,0 +1,509 @@
+# P135-S2 提升腿重跑 · 真实派发逐字转录归档（2026-12-26）
+
+> 来源：本会话转录 `dc364a0a-0612-4284-a594-30d204e14782.jsonl` 逐字提取（各节标注转录行号 LNnnn）
+> + 终态核验命令重跑 stdout（2026-12-26，只读）。
+> 归档执行：顾问（用户 2026-12-26 授权「在 tmp 下执行归档」）。本文件位于
+> `tmp/P135-S2-REAL-DISPATCH-PILOT/`，已 gitignore、不入库。
+> 编码：UTF-8 无 BOM + LF。
+> 关联：前序转录件 `02-real-dispatch-transcript-rerun-20261224.txt`（上一轮重跑）。
+
+## 0. 结论摘要
+
+- 环境前置缺口：提升令牌缺 `SeAssignPrimaryTokenPrivilege`（Windows 默认仅授 LOCAL SERVICE /
+  NETWORK SERVICE，不授 Administrators）⇒ `CreateProcessAsUserW` 1314。已通过
+  LsaAddAccountRights 授 Administrators + 注销重登闭环。
+- 终局：C2 真实派发 `exitCode=1`，诚实拒绝串 =
+  `AgentRunner launch identity unproven: AgentRunner replay store publication durability
+  unproven: process identity publication: spawned process reclaimed (stopped)`
+  ——spawn 成功（dedicated）→ launch receipt 落盘 → identity 发布无证据被拒 → 回收（stopped），
+  正是 P140/P141 契约预期拒绝点。
+- 判据：launches=1、R+C+terminal-intent 落盘、无 terminal-closure、revert zero-difference、
+  残留进程 0、porcelain=0。不写 PASS、不宣称 S-G1/S-G8 解锁。
+
+## 1. 首轮失败 C2（2026-12-26 ~17:29，spawn 层失败）
+
+[占位] 该轮终端输出未在本会话转录中找到逐字回传，**待操作员从终端历史补录**。
+摘要级事实（非逐字，来源=会话摘要）：
+- spawn 进入失败，错误被 launcher 掩码为 `the pinned executable could not be started`；
+- 伴生串 `no launch receipt was recorded`（失败后缓解路径输出，非根因）；
+- 凭据目标 `proofrail/agent-runner` 存在，pfrail-agent `LastLogon = 2026/12/26 17:29:18`
+  ⇒ LogonUserW 批登录成功、失败面在 `CreateProcessAsUserW`（1314）。
+
+## 2. 探针首跑：ACL 假设排除（LN649）
+
+```
+PS D:\LZProjects\prfrail> cd D:\LZProjects\prfrail
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 第一步：无策略 ACL 状态跑探针（当前 ACL 已由 C3 revert 归零）
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[B dedicated acl-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[C current real-dir] StartManaged OK: pid=19988 token="01dd951dcb49cd74"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 第二步（仅当第一步三腿全成功时）：重加策略 ACL 后复跑，检验「ACL 挡 dedicated 令牌」假设
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tools\agent-probe\s2-acl\apply-policy-acl.ps1' -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun5'
+apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=6
+apply-result: D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun5\apply-result.json
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[B dedicated acl-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[C current real-dir] StartManaged OK: pid=26720 token="01dd951de5a50923"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tools\agent-probe\s2-acl\revert-policy-acl.ps1' -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun5'
+revert-diff: restoral: zero-difference
+revert-result: D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun5\revert-result.json
+PS D:\LZProjects\prfrail>
+```
+[注：LN649 原文代码围栏结尾为 `` `（两反引号），系会话粘贴截断，原样保留。]
+
+## 3. 根因定位：whoami /priv 缺 SeAssignPrimaryTokenPrivilege（LN735）
+
+```
+PS D:\LZProjects\prfrail> cd D:\LZProjects\prfrail
+PS D:\LZProjects\prfrail> whoami /priv | findstr /i "SeAssignPrimaryTokenPrivilege SeIncreaseQuotaPrivilege"
+SeIncreaseQuotaPrivilege                  ?????????                 ???
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[B dedicated acl-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[C current real-dir] StartManaged OK: pid=8048 token="01dd952424f1cd36"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+[D] privileges enabled on the probe token
+[D dedicated real-dir privileges-on] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+PS D:\LZProjects\prfrail>
+```
+判定：提升令牌仅有 SeIncreaseQuotaPrivilege、完全没有 SeAssignPrimaryTokenPrivilege；
+腿 D 探针令牌启用后仍 1314（不存在的特权无法启用）。这是操作员环境前置缺口，非代码缺陷。
+
+## 4. 授权过程（LN759 / LN767 / LN771）
+
+### 4.1 secedit 导出与授权指引（LN759）
+
+```
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 1) 授予特权（本机策略，二选一）
+PS D:\LZProjects\prfrail> #    方式 A（图形）：secpol.msc → 本地策略 → 用户权限分配 →
+PS D:\LZProjects\prfrail> #        「替换进程级令牌」→ 添加 Administrators（或仅你的操作员账户）
+PS D:\LZProjects\prfrail> #    方式 B（命令行，提升会话）：
+PS D:\LZProjects\prfrail> secedit /export /cfg "$env:TEMP\secpol-fix.inf"
+
+任务成功结束。
+有关详细信息，请参阅日志 %windir%\security\logs\scesrv.log。
+PS D:\LZProjects\prfrail> #      在 [Privilege Rights] 段的 SeAssignPrimaryTokenPrivilege 行追加 *S-1-5-32-544（Administrators），
+PS D:\LZProjects\prfrail> #      再用 secedit /configure 导入；或直接用 secpol.msc（推荐，免手改 inf 格式）
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 2) 重新开一个提升 PowerShell（特权在提升时固化，旧会话不生效）
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 3) 验证 + 探针复验
+PS D:\LZProjects\prfrail> whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege     # 应显示「已启用」
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[B dedicated acl-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[C current real-dir] StartManaged OK: pid=26672 token="01dd9525067da7e2"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+[D] privileges enabled on the probe token
+[D dedicated real-dir privileges-on] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+PS D:\LZProjects\prfrail> #    期望腿 D（privileges-on）与腿 A 均 StartManaged OK
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 4) 探针通过后重跑真实派发（注意三项更新）
+PS D:\LZProjects\prfrail> go run ./tmp/P135-S2-REAL-DISPATCH-PILOT/gen                    # 1 小时窗口已过（18:25），必须重生成
+wrote chain.json (1093 bytes)
+baseline digest: sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0
+wrote authorization.json (923 bytes)
+wrote cost.json (1781 bytes)
+wrote capability.json (2994 bytes)
+wrote enforcement.json (1314 bytes)
+wrote availability.json (572 bytes)
+wrote request.json (1298 bytes)
+DONE. probe-permit path (do not pre-create the marker):
+D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\probe-permit.marker
+PS D:\LZProjects\prfrail> $rr = 'tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root'      # 复位 run-root（同 A3 命令组）
+PS D:\LZProjects\prfrail> #   （ACL apply：新 BaseDir acl-state-rerun6；run：--probe-permit 换 probe-permit6.marker；
+PS D:\LZProjects\prfrail> #    revert 配对，命令体与上一轮相同）
+PS D:\LZProjects\prfrail>
+```
+
+### 4.2 Win11 Home 无 secpol.msc + LsaAddAccountRights 第一版 → 0xC000000D（LN767）
+
+```
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 版本确认
+PS D:\LZProjects\prfrail> Get-CimInstance Win32_OperatingSystem | Select-Object Caption
+
+Caption
+-------
+Microsoft Windows 11 家庭版 中文版
+
+
+PS D:\LZProjects\prfrail> # 直接运行尝试（开始菜单搜不到不等于文件不存在）
+PS D:\LZProjects\prfrail> Test-Path C:\Windows\System32\secpol.msc
+False
+PS D:\LZProjects\prfrail> # 若为 True：在提升 PowerShell 里输入 secpol.msc 回车即可打开图形界面
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> $code = @"
+>> using System;
+>> using System.Runtime.InteropServices;
+>> public static class LsaRights {
+>>     [StructLayout(LayoutKind.Sequential)]
+>>     public struct LSA_UNICODE_STRING { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+>>     [StructLayout(LayoutKind.Sequential)]
+>>     public struct LSA_OBJECT_ATTRIBUTES { public int Length; public IntPtr RootDirectory; public IntPtr ObjectName; public uint Attributes; public IntPtr SecurityDescriptor; public IntPtr SecurityQualityOfService; }
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern uint LsaOpenPolicy(IntPtr SystemName, ref LSA_OBJECT_ATTRIBUTES ObjectAttributes, uint DesiredAccess, out IntPtr PolicyHandle);
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern uint LsaAddAccountRights(IntPtr PolicyHandle, IntPtr AccountSid, IntPtr[] UserRights, uint CountOfRights);
+>>     [DllImport("advapi32.dll")]
+>>     static extern uint LsaClose(IntPtr ObjectHandle);
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern bool ConvertStringSidToSid([MarshalAs(UnmanagedType.LPStr)] string StringSid, out IntPtr Sid);
+>>     [DllImport("kernel32.dll")]
+>>     static extern IntPtr LocalFree(IntPtr hMem);
+>>     static IntPtr MakeUnicodeString(string s) {
+>>         byte[] chars = System.Text.Encoding.Unicode.GetBytes(s + "\0");
+>>         IntPtr buf = Marshal.AllocHGlobal(chars.Length);
+>>         Marshal.Copy(chars, 0, buf, chars.Length);
+>>         LSA_UNICODE_STRING us = new LSA_UNICODE_STRING { Length = (ushort)(chars.Length - 2), MaximumLength = (ushort)chars.Length, Buffer = buf };
+>>         IntPtr ptr = Marshal.AllocHGlobal(Marshal.SizeOf(us));
+>>         Marshal.StructureToPtr(us, ptr, false);
+>>         return ptr;
+>>     }
+>>     public static uint Grant(string accountSid, string privilegeName) {
+>>         IntPtr sid;
+>>         if (!ConvertStringSidToSid(accountSid, out sid)) return (uint)Marshal.GetLastWin32Error();
+>>         LSA_OBJECT_ATTRIBUTES attrs = new LSA_OBJECT_ATTRIBUTES();
+>>         IntPtr policy;
+>>         uint status = LsaOpenPolicy(IntPtr.Zero, ref attrs, 0x00000800 /* POLICY_LOOKUP_NAMES */, out policy);
+>>         if (status != 0) return status;
+>>         IntPtr priv = MakeUnicodeString(privilegeName);
+>>         IntPtr[] rights = { priv };
+>>         status = LsaAddAccountRights(policy, sid, rights, 1);
+>>         LsaClose(policy);
+>>         LocalFree(sid);
+>>         Marshal.FreeHGlobal(priv);
+>>         return status;
+>>     }
+>> }
+>> "@
+PS D:\LZProjects\prfrail> Add-Type -TypeDefinition $code
+PS D:\LZProjects\prfrail> $r = [LsaRights]::Grant('S-1-5-32-544', 'SeAssignPrimaryTokenPrivilege')
+PS D:\LZProjects\prfrail> if ($r -eq 0) { 'granted: SeAssignPrimaryTokenPrivilege -> Administrators' } else { 'grant failed: 0x{0:X8}' -f $r }
+grant failed: 0xC000000D
+PS D:\LZProjects\prfrail>
+```
+判定：0xC000000D = STATUS_INVALID_PARAMETER。P/Invoke 形参错误——Windows 期望
+`PLSA_UNICODE_STRING` 为结构体数组（连续内存），`IntPtr[]` 是指针数组，不符。
+
+### 4.3 LsaAddAccountRights 第二版（结构体数组）→ granted（LN771）
+
+```
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> $code = @"
+>> using System;
+>> using System.Runtime.InteropServices;
+>> public static class LsaRights2 {
+>>     [StructLayout(LayoutKind.Sequential)]
+>>     public struct LSA_UNICODE_STRING { public ushort Length; public ushort MaximumLength; public IntPtr Buffer; }
+>>     [StructLayout(LayoutKind.Sequential)]
+>>     public struct LSA_OBJECT_ATTRIBUTES { public int Length; public IntPtr RootDirectory; public IntPtr ObjectName; public uint Attributes; public IntPtr SecurityDescriptor; public IntPtr SecurityQualityOfService; }
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern uint LsaOpenPolicy(IntPtr SystemName, ref LSA_OBJECT_ATTRIBUTES ObjectAttributes, uint DesiredAccess, out IntPtr PolicyHandle);
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern uint LsaAddAccountRights(IntPtr PolicyHandle, IntPtr AccountSid, LSA_UNICODE_STRING[] UserRights, uint CountOfRights);
+>>     [DllImport("advapi32.dll")]
+>>     static extern uint LsaClose(IntPtr ObjectHandle);
+>>     [DllImport("advapi32.dll", SetLastError = true)]
+>>     static extern bool ConvertStringSidToSid([MarshalAs(UnmanagedType.LPStr)] string StringSid, out IntPtr Sid);
+>>     [DllImport("kernel32.dll")]
+>>     static extern IntPtr LocalFree(IntPtr hMem);
+>>     static LSA_UNICODE_STRING MakeUnicodeString(string s) {
+>>         LSA_UNICODE_STRING us = new LSA_UNICODE_STRING();
+>>         us.Buffer = Marshal.StringToHGlobalUni(s);
+>>         us.Length = (ushort)(s.Length * 2);
+>>         us.MaximumLength = (ushort)(s.Length * 2);
+>>         return us;
+>>     }
+>>     public static uint Grant(string accountSid, string privilegeName) {
+>>         IntPtr sid;
+>>         if (!ConvertStringSidToSid(accountSid, out sid)) return (uint)Marshal.GetLastWin32Error();
+>>         LSA_OBJECT_ATTRIBUTES attrs = new LSA_OBJECT_ATTRIBUTES();
+>>         attrs.Length = Marshal.SizeOf(typeof(LSA_OBJECT_ATTRIBUTES));
+>>         IntPtr policy;
+>>         uint status = LsaOpenPolicy(IntPtr.Zero, ref attrs, 0x00000800, out policy);
+>>         if (status != 0) { LocalFree(sid); return status; }
+>>         LSA_UNICODE_STRING priv = MakeUnicodeString(privilegeName);
+>>         LSA_UNICODE_STRING[] rights = new LSA_UNICODE_STRING[1];
+>>         rights[0] = priv;
+>>         status = LsaAddAccountRights(policy, sid, rights, 1);
+>>         LsaClose(policy);
+>>         LocalFree(sid);
+>>         Marshal.FreeHGlobal(priv.Buffer);
+>>         return status;
+>>     }
+>> }
+>> "@
+PS D:\LZProjects\prfrail> Add-Type -TypeDefinition $code
+PS D:\LZProjects\prfrail> $r = [LsaRights2]::Grant('S-1-5-32-544', 'SeAssignPrimaryTokenPrivilege')
+PS D:\LZProjects\prfrail> if ($r -eq 0) { 'granted: SeAssignPrimaryTokenPrivilege -> Administrators' } else { 'grant failed: 0x{0:X8}' -f $r }
+granted: SeAssignPrimaryTokenPrivilege -> Administrators
+PS D:\LZProjects\prfrail>
+```
+
+## 5. 策略层核验（LN779 / LN783）
+
+### 5.1 findstr 对 UTF-16 匹配不可靠（LN779）
+
+```
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 策略层核验（提升会话）
+PS D:\LZProjects\prfrail> secedit /export /cfg "$env:TEMP\p-check.cfg" | Out-Null
+PS D:\LZProjects\prfrail> findstr /c:"SeAssignPrimaryTokenPrivilege" "$env:TEMP\p-check.cfg"
+FINDSTR: 警告 - 输入文件 C:\Users\妙妙呜\AppData\Local\Temp\p-check.cfg 采用 Unicode 格式。
+PS D:\LZProjects\prfrail> Remove-Item "$env:TEMP\p-check.cfg" -Force
+PS D:\LZProjects\prfrail> # 期望：SeAssignPrimaryTokenPrivilege = *S-1-5-19,*S-1-5-20,*S-1-5-32-544
+PS D:\LZProjects\prfrail> #（含 *S-1-5-32-544 = Administrators 即策略已生效）
+PS D:\LZProjects\prfrail>
+```
+
+### 5.2 正确解码后确认授权已落库（LN783）
+
+```
+PS C:\Users\妙妙呜> secedit /export /cfg "$env:TEMP\p-check.cfg" | Out-Null
+PS C:\Users\妙妙呜> (Get-Content "$env:TEMP\p-check.cfg" -Encoding Unicode) -match 'SeAssignPrimaryTokenPrivilege'
+SeAssignPrimaryTokenPrivilege = *S-1-5-19,*S-1-5-20,*S-1-5-32-544
+PS C:\Users\妙妙呜> Remove-Item "$env:TEMP\p-check.cfg" -Force
+PS C:\Users\妙妙呜>
+```
+
+## 6. 令牌未刷新排查（LN775 / LN787 / LN791 / LN795）
+
+### 6.1 新开提升会话验证：仍缺特权（LN775）
+
+```
+PS C:\Users\妙妙呜> cd D:\LZProjects\prfrail
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 1) 验证特权（必须新开的提升会话）
+PS D:\LZProjects\prfrail> whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege
+PS D:\LZProjects\prfrail> # 期望：SeAssignPrimaryTokenPrivilege     SeAssignPrimaryTokenPrivilege     已启用
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 2) 探针复验
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[B dedicated acl-dir] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+[C current real-dir] StartManaged OK: pid=29328 token="01dd952da9540829"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+[D] privileges enabled on the probe token
+[D dedicated real-dir privileges-on] StartManaged ERROR: start managed process: A required privilege is not held by the client.
+PS D:\LZProjects\prfrail> # 期望：腿 A 与腿 D 均 StartManaged OK（pid 非零）
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 3) 探针通过后重跑真实派发（生成器无脑重跑一次，消除时效风险）
+PS D:\LZProjects\prfrail> go run ./tmp/P135-S2-REAL-DISPATCH-PILOT/gen
+wrote chain.json (1093 bytes)
+baseline digest: sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0
+wrote authorization.json (923 bytes)
+wrote cost.json (1781 bytes)
+wrote capability.json (2994 bytes)
+wrote enforcement.json (1314 bytes)
+wrote availability.json (572 bytes)
+wrote request.json (1298 bytes)
+DONE. probe-permit path (do not pre-create the marker):
+D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\probe-permit.marker
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 4) A3 复位（完整命令组）
+PS D:\LZProjects\prfrail> $rr = 'tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root'
+PS D:\LZProjects\prfrail> Remove-Item -LiteralPath "$rr\agent-runner-policy","$rr\agent-runner-replay","$rr\events","$rr\leases","$rr\workspace","$rr\workspaces","$rr\snapshot-store","$rr\authorization-ledger.jsonl","$rr\cost-ledger.json" -Recurse -Force -ErrorAction SilentlyContinue
+PS D:\LZProjects\prfrail> New-Item -ItemType Directory -Force -Path "$rr\agent-runner-policy","$rr\workspace","$rr\workspaces\task-dispatch-attempt-1" | Out-Null
+PS D:\LZProjects\prfrail> Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\authorization.json "$rr\authorization-ledger.jsonl"
+PS D:\LZProjects\prfrail> Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\cost.json "$rr\cost-ledger.json"
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 5) C1 ACL apply（BaseDir = acl-state-rerun6）
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tools\agent-probe\s2-acl\apply-policy-acl.ps1' -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun6'
+apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=4
+apply-result: D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun6\apply-result.json
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 6) C2 真实派发（argv 与上轮一致；唯一改动 = --probe-permit 换 probe-permit6.marker）
+PS D:\LZProjects\prfrail> # 7) C3 revert 配对（BaseDir acl-state-rerun6）+ 残留进程检查
+PS D:\LZProjects\prfrail>
+```
+
+### 6.2 重登前 whoami 仍无特权（LN787）
+
+```
+PS C:\Users\妙妙呜> whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege
+PS C:\Users\妙妙呜> # 期望：SeAssignPrimaryTokenPrivilege     SeAssignPrimaryTokenPrivilege     已启用
+PS C:\Users\妙妙呜>
+```
+
+### 6.3 提升态自检（High 在，非未提升问题）（LN791）
+
+```
+PS C:\Users\妙妙呜>
+PS C:\Users\妙妙呜> # 提升态自检（Medium = 未提升；High = 已提升）
+PS C:\Users\妙妙呜> whoami /groups | findstr /c:"S-1-16-12288"
+Mandatory Label\High Mandatory Level ??   S-1-16-12288
+PS C:\Users\妙妙呜>
+```
+
+### 6.4 explorer 启动时间 = 登录时间（未重登判定证据）（LN795）
+
+```
+PS C:\Users\妙妙呜> whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege
+PS C:\Users\妙妙呜> # 期望：SeAssignPrimaryTokenPrivilege     SeAssignPrimaryTokenPrivilege     已启用
+PS C:\Users\妙妙呜>
+PS C:\Users\妙妙呜>
+PS C:\Users\妙妙呜> # 提升态自检（Medium = 未提升；High = 已提升）
+PS C:\Users\妙妙呜> whoami /groups | findstr /c:"S-1-16-12288"
+Mandatory Label\High Mandatory Level ??   S-1-16-12288
+PS C:\Users\妙妙呜>
+PS C:\Users\妙妙呜> (Get-Process explorer).StartTime
+
+2026年12月23日 20:30:49
+
+
+PS C:\Users\妙妙呜> Get-Date
+
+2026年12月26日 20:07:49
+
+
+PS C:\Users\妙妙呜>
+```
+判定：explorer 启动时间（2026-12-23 20:30）早于授权时刻（2026-12-26）⇒ 授权后未注销重登；
+UAC 提升令牌在登录时固化，LSA 授权不会自动进入现有令牌。
+
+## 7. 注销重登后特权出现（LN797）
+
+1. **注销**（开始菜单 → 用户头像 → 注销）→ **重新登录**：已完成。
+2. 新开**提升** PowerShell → `whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege` → 应显示「已启用」，结果如下：
+
+```
+PS C:\Users\妙妙呜> whoami /priv | findstr /i SeAssignPrimaryTokenPrivilege
+SeAssignPrimaryTokenPrivilege             ?????????                 ???
+PS C:\Users\妙妙呜>
+```
+判定：特权已出现在提升令牌中（状态列乱码为 whoami 中文区域设置显示瑕疵，不影响判定）。
+
+## 8. 探针四腿全 OK + 重生成 + 复位 + ACL rerun7（LN801 前半）
+
+```
+PS C:\Users\妙妙呜>
+PS C:\Users\妙妙呜> cd D:\LZProjects\prfrail
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 1) 探针（期望：腿 A 与腿 D 均 StartManaged OK）
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\probe\spawn-probe.exe'
+[A dedicated real-dir] StartManaged OK: pid=23360 token="01dd953474f2d4cc"
+[A dedicated real-dir] Terminate: outcome="stopped" err=<nil>
+[B dedicated acl-dir] StartManaged OK: pid=27072 token="01dd953474f56dc5"
+[B dedicated acl-dir] Terminate: outcome="stopped" err=<nil>
+[C current real-dir] StartManaged OK: pid=3488 token="01dd953474f72f74"
+[C current real-dir] Terminate: outcome="stopped" err=<nil>
+[D] privileges enabled on the probe token
+[D dedicated real-dir privileges-on] StartManaged OK: pid=2788 token="01dd953474f965fd"
+[D dedicated real-dir privileges-on] Terminate: outcome="stopped" err=<nil>
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 2) 探针通过后（时间已超 1 小时窗口）重生成 inputs
+PS D:\LZProjects\prfrail> go run ./tmp/P135-S2-REAL-DISPATCH-PILOT/gen
+wrote chain.json (1093 bytes)
+baseline digest: sha256:94b846f1681509e790b7ebdda388d3feea8786b96bbf7c6952652b6f41dcc0c0
+wrote authorization.json (923 bytes)
+wrote cost.json (1781 bytes)
+wrote capability.json (2994 bytes)
+wrote enforcement.json (1314 bytes)
+wrote availability.json (572 bytes)
+wrote request.json (1298 bytes)
+DONE. probe-permit path (do not pre-create the marker):
+D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\probe-permit.marker
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 3) A3 复位（run-root 距上次复位后又跑过一次失败 C2？若未跑过则此步可省；稳妥起见照做）
+PS D:\LZProjects\prfrail> $rr = 'tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root'
+PS D:\LZProjects\prfrail> Remove-Item -LiteralPath "$rr\agent-runner-policy","$rr\agent-runner-replay","$rr\events","$rr\leases","$rr\workspace","$rr\workspaces","$rr\snapshot-store","$rr\authorization-ledger.jsonl","$rr\cost-ledger.json" -Recurse -Force -ErrorAction SilentlyContinue
+PS D:\LZProjects\prfrail> New-Item -ItemType Directory -Force -Path "$rr\agent-runner-policy","$rr\workspace","$rr\workspaces\task-dispatch-attempt-1" | Out-Null
+PS D:\LZProjects\prfrail> Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\authorization.json "$rr\authorization-ledger.jsonl"
+PS D:\LZProjects\prfrail> Copy-Item tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\cost.json "$rr\cost-ledger.json"
+PS D:\LZProjects\prfrail>
+PS D:\LZProjects\prfrail> # 4) C1 ACL apply（新 BaseDir acl-state-rerun7；上一轮 rerun6 已 revert 过则无需 revert，但新 BaseDir 更干净）
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tools\agent-probe\s2-acl\apply-policy-acl.ps1' -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun7'
+apply-ok sid=S-1-5-21-1534623497-3210060989-2537542992-1026 actions=4
+apply-result: D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun7\apply-result.json
+```
+
+## 9. C2 终局（LN801 中部，诚实拒绝 JSON 全文）
+
+```
+PS D:\LZProjects\prfrail> # 5) C2 真实派发（argv 与上轮逐字一致；唯一改动 = --probe-permit 换 probe-permit6.marker）
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\bin\prfrail-c6slot.exe' run `
+>>   --chain 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\chain.json' `
+>>   --run-id run-p135-real-dispatch `
+>>   --run-dir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' `
+>>   --json `
+>>   --request-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\request.json' `
+>>   --capability-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\capability.json' `
+>>   --enforcement-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\enforcement.json' `
+>>   --availability-record 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\availability.json' `
+>>   --agent-cli 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\bin\agent-stub.exe' `
+>>   --agent-version agent-stub-0.1.0 `
+>>   --agent-run-args -mode --agent-run-args run --agent-run-args -sleep --agent-run-args 2s `
+>>   --agent-run-args -p --agent-run-args p135-real-prompt `
+>>   --agent-run-args --available-tools --agent-run-args * `
+>>   --agent-run-args --deny-tool --agent-run-args * `
+>>   --agent-run-args --deny-url --agent-run-args https://* --agent-run-args --deny-url --agent-run-args http://* `
+>>   --probe-permit 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\inputs\probe-permit6.marker' `
+>>   --authorization-ledger 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root\authorization-ledger.jsonl' `
+>>   --cost-ledger 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root\cost-ledger.json' `
+>>   --agent-identity dedicated:pfrail-agent
+{
+  "command": "run",
+  "ok": false,
+  "exitCode": 1,
+  "error": "AgentRunner launch identity unproven: AgentRunner replay store publication durability unproven: process identity publication: spawned process reclaimed (stopped)"
+}
+```
+判定：spawn 成功（dedicated:pfrail-agent 真实运行）→ launch receipt 落盘 →
+identity 发布无证据被拒（honest unproven）→ 子进程回收（stopped）。P140/P141 契约预期拒绝点。
+
+## 10. revert 配对 + 残留进程检查（LN801 尾部）
+
+```
+PS D:\LZProjects\prfrail> # 6) C3 revert 配对 + 残留检查
+PS D:\LZProjects\prfrail> & 'D:\LZProjects\prfrail\tools\agent-probe\s2-acl\revert-policy-acl.ps1' -RunRoot 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\real-tree\run-root' -AccountName pfrail-agent -BaseDir 'D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun7'
+revert-diff: restoral: zero-difference
+revert-result: D:\LZProjects\prfrail\tmp\P135-S2-REAL-DISPATCH-PILOT\acl-state-rerun7\revert-result.json
+PS D:\LZProjects\prfrail> Get-Process -Name 'agent-stub','prfrail*' -ErrorAction SilentlyContinue
+PS D:\LZProjects\prfrail>
+```
+判定：revert zero-difference；Get-Process 无输出 = 残留进程 0。
+
+## 11. 终态核验（核验命令 stdout，2026-12-26 重跑只读）
+
+```
+==run-root 终态==
+agent-runner-replay\ownership.json
+agent-runner-replay\prebuild-set.jsonl
+agent-runner-replay\completions\completion.request-p135-real.jsonl
+agent-runner-replay\launches\intent.request-p135-real.jsonl
+agent-runner-replay\requests\request.request-p135-real.jsonl
+agent-runner-replay\runs\request-p135-real\events.jsonl
+agent-runner-replay\runs\request-p135-real\stub-child.pid
+agent-runner-replay\runs\request-p135-real\stub.pid
+agent-runner-replay\runs\request-p135-real\usage.json
+agent-runner-replay\runs\request-p135-real\logs\stderr.log
+agent-runner-replay\runs\request-p135-real\logs\stdout.log
+agent-runner-replay\terminals\terminal-intent.request-p135-real.jsonl
+==launch intent 内容关键行==
+PRSLOT1/{"receipt":{"adapterId":"p135-declared-adapter","attempt":1,"authorizationHash":"sha256:da2d46bfcab696bea2e06101f6acf94723054dad071f9dbc0743a8b022fe3609","budgetHash":"sha256:01e589ea5f2800a5fe686f861040c0d8f2ef0168fc089e99b2c82702aac53002","kind":"agent-runner-launch-receipt","launc...
+==permit 状态==
+probe-permit6.marker 153B
+==porcelain==
+0
+```
+判定：launches=1（launch receipt 落盘 PRSLOT1 槽头）；R+C+terminal-intent 全落盘、
+无 terminal-closure；permit6 已消费（153B）；porcelain=0。
+
+## 12. 未覆盖项与说明
+
+1. §1 首轮失败 C2 的逐字终端输出未在本会话转录中找到，**待操作员从终端历史补录**（可覆盖写入 §1）。
+2. LN649 原文代码围栏结尾截断（`` `），系会话粘贴原样，已注记保留。
+3. 本归档不涉及仓库文件改动；`probe/`、`acl-state-rerun7/` 等工作集保留，待后续片（如 S-G8 复验）
+   使用后再清理。
+4. 环境前置缺口（提升令牌须持 SeAssignPrimaryTokenPrivilege）的正式登记（契约/安装文档 + OB）
+   按协议先行另议，不随本归档落库。
