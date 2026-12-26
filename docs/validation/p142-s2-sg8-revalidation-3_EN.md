@@ -343,12 +343,12 @@ Residual open risks (for later slices): identity/closure always unproven, real h
 
 | 槽位 | 内容 |
 |---|---|
-| Commit / push | not committed (stopped at ⑩ pending authorization; backfilled per §11.2 after authorization and push) |
-| Commit hash | not committed (stopped at ⑩ pending authorization; backfilled per §11.2 after authorization and push) |
-| CI run id | not produced (stopped at ⑩ pending authorization; backfilled per §11.2 after push) |
-| CI conclusion | not produced (stopped at ⑩ pending authorization; backfilled per §11.2 after push) |
-| §11.2 backfill | not executed (stopped at ⑩ pending authorization; backfilled per §11.2 after authorization and push) |
-| §11.2 write-back check | not executed (stopped at ⑩ pending authorization; backfilled per §11.2 after authorization and push) |
+| Commit / push | User-authorized in the same turn: 2 commit + 2 push (main commit + §11.2 backfill); main-commit push: `b660943..fbf28cd main -> main`, origin only (SSH), never gitee |
+| Commit hash | `fbf28cd` (`fbf28cd4e8d03a05c2a4b93eea0e2641e5186781`; message `docs: revalidate S-G8 formula and register SeAssignPrimaryTokenPrivilege prerequisite (P142)`, 120 staged entries); §11.2 backfill commit: `docs: P142 closeout backfill CI evidence (§11.2)` (docs-only; hash and backfill CI run see the ⑩ final receipt) |
+| CI run id | `52002867692` (head `fbf28cd`, https://github.com/larsonzh/prfrail/actions/runs/52002867692) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest both legs success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs `GATE REPORT scope=ci changed=120`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: ubuntu `internal/adapters 15.598s` / `internal/console 7.428s`, windows `internal/adapters 107.099s` / `internal/console 56.959s` (15 packages `ok` per leg); ubuntu **Race leg** success (6 packages `ok`: adapters 107.033s / chain 2.459s / console 28.594s / gates 4.296s / guard 4.801s / tickets 5.759s), ubuntu **Contract fixtures leg** success (npm test); windows Race and Contract fixtures legs skipped as expected |
+| §11.2 backfill | docs-only backfill commit (message `docs: P142 closeout backfill CI evidence (§11.2)`), origin only; backfill commit CI serves as observation record only, no further commit added |
+| §11.2 write-back check | Report pair: written back (§12 table fully filled); ledger P142 section: note appended (main commit hash + CI run + both-leg readings + ⑩ receipt line-count errata registration); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 派单记录（五列）
 

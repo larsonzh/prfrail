@@ -343,12 +343,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 未提交（停于 ⑩ 报授权；授权并推送后按 §11.2 回填） |
-| 提交号 | 未提交（停于 ⑩ 报授权；授权并推送后按 §11.2 回填） |
-| CI run 号 | 未产生（停于 ⑩ 报授权；推送后按 §11.2 回填） |
-| CI 结论 | 未产生（停于 ⑩ 报授权；推送后按 §11.2 回填） |
-| §11.2 回填 | 未执行（停于 ⑩ 报授权；授权并推送后按 §11.2 回填） |
-| §11.2 回写核对 | 未执行（停于 ⑩ 报授权；授权并推送后按 §11.2 回填） |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填）；主提交 push：`b660943..fbf28cd main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `fbf28cd`（`fbf28cd4e8d03a05c2a4b93eea0e2641e5186781`；提交信息 `docs: revalidate S-G8 formula and register SeAssignPrimaryTokenPrivilege prerequisite (P142)`，暂存集 120 项）；§11.2 回填提交：`docs: P142 closeout backfill CI evidence (§11.2)`（docs-only；hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `52002867692`（head `fbf28cd`，https://github.com/larsonzh/prfrail/actions/runs/52002867692） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=120`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：ubuntu `internal/adapters 15.598s` / `internal/console 7.428s`、windows `internal/adapters 107.099s` / `internal/console 56.959s`（两腿各 15 包 `ok`）；ubuntu **Race 腿** success（6 包 `ok`：adapters 107.033s / chain 2.459s / console 28.594s / gates 4.296s / guard 4.801s / tickets 5.759s）、ubuntu **Contract fixtures 腿** success（npm test）；windows Race 与 Contract fixtures 腿 skipped 属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P142 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P142 段：已补注（主提交 hash + CI run + 双腿读数 + ⑩ 回执行数笔误登记）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 
