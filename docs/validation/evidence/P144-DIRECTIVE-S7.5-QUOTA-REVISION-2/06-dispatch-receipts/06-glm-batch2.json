@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch2",
+  "startedAt": "2026-12-28T01:32:25+08:00",
+  "reason": "P144 GLM 批量辅助 batch2（准则对双语镜像比对）：独立只读比对 docs/DELIVERY_DIRECTIVE{,_EN}.md 的双语等价（六形状、标题同位、七处改动 hunk 语义逐句等价、C.0bl EN 节号 §4/§6、§0.3 行 148、§7.5 M 档/校准段/触发段、§12.4 抽查/销项）；结论行闭集 GLM-BATCH2: PASS / FINDINGS",
+  "retryOf": null
+}

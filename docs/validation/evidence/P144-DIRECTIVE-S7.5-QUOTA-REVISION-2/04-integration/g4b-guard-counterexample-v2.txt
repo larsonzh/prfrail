@@ -1,0 +1,79 @@
+P144 G4b guard counterexample v2 (R4-01 remediation; deterministic three-state re-take)
+DATE: 2026-12-28; AUTHOR: controller (self-executed per user 2026-12-28 ⑦ r4 stop-point ruling)
+HOST: Windows; MAIN REPO HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09
+PURPOSE: prove G4b turns RED on a real unknown CJK char, with every cache operation recorded (key, hit/miss, changed, EXIT) so state 3 is derivable step by step.
+SUPERSEDES: g4b-guard-counterexample.txt (v1) -- v1 state 3 was not derivable from its recorded steps (R4-01); v1 original is kept with a void note.
+
+## 0. Probe setup
+- probe dir: tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe-v2 (self-contained git repo; tools/gates copied from main repo; .gitignore = "tmp/")
+- base corpus: docs/probe.md (sha256 3940291ecbc5afa39d95bf78d249a027debc7437d2ee949cdcdd77738420378f; size 93 B)
+- probe baseline commit: ac0d7332d19781617bc880a8a2abe32416299e32 (git commit exit=0)
+- probe tools/gates path count: 101
+- cache dir before state 1 exists: false
+
+## State 1 -- baseline (clean probe worktree, no cache yet)
+COMMAND: node tools/gates/gate.js --check=G4b (cwd=tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe-v2)
+EXIT=0
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe-v2 changed=0 check=G4b
+INFO  scope empty change set :: nothing to judge: criteria below report vacuous passes (deliberately NOT reported as FAIL)
+INFO  G4b-cache G4b cache :: miss c9a4eabc147e corpus=14
+PASS  G4b CJK diff minus whitelist :: newCjk=0 unknown=[] (whitelist=65 whitelist-source=worktree)
+TOTAL_FAIL=0
+probe git status --porcelain: ""
+probe git diff --stat: ""
+docs/probe.md sha256 after state 1: 3940291ecbc5afa39d95bf78d249a027debc7437d2ee949cdcdd77738420378f
+cache dir after state 1: {"exists":true,"files":[{"name":"c9a4eabc147e589c03d8a8fd9d48a27c782021c3442bc3e1cee669fd82fd86d5.json","size":102,"sha256":"302996e80e0e72f19259125bf5c186a3f8f733e12e460c98edc61a1320e5582e","corpusLen":14}]}
+
+## State 2 -- append one line containing unknown CJK char (U+9F98) to docs/probe.md
+operation: appendFileSync(docs/probe.md, "<the single unknown CJK char U+9F98>\n")
+docs/probe.md sha256 after append: 54a792e4799d4bfbed0585e8197f845be443b1cc8f8a11b429128cd7e3125a70 (size 97 B)
+probe git status --porcelain: "M docs/probe.md"
+probe git diff --stat: "docs/probe.md | 1 +\n 1 file changed, 1 insertion(+)"
+cache dir before state 2 run: {"exists":true,"files":[{"name":"c9a4eabc147e589c03d8a8fd9d48a27c782021c3442bc3e1cee669fd82fd86d5.json","size":102,"sha256":"302996e80e0e72f19259125bf5c186a3f8f733e12e460c98edc61a1320e5582e","corpusLen":14}]}
+COMMAND: node tools/gates/gate.js --check=G4b (cwd=tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe-v2)
+EXIT=1
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe-v2 changed=1 check=G4b
+INFO  G4b-cache G4b cache :: hit c9a4eabc147e corpus=14
+FAIL  G4b CJK diff minus whitelist :: newCjk=1 unknown=["龘"] (whitelist=65 whitelist-source=worktree)
+TOTAL_FAIL=1
+cache dir after state 2 run: {"exists":true,"files":[{"name":"c9a4eabc147e589c03d8a8fd9d48a27c782021c3442bc3e1cee669fd82fd86d5.json","size":102,"sha256":"302996e80e0e72f19259125bf5c186a3f8f733e12e460c98edc61a1320e5582e","corpusLen":14}]}
+
+## State 3 -- revert docs/probe.md AND delete the cache dir, then run again
+operation 1: git checkout -- docs/probe.md; probe git status --porcelain: ""; diff --stat: ""
+operation 2: fs.rmSync(probe/tmp/gates-cache, recursive); cache dir exists before state 3 run: false
+docs/probe.md sha256 before state 3 run: 3940291ecbc5afa39d95bf78d249a027debc7437d2ee949cdcdd77738420378f (equals state-1 baseline: true)
+COMMAND: node tools/gates/gate.js --check=G4b (cwd=tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe-v2)
+EXIT=0
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe-v2 changed=0 check=G4b
+INFO  scope empty change set :: nothing to judge: criteria below report vacuous passes (deliberately NOT reported as FAIL)
+INFO  G4b-cache G4b cache :: miss c9a4eabc147e corpus=14
+PASS  G4b CJK diff minus whitelist :: newCjk=0 unknown=[] (whitelist=65 whitelist-source=worktree)
+TOTAL_FAIL=0
+cache dir after state 3 run: {"exists":true,"files":[{"name":"c9a4eabc147e589c03d8a8fd9d48a27c782021c3442bc3e1cee669fd82fd86d5.json","size":102,"sha256":"302996e80e0e72f19259125bf5c186a3f8f733e12e460c98edc61a1320e5582e","corpusLen":14}]}
+
+## Derivation (each field traceable to the recorded operations)
+- State 1: cache dir absent before run => cache record "miss"; clean tree => changed=0; base corpus only => newCjk=0, unknown=[] => PASS, EXIT=0. The run creates the cache entry (see "cache dir after state 1").
+- State 2: probe.md modified by exactly one appended line and tmp/ is gitignored => changed=1; the cache entry exists under the same key (HEAD sha, scope, whitelist and criterion source unchanged) => cache record "hit" and the entry sha stays unchanged; the appended line contributes 1 new CJK char (U+9F98), which is in neither the base corpus nor the whitelist => unknown=["龘"], FAIL, EXIT=1.
+- State 3: docs/probe.md reverted to baseline bytes (sha256 equals state-1 baseline) and the cache dir deleted BEFORE the run => clean tree changed=0 and cache record "miss"; re-running on the baseline corpus => newCjk=0, unknown=[] => PASS, EXIT=0; the entry is recreated with the same name/sha as state 1 (true).
+
+## Cleanup
+- probe dir removed: yes
+- main repo git status --porcelain:
+M docs/ADR_REGISTER.md
+ M docs/ADR_REGISTER_EN.md
+ M docs/DELIVERY_DIRECTIVE.md
+ M docs/DELIVERY_DIRECTIVE_EN.md
+ M docs/t027/REMAINING_SLICES.md
+ M docs/t027/REMAINING_SLICES_EN.md
+?? docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/
+- main repo git diff --numstat HEAD:
+1	0	docs/ADR_REGISTER.md
+1	0	docs/ADR_REGISTER_EN.md
+23	4	docs/DELIVERY_DIRECTIVE.md
+23	4	docs/DELIVERY_DIRECTIVE_EN.md
+26	0	docs/t027/REMAINING_SLICES.md
+26	0	docs/t027/REMAINING_SLICES_EN.md
+
+## Conclusion
+- EXIT sequence 0/1/0 and verdict sequence PASS/FAIL(PASS) match the G4b guard behavior; all cache fields (hit/miss, key, changed) are derivable from the recorded operations.
+- For the P144 change set itself, G4b stays PASS (unknown=[], whitelist not triggered) -- recorded as a coverage gap; this counterexample proves the guard goes RED when a real unknown CJK char is present.

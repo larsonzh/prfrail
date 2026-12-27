@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-fact-check-r1",
+  "startedAt": "2026-12-27T18:29:16+08:00",
+  "reason": "P144 事实核对（必派 ≥1，G7-g）：§7.5 M 档行 1+2→1+4 数值与 §0.3 v1.100 行逐字对应；修订依据段/触发段第二例触发链；§12.4 挂账块 4 例与销项条目及记录态注记；抽查块 P144 判定行（不抽）；附录 C.0bl 编号与内容；ADR-070 编号与内容；版本号/日期一致性（G1-b）；CN/EN 双语等价抽核；零边界改动核对（git diff --numstat 范围）；G4b unknown=[] / G6 预检读数引用",
+  "retryOf": null
+}

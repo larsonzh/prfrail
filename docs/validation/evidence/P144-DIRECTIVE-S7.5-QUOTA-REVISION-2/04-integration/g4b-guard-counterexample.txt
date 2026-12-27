@@ -1,0 +1,66 @@
+# G4b 守卫反例探针（R3-01 处置 · 确定性自证）
+
+- 切片：P144 `DIRECTIVE-S7.5-QUOTA-REVISION-2`；制作人 = ②（`prfrail-implementer` + `DeepSeek V4 Pro (deepseek)`，2026-12-28 用户 ⑦ r3 停点裁定升级授权、下不为例）。
+- 日期：2026-12-28。
+- 处置依据：⑦ r3 终审 R3-01（Medium，`04-reviews/07-final-review-sol-r3.md`）+ 用户 ⑦ r3 停点裁定第 1 条（`04-reviews/07-r3-ruling.md`）：接受「记录覆盖缺口 + 保留 ⑥ r3 原文」处置；由 ② 制作可复现未知字反例（真实未知 CJK 字输入 G4b 证明守卫会红，确定性自证落盘）。
+- 方法：在 `tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe/` 建立自包含 git 仓库：
+  ① 复制主仓库 `tools/gates/**` 全量进 probe（101 条路径，与主仓库 `git ls-tree -r HEAD tools/gates` 枚举数一致），含 `gate.js`、`lib/`、`cjk-newwords.txt`、`testdata/`；
+  ② 创建 base 语料 `docs/probe.md`（少量中文基线语料，不含被测未知字）；
+  ③ `git init` + 本地 probe 身份（`probe <probe@localhost>`）+ 提交基线（commit `99bf889`）；
+  ④ 选真实未知 CJK 字 = 龘（U+9F98）：先核 `tools/gates/cjk-newwords.txt`（106 行）不含「龘」（0 命中）、base 语料亦不含；且 ② 态 G4b 将「龘」列入 `unknown`，反证其不在基线语料与白名单；
+  ⑤ 在 probe 根目录顺序执行三态实验（命令统一 `node tools/gates/gate.js --check=G4b`；G4b 树作用域 = probe 工作树 diff vs probe HEAD）。
+- 说明：probe 内 G4b 自身缓存 `tmp/gates-cache`（未跟踪）在 ② 态存在，故该次 `changed` 计为 2（probe.md 修改 + 缓存未跟踪）；①/③ 态在计数时缓存尚未落盘，读 `changed=0`。`changed` 为树作用域报告字段，不影响判据结论。
+
+## ① 基线（提交后、工作树无改动）
+
+- 命令：`node tools/gates/gate.js --check=G4b`
+- EXIT=0
+- stdout 关键行：
+  ```
+  GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe changed=0 check=G4b
+  INFO  scope empty change set :: nothing to judge: criteria below report vacuous passes (deliberately NOT reported as FAIL)
+  INFO  G4b-cache G4b cache :: miss 65325bf6214f corpus=35
+  PASS  G4b CJK diff minus whitelist :: newCjk=0 unknown=[] (whitelist=65 whitelist-source=worktree)
+  TOTAL_FAIL=0
+  ```
+
+## ② 追加未知字行（`docs/probe.md` 以 LF 无 BOM 追加一行 `未知字探针：龘`；`git diff HEAD --stat` = `docs/probe.md | 1 +`）
+
+- 命令：`node tools/gates/gate.js --check=G4b`
+- EXIT=1
+- stdout 关键行：
+  ```
+  GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe changed=2 check=G4b
+  INFO  G4b-cache G4b cache :: hit 65325bf6214f corpus=35
+  FAIL  G4b CJK diff minus whitelist :: newCjk=6 unknown=["龘"] (whitelist=65 whitelist-source=worktree)
+  TOTAL_FAIL=1
+  ```
+
+## ③ 撤回该行（`git checkout -- docs/probe.md`；`git diff HEAD --stat` 空）
+
+- 命令：`node tools/gates/gate.js --check=G4b`
+- EXIT=0
+- stdout 关键行：
+  ```
+  GATE REPORT scope=tree repo=D:\LZProjects\prfrail\tmp\P144-DIRECTIVE-S7.5-QUOTA-REVISION-2\g4b-probe changed=0 check=G4b
+  INFO  scope empty change set :: nothing to judge: criteria below report vacuous passes (deliberately NOT reported as FAIL)
+  INFO  G4b-cache G4b cache :: miss 65325bf6214f corpus=35
+  PASS  G4b CJK diff minus whitelist :: newCjk=0 unknown=[] (whitelist=65 whitelist-source=worktree)
+  TOTAL_FAIL=0
+  ```
+
+## 清理记录
+
+- ② 实验结束后删除 probe 目录 `tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/g4b-probe/`（自包含 git 仓库，未在主仓库注册，无需 `git worktree prune`）。
+- probe 内 G4b 缓存 `tmp/gates-cache` 随目录一并删除。
+- 主仓库 `git status --porcelain` 与整改前一致（6 个 M + 证据包未跟踪；见 ② 回执收尾核对）。
+
+## 结论
+
+- 反例证明：真实未知 CJK 字（龘，U+9F98，白名单与基线语料均不含）输入时 G4b 确定性转红：`FAIL G4b CJK diff minus whitelist :: newCjk=6 unknown=["龘"]`、`TOTAL_FAIL=1`、退出码 1；撤回后恢复 `PASS ... unknown=[]`、`TOTAL_FAIL=0`、退出码 0 ⇒ 守卫有效。
+- 覆盖缺口如实记录（R3-01）：本变更集 G4b PASS（`unknown=[]`；白名单非触发态；按 ⑥ r3 Section D 复算，移除白名单亦仍 PASS）。即本变更集新增行不含基线语料之外的新 CJK 字，G4b 未被本 diff 触发——属覆盖缺口而非守卫失效；守卫有效性由本反例确定性证明。
+
+## 作废注记（2026-12-28，R4-01）
+
+- 本件（v1）第三态（`miss`、`changed=0`）不能由所载步骤推出：第二态已命中同键缓存且 probe 未忽略 `tmp/gates-cache`（计入 `changed=2`），仅撤回 `docs/probe.md` 不会移除缓存（见 ⑦ r4 R4-01）。
+- 本件原文保留不改（仅作历史留痕），已被 `g4b-guard-counterexample-v2.txt` 取代（完整三态重取证：缓存键 / hit-miss / changed / EXIT 逐步可推）。

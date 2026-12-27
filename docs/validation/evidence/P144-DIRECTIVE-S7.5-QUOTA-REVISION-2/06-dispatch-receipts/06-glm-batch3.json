@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-28T01:40:20+08:00",
+  "reason": "P144 GLM 批量辅助 batch3（台账 / DEV_PLAN / ADR 一致性）：独立只读核对台账 P144 段（状态行、起跑登记、停点 1 裁定、起跑条件现行注记）CN/EN 对称、DEV_PLAN 零改动（COD-1）、ADR-070 CN/EN 与 ADR max 69→70、ADR-070 与准则 §0.3/§7.5 引用一致；结论行闭集 GLM-BATCH3: PASS / FINDINGS",
+  "retryOf": null
+}

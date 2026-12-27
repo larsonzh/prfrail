@@ -1,0 +1,184 @@
+P144 DIRECTIVE-S7.5-QUOTA-REVISION-2 -- isolated gofmt verification (M-01)
+Date: 2026-12-27; Host: Windows; Repo HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09
+
+### 1. gate-equivalent raw command (gofmt -l .)
+COMMAND: gofmt -l .
+EXIT: 0
+tmp\P135-S2-REAL-DISPATCH-PILOT\gen\main.go
+tmp\P135-S2-REAL-DISPATCH-PILOT\probe\main.go
+
+### 2. scoped command excluding gitignored tmp (P142/P143 precedent)
+COMMAND: gofmt -l cmd internal tools examples
+EXIT: 0
+(empty stdout)
+
+### 3. all tracked Go files passed to gofmt -l
+COMMAND: git ls-files "*.go" -> 486 path(s), then gofmt -l <paths>
+EXIT: 0
+(empty stdout; tracked go files: 486)
+
+### 4. tracked Go bytes on disk vs HEAD (git show HEAD:<path> SHA256)
+METHOD: git ls-files "*.go" (486 files); SHA256(disk bytes) vs SHA256(git show HEAD:<path>)
+MISMATCHES: 0
+
+### 5. working tree status for Go files
+COMMAND: git status --porcelain -- *.go
+EXIT: 0
+(empty stdout)
+
+### 6. tracked Go changes vs HEAD
+COMMAND: git diff --name-only HEAD -- *.go
+EXIT: 0
+(empty stdout)
+
+### 7. ignore provenance of the two gofmt -l . entries
+COMMAND: git check-ignore -v tmp/P135-S2-REAL-DISPATCH-PILOT/gen/main.go tmp/P135-S2-REAL-DISPATCH-PILOT/probe/main.go
+EXIT: 0
+.gitignore:11:/tmp/*	tmp/P135-S2-REAL-DISPATCH-PILOT/gen/main.go
+.gitignore:11:/tmp/*	tmp/P135-S2-REAL-DISPATCH-PILOT/probe/main.go
+
+### 8. mtimes of the two frozen P135 files
+tmp/P135-S2-REAL-DISPATCH-PILOT/gen/main.go size=11053 mtime=2026-12-22T14:15:12.043Z
+tmp/P135-S2-REAL-DISPATCH-PILOT/probe/main.go size=5023 mtime=2026-12-26T10:30:02.949Z
+
+### Conclusion
+- Tracked/workspace Go bytes are identical to HEAD and all gofmt-clean (steps 2-6).
+- The only two entries of "gofmt -l ." are the gitignored frozen P135 work set (step 1/7/8), read-only per the slice boundary and untouched by P144 (mtime predates P144).
+- Base gate raw "gofmt -l ." therefore stays non-empty without any change of this slice; equivalent isolated verification adopts the P142/P143 scoped command plus tracked-file equivalence.
+- This record does not mask or reclassify the base gate result; it records the environment conflict and the equivalent isolated proof.
+
+### 9. Supplementary evidence -- clean detached worktree, original gate command `gofmt -l .` (option A sub-clause a)
+DATE: 2026-12-27; HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09
+COMMAND: git worktree add --detach tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/wt-m01 HEAD
+EXIT: 0
+STDERR: Preparing worktree (detached HEAD d2683e6)
+Updating files:   7% (663/8658)
+Updating files:   8% (693/8658)
+Updating files:   9% (780/8658)
+Updating files:  10% (866/8658)
+Updating files:  11% (953/8658)
+Updating files:  12% (1039/8658)
+Updating files:  13% (1126/8658)
+Updating files:  13% (1187/8658)
+Updating files:  14% (1213/8658)
+Updating files:  15% (1299/8658)
+Updating files:  16% (1386/8658)
+Updating files:  17% (1472/8658)
+Updating files:  18% (1559/8658)
+Updating files:  18% (1583/8658)
+Updating files:  19% (1646/8658)
+Updating files:  20% (1732/8658)
+Updating files:  21% (1819/8658)
+Updating files:  22% (1905/8658)
+Updating files:  23% (1992/8658)
+Updating files:  23% (2005/8658)
+Updating files:  24% (2078/8658)
+Updating files:  25% (2165/8658)
+Updating files:  26% (2252/8658)
+Updating files:  27% (2338/8658)
+Updating files:  27% (2366/8658)
+Updating files:  28% (2425/8658)
+Updating files:  29% (2511/8658)
+Updating files:  30% (2598/8658)
+Updating files:  31% (2684/8658)
+Updating files:  31% (2723/8658)
+Updating files:  32% (2771/8658)
+Updating files:  33% (2858/8658)
+Updating files:  34% (2944/8658)
+Updating files:  34% (3026/8658)
+Updating files:  35% (3031/8658)
+Updating files:  36% (3117/8658)
+Updating files:  37% (3204/8658)
+Updating files:  38% (3291/8658)
+Updating files:  39% (3377/8658)
+Updating files:  39% (3379/8658)
+Updating files:  40% (3464/8658)
+Updating files:  41% (3550/8658)
+Updating files:  42% (3637/8658)
+Updating files:  43% (3723/8658)
+Updating files:  43% (3736/8658)
+Updating files:  44% (3810/8658)
+Updating files:  45% (3897/8658)
+Updating files:  46% (3983/8658)
+Updating files:  47% (4070/8658)
+Updating files:  48% (4156/8658)
+Updating files:  48% (4201/8658)
+Updating files:  49% (4243/8658)
+Updating files:  50% (4329/8658)
+Updating files:  51% (4416/8658)
+Updating files:  52% (4503/8658)
+Updating files:  53% (4589/8658)
+Updating files:  54% (4676/8658)
+Updating files:  54% (4741/8658)
+Updating files:  55% (4762/8658)
+Updating files:  56% (4849/8658)
+Updating files:  57% (4936/8658)
+Updating files:  58% (5022/8658)
+Updating files:  59% (5109/8658)
+Updating files:  60% (5195/8658)
+Updating files:  61% (5282/8658)
+Updating files:  61% (5334/8658)
+Updating files:  62% (5368/8658)
+Updating files:  63% (5455/8658)
+Updating files:  64% (5542/8658)
+Updating files:  65% (5628/8658)
+Updating files:  66% (5715/8658)
+Updating files:  67% (5801/8658)
+Updating files:  68% (5888/8658)
+Updating files:  68% (5912/8658)
+Updating files:  69% (5975/8658)
+Updating files:  70% (6061/8658)
+Updating files:  71% (6148/8658)
+Updating files:  72% (6234/8658)
+Updating files:  73% (6321/8658)
+Updating files:  74% (6407/8658)
+Updating files:  75% (6494/8658)
+Updating files:  75% (6533/8658)
+Updating files:  76% (6581/8658)
+Updating files:  77% (6667/8658)
+Updating files:  78% (6754/8658)
+Updating files:  79% (6840/8658)
+Updating files:  80% (6927/8658)
+Updating files:  81% (7013/8658)
+Updating files:  82% (7100/8658)
+Updating files:  82% (7138/8658)
+Updating files:  83% (7187/8658)
+Updating files:  84% (7273/8658)
+Updating files:  85% (7360/8658)
+Updating files:  86% (7446/8658)
+Updating files:  87% (7533/8658)
+Updating files:  88% (7620/8658)
+Updating files:  88% (7647/8658)
+Updating files:  89% (7706/8658)
+Updating files:  90% (7793/8658)
+Updating files:  91% (7879/8658)
+Updating files:  92% (7966/8658)
+Updating files:  93% (8052/8658)
+Updating files:  93% (8119/8658)
+Updating files:  94% (8139/8658)
+Updating files:  95% (8226/8658)
+Updating files:  96% (8312/8658)
+Updating files:  97% (8399/8658)
+Updating files:  98% (8485/8658)
+Updating files:  98% (8536/8658)
+Updating files:  99% (8572/8658)
+Updating files: 100% (8658/8658)
+Updating files: 100% (8658/8658), done.
+COPIED 6 changed tracked files into the worktree (same-byte delivery surface); worktree porcelain:
+M docs/ADR_REGISTER.md
+ M docs/ADR_REGISTER_EN.md
+ M docs/DELIVERY_DIRECTIVE.md
+ M docs/DELIVERY_DIRECTIVE_EN.md
+ M docs/t027/REMAINING_SLICES.md
+ M docs/t027/REMAINING_SLICES_EN.md
+COMMAND (in clean same-byte isolated worktree): gofmt -l .
+EXIT: 0
+(empty stdout)
+COMMAND: git worktree remove --force tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/wt-m01 && git worktree prune
+EXIT: 255; worktree-removed=false
+CLEANUP NOTE (same run, after the raw line above): git worktree registration was already absent (git worktree list showed only the main worktree); the leftover wt-m01 directory was removed with fs.rmSync; re-check: worktree-removed=true and git worktree list lists only the main worktree (git worktree prune ran). No tracked file or .git/config was modified.
+
+### 10. Ruling registered (user, 2026-12-27) -- M-01 formal evidence caliber
+- Option A sub-clause b is the FORMAL caliber: 486 tracked `.go` files all gofmt-clean + on-disk bytes == HEAD (0 mismatch) + zero Go changes in this slice (P142/P143 same-caliber precedent). The sole source of the non-empty `gofmt -l .` in the main worktree is the untracked tmp/ work set (frozen P135 + this slice temp files), which is not part of the delivery surface and is not required to be gofmt-clean (§5.1 tmp discipline).
+- Option A sub-clause a is SUPPLEMENTARY evidence (this section 9): a clean same-byte isolated worktree runs the original `gofmt -l .` and yields empty stdout.
+- Premise unchanged: do not modify the frozen P135 work set, do not delete tmp.

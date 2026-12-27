@@ -1,0 +1,39 @@
+P144 9-final V-1..V-10 content assertions (2026-12-28; final state incl. DR-24)
+HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09
+
+PASS  V-1 header version v1.100 / 2026-12-27 CN+EN :: line 3 both
+PASS  V-1 §0.3 latest row v1.100 / 2026-12-27 CN+EN :: line 148 both
+PASS  V-1 §7.5 M tier row 1+4 CN+EN :: line 863 both
+PASS  V-1 calibration paragraph CN+EN :: line 871 both
+PASS  V-1 trigger paragraph scope note + v1.100 reset CN+EN :: line 873 both
+PASS  V-2 SELFTEST PASS 849/849 :: 05-gates/selftest-final.txt
+PASS  V-3 101 tools/gates paths per-path SHA256 equal :: protected-paths-final.txt
+PASS  V-4 protected gate-table/CONTRACTS 4/4 :: protected-paths-final.txt
+PASS  V-4 INSTALLATION + schemas 38/38 :: protected-paths-final.txt
+PASS  V-4 contracts fixtures 17/17 :: protected-paths-final.txt
+PASS  V-5 directive pair numstat symmetric +23/-4 :: 23/4 vs 23/4
+PASS  V-5 ADR pair numstat symmetric +1/-0 :: 1/0 vs 1/0
+PASS  V-5 ledger pair numstat symmetric +30/-0 (P144 + DR-24 rows) :: 30/0 vs 30/0
+PASS  V-5 directive six shapes equal (lines/bold/pipes/blanks/backticks) :: 2869/6814/4981/643/7826 vs 2869/6814/4981/643/7826
+PASS  V-5 report pair equal line count + per-line shape :: lines 433/433 mismatches 0
+PASS  V-6 G4b PASS unknown=[] :: PASS  G4b CJK diff minus whitelist :: newCjk=578 unknown=[] (whitelist=65 whitelist-source=worktree) fence-exempt 92
+PASS  V-7 G6-4 PASS zero hits :: PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 880, fence-exempt 92) whitelist-source=worktree
+PASS  V-8 P134 existing entries retained CN/EN :: CN=2 EN=2
+PASS  V-8 P144 write-off names four cases + retained not counted :: line 1368 CN
+PASS  V-8 directive diff deletions limited to 4 replaced lines (no P133/P134 deletion) :: deleted lines=4
+PASS  V-9 §12.4 ⑬ P144 determination row present CN/EN :: line 1349 both
+PASS  V-10 appendix C.0bl present CN/EN :: heading
+PASS  V-10 ADR-070 present CN/EN with ② upgrade + 4th/5th read :: ADR-070 line CN 81 / EN 82
+PASS  V-10 ledger P144 completion state CN/EN :: ledger heading/status/completion
+PASS  DR-24 registered CN/EN in known-defects table :: known-defects rows
+PASS  DR-24 registered CN/EN in cumulative occurrence table :: cumulative rows
+PASS  DR max 23 → 24 recorded CN/EN :: DR-24 completion note + report
+PASS  V-10 report pair exists with sections 1-14 + §12 slot :: sections
+PASS  V-10 report sixstage fence verbatim equals 06-independent-scan-r3.md :: body lines 45 vs 45
+PASS  V-10 artifacts fence rows = 105 :: rows=105
+PASS  V-10 artifacts fence rows EN = 105 and identical set :: rows=105
+PASS  G7-g dispatch row prfrail-tester present CN/EN :: row present
+PASS  report discloses DR-24 ruling + diff size + +30/-0 :: CN/EN updated readings
+
+RESULT: PASS
+[exit=0]

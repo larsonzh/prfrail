@@ -1,0 +1,22 @@
+P144 A12 negative experiments (2026-12-28)
+subject: docs/DELIVERY_DIRECTIVE.md + docs/DELIVERY_DIRECTIVE_EN.md (final v1.100 bytes)
+purpose: prove the acceptance assertions are falsifiable (deleting a guard turns the content assertion RED while shape/version layers stay GREEN)
+
+[A12-1] remove the 3rd/4th re-review applicability premise clause (CN + EN, equal-shape deletion)
+  premise_present_before: true (CN=true, EN=true)
+  premise_present_after_mutation: false
+  shape_equal_after_mutation (lines/bold/pipes/blank/ticks/heading-seq): true
+  version_metadata_before: v1.100/v1.100 | v1.100/v1.100 ; after: v1.100/v1.100 | v1.100/v1.100
+  content_assertion (premise clause present CN & EN): RED (as designed)
+  verdict: PASS - shape/version layer stays GREEN while the content assertion turns RED
+
+[A12-2] window reset does not delete history; deletion counterexamples detected
+  current §12.4 historical markers CN: P124,P126,P127,P128,P134 ; EN: P124,P126,P127,P128,P134 ; P144 write-off line present: CN=true EN=true
+  current historical retained assertion: true
+  current window-reset clause present: CN=true EN=true
+  mutation A (delete reset clause CN+EN): content assertion after mutation CN=false EN=false -> RED (detected); shape layer equal: true
+  mutation B (delete P134 existing entries CN+EN): historical markers after mutation CN=[P124,P126,P127,P128] EN=[P124,P126,P127,P128] -> P134 missing -> RED (detected)
+  verdict: PASS - reset keeps history; both deletion counterexamples are caught by the content assertions
+
+RESULT: PASS
+[exit=0]

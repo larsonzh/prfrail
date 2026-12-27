@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-28T01:27:48+08:00",
+  "reason": "P144 GLM 批量辅助 batch1（§7.5 数值 / 挂账块 / 版本号核对）：独立只读核对 §7.5 M 档 1+4、L 档/架构师行未误改、校准段四例数据、触发段「本次挂账的四例」限定、§12.4 消项与抽查判定、§0.3 v1.100 行与版本头部、ADR-070、六形状/numstat；结论行闭集 GLM-BATCH1: PASS / FINDINGS",
+  "retryOf": null
+}

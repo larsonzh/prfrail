@@ -1,0 +1,8 @@
+{
+  "role": "⑧a",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a-report-and-pack",
+  "startedAt": "2026-12-28T02:25:01+08:00",
+  "reason": "P144 ⑧a 报告初稿与证据包封包 QA：核对报告对 docs/validation/p144-directive-s7.5-quota-revision-2{,_EN}.md 的 CN/EN 逐行镜像、V-1–V-10 内容断言、数值与证据锚一致性（numstat / 哈希 / diff 字节 / 测试读数 / 计数）与 §1–§14 完整性；只读 QA，不改文件",
+  "retryOf": null
+}

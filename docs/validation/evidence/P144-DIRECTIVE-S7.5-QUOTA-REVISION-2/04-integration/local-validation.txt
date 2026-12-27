@@ -1,0 +1,60 @@
+### gofmt -l .
+COMMAND: gofmt -l .
+EXIT: 0
+tmp\P135-S2-REAL-DISPATCH-PILOT\gen\main.go
+tmp\P135-S2-REAL-DISPATCH-PILOT\probe\main.go
+
+### go build ./...
+COMMAND: go build ./...
+EXIT: 0
+
+### go vet ./...
+COMMAND: go vet ./...
+EXIT: 0
+
+### go test ./...
+COMMAND: go test ./...
+EXIT: 0
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	(cached)
+ok  	github.com/larsonzh/prfrail/internal/adapters	(cached)
+ok  	github.com/larsonzh/prfrail/internal/applier	(cached)
+ok  	github.com/larsonzh/prfrail/internal/chain	(cached)
+ok  	github.com/larsonzh/prfrail/internal/console	15.757s
+ok  	github.com/larsonzh/prfrail/internal/evidence	(cached)
+ok  	github.com/larsonzh/prfrail/internal/gates	(cached)
+ok  	github.com/larsonzh/prfrail/internal/guard	(cached)
+ok  	github.com/larsonzh/prfrail/internal/release	(cached)
+ok  	github.com/larsonzh/prfrail/internal/repair	(cached)
+ok  	github.com/larsonzh/prfrail/internal/snapshot	(cached)
+ok  	github.com/larsonzh/prfrail/internal/taskdef	(cached)
+ok  	github.com/larsonzh/prfrail/internal/tickets	(cached)
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/gen	[no test files]
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/probe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	(cached)
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	(cached)
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+
+### npm test (tools/contracts)
+COMMAND: npm test --prefix tools/contracts
+EXIT: 0
+
+> proofrail-contract-validator@1.0.0 test
+> node --test
+
+鉁?all schemas compile and every catalog matches its independent expectation (908.2351ms)
+鉁?canonical vectors reproduce the frozen bytes and digests (5.6311ms)
+鉁?AgentRunner mapping constants stay aligned across vectors and request fixtures (4.5527ms)
+鉁?AgentRunner effect mapping fails closed and permits grant supersets (3.3995ms)
+鈩?tests 4
+鈩?suites 0
+鈩?pass 4
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 1201.4136
+

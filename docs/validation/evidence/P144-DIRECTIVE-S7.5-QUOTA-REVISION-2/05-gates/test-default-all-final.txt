@@ -1,0 +1,24 @@
+COMMAND: go test -count=1 ./... (rerun after observed guard flake; first run preserved in test-default-all-final-run1-flake.txt)
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	0.667s
+ok  	github.com/larsonzh/prfrail/internal/adapters	287.600s
+ok  	github.com/larsonzh/prfrail/internal/applier	1.924s
+ok  	github.com/larsonzh/prfrail/internal/chain	3.239s
+ok  	github.com/larsonzh/prfrail/internal/console	30.353s
+ok  	github.com/larsonzh/prfrail/internal/evidence	6.120s
+ok  	github.com/larsonzh/prfrail/internal/gates	4.204s
+ok  	github.com/larsonzh/prfrail/internal/guard	12.284s
+ok  	github.com/larsonzh/prfrail/internal/release	14.665s
+ok  	github.com/larsonzh/prfrail/internal/repair	0.577s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	4.606s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	0.948s
+ok  	github.com/larsonzh/prfrail/internal/tickets	4.772s
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/gen	[no test files]
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/probe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.303s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	6.450s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+[exit=0]

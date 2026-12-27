@@ -1,0 +1,183 @@
+P144 DIRECTIVE-S7.5-QUOTA-REVISION-2 -- materialized raw gate readings for ⑥ r2 (2026-12-27)
+HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09
+NOTE: G8-a is expected FAIL until ⑧a wraps MANIFEST.md / SHA256SUMS.txt; not an out-of-bounds finding.
+NOTE: base gates (incl. gofmt -l .) are skipped here (--skip-base); see 04-integration/gofmt-isolated.txt for M-01 isolated verification and the raw gofmt -l . output.
+
+===== node tools/gates/gate.js --all --skip-base --scope=tree =====
+EXIT: 1
+GATE REPORT scope=tree repo=D:\LZProjects\prfrail changed=31
+PASS  G1-a table structure :: no `||` on added rows
+PASS  G1-b version metadata :: docs/DELIVERY_DIRECTIVE.md header=v1.100 last=v1.100 2026-12-27/2026-12-27 rows=101 OK | docs/DELIVERY_DIRECTIVE_EN.md header=v1.100 last=v1.100 2026-12-27/2026-12-27 rows=101 OK
+PASS  G1(c) status marker c :: closed set respected (560 cells)
+PASS  G1(d) status marker d :: heading and status table agree
+PASS  G1(e) status marker e :: completion rows imply completed (72 bound, 34 unbound)
+PASS  G1(e2) in-block completion rows imply completed :: 0 judged, 0 skipped, 66 historical (v1.64)
+INFO  G1(e-info) completion keys without a binding :: 34 completion row(s) have no heading to bind to (their slice heading was removed); G1(e) judges bound rows only
+PASS  G1(f) status marker f :: no in-progress wording in added completion rows
+PASS  G2 placeholder residue :: none
+PASS  G3(a) symmetry + mirror parity :: docs/ADR_REGISTER.md +1/-0 vs _EN +1/-0 OK || docs/DELIVERY_DIRECTIVE.md +23/-4 vs _EN +23/-4 OK || docs/t027/REMAINING_SLICES.md +26/-0 vs _EN +26/-0 OK ;; docs/ADR_REGISTER.md {"lines":false,"head":false,"bold":false,"bars":true,"blank":false,"backticks":false} ;; docs/DELIVERY_DIRECTIVE.md {"lines":true,"head":true,"bold":true,"bars":true,"blank":true,"backticks":true} ;; docs/t027/REMAINING_SLICES.md {"lines":false,"head":false,"bold":false,"bars":false,"blank":false,"backticks":false}
+PASS  G3(b) key-field alignment :: hash 0/0 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 0/0 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 2/2 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK
+PASS  G4a BOM+LF :: 31 file(s) OK (25 excluded: evidence tree)
+INFO  G4b-cache G4b cache :: hit b004db83d37b corpus=1534
+PASS  G4b CJK diff minus whitelist :: newCjk=474 unknown=[] (whitelist=65 whitelist-source=worktree)
+PASS  G5-a(1) no model key in prfrail-* :: 0 hits
+PASS  G5-a(2) no empty model :: 0 hits / 14 files
+PASS  G5-b closed-set model value :: checked 0 file(s)
+PASS  G5-c appendix-B call strings in the 2.2 qualified-name set :: call strings OK (2 file(s), scanned 0 changed carrier line(s))
+INFO  G5-d role-file frontmatter contract :: no changed `.github/agents/*.agent.md` in scope
+INFO  G5(d) change set vs declared set :: no report in the change set; nothing declares this change
+PASS  G5(e) evidence references resolve :: no added completion row (nothing to resolve)
+PASS  G5(e2) in-block completion-row evidence resolves :: no added in-block completion row (nothing to resolve)
+INFO  G5(f) index hygiene :: scope=tree: staging is not part of this scope
+PASS  R2.5 header-note position :: distinct=1 uniform 14/14
+PASS  G6-1 status tense :: no pending/completion conflict on added lines (scanned 100) whitelist-source=worktree
+PASS  G6-2 cost clause :: no realized cost clause on added lines (scanned 100) whitelist-source=worktree
+PASS  G6-3 run-id format :: no malformed run id on added lines (scanned 100) whitelist-source=worktree
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 100) whitelist-source=worktree
+PASS  G6-5 section-reference resolution :: no unresolved section reference on added ledger/changelog lines (scanned 34, refs 40) whitelist-source=worktree
+PASS  G6-6 ledger status closed set :: every added ledger row opens with a closed-set status word (scanned 0) whitelist-source=worktree
+PASS  G6-7 declaration/ledger reconciliation :: every declared ID on an added section 0.3 line exists in the 12.4 / appendix-C ledger (scanned 2, declarations 0) whitelist-source=worktree
+PASS  G6-8 DR number uniqueness and membership :: registered DR set {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23}; no DR collision or dangling reference on added lines (scanned 52, refs 0) whitelist-source=worktree
+INFO  G7-a artifacts block present :: no changed report in scope
+INFO  G7-b artifact path/disposition resolvable :: no changed report in scope
+INFO  G7-c finding row disposition cell :: no changed report in scope
+INFO  G7-d stopped state marked incomplete :: no changed report in scope
+INFO  G7-e verdict line closed set :: no changed report in scope
+INFO  G7-f sixstage transcript contract :: no changed report in scope
+INFO  G7-g ③ dispatch existence :: no changed report in scope
+FAIL  G8-a evidence-tree path shape :: docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-briefing.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/baseline-summary.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/gate-baseline-ci.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/gate-baseline-index.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/gate-baseline-tree.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/selftest-baseline.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/00-step0/tools-gates-baseline-sha256.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/01-plan/01-proposal-r1.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-directive/directive-changes.diff not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-directive/directive-revision-record.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-directive/pre-change-sha256.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-stop1/02-stop1-candidates.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-stop1/02-stop1-ruling.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/03-verify/tester-findings-disposition.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/03-verify/tester-report.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-integration/gofmt-isolated.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-integration/local-validation.txt not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/05-input-changes.diff not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/05-input-docs.diff not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/05-input-package.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/05-pre-review-r1.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/06-independent-scan-r1.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/07-final-review-sol-r1.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/freedom-list.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt | docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/input-list.md not a pack member / not a root freedom-list / not registered in tools/gates/evidence-forms.txt
+INFO  G8-b pack self-consistency :: no touched evidence pack in scope
+INFO  G8-c encoding-normalization record :: no touched evidence pack in scope
+PASS  G8-d rebuilt-archive note :: 25 changed file(s) OK
+PASS  G9 临时件与 tmp/ 引用 :: 31 path(s) OK (25 excluded) (whitelist=worktree)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES.md:3755 tmp/P135 :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES.md:3760 tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2 :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES_EN.md:3738 tmp/P135-S2-REAL-DISPATCH-PILOT :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES_EN.md:3742 tmp/P135 :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference (informational) :: docs/t027/REMAINING_SLICES_EN.md:3747 tmp/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2 :: not staged in the index (git add the artifact first)
+INFO  G9-e tmp/ reference summary :: scanned 100 added line(s), 5 reference(s), 5 unresolvable
+TOTAL_FAIL=1
+
+===== node tools/gates/gate.js --all --skip-base --scope=index =====
+EXIT: 1
+GATE REPORT scope=index repo=D:\LZProjects\prfrail changed=0
+INFO  scope empty change set :: nothing to judge: criteria below report vacuous passes (deliberately NOT reported as FAIL)
+PASS  G1-a table structure :: no `||` on added rows
+INFO  G1-b version metadata :: no changed .md in scope
+PASS  G1(c) status marker c :: closed set respected (560 cells)
+PASS  G1(d) status marker d :: heading and status table agree
+PASS  G1(e) status marker e :: completion rows imply completed (72 bound, 34 unbound)
+PASS  G1(e2) in-block completion rows imply completed :: 0 judged, 0 skipped, 66 historical (v1.64)
+INFO  G1(e-info) completion keys without a binding :: 34 completion row(s) have no heading to bind to (their slice heading was removed); G1(e) judges bound rows only
+PASS  G1(f) status marker f :: no in-progress wording in added completion rows
+PASS  G2 placeholder residue :: none
+INFO  G3(a.1) symmetry :: no changed .md in scope
+INFO  G3(a.2) mirror parity :: no changed .md in scope
+INFO  G3(b) key-field alignment :: no changed .md in scope
+PASS  G4a BOM+LF :: 0 file(s) OK
+INFO  G4b-cache G4b cache :: hit 201c0c9c601b corpus=1534
+PASS  G4b CJK diff minus whitelist :: newCjk=0 unknown=[] (whitelist=65 whitelist-source=worktree)
+PASS  G5-a(1) no model key in prfrail-* :: 0 hits
+PASS  G5-a(2) no empty model :: 0 hits / 14 files
+PASS  G5-b closed-set model value :: checked 0 file(s)
+PASS  G5-c appendix-B call strings in the 2.2 qualified-name set :: call strings OK (2 file(s), scanned 0 changed carrier line(s))
+INFO  G5-d role-file frontmatter contract :: no changed `.github/agents/*.agent.md` in scope
+INFO  G5(d) change set vs declared set :: no report in the change set; nothing declares this change
+PASS  G5(e) evidence references resolve :: no added completion row (nothing to resolve)
+PASS  G5(e2) in-block completion-row evidence resolves :: no added in-block completion row (nothing to resolve)
+FAIL  G5(f) index hygiene :: [" M docs/ADR_REGISTER.md"," M docs/ADR_REGISTER_EN.md"," M docs/DELIVERY_DIRECTIVE.md"," M docs/DELIVERY_DIRECTIVE_EN.md"," M docs/t027/REMAINING_SLICES.md"]
+PASS  R2.5 header-note position :: distinct=1 uniform 14/14
+PASS  G6-1 status tense :: no pending/completion conflict on added lines (scanned 0) whitelist-source=worktree
+PASS  G6-2 cost clause :: no realized cost clause on added lines (scanned 0) whitelist-source=worktree
+PASS  G6-3 run-id format :: no malformed run id on added lines (scanned 0) whitelist-source=worktree
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 0) whitelist-source=worktree
+PASS  G6-5 section-reference resolution :: no unresolved section reference on added ledger/changelog lines (scanned 0, refs 0) whitelist-source=worktree
+PASS  G6-6 ledger status closed set :: every added ledger row opens with a closed-set status word (scanned 0) whitelist-source=worktree
+PASS  G6-7 declaration/ledger reconciliation :: every declared ID on an added section 0.3 line exists in the 12.4 / appendix-C ledger (scanned 0, declarations 0) whitelist-source=worktree
+PASS  G6-8 DR number uniqueness and membership :: registered DR set {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23}; no DR collision or dangling reference on added lines (scanned 0, refs 0) whitelist-source=worktree
+INFO  G7-a artifacts block present :: no changed report in scope
+INFO  G7-b artifact path/disposition resolvable :: no changed report in scope
+INFO  G7-c finding row disposition cell :: no changed report in scope
+INFO  G7-d stopped state marked incomplete :: no changed report in scope
+INFO  G7-e verdict line closed set :: no changed report in scope
+INFO  G7-f sixstage transcript contract :: no changed report in scope
+INFO  G7-g ③ dispatch existence :: no changed report in scope
+INFO  G8-a evidence-tree path shape :: no changed evidence-tree path in scope
+INFO  G8-b pack self-consistency :: no touched evidence pack in scope
+INFO  G8-c encoding-normalization record :: no touched evidence pack in scope
+INFO  G8-d rebuilt-archive note :: no changed evidence file in scope
+INFO  G9 临时件与 tmp/ 引用 :: no changed path in scope
+TOTAL_FAIL=1
+
+===== node tools/gates/gate.js --all --skip-base --scope=ci =====
+EXIT: 0
+GATE REPORT scope=ci repo=D:\LZProjects\prfrail changed=4
+PASS  G1-a table structure :: no `||` on added rows
+PASS  G1(c) status marker c :: closed set respected (558 cells)
+PASS  G1(d) status marker d :: heading and status table agree
+PASS  G1(e) status marker e :: completion rows imply completed (72 bound, 34 unbound)
+PASS  G1(e2) in-block completion rows imply completed :: 0 judged, 0 skipped, 66 historical (v1.64)
+INFO  G1(e-info) completion keys without a binding :: 34 completion row(s) have no heading to bind to (their slice heading was removed); G1(e) judges bound rows only
+PASS  G1(f) status marker f :: no in-progress wording in added completion rows
+PASS  G2 placeholder residue :: none
+PASS  G3(a) symmetry + mirror parity :: docs/t027/REMAINING_SLICES.md +1/-1 vs _EN +1/-1 OK || docs/validation/p143-s2-sg1-reassessment.md +6/-5 vs _EN +6/-5 OK ;; docs/t027/REMAINING_SLICES.md {"lines":false,"head":false,"bold":false,"bars":false,"blank":false,"backticks":false} ;; docs/validation/p143-s2-sg1-reassessment.md {"lines":true,"head":true,"bold":true,"bars":true,"blank":true,"backticks":true}
+PASS  G3(b) key-field alignment :: hash 3/3 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK | hash 4/4 OK | run 0/0 OK | glyph 0/0 OK | to-do 0/0 OK | not-reviewed 0/0 OK
+PASS  G4a BOM+LF :: 4 file(s) OK
+INFO  G4b-cache G4b cache :: hit 2910b3c6672b corpus=1534
+PASS  G4b CJK diff minus whitelist :: newCjk=139 unknown=[] (whitelist=65 whitelist-source=endpoint:HEAD)
+PASS  G5-a(1) no model key in prfrail-* :: 0 hits
+PASS  G5-a(2) no empty model :: 0 hits / 14 files
+PASS  G5-b closed-set model value :: checked 0 file(s)
+PASS  G5-c appendix-B call strings in the 2.2 qualified-name set :: call strings OK (2 file(s), scanned 0 changed carrier line(s))
+INFO  G5-d role-file frontmatter contract :: no changed `.github/agents/*.agent.md` in scope
+PASS  G5(d) staged is a subset of declared :: 4 path(s) declared (scope=ci) ; declared-not-touched=77 (INFO: a fence is the landing snapshot) ; addMode=explicit (derived label, not a command-history assertion)
+INFO  G5(d-info) declared but not touched :: 77 declared path(s) are outside the change set (a fence is the landing snapshot); G5(d) judges the other direction only
+PASS  G5(e) evidence references resolve :: no added completion row (nothing to resolve)
+PASS  G5(e2) in-block completion-row evidence resolves :: no added in-block completion row (nothing to resolve)
+INFO  G5(f) index hygiene :: scope=ci: staging is not part of this scope
+PASS  R2.5 header-note position :: distinct=1 uniform 14/14
+PASS  G6-1 status tense :: no pending/completion conflict on added lines (scanned 14) whitelist-source=endpoint:HEAD
+PASS  G6-2 cost clause :: no realized cost clause on added lines (scanned 14) whitelist-source=endpoint:HEAD
+PASS  G6-3 run-id format :: no malformed run id on added lines (scanned 14) whitelist-source=endpoint:HEAD
+PASS  G6-4 expiring literal :: no expiring literal on added lines (scanned 14) whitelist-source=endpoint:HEAD
+PASS  G6-5 section-reference resolution :: no unresolved section reference on added ledger/changelog lines (scanned 0, refs 0) whitelist-source=endpoint:HEAD
+PASS  G6-6 ledger status closed set :: every added ledger row opens with a closed-set status word (scanned 0) whitelist-source=endpoint:HEAD
+PASS  G6-7 declaration/ledger reconciliation :: every declared ID on an added section 0.3 line exists in the 12.4 / appendix-C ledger (scanned 0, declarations 0) whitelist-source=endpoint:HEAD
+PASS  G6-8 DR number uniqueness and membership :: registered DR set {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23}; no DR collision or dangling reference on added lines (scanned 14, refs 0) whitelist-source=endpoint:HEAD
+PASS  G7-a artifacts block present :: 2 report(s) OK
+PASS  G7-b artifact path/disposition resolvable :: 162 artifact row(s) OK (repo check: git cat-file -e <endpoint>:<path>)
+PASS  G7-c finding row disposition cell :: 0 changed finding row(s) with disposition
+PASS  G7-d stopped state marked incomplete :: no stopped-state row missing the incomplete mark
+PASS  G7-e verdict line closed set :: every verdict line on added report lines is inside the 4.1 closed set (scanned 12)
+INFO  G7-f sixstage transcript contract :: no changed ```sixstage fence in scope (2 report(s) carry an unchanged fence, 0 carry neither fence nor skip declaration)
+PASS  G7-g ③ dispatch existence :: 2 changed report(s) carry a ③ dispatch row (`prfrail-tester`)
+INFO  G8-a evidence-tree path shape :: no changed evidence-tree path in scope
+INFO  G8-b pack self-consistency :: no touched evidence pack in scope
+INFO  G8-c encoding-normalization record :: no touched evidence pack in scope
+INFO  G8-d rebuilt-archive note :: no changed evidence file in scope
+PASS  G9 临时件与 tmp/ 引用 :: 4 path(s) OK (whitelist=endpoint:HEAD)
+INFO  G9-e tmp/ reference summary :: scanned 14 added line(s), 0 reference(s), 0 unresolvable
+TOTAL_FAIL=0
+
+===== node tools/gates/selftest.js =====
+EXIT: 0
+ok   F1 every declared fixture mutation applied (a stale mutation would weaken the suite silently)
+ok   F1 mutation coverage floor (>= 8 fixture mutations exercised)
+SELFTEST: PASS 849/849
+
+===== git status --porcelain (tracked + untracked summary) =====
+ M docs/ADR_REGISTER.md
+ M docs/ADR_REGISTER_EN.md
+ M docs/DELIVERY_DIRECTIVE.md
+ M docs/DELIVERY_DIRECTIVE_EN.md
+ M docs/t027/REMAINING_SLICES.md
+ M docs/t027/REMAINING_SLICES_EN.md
+?? docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/
+
+===== git diff --numstat HEAD (first 30 lines) =====
+1	0	docs/ADR_REGISTER.md
+1	0	docs/ADR_REGISTER_EN.md
+23	4	docs/DELIVERY_DIRECTIVE.md
+23	4	docs/DELIVERY_DIRECTIVE_EN.md
+26	0	docs/t027/REMAINING_SLICES.md
+26	0	docs/t027/REMAINING_SLICES_EN.md

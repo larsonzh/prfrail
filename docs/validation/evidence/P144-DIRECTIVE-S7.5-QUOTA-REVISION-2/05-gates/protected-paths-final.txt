@@ -1,0 +1,38 @@
+P144 9-final protected-path verification (V-3 / V-4 + zero-Go-change + changed-set sanity)
+HEAD: d2683e61e1921cb549ea24320cbc21be3c1e6e09 (d2683e6)
+
+[V-3] tools/gates/** 101-path per-path SHA256 vs HEAD
+  baseline_path_count: 101
+  per_path_sha256_equal: 101/101
+  mismatches: (none)
+  git_status_porcelain_tools_gates: (empty)
+
+[V-4-1] gate table pair + CONTRACTS pair byte SHA256 vs pre-change baseline
+  equal: 4/4
+  MATCH docs/validation/s1-exit.md sha256=0786414927be3685b725f4c49ad1c7ad2ae6b88a3f21850954abd62f5e20a4fc
+  MATCH docs/validation/s1-exit_EN.md sha256=6cf72dca8dc4eb633ef07e4136e4df0bbc245a2330287dbe13708851b4339c8a
+  MATCH docs/CONTRACTS.md sha256=31d7b59f219288cb10be0b60f10f231c6a1935f415815ed6ce29d9340a0ec23d
+  MATCH docs/CONTRACTS_EN.md sha256=d5f3a69b103f447a83e51143a6b0bed464d44c3ce7694efe9bd993bc3024088d
+
+[V-4-2] INSTALLATION{,_EN}.md + schemas/** zero change
+  git_status_porcelain: (empty)
+  git_diff_name_only_HEAD: (empty)
+  schemas_tracked_paths: 38; per_path_sha256_equal: 38/38
+
+[V-4-3] testdata/contracts/** fixed-baseline per-path SHA256 + status (incl. untracked)
+  baseline_path_count: 17
+  per_path_sha256_equal: 17/17
+  mismatches: (none)
+  git_status_porcelain: (empty)
+
+[ZERO-GO] tracked .go zero change + changed-set sanity
+  tracked_go_count: 486
+  git_diff_name_only_HEAD_go: (empty)
+  git_status_porcelain_go: (empty)
+  tracked_modified_files_vs_HEAD (6): docs/ADR_REGISTER.md, docs/ADR_REGISTER_EN.md, docs/DELIVERY_DIRECTIVE.md, docs/DELIVERY_DIRECTIVE_EN.md, docs/t027/REMAINING_SLICES.md, docs/t027/REMAINING_SLICES_EN.md
+  expected_six_only: yes
+  untracked_non_evidence_paths: (none)
+  untracked_total: 86
+
+RESULT: PASS
+[exit=0]

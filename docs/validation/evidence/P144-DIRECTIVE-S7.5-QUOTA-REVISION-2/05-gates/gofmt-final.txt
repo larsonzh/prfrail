@@ -1,0 +1,11 @@
+P144 M-01 gofmt final caliber (2026-12-28)
+formal caliber (option A-b; user 2026-12-27 r2 ruling): 486 tracked .go files gofmt-clean + on-disk bytes == HEAD (0 mismatch) + zero Go changes
+tracked_go_count: 486
+gofmt_batches_status: 0
+gofmt_l_output: (empty)
+disk_vs_head_mismatch: 0
+disk_vs_head_missing: 0
+git_status_go: (empty)
+git_diff_name_only_go: (empty)
+supplementary (option A-a): clean same-byte isolated worktree full `gofmt -l .` output: (empty) (see 04-integration/gofmt-isolated.txt)
+[exit=0]

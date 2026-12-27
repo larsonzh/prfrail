@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "02-remediation-r3",
+  "startedAt": "2026-12-28T00:11:58+08:00",
+  "reason": "P144 ② 整改（用户 2026-12-28 ⑦ r3 停点裁定触发 ② 升级授权、下不为例）：R3-01 G4b 未知字反例（确定性自证）、R3-02 输入包 V-4 恢复 testdata/contracts 固定基线路径/字节/未跟踪核对 + contracts 4/4 单列为行为证据、R3-03 台账起跑条件行双语现行注记、ADR-070 登记 ② 升级（四要素 + 系用户 2026-12-28 裁定、不得作先例）+ ⑦ 追加第 4 读记录；整改完成即回退 Flash",
+  "retryOf": null
+}

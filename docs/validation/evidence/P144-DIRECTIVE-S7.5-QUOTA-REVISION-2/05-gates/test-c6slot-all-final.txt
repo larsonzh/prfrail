@@ -1,0 +1,24 @@
+COMMAND: go test -count=1 -tags c6slot ./...
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	0.910s
+ok  	github.com/larsonzh/prfrail/internal/adapters	468.879s
+ok  	github.com/larsonzh/prfrail/internal/applier	4.125s
+ok  	github.com/larsonzh/prfrail/internal/chain	6.202s
+ok  	github.com/larsonzh/prfrail/internal/console	66.919s
+ok  	github.com/larsonzh/prfrail/internal/evidence	10.872s
+ok  	github.com/larsonzh/prfrail/internal/gates	7.002s
+ok  	github.com/larsonzh/prfrail/internal/guard	21.068s
+ok  	github.com/larsonzh/prfrail/internal/release	27.191s
+ok  	github.com/larsonzh/prfrail/internal/repair	2.780s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	8.783s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	3.307s
+ok  	github.com/larsonzh/prfrail/internal/tickets	11.307s
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/gen	[no test files]
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/probe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	5.169s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	11.930s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+[exit=0]

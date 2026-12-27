@@ -1,0 +1,28 @@
+COMMAND: go test -count=1 ./...
+?   	github.com/larsonzh/prfrail/cmd/prfrail	[no test files]
+?   	github.com/larsonzh/prfrail/cmd/prfrail-release	[no test files]
+?   	github.com/larsonzh/prfrail/docs/validation/evidence/P124-S2-SG8-REVALIDATION-2/03-ce/ce3/guardprobe	[no test files]
+ok  	github.com/larsonzh/prfrail/examples/whois-shadow	0.970s
+ok  	github.com/larsonzh/prfrail/internal/adapters	318.298s
+ok  	github.com/larsonzh/prfrail/internal/applier	2.401s
+ok  	github.com/larsonzh/prfrail/internal/chain	3.566s
+ok  	github.com/larsonzh/prfrail/internal/console	35.822s
+ok  	github.com/larsonzh/prfrail/internal/evidence	6.585s
+ok  	github.com/larsonzh/prfrail/internal/gates	4.722s
+--- FAIL: TestP83Fix6T5bRenewFromAForeignProcessIsRefused (0.03s)
+    p83_fixround6_tester_test.go:56: the holder must still be able to renew, got rename C:\Users\妙妙呜\AppData\Local\Temp\TestP83Fix6T5bRenewFromAForeignProcessIsRefused3461405737\001\.lease-934980543 C:\Users\妙妙呜\AppData\Local\Temp\TestP83Fix6T5bRenewFromAForeignProcessIsRefused3461405737\001\workspace-p83-fix6-t5b.lease.json: Access is denied.
+FAIL
+FAIL	github.com/larsonzh/prfrail/internal/guard	12.573s
+ok  	github.com/larsonzh/prfrail/internal/release	16.381s
+ok  	github.com/larsonzh/prfrail/internal/repair	0.900s
+ok  	github.com/larsonzh/prfrail/internal/snapshot	5.164s
+ok  	github.com/larsonzh/prfrail/internal/taskdef	1.149s
+ok  	github.com/larsonzh/prfrail/internal/tickets	4.942s
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/gen	[no test files]
+?   	github.com/larsonzh/prfrail/tmp/P135-S2-REAL-DISPATCH-PILOT/probe	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-probe/enforcement-proxy	1.564s
+?   	github.com/larsonzh/prfrail/tools/agent-probe/supervisor	[no test files]
+ok  	github.com/larsonzh/prfrail/tools/agent-stub	7.415s
+?   	github.com/larsonzh/prfrail/tools/b4-e2e	[no test files]
+FAIL
+[exit=1]
