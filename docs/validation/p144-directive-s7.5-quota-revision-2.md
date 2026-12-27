@@ -288,12 +288,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 停于 ⑩ 报授权：N commit + N push 同轮授权后执行（仅 origin SSH、绝不 gitee）；授权后由回填提交回写本表 |
-| 提交号 | 授权提交后回填（主提交 + §11.2 回填提交） |
-| CI run 号 | 授权推送后回填（主提交 run 号与 URL） |
-| CI 结论 | 授权推送后回填（ubuntu / windows 两腿 + Gates / Selftest 读数） |
-| §11.2 回填 | 授权后 docs-only 回填提交（仅 origin） |
-| §11.2 回写核对 | 授权后回写本表与台账完成记录 |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（仅覆盖这两次）：主提交 + §11.2 CI 证据回填；主提交 push：`d2683e6..66d17ca main -> main`（仅 origin SSH、绝不 gitee） |
+| 提交号 | 主提交 `66d17ca`（`66d17cadcde221f9cb897f2cf492f0439abc798d`；提交信息 `docs: revise section 7.5 M-tier quota to 1+4 (P144 v1.100) and register DR-24`，暂存集 105 项）；§11.2 回填提交：`docs: P144 closeout backfill CI evidence (section 11.2)`（docs-only；其 hash 由 ⑩ 终态回执登记，self-hash 不入库） |
+| CI run 号 | 主提交：`52156132872`（head `66d17ca`，https://github.com/larsonzh/prfrail/actions/runs/52156132872）；回填提交 run 由 ⑩ 终态回执登记 |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=105`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：ubuntu `internal/adapters 17.515s` / `internal/console 10.380s`、windows `internal/adapters 124.691s` / `internal/console 51.910s`（两腿各 15 包 `ok`）；ubuntu Race 步 success、Contract fixtures 步 success |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P144 closeout backfill CI evidence (section 11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（本节表全量填实）；台账 P144 段：已补注（主提交 hash + CI run + 双腿读数）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 

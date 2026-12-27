@@ -288,12 +288,12 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | Stopped at ⑩ awaiting authorization: executed after same-turn "N commit + N push" authorization (origin SSH only, never gitee); this table is written back by the backfill commit after authorization |
-| Commit hash | Written back after the authorized commit (main commit + §11.2 backfill commit) |
-| CI run id | Written back after the authorized push (main commit run id and URL) |
-| CI conclusion | Written back after the authorized push (ubuntu / windows legs + Gates / Selftest readings) |
-| §11.2 backfill | Post-authorization docs-only backfill commit (origin only) |
-| §11.2 write-back check | Post-authorization write-back of this table and the ledger completion record |
+| Commit / push | User same-turn authorization 2 commits + 2 pushes (covering only these two): main commit + §11.2 CI evidence backfill; main commit push: `d2683e6..66d17ca main -> main` (origin SSH only, never gitee) |
+| Commit hash | Main commit `66d17ca` (`66d17cadcde221f9cb897f2cf492f0439abc798d`; message `docs: revise section 7.5 M-tier quota to 1+4 (P144 v1.100) and register DR-24`, staged set 105 items); §11.2 backfill commit: `docs: P144 closeout backfill CI evidence (section 11.2)` (docs-only; its hash is recorded in the ⑩ final receipt, self-hash not committed) |
+| CI run id | Main commit: `52156132872` (head `66d17ca`, https://github.com/larsonzh/prfrail/actions/runs/52156132872); backfill commit run recorded in the ⑩ final receipt |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest legs success (Candidate build / Candidate probe / Bootstrap and release evidence legs skipped as expected); both legs `GATE REPORT scope=ci changed=105`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: ubuntu `internal/adapters 17.515s` / `internal/console 10.380s`, windows `internal/adapters 124.691s` / `internal/console 51.910s` (15 packages `ok` each leg); ubuntu Race step success, Contract fixtures step success |
+| §11.2 backfill | docs-only backfill commit (message `docs: P144 closeout backfill CI evidence (section 11.2)`), origin only; backfill commit CI recorded observationally, no further commits |
+| §11.2 write-back check | Report pair: written back (this table fully filled); ledger P144 section: noted (main commit hash + CI run + both-leg readings); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch record (five columns)
 
