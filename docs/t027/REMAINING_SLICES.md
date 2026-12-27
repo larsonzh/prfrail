@@ -3735,7 +3735,7 @@ R/D 记账（2026-12-22）：R = 3（R-1 ③ 阻断后补证复验（主控兜�
 
 审查链登记（2026-12-27，⑦ r2 整改）：（1）词表口径（R2-1）：`tools/gates/cjk-newwords.txt` 属数据白名单、非 `tools/gates/**` 判据本体；本片 G4b 实测 `unknown=[]`，该词表零改动；如遇 `unknown` 即停报、须另行授权，绝不扩白名单。（2）引注更正（R2-3）：P142 报告「终局未结算」出处为 §5.1（行号 145），非 §1。
 
-完成记录（2026-12-27）：S-G1 维持「不通过」建议（建议态、不构成门表更新、不附加 PARTIAL 类中间状态词——ADR-046 口径）；三因子均不成立、P122 §4 触发条件未完全发生；门表 / CONTRACTS / 准则 v1.99 零改动（基线 SHA256 与 diff 为空）；ADR-069 登记（+1/-0）、DEV_PLAN P1.9 P143 条目（+1/-0）、本段（+30/-0）；报告对与证据包定稿（MANIFEST + SHA256SUMS；回执 17 件；05-gates 21 件日志）；⑤ 2/2、⑥ 3/3、⑦ Sol 3/3（M 档 1+2 用尽）+ Neon 1/1、GLM 3/3、盲审 1；② 未派（预期，升级条款未触发）；探针 0；停于 ⑩ 报授权（仅 origin SSH、绝不 gitee）。
+完成记录（2026-12-27）：S-G1 维持「不通过」建议（建议态、不构成门表更新、不附加 PARTIAL 类中间状态词——ADR-046 口径）；三因子均不成立、P122 §4 触发条件未完全发生；门表 / CONTRACTS / 准则 v1.99 零改动（基线 SHA256 与 diff 为空）；ADR-069 登记（+1/-0）、DEV_PLAN P1.9 P143 条目（+1/-0）、本段（+30/-0）；报告对与证据包定稿（MANIFEST + SHA256SUMS；回执 17 件；05-gates 21 件日志）；⑤ 2/2、⑥ 3/3、⑦ Sol 3/3（M 档 1+2 用尽）+ Neon 1/1、GLM 3/3、盲审 1；② 未派（预期，升级条款未触发）；探针 0；停于 ⑩ 报授权（仅 origin SSH、绝不 gitee）。；提交记录（2026-12-27 回填）：主提交 `8abba55`（push `84a9594..8abba55`；CI run `52077112093` success，两腿 `TOTAL_FAIL=0` / `SELFTEST: PASS 849/849`；包级 `ok`：ubuntu `internal/adapters 15.699s` / `internal/console 6.335s`、windows `internal/adapters 123.795s` / `internal/console 66.249s`）；§11.2 回填提交 `docs: P143 closeout backfill CI evidence (§11.2)`（回填 CI run 见 ⑩ 终态回执）；回填提交自身 hash 无法写入自身（自引用），由 ⑩ 终态回执登记。
 
 ## 已知缺陷（后续切片前处理）
 

@@ -260,11 +260,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | ⑩ 授权后补记 |
-| 提交号 | ⑩ 授权后补记 |
-| CI run 号 | ⑩ 授权后补记 |
-| CI 结论 | ⑩ 授权后补记 |
-| §11.2 回填 | ⑩ 授权后补记 |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（一次打包，仅覆盖这两次）：主提交 + §11.2 回填；主提交 push：`84a9594..8abba55 main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `8abba55`（`8abba5516945cbd21e646f795673875fa623180b`；提交信息 `docs: reassess S-G1 gate (maintain not-passed recommendation) and register ADR-069 (P143)`，暂存集 81 项）；§11.2 回填提交：`docs: P143 closeout backfill CI evidence (§11.2)`（docs-only；hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `52077112093`（head `8abba55`，https://github.com/larsonzh/prfrail/actions/runs/52077112093） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=81`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；包级 `ok` 证据：ubuntu `internal/adapters 15.699s` / `internal/console 6.335s`、windows `internal/adapters 123.795s` / `internal/console 66.249s`（两腿各 15 包 `ok`）；ubuntu Race 腿 success（`internal/adapters 106.116s` / `internal/console 26.377s`）；ubuntu Contract fixtures 腿 success；windows Race 与 Contract fixtures 腿 skipped 属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: P143 closeout backfill CI evidence (§11.2)`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实）；台账 P143 段：已补注（主提交 hash + CI run + 双腿读数）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 

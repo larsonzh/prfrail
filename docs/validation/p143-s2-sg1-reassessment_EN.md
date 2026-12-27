@@ -260,11 +260,12 @@ INDEPENDENT SCAN: PASS
 
 | Slot | Content |
 |---|---|
-| Commit / push | recorded after ⑩ authorization |
-| Commit hash | recorded after ⑩ authorization |
-| CI run ID | recorded after ⑩ authorization |
-| CI conclusion | recorded after ⑩ authorization |
-| §11.2 backfill | recorded after ⑩ authorization |
+| Commit / push | Same-turn authorization of 2 commits + 2 pushes (one bundle covering only these two): main commit + §11.2 backfill; main push: `84a9594..8abba55 main -> main`, origin (SSH) only, never gitee |
+| Commit hash | `8abba55` (`8abba5516945cbd21e646f795673875fa623180b`; message `docs: reassess S-G1 gate (maintain not-passed recommendation) and register ADR-069 (P143)`, 81 staged items); §11.2 backfill commit: `docs: P143 closeout backfill CI evidence (§11.2)` (docs-only; see the ⑩ final receipt for its hash and CI run) |
+| CI run ID | `52077112093` (head `8abba55`, https://github.com/larsonzh/prfrail/actions/runs/52077112093) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest both legs success (Candidate build / Candidate probe / Bootstrap and release evidence skipped as expected); both legs `GATE REPORT scope=ci changed=81`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; package-level `ok` evidence: ubuntu `internal/adapters 15.699s` / `internal/console 6.335s`, windows `internal/adapters 123.795s` / `internal/console 66.249s` (15 packages `ok` on each leg); ubuntu Race leg success (`internal/adapters 106.116s` / `internal/console 26.377s`); ubuntu Contract fixtures leg success; windows Race and Contract fixtures skipped as expected |
+| §11.2 backfill | docs-only backfill commit (message `docs: P143 closeout backfill CI evidence (§11.2)`), origin only; the backfill commit CI is recorded as observation only, no further commit |
+| §11.2 write-back check | Report pair: written back (§12 table fully filled); ledger P143 section: annotated (main commit hash + CI run + both-leg readings); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch record (five columns)
 
