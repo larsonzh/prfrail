@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-fact-check",
+  "startedAt": "2026-12-27T06:00:47+08:00",
+  "reason": "G7-g 必派 ≥1：S-G1 三因子现状读数 / P122 §4 触发条件 / 门表零改动基线 / 台账 · DEV_PLAN · ADR-069 事实核对与边界核对（只读；输出 VERIFY 结论）",
+  "retryOf": null
+}

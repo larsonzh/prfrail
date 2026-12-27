@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-27T06:17:45+08:00",
+  "reason": "批量辅助 batch1：S-G1 因子 / 门表 / 台账事实核对（只读；逐项核对 P125 §3 三因子、P122 §4 触发条件、P142 读数与证据包工件、门表基线 SHA256、ADR-069 / 台账 P143 段 / DEV_PLAN 登记；输出 GLM-BATCH1 结论）",
+  "retryOf": null
+}

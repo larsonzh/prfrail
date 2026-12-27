@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch3",
+  "startedAt": "2026-12-27T08:32:31+08:00",
+  "reason": "批量辅助 batch3：台账 P143 段 / DEV_PLAN P1.9 / ADR-069 登记一致性与双语对称核对（只读；输出 GLM-BATCH3 结论）",
+  "retryOf": null
+}

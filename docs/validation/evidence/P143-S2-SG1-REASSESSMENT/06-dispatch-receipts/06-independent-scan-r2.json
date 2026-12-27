@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r2",
+  "startedAt": "2026-12-27T07:52:47+08:00",
+  "reason": "独立扫描 r2（重做；r1 输出契约违反：Section B 有 1 条 Low 行却以 PASS 收尾，触发 G7-f）：按 §7.2.2 Section A–E 契约只读扫描 P143 变更集、证据包与报告对初稿，输出合规的 INDEPENDENT SCAN 结论",
+  "retryOf": "06-independent-scan-r1"
+}

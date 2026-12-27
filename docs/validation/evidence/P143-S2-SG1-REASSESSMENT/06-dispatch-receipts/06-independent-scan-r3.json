@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r3",
+  "startedAt": "2026-12-27T08:07:49+08:00",
+  "reason": "独立扫描 r3（重做，⑥ 额度 3/3）：r1 违反 SEVERITY⇔FINDINGS、r2 缺 Section C–E；⑧a 封包（MANIFEST + SHA256SUMS）已落盘后按完整 A–E 契约重做只读扫描，输出合规 INDEPENDENT SCAN 结论",
+  "retryOf": "06-independent-scan-r2"
+}
