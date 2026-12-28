@@ -1,5 +1,5 @@
 P145 report-pair mirror check
-CN lines=423 EN lines=423 lineCountEqual=true
+CN lines=422 EN lines=422 (no-tail; with-tail=423) lineCountEqual=true
 headings CN=30 EN=30
 per-line structural shape mismatches=0
 sixstage fence: CN==EN==06-independent-scan-r3 body: true
@@ -9,5 +9,5 @@ G6-4 expiring-literal hits (outside sixstage)=0
 ADR: CN=1/0 EN=1/0 symmetric=true
 DEV_PLAN: CN=1/0 EN=1/0 symmetric=true
 REMAINING_SLICES: CN=29/0 EN=29/0 symmetric=true
-numstat symmetry=true
+report pair: CN=422/0 EN=422/0 symmetric=true
 REPORT-MIRROR: PASS

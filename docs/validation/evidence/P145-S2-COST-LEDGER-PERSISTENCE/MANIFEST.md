@@ -1,4 +1,4 @@
-﻿# P145 S2-COST-LEDGER-PERSISTENCE 证据包 MANIFEST（阶段登记；⑧b 定稿重算）
+﻿# P145 S2-COST-LEDGER-PERSISTENCE 证据包 MANIFEST（⑧b 定稿 + §11.2 回填重算）
 
 - 切片：P145；日期：2026-12-28；性质：实现类（磁盘成本账本持久化）。
 - 证据根：`docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/`；报告对：`docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md`。
@@ -6,7 +6,7 @@
 
 ## 归档说明
 
-- 本清单为阶段登记版本；新增文件后与 ⑧b 定稿时按最终字节重算。
+- 本清单为 ⑧b 定稿 + §11.2 回填重算版本；按最终字节重算。
 - 回执：`06-dispatch-receipts/`（OB-161 六字段：role / model / stage / startedAt / reason / retryOf）。
 
 ## 归档条目清单
@@ -71,7 +71,7 @@
 | `05-gates/gofmt-slice-final.txt` | 7 | 归档件 |
 | `05-gates/hash-baseline-final.txt` | 1275 | 归档件 |
 | `05-gates/protected-paths-final.txt` | 121 | 归档件 |
-| `05-gates/report-mirror-final.txt` | 496 | 归档件 |
+| `05-gates/report-mirror-final.txt` | 545 | 归档件 |
 | `05-gates/selftest-final.txt` | 82885 | 归档件 |
 | `05-gates/test-default-all-final.txt` | 1451 | 归档件 |
 | `05-gates/test-p145-verbose-final.txt` | 7606 | 归档件 |

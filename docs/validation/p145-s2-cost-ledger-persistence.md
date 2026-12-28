@@ -257,12 +257,12 @@ INDEPENDENT SCAN: FINDINGS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填。 |
-| 提交号 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填（主提交与 §11.2 回填提交的 hash 由 ⑩ 回执登记）。 |
-| CI run 号 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填（run 号在推送后登记）。 |
-| CI 结论 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填（CI ubuntu / windows 双腿含测试 skips 覆盖；当前未运行）。 |
-| §11.2 回填 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填（docs-only）。 |
-| §11.2 回写核对 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH）后按本槽回填（报告对 / 台账回写核对在授权提交后记录）。 |
+| 提交 / 推送 | 用户同轮授权 2 commit + 2 push（主提交 + §11.2 回填）；主提交 push：`7ce641b..25f148e main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `25f148e`（`25f148e5a645ffe27db2d2ac474c83c2cbc818a3`；提交信息 `feat: wire durable cost-ledger persistence into terminal settlement (P145)`，暂存集 119 项）；§11.2 回填提交：`docs: backfill P145 report section 12 and ledger closeout`（docs-only；hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `52272818707`（head `25f148e`，https://github.com/larsonzh/prfrail/actions/runs/52272818707） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=119`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；两腿各 15 包 `ok`；目标包级 `ok` 证据：ubuntu Test `internal/adapters 15.874s` / `internal/console 6.961s` / `internal/tickets 3.575s`、windows Test `internal/adapters 100.699s` / `internal/console 47.374s` / `internal/tickets 7.548s`；ubuntu Race 腿 success（`internal/adapters 107.271s` / `internal/console 28.762s` / `internal/tickets 8.870s`）；ubuntu Contract fixtures 腿 success；windows Race 与 Contract fixtures 腿 skipped 属预期；报告对 no-tail = 422/422（带尾行口径 423；P139 先例） |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: backfill P145 report section 12 and ledger closeout`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实；no-tail 422/422）；台账 P145 段：已补注（主提交 hash + CI run + 双腿读数 + 报告对 no-tail 口径）；证据包：`MANIFEST.md` / `SHA256SUMS.txt` 同轮重算（`05-gates/report-mirror-final.txt` 刷新为 no-tail 口径）；DEV_PLAN：不适用；ADR：不适用 |
 
 ## 13 派单记录（五列）
 

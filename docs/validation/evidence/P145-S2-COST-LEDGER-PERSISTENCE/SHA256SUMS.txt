@@ -56,7 +56,7 @@ fadd9515517b741d3df43169490b12a028f6b0ee33f3425b8b2459c4402dafa8  05-gates/gate-
 19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061  05-gates/gofmt-slice-final.txt
 e6fbabefdd816f355f2058cd1a940b386eb859fcf7ee1939fce914857e89ebf7  05-gates/hash-baseline-final.txt
 d114b573ef9c7eb00bc9449a2e8b1c54e509b3765ee5dfe28dc9371e9510d8f6  05-gates/protected-paths-final.txt
-42b4277e8c91139f63c10a752c8fbebc2e707c426616af10392db9ea1a6c505e  05-gates/report-mirror-final.txt
+0b6a4de95f78f229efa0e04f92f3086481df931503d69dbb397fe2b7fc48b958  05-gates/report-mirror-final.txt
 0bfa65d8f3dcf58f8227238afb8d6f6614a2c71bbe578a945e293e99d0d65970  05-gates/selftest-final.txt
 4afcaa096144c733215d4ed27edde3b4fe707b9fb8c315e230e4bd500223ff42  05-gates/test-default-all-final.txt
 9066a7236c168e7291a6fab6afb4c0328149dd3b7d1de1364ca341c482bfc748  05-gates/test-p145-verbose-final.txt

@@ -257,12 +257,12 @@ INDEPENDENT SCAN: FINDINGS
 
 | Slot | Content |
 |---|---|
-| Commit / push | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only). |
-| Commit hash | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only) (main commit and §11.2 backfill commit hashes recorded in the ⑩ receipt). |
-| CI run id | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only) (run id recorded after push). |
-| CI conclusion | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only) (CI ubuntu / windows legs cover skips; not run yet). |
-| §11.2 backfill | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only) (docs-only). |
-| §11.2 write-back check | Stopped at ⑩ for authorization: no commit or push executed; this slot is backfilled after same-turn authorization (origin SSH only) (report pair / ledger write-back check recorded after the authorized commit). |
+| Commit / push | Same-turn user authorization for 2 commits + 2 pushes (main + §11.2 backfill); main push: `7ce641b..25f148e main -> main`, origin (SSH) only, never gitee |
+| Commit hash | `25f148e` (`25f148e5a645ffe27db2d2ac474c83c2cbc818a3`; message `feat: wire durable cost-ledger persistence into terminal settlement (P145)`, staged set 119); §11.2 backfill commit: `docs: backfill P145 report section 12 and ledger closeout` (docs-only; hash and backfill CI run in the ⑩ final receipt) |
+| CI run id | `52272818707` (head `25f148e`, https://github.com/larsonzh/prfrail/actions/runs/52272818707) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest legs success (Candidate build / Candidate probe / Bootstrap and release evidence three legs skipped as expected); both legs `GATE REPORT scope=ci changed=119`, `TOTAL_FAIL=0`; both legs `SELFTEST: PASS 849/849`; 15 packages `ok` per leg; target package-level `ok` evidence: ubuntu Test `internal/adapters 15.874s` / `internal/console 6.961s` / `internal/tickets 3.575s`, windows Test `internal/adapters 100.699s` / `internal/console 47.374s` / `internal/tickets 7.548s`; ubuntu Race leg success (`internal/adapters 107.271s` / `internal/console 28.762s` / `internal/tickets 8.870s`); ubuntu Contract fixtures leg success; windows Race and Contract fixtures legs skipped as expected; report pair no-tail = 422/422 (with-tail scope 423; P139 precedent) |
+| §11.2 backfill | docs-only backfill commit (message `docs: backfill P145 report section 12 and ledger closeout`), origin only; backfill commit CI recorded observationally with no further commits |
+| §11.2 write-back check | report pair: written back (§12 table fully filled; no-tail 422/422); ledger P145 section: note appended (main commit hash + CI run + both-leg readings + report pair no-tail scope); evidence pack: `MANIFEST.md` / `SHA256SUMS.txt` recomputed in the same round (`05-gates/report-mirror-final.txt` refreshed to no-tail scope); DEV_PLAN: not applicable; ADR: not applicable |
 
 ## 13 Dispatch register (five columns)
 
