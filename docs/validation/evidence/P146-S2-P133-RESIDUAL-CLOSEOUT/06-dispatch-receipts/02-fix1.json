@@ -1,0 +1,8 @@
+{
+  "role": "② implementer",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-fix1",
+  "startedAt": "2026-12-28T23:50:00+08:00",
+  "reason": "P146 fix1: F-1 N-2b subtest with classified t.Skipf, F-2 ok=false in preserves-state helper",
+  "retryOf": "02-implement"
+}

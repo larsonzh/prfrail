@@ -1,0 +1,8 @@
+{
+  "role": "⑤ pre-reviewer",
+  "model": "DeepSeek V4 Pro (deepseek)",
+  "stage": "05-pre-review-r1",
+  "startedAt": "2026-12-29T00:20:00+08:00",
+  "reason": "P146 pre-review r1: R-1 option A hardening implementation and test conditionalization",
+  "retryOf": null
+}

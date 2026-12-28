@@ -1,0 +1,10 @@
+tools_gates_baseline=101 current=101 diffs=0
+TOOLS_GATES_UNCHANGED=true
+OK   zero-change schemas
+OK   zero-change testdata/contracts
+OK   zero-change internal/console
+OK   zero-change internal/adapters/ai_probe_copilot.go
+OK   zero-change internal/adapters/ai_probe_copilot_executor.go
+OK   zero-change tools/agent-probe/s2-acl/p116-acl-lib.ps1
+schemas_json=38
+testdata_contracts_files=17

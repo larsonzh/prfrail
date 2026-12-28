@@ -1,7 +1,9 @@
 ﻿# P133 S2-BYOK-ACL-ADMISSION: manage the machine-level admission state file.
 #
-# This script never writes an ACL, invokes icacls, or touches accounts or
-# credentials. It validates an admission proof JSON produced by the elevated P133
+# This script never writes an ACL, invokes icacls, or modifies accounts or
+# credentials; the -Set write door only enumerates (never reads the secret of)
+# the proofrail/agent-runner credential to bind the proof subject. It validates
+# an admission proof JSON produced by the elevated P133
 # admission test leg and atomically installs it at the fixed machine path
 # %LOCALAPPDATA%\ProofRail\agent-runner-admission.json (or an explicit test
 # override). Actions (exactly one):
@@ -460,6 +462,105 @@ public static bool DeleteVerifiedFile(string path) {
 '@
     } catch {
         throw ('the P133 final-path binding helper could not be loaded: ' + $_.Exception.Message)
+    }
+}
+
+# P146 R-1 Gate 2 (stop-1 ruling, option A): binds an admission proof subject to
+# the managed credential entry that owns the dedicated runner account. The helper
+# only ENUMERATES credentials with CredEnumerateW (never CredRead, never touches
+# CredentialBlob), keeps CRED_TYPE_GENERIC entries, normalizes an optional
+# "LegacyGeneric:target=" prefix before an OrdinalIgnoreCase target match on
+# proofrail/agent-runner and compares the entry UserName with the proof
+# subjectAccount (OrdinalIgnoreCase). A missing entry, a different UserName or
+# any enumeration failure returns false so the caller fails closed with the fixed
+# binding refusal string.
+function Initialize-P133CredentialBinding {
+    if ('P133.CredentialBinding' -as [type]) {
+        return
+    }
+    try {
+        Add-Type -Namespace 'P133' -Name 'CredentialBinding' -MemberDefinition @'
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+public struct CREDENTIAL_RECORD {
+    public uint Flags;
+    public uint Type;
+    public IntPtr TargetName;
+    public IntPtr Comment;
+    public uint LastWrittenLow;
+    public uint LastWrittenHigh;
+    public uint CredentialBlobSize;
+    public IntPtr CredentialBlob;
+    public uint Persist;
+    public uint AttributeCount;
+    public IntPtr Attributes;
+    public IntPtr TargetAlias;
+    public IntPtr UserName;
+}
+
+[DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+public static extern bool CredEnumerateW(string filter, uint flags, out uint count, out IntPtr credentials);
+
+[DllImport("advapi32.dll")]
+public static extern void CredFree(IntPtr buffer);
+
+// wincred.h: CRED_TYPE_GENERIC is 1 (CRED_TYPE_DOMAIN_PASSWORD is 2).
+private const uint CRED_TYPE_GENERIC = 1u;
+private const string AgentRunnerTarget = "proofrail/agent-runner";
+private const string LegacyGenericTargetPrefix = "LegacyGeneric:target=";
+
+public static bool IsSubjectBound(string subjectAccount) {
+    if (subjectAccount == null || subjectAccount.Length == 0) {
+        return false;
+    }
+    uint count = 0u;
+    IntPtr credentials = IntPtr.Zero;
+    if (!CredEnumerateW(null, 0u, out count, out credentials) || credentials == IntPtr.Zero) {
+        return false;
+    }
+    try {
+        for (int index = 0; index < (int)count; index++) {
+            IntPtr credentialPointer = System.Runtime.InteropServices.Marshal.ReadIntPtr(credentials, index * IntPtr.Size);
+            if (credentialPointer == IntPtr.Zero) {
+                continue;
+            }
+            CREDENTIAL_RECORD credential = (CREDENTIAL_RECORD)System.Runtime.InteropServices.Marshal.PtrToStructure(credentialPointer, typeof(CREDENTIAL_RECORD));
+            if (credential.Type != CRED_TYPE_GENERIC) {
+                continue;
+            }
+            if (credential.TargetName == IntPtr.Zero) {
+                continue;
+            }
+            string targetName = System.Runtime.InteropServices.Marshal.PtrToStringUni(credential.TargetName);
+            if (!IsAgentRunnerTarget(targetName)) {
+                continue;
+            }
+            if (credential.UserName == IntPtr.Zero) {
+                continue;
+            }
+            string userName = System.Runtime.InteropServices.Marshal.PtrToStringUni(credential.UserName);
+            if (userName != null && System.String.Equals(userName, subjectAccount, System.StringComparison.OrdinalIgnoreCase)) {
+                return true;
+            }
+        }
+        return false;
+    } finally {
+        CredFree(credentials);
+    }
+}
+
+private static bool IsAgentRunnerTarget(string targetName) {
+    if (targetName == null) {
+        return false;
+    }
+    string normalized = targetName;
+    if (normalized.StartsWith(LegacyGenericTargetPrefix, System.StringComparison.OrdinalIgnoreCase)) {
+        normalized = normalized.Substring(LegacyGenericTargetPrefix.Length);
+    }
+    return System.String.Equals(normalized, AgentRunnerTarget, System.StringComparison.OrdinalIgnoreCase);
+}
+'@
+    } catch {
+        throw ('the P133 credential binding helper could not be loaded: ' + $_.Exception.Message)
     }
 }
 
@@ -1505,6 +1606,30 @@ if ($Set) {
         # document that fails any check never touches the existing state file.
         $pendingState = ConvertFrom-P133JsonBytes -Bytes $stateBytes -Label 'admission state JSON'
         Assert-P133AdmissionProof -Proof $pendingState.Document
+        # P146 R-1 (stop-1 ruling, option A): the write door runs after every
+        # existing validation (witness, proof, hash binding, parent path checks
+        # and pending bytes) so existing refusals keep their precedence, and
+        # before the atomic write so a refused call never touches the state
+        # file. Gate 1 measures TokenElevation through Test-P116Elevated;
+        # Gate 2 enumerates the managed credential (no secret read) and requires
+        # proof.subjectAccount to be bound to proofrail/agent-runner. The two
+        # measured facts are cross-checked against the witness flags; the
+        # 11-field witness closed set itself is unchanged.
+        $elevatedMeasured = Test-P116Elevated
+        if (-not $elevatedMeasured) {
+            throw 'P116 requires an elevated administrator token (TokenElevation); run this script from an elevated session'
+        }
+        if ((-not ($witness.elevated -is [bool])) -or (-not $witness.elevated)) {
+            throw 'P116 requires an elevated administrator token (TokenElevation); run this script from an elevated session'
+        }
+        Initialize-P133CredentialBinding
+        $bindingMeasured = [bool][P133.CredentialBinding]::IsSubjectBound([string]$proof.subjectAccount)
+        if (-not $bindingMeasured) {
+            throw 'the admission proof subjectAccount is not bound to the proofrail/agent-runner credential'
+        }
+        if ((-not ($witness.managedTokenBound -is [bool])) -or (-not $witness.managedTokenBound)) {
+            throw 'the admission proof subjectAccount is not bound to the proofrail/agent-runner credential'
+        }
         Initialize-P133PathBinding
         [P133.PathBinding]::WriteStateAtomically($parentFull, $stateFileName, $tempFileName, $stateBytes)
         Assert-P133FinalPathMatches -Path $stateFull -Label 'admission state file'

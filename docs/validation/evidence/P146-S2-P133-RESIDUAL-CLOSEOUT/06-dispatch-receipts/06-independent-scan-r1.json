@@ -1,0 +1,8 @@
+{
+  "role": "⑥ independent scanner",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-29T00:30:00+08:00",
+  "reason": "P146 independent scan r1: R-1 hardening implementation, test conditionalization, boundary conservation",
+  "retryOf": null
+}

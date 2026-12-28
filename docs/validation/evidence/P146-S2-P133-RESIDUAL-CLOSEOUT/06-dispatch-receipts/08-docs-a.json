@@ -1,0 +1,8 @@
+{
+  "role": "⑧ documenter",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-a",
+  "startedAt": "2026-12-29T02:10:00+08:00",
+  "reason": "P146 ⑧a report pair draft and evidence pack archiving (proposal/stop1/verify/integration/reviews/GLM batch1/receipts) + MANIFEST/SHA256SUMS recompute + ledger/DEV_PLAN/ADR-072 updates",
+  "retryOf": null
+}

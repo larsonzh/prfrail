@@ -44,6 +44,9 @@ const (
 	p133RealTreeMarkerName   = ".p133-real-tree-owner"
 	p133RealTreeMarkerPrefix = "P133 S2-BYOK-ACL-ADMISSION real-tree owner\n"
 	p133AdmissionSchemaVer   = 1
+	// P146 R-1 write-door refusal sentences, verbatim from Set-P133AdmissionState.ps1.
+	p133ElevationRefusal         = "P116 requires an elevated administrator token (TokenElevation); run this script from an elevated session"
+	p133CredentialBindingRefusal = "the admission proof subjectAccount is not bound to the proofrail/agent-runner credential"
 )
 
 // p133AdmissionProofSlot is one of the fixed four observed slots in the proof
@@ -253,16 +256,20 @@ func p133WriteProofAndCaptureDigest(t *testing.T, proofPath string, proof p133Ad
 	return p133BytesSHA256Hex(raw)
 }
 
-// p133ContractLocalAccountSubject picks one existing local SAM user account that
-// is not the current operator for non-elevated contract tests that need an
-// otherwise valid admission proof. It never requires elevation and reports false
-// when no suitable account is available.
-func p133ContractLocalAccountSubject(t *testing.T) (string, string, bool) {
+// p133LocalAccountSubjectMatching picks one existing local SAM user account
+// that is not the current operator. An empty requiredName accepts any account;
+// a non-empty requiredName restricts the search to that account
+// (case-insensitive); a non-empty excludedName skips that account
+// (case-insensitive). It never requires elevation and reports false when no
+// suitable account is available.
+func p133LocalAccountSubjectMatching(t *testing.T, requiredName, excludedName string) (string, string, bool) {
 	t.Helper()
 	script := strings.Join([]string{
 		"$ErrorActionPreference = 'Stop'",
 		"if (-not (Get-Command Get-LocalUser -ErrorAction SilentlyContinue)) { Write-Output ''; exit 0 }",
 		"$operatorSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value",
+		"$wanted = [string]$env:P133_SUBJECT_NAME",
+		"$excluded = [string]$env:P133_EXCLUDE_SUBJECT",
 		"foreach ($user in @(Get-LocalUser -ErrorAction Stop)) {",
 		"    if ($null -eq $user -or $null -eq $user.SID) { continue }",
 		"    if (-not ($user.SID -is [System.Security.Principal.SecurityIdentifier])) { continue }",
@@ -272,6 +279,8 @@ func p133ContractLocalAccountSubject(t *testing.T) (string, string, bool) {
 		"    if ($sid -notmatch '^S-1-5-21-[0-9]+-[0-9]+-[0-9]+-[0-9]+\\z') { continue }",
 		"    $name = [string]$user.Name",
 		"    if ([string]::IsNullOrWhiteSpace($name)) { continue }",
+		"    if (-not [string]::IsNullOrWhiteSpace($wanted) -and -not [string]::Equals($name, $wanted, [System.StringComparison]::OrdinalIgnoreCase)) { continue }",
+		"    if (-not [string]::IsNullOrWhiteSpace($excluded) -and [string]::Equals($name, $excluded, [System.StringComparison]::OrdinalIgnoreCase)) { continue }",
 		"    try { $resolved = (New-Object System.Security.Principal.NTAccount($name)).Translate([System.Security.Principal.SecurityIdentifier]) } catch { continue }",
 		"    if (-not [string]::Equals([string]$resolved.Value, $sid, [System.StringComparison]::OrdinalIgnoreCase)) { continue }",
 		"    Write-Output ([pscustomobject]@{ account = $name; sid = $sid } | ConvertTo-Json -Compress)",
@@ -280,6 +289,10 @@ func p133ContractLocalAccountSubject(t *testing.T) (string, string, bool) {
 		"Write-Output ''",
 	}, "\n")
 	command := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script)
+	command.Env = append(os.Environ(),
+		"P133_SUBJECT_NAME="+requiredName,
+		"P133_EXCLUDE_SUBJECT="+excludedName,
+	)
 	output, err := command.CombinedOutput()
 	if err != nil {
 		return "", "", false
@@ -301,6 +314,177 @@ func p133ContractLocalAccountSubject(t *testing.T) (string, string, bool) {
 		return "", "", false
 	}
 	return parsed.Account, parsed.SID, true
+}
+
+// p133ContractLocalAccountSubject picks one existing local SAM user account that
+// is not the current operator for non-elevated contract tests that need an
+// otherwise valid admission proof. It never requires elevation and reports false
+// when no suitable account is available.
+func p133ContractLocalAccountSubject(t *testing.T) (string, string, bool) {
+	t.Helper()
+	return p133LocalAccountSubjectMatching(t, "", "")
+}
+
+// p133LocalAccountSubjectByName resolves the named local SAM user account when
+// it is not the current operator and passes the same local-user checks the
+// setter applies to admission proof subjects.
+func p133LocalAccountSubjectByName(t *testing.T, accountName string) (string, string, bool) {
+	t.Helper()
+	if strings.TrimSpace(accountName) == "" || strings.ContainsAny(accountName, `\@`) {
+		return "", "", false
+	}
+	return p133LocalAccountSubjectMatching(t, accountName, "")
+}
+
+// p133ProcCredEnumerateW enumerates the current user's Windows Credential
+// Manager entries for the P146 binding probe. The probe only enumerates
+// (CredEnumerateW); unlike CredRead it never touches a CredentialBlob.
+var p133ProcCredEnumerateW = advapi32.NewProc("CredEnumerateW")
+
+// p133CredentialUTF16PtrToString decodes one NUL-terminated UTF-16 string owned
+// by a CredEnumerateW result. The pointer is only read, never mutated or freed
+// here; CredFree releases the whole enumeration buffer afterwards.
+func p133CredentialUTF16PtrToString(pointer *uint16) string {
+	if pointer == nil {
+		return ""
+	}
+	units := make([]uint16, 0, 64)
+	for index := uintptr(0); index < 32768; index++ {
+		value := *(*uint16)(unsafe.Add(unsafe.Pointer(pointer), index*2))
+		if value == 0 {
+			break
+		}
+		units = append(units, value)
+	}
+	return syscall.UTF16ToString(units)
+}
+
+// p133AgentRunnerCredentialUser enumerates the Windows Credential Manager
+// entries with CredEnumerateW (never CredRead, never CredentialBlob) and returns
+// the UserName of the generic entry whose target matches
+// proofrail/agent-runner after an optional "LegacyGeneric:target=" prefix is
+// removed (OrdinalIgnoreCase). It reports false when no such entry exists or
+// the enumeration fails, matching the setter gate's fail-closed posture. The
+// UserName is used only for local-account resolution and is never logged.
+func p133AgentRunnerCredentialUser(t *testing.T) (string, bool) {
+	t.Helper()
+	var count uint32
+	var credentials **windowsCredential
+	result, _, _ := p133ProcCredEnumerateW.Call(
+		0,
+		0,
+		uintptr(unsafe.Pointer(&count)),
+		uintptr(unsafe.Pointer(&credentials)),
+	)
+	if result == 0 || credentials == nil || count == 0 {
+		return "", false
+	}
+	defer procCredFree.Call(uintptr(unsafe.Pointer(credentials)))
+	const legacyGenericTargetPrefix = "LegacyGeneric:target="
+	for _, entry := range unsafe.Slice(credentials, int(count)) {
+		if entry == nil {
+			continue
+		}
+		if entry.Type != windowsCredentialTypeGeneric || entry.TargetName == nil {
+			continue
+		}
+		target := p133CredentialUTF16PtrToString(entry.TargetName)
+		if len(target) >= len(legacyGenericTargetPrefix) && strings.EqualFold(target[:len(legacyGenericTargetPrefix)], legacyGenericTargetPrefix) {
+			target = target[len(legacyGenericTargetPrefix):]
+		}
+		if !strings.EqualFold(target, "proofrail/agent-runner") {
+			continue
+		}
+		if entry.UserName == nil {
+			return "", true
+		}
+		return p133CredentialUTF16PtrToString(entry.UserName), true
+	}
+	return "", false
+}
+
+// p133CredentialBoundLocalAccountSubject returns the local SAM user account the
+// production credential entry (proofrail/agent-runner) is bound to, when that
+// account is a usable non-operator local user. It reports false when the
+// credential is absent, names no local non-operator account, or enumeration
+// fails.
+func p133CredentialBoundLocalAccountSubject(t *testing.T) (string, string, bool) {
+	t.Helper()
+	userName, present := p133AgentRunnerCredentialUser(t)
+	if !present || strings.TrimSpace(userName) == "" {
+		return "", "", false
+	}
+	return p133LocalAccountSubjectByName(t, userName)
+}
+
+// p133TryDecodeScriptOutput decodes the last JSON object line a P133 script
+// prints without echoing the raw output on failure. Refusal diagnostics use it
+// so an unexpected success response can never dump subject fields.
+func p133TryDecodeScriptOutput(output string) (map[string]any, bool) {
+	lines := strings.Split(strings.ReplaceAll(output, "\r\n", "\n"), "\n")
+	for index := len(lines) - 1; index >= 0; index-- {
+		line := strings.TrimSpace(lines[index])
+		if line == "" {
+			continue
+		}
+		var decoded map[string]any
+		if err := json.Unmarshal([]byte(line), &decoded); err == nil {
+			return decoded, true
+		}
+	}
+	return nil, false
+}
+
+// p133RequireSetRefusal asserts a -Set call exited 1 with the exact refusal
+// sentence and did not create the state file. It carries the N-1 (elevation)
+// and N-2 (credential binding) forgery-protection assertions. Failure
+// diagnostics never dump the raw output or result map because a success
+// response would carry the credential-bound subject account and SID.
+func p133RequireSetRefusal(t *testing.T, code int, output, wantReason, statePath string) {
+	t.Helper()
+	if code != 1 {
+		t.Fatalf("-Set must exit 1 with the expected refusal sentence, got exit code %d", code)
+	}
+	result, decoded := p133TryDecodeScriptOutput(output)
+	if !decoded {
+		t.Fatal("-Set refusal must print a JSON object result with the expected refusal sentence; no JSON object was decoded")
+	}
+	if reason, _ := result["error"].(string); reason != wantReason {
+		t.Fatalf("-Set refusal must carry the exact expected refusal sentence (matched=%t, length=%d)", reason == wantReason, len(reason))
+	}
+	if okValue, isBool := result["ok"].(bool); !isBool || okValue {
+		t.Fatalf("-Set refusal must report ok=false (ok=%t, isBool=%t)", okValue, isBool)
+	}
+	if _, statErr := os.Stat(statePath); !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("a refused -Set must not create the state file (exists=%t, notExist=%t)", statErr == nil, errors.Is(statErr, os.ErrNotExist))
+	}
+}
+
+// p133RequireSetRefusalPreservesState asserts a -Set call exited 1 with the
+// exact refusal sentence and left an existing sentinel state file byte-for-byte
+// unchanged. Failure diagnostics never dump the raw output or result map.
+func p133RequireSetRefusalPreservesState(t *testing.T, code int, output, wantReason, statePath, sentinel string) {
+	t.Helper()
+	if code != 1 {
+		t.Fatalf("-Set must exit 1 with the expected refusal sentence, got exit code %d", code)
+	}
+	result, decoded := p133TryDecodeScriptOutput(output)
+	if !decoded {
+		t.Fatal("-Set refusal must print a JSON object result with the expected refusal sentence; no JSON object was decoded")
+	}
+	if reason, _ := result["error"].(string); reason != wantReason {
+		t.Fatalf("-Set refusal must carry the exact expected refusal sentence (matched=%t, length=%d)", reason == wantReason, len(reason))
+	}
+	if okValue, isBool := result["ok"].(bool); !isBool || okValue {
+		t.Fatalf("-Set refusal must report ok=false (ok=%t, isBool=%t)", okValue, isBool)
+	}
+	after, readErr := os.ReadFile(statePath)
+	if readErr != nil {
+		t.Fatal("the sentinel state file must remain readable after the refused write")
+	}
+	if string(after) != sentinel {
+		t.Fatal("a refused -Set must not rewrite an existing state file")
+	}
 }
 
 // p133CopyFile copies one evidence file.
@@ -718,6 +902,22 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 		t.Fatalf("the P133 admission state script is missing: %v", statErr)
 	}
 	statePath := filepath.Join(t.TempDir(), "contract-state.json")
+
+	// P146 R-1: the write door is elevation-gated (TokenElevation) and bound
+	// to the production credential (proofrail/agent-runner). The four -Set
+	// success subcases below are conditionalized on the measured facts: when
+	// the gate cannot pass they become exact refusal assertions (N-1 when not
+	// elevated, N-2 when elevated without a matching credential), and the
+	// success assertions run only in the elevated + bound-credential branch
+	// (N-3 / N-4).
+	elevated := identityTestHasElevatedAdmin(t)
+	boundAccount, boundSID, boundOK := p133CredentialBoundLocalAccountSubject(t)
+	installAllowed := elevated && boundOK
+	wantRefusal := p133CredentialBindingRefusal
+	if !elevated {
+		wantRefusal = p133ElevationRefusal
+	}
+	t.Logf("P146 admission write gate: elevated=%t credentialBound=%t installAllowed=%t", elevated, boundOK, installAllowed)
 
 	// Missing state: -Status exits 1 with exists=false.
 	code, output, runErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Status", "-StatePath", statePath})
@@ -1178,17 +1378,20 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 	})
 
 	t.Run("witness hash mismatch is refused", func(t *testing.T) {
-		accountName, accountSID, ok := p133ContractLocalAccountSubject(t)
-		if !ok {
+		subjectAccount, subjectSID, subjectOK := boundAccount, boundSID, boundOK
+		if !subjectOK {
+			subjectAccount, subjectSID, subjectOK = p133ContractLocalAccountSubject(t)
+		}
+		if !subjectOK {
 			t.Skip("no non-operator local SAM account is available for a valid admission proof fixture")
 		}
 		validProof := p133AdmissionProofRecord{
 			SchemaVersion:  p133AdmissionSchemaVer,
 			TakenAtUtc:     time.Now().UTC().Format(time.RFC3339),
-			SubjectAccount: accountName,
+			SubjectAccount: subjectAccount,
 			// Lowercase SID exercises the case-insensitive comparison against
 			// the uppercase SID rendered by Get-LocalUser.
-			SubjectSid:           strings.ToLower(accountSID),
+			SubjectSid:           strings.ToLower(subjectSID),
 			Kind:                 "dedicated",
 			RunRoot:              `D:\p133\run-root`,
 			IdentityDomainDigest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -1211,15 +1414,23 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 		if runErr != nil {
 			t.Fatalf("run -Set with a valid proof and matching witness: %v (%s)", runErr, strings.TrimSpace(output))
 		}
-		if code != 0 {
-			t.Fatalf("a valid proof with a matching witness must be installed (exit %d): %s", code, strings.TrimSpace(output))
-		}
-		setResult := p133DecodeScriptOutput(t, output)
-		if setResult["written"] != true {
-			t.Fatalf("the valid admission write must report written=true, got %v", setResult)
-		}
-		if _, statErr := os.Stat(validState); statErr != nil {
-			t.Fatalf("the valid admission state file must exist after -Set: %v", statErr)
+		if installAllowed {
+			// N-3: elevated + credential-bound subject installs the state.
+			if code != 0 {
+				t.Fatalf("a valid proof with a matching witness must be installed (exit %d): %s", code, strings.TrimSpace(output))
+			}
+			setResult := p133DecodeScriptOutput(t, output)
+			if setResult["written"] != true {
+				t.Fatalf("the valid admission write must report written=true, got %v", setResult)
+			}
+			if _, statErr := os.Stat(validState); statErr != nil {
+				t.Fatalf("the valid admission state file must exist after -Set: %v", statErr)
+			}
+		} else {
+			// N-1 non-elevated or N-2 elevated without a matching credential:
+			// the valid proof plus the all-true witness must be refused with the
+			// exact gate refusal and must not create the state file.
+			p133RequireSetRefusal(t, code, output, wantRefusal, validState)
 		}
 		// P133 fix12: -Set never creates the parent directory. A state path
 		// whose parent is missing must be refused before any directory or file
@@ -1259,60 +1470,77 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 		p133WriteJSONFile(t, secondProofPath, secondProof)
 		secondWitnessPath := filepath.Join(t.TempDir(), "second-witness.json")
 		p133WriteAdmissionWitness(t, secondProofPath, secondWitnessPath)
-		code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", secondProofPath, "-WitnessPath", secondWitnessPath, "-StatePath", validState})
-		if runErr != nil {
-			t.Fatalf("run a second -Set over an existing state: %v (%s)", runErr, strings.TrimSpace(output))
-		}
-		if code != 0 {
-			t.Fatalf("a second -Set over an existing state must succeed (exit %d): %s", code, strings.TrimSpace(output))
-		}
-		replaceResult := p133DecodeScriptOutput(t, output)
-		if replaceResult["written"] != true {
-			t.Fatalf("the second -Set must report written=true, got %v", replaceResult)
-		}
-		if residue, globErr := filepath.Glob(filepath.Join(filepath.Dir(validState), ".agent-runner-admission.*.tmp")); globErr != nil || len(residue) != 0 {
-			t.Fatalf("a successful -Set over an existing state must leave no temp file, got %v (err=%v)", residue, globErr)
-		}
-		installedRaw, readErr := os.ReadFile(validState)
-		if readErr != nil {
-			t.Fatalf("read the installed admission state after the second -Set: %v", readErr)
-		}
-		var installedProof p133AdmissionProofRecord
-		if err := json.Unmarshal(installedRaw, &installedProof); err != nil {
-			t.Fatalf("decode the installed admission state after the second -Set: %v", err)
-		}
-		if installedProof.TakenAtUtc != secondProof.TakenAtUtc {
-			t.Fatalf("the installed state takenAtUtc = %q, want the second proof value %q", installedProof.TakenAtUtc, secondProof.TakenAtUtc)
-		}
-		if installedProof.IdentityDomainDigest != secondProof.IdentityDomainDigest {
-			t.Fatalf("the installed state identityDomainDigest = %q, want the second proof value %q", installedProof.IdentityDomainDigest, secondProof.IdentityDomainDigest)
-		}
-		if installedProof.FourSlotDomainDigest != secondProof.FourSlotDomainDigest {
-			t.Fatalf("the installed state fourSlotDomainDigest = %q, want the second proof value %q", installedProof.FourSlotDomainDigest, secondProof.FourSlotDomainDigest)
-		}
-		code, statusOutput, runErr := p133RunAdmissionStateStatus(scriptDir, validState)
-		if runErr != nil || code != 0 {
-			t.Fatalf("-Status on the valid state must succeed (exit %d err=%v): %s", code, runErr, strings.TrimSpace(statusOutput))
-		}
-		statusResult := p133DecodeScriptOutput(t, statusOutput)
-		if statusResult["exists"] != true || statusResult["valid"] != true {
-			t.Fatalf("the valid state must read back as exists=true and valid=true, got %v", statusResult)
-		}
-		if got, _ := statusResult["subjectAccount"].(string); got != validProof.SubjectAccount {
-			t.Fatalf("the status subjectAccount = %v, want %q", statusResult["subjectAccount"], validProof.SubjectAccount)
-		}
-		if got, _ := statusResult["subjectSid"].(string); got != validProof.SubjectSid {
-			t.Fatalf("the status subjectSid = %v, want %q", statusResult["subjectSid"], validProof.SubjectSid)
-		}
-		if got, _ := statusResult["kind"].(string); got != "dedicated" {
-			t.Fatalf("the status kind = %v, want dedicated", statusResult["kind"])
-		}
-		expectedStatusPath := validState
-		if absolute, absErr := filepath.Abs(validState); absErr == nil {
-			expectedStatusPath = absolute
-		}
-		if gotPath, ok := statusResult["statePath"].(string); !ok || !p133EqualLongPath(t, gotPath, expectedStatusPath) {
-			t.Fatalf("the status statePath = %v, want %q", statusResult["statePath"], expectedStatusPath)
+		if installAllowed {
+			// N-4: elevated + credential-bound subject replaces the existing
+			// state atomically, leaves no temp file behind and installs the
+			// second proof's values.
+			code, output, runErr = p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", secondProofPath, "-WitnessPath", secondWitnessPath, "-StatePath", validState})
+			if runErr != nil {
+				t.Fatalf("run a second -Set over an existing state: %v (%s)", runErr, strings.TrimSpace(output))
+			}
+			if code != 0 {
+				t.Fatalf("a second -Set over an existing state must succeed (exit %d): %s", code, strings.TrimSpace(output))
+			}
+			replaceResult := p133DecodeScriptOutput(t, output)
+			if replaceResult["written"] != true {
+				t.Fatalf("the second -Set must report written=true, got %v", replaceResult)
+			}
+			if residue, globErr := filepath.Glob(filepath.Join(filepath.Dir(validState), ".agent-runner-admission.*.tmp")); globErr != nil || len(residue) != 0 {
+				t.Fatalf("a successful -Set over an existing state must leave no temp file, got %v (err=%v)", residue, globErr)
+			}
+			installedRaw, readErr := os.ReadFile(validState)
+			if readErr != nil {
+				t.Fatalf("read the installed admission state after the second -Set: %v", readErr)
+			}
+			var installedProof p133AdmissionProofRecord
+			if err := json.Unmarshal(installedRaw, &installedProof); err != nil {
+				t.Fatalf("decode the installed admission state after the second -Set: %v", err)
+			}
+			if installedProof.TakenAtUtc != secondProof.TakenAtUtc {
+				t.Fatalf("the installed state takenAtUtc = %q, want the second proof value %q", installedProof.TakenAtUtc, secondProof.TakenAtUtc)
+			}
+			if installedProof.IdentityDomainDigest != secondProof.IdentityDomainDigest {
+				t.Fatalf("the installed state identityDomainDigest = %q, want the second proof value %q", installedProof.IdentityDomainDigest, secondProof.IdentityDomainDigest)
+			}
+			if installedProof.FourSlotDomainDigest != secondProof.FourSlotDomainDigest {
+				t.Fatalf("the installed state fourSlotDomainDigest = %q, want the second proof value %q", installedProof.FourSlotDomainDigest, secondProof.FourSlotDomainDigest)
+			}
+			statusCode, statusOutput, statusErr := p133RunAdmissionStateStatus(scriptDir, validState)
+			if statusErr != nil || statusCode != 0 {
+				t.Fatalf("-Status on the valid state must succeed (exit %d err=%v): %s", statusCode, statusErr, strings.TrimSpace(statusOutput))
+			}
+			statusResult := p133DecodeScriptOutput(t, statusOutput)
+			if statusResult["exists"] != true || statusResult["valid"] != true {
+				t.Fatalf("the valid state must read back as exists=true and valid=true, got %v", statusResult)
+			}
+			if got, _ := statusResult["subjectAccount"].(string); got != validProof.SubjectAccount {
+				t.Fatalf("the status subjectAccount = %v, want %q", statusResult["subjectAccount"], validProof.SubjectAccount)
+			}
+			if got, _ := statusResult["subjectSid"].(string); got != validProof.SubjectSid {
+				t.Fatalf("the status subjectSid = %v, want %q", statusResult["subjectSid"], validProof.SubjectSid)
+			}
+			if got, _ := statusResult["kind"].(string); got != "dedicated" {
+				t.Fatalf("the status kind = %v, want dedicated", statusResult["kind"])
+			}
+			expectedStatusPath := validState
+			if absolute, absErr := filepath.Abs(validState); absErr == nil {
+				expectedStatusPath = absolute
+			}
+			if gotPath, ok := statusResult["statePath"].(string); !ok || !p133EqualLongPath(t, gotPath, expectedStatusPath) {
+				t.Fatalf("the status statePath = %v, want %q", statusResult["statePath"], expectedStatusPath)
+			}
+		} else {
+			// N-1/N-2: an existing sentinel state must survive the refused
+			// replace request byte for byte.
+			const sentinelStateContent = "sentinel-not-a-valid-state\n"
+			if err := os.WriteFile(validState, []byte(sentinelStateContent), 0o600); err != nil {
+				t.Fatalf("write the sentinel state fixture: %v", err)
+			}
+			sentinelCode, sentinelOutput, sentinelErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", secondProofPath, "-WitnessPath", secondWitnessPath, "-StatePath", validState})
+			if sentinelErr != nil {
+				t.Fatalf("run the second -Set over a sentinel state: %v (%s)", sentinelErr, strings.TrimSpace(sentinelOutput))
+			}
+			p133RequireSetRefusalPreservesState(t, sentinelCode, sentinelOutput, wantRefusal, validState, sentinelStateContent)
 		}
 
 		// P133 r3 #4: the timestamp closed set accepts the ±14:00 offset
@@ -1356,23 +1584,55 @@ func TestP133AdmissionStateScriptContractWindows(t *testing.T) {
 			offsetState := filepath.Join(t.TempDir(), "offset-state.json")
 			offsetCode, offsetOutput, offsetErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", offsetProofPath, "-WitnessPath", offsetWitnessPath, "-StatePath", offsetState})
 			if offsetErr != nil {
-				t.Fatalf("%s: run -Set with an accepted offset proof: %v (%s)", accepted.name, offsetErr, strings.TrimSpace(offsetOutput))
+				t.Fatalf("%s: run -Set with an offset proof: %v (%s)", accepted.name, offsetErr, strings.TrimSpace(offsetOutput))
 			}
-			if offsetCode != 0 {
-				t.Fatalf("%s: -Set must accept the proof (exit %d): %s", accepted.name, offsetCode, strings.TrimSpace(offsetOutput))
+			if installAllowed {
+				if offsetCode != 0 {
+					t.Fatalf("%s: -Set must accept the proof (exit %d): %s", accepted.name, offsetCode, strings.TrimSpace(offsetOutput))
+				}
+				offsetSetResult := p133DecodeScriptOutput(t, offsetOutput)
+				if offsetSetResult["written"] != true {
+					t.Fatalf("%s: the accepted proof must report written=true, got %v", accepted.name, offsetSetResult)
+				}
+				offsetStatusCode, offsetStatusOutput, offsetStatusErr := p133RunAdmissionStateStatus(scriptDir, offsetState)
+				if offsetStatusErr != nil || offsetStatusCode != 0 {
+					t.Fatalf("%s: -Status on the accepted state must succeed (exit %d err=%v): %s", accepted.name, offsetStatusCode, offsetStatusErr, strings.TrimSpace(offsetStatusOutput))
+				}
+				offsetStatusResult := p133DecodeScriptOutput(t, offsetStatusOutput)
+				if offsetStatusResult["exists"] != true || offsetStatusResult["valid"] != true {
+					t.Fatalf("%s: the accepted state must read back exists=true valid=true, got %v", accepted.name, offsetStatusResult)
+				}
+			} else {
+				p133RequireSetRefusal(t, offsetCode, offsetOutput, wantRefusal, offsetState)
 			}
-			offsetSetResult := p133DecodeScriptOutput(t, offsetOutput)
-			if offsetSetResult["written"] != true {
-				t.Fatalf("%s: the accepted proof must report written=true, got %v", accepted.name, offsetSetResult)
-			}
-			offsetStatusCode, offsetStatusOutput, offsetStatusErr := p133RunAdmissionStateStatus(scriptDir, offsetState)
-			if offsetStatusErr != nil || offsetStatusCode != 0 {
-				t.Fatalf("%s: -Status on the accepted state must succeed (exit %d err=%v): %s", accepted.name, offsetStatusCode, offsetStatusErr, strings.TrimSpace(offsetStatusOutput))
-			}
-			offsetStatusResult := p133DecodeScriptOutput(t, offsetStatusOutput)
-			if offsetStatusResult["exists"] != true || offsetStatusResult["valid"] != true {
-				t.Fatalf("%s: the accepted state must read back exists=true valid=true, got %v", accepted.name, offsetStatusResult)
-			}
+		}
+
+		if installAllowed {
+			// N-2 with the credential present: a valid proof whose subject is a
+			// different local non-operator account must still be refused by the
+			// credential binding gate with no state created. It runs as its own
+			// subtest so a skip for a missing alternate account never skips the
+			// remaining assertions of this parent subtest.
+			t.Run("unbound credential subject is refused", func(t *testing.T) {
+				altAccount, altSID, altOK := p133LocalAccountSubjectMatching(t, "", subjectAccount)
+				if !altOK {
+					t.Skipf("N-2 unbound-subject variant skipped: no alternate non-operator local SAM account is available")
+				}
+				altProof := validProof
+				altProof.TakenAtUtc = time.Now().UTC().Format(time.RFC3339)
+				altProof.SubjectAccount = altAccount
+				altProof.SubjectSid = strings.ToLower(altSID)
+				altProofPath := filepath.Join(t.TempDir(), "unbound-proof.json")
+				p133WriteJSONFile(t, altProofPath, altProof)
+				altWitnessPath := filepath.Join(t.TempDir(), "unbound-witness.json")
+				p133WriteAdmissionWitness(t, altProofPath, altWitnessPath)
+				altState := filepath.Join(t.TempDir(), "unbound-state.json")
+				altCode, altOutput, altErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", altProofPath, "-WitnessPath", altWitnessPath, "-StatePath", altState})
+				if altErr != nil {
+					t.Fatalf("run -Set with an unbound local subject: %v (%s)", altErr, strings.TrimSpace(altOutput))
+				}
+				p133RequireSetRefusal(t, altCode, altOutput, p133CredentialBindingRefusal, altState)
+			})
 		}
 
 		mismatchWitness := p133AdmissionWitnessForProof(t, validProofPath)
@@ -2343,6 +2603,153 @@ func TestP133AdmissionProofWindows(t *testing.T) {
 	actualAfterResidue := p133ListFiles(t, outDir)
 	if strings.Join(actualAfterResidue, "\n") != strings.Join(declaredOutputs, "\n") {
 		t.Fatalf("the actual P133 output list (%v) does not match the declared list (%v)", actualAfterResidue, declaredOutputs)
+	}
+
+	// P146 fix2 M-1: the formal elevated runner selects only this test, so the
+	// credential-binding refusal (N-2b) and the second -Set replacement (N-4)
+	// are exercised here on temporary state paths before the formal Step 7
+	// install. Neither subtest touches the formal %LOCALAPPDATA% state, and a
+	// missing alternate local account skips only the N-2b subtest.
+	n2bPassed := t.Run("N-2b unbound subject is refused", func(t *testing.T) {
+		altAccount, altSID, altOK := p133LocalAccountSubjectMatching(t, "", accountName)
+		if altOK {
+			if credentialUser, present := p133AgentRunnerCredentialUser(t); present && strings.EqualFold(strings.TrimSpace(credentialUser), altAccount) {
+				altOK = false
+			}
+		}
+		if !altOK {
+			t.Skipf("N-2b unbound-subject variant skipped: no alternate non-operator local SAM account is available")
+		}
+		altProof := proof
+		altProof.TakenAtUtc = time.Now().UTC().Format(time.RFC3339)
+		altProof.SubjectAccount = altAccount
+		altProof.SubjectSid = altSID
+		altDir := t.TempDir()
+		altProofPath := filepath.Join(altDir, "unbound-proof.json")
+		altProofDigest := p133WriteProofAndCaptureDigest(t, altProofPath, altProof)
+		altWitnessPath := filepath.Join(altDir, "unbound-witness.json")
+		p133WriteAdmissionWitnessDigest(t, altProofDigest, altWitnessPath)
+		altState := filepath.Join(altDir, "unbound-state.json")
+		altCode, altOutput, altErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", altProofPath, "-WitnessPath", altWitnessPath, "-StatePath", altState})
+		if altErr != nil {
+			t.Fatalf("run -Set with an unbound local subject: %v", altErr)
+		}
+		p133RequireSetRefusal(t, altCode, altOutput, p133CredentialBindingRefusal, altState)
+	})
+
+	n4Passed := t.Run("N-4 second -Set replaces the temporary state", func(t *testing.T) {
+		tempDir := t.TempDir()
+		tempState := filepath.Join(tempDir, "admission-state.json")
+		firstWitnessPath := filepath.Join(tempDir, "first-witness.json")
+		p133WriteAdmissionWitnessDigest(t, proofDigest, firstWitnessPath)
+		firstCode, firstOutput, firstErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", proofPath, "-WitnessPath", firstWitnessPath, "-StatePath", tempState})
+		if firstErr != nil {
+			t.Fatalf("run the first temporary -Set: %v", firstErr)
+		}
+		if firstCode != 0 {
+			t.Fatalf("the first temporary -Set must succeed, got exit code %d", firstCode)
+		}
+		firstResult, firstDecoded := p133TryDecodeScriptOutput(firstOutput)
+		if !firstDecoded {
+			t.Fatal("the first temporary -Set must print a JSON result object")
+		}
+		if writtenValue, isBool := firstResult["written"].(bool); !isBool || !writtenValue {
+			t.Fatalf("the first temporary -Set must report written=true (written=%t, isBool=%t)", writtenValue, isBool)
+		}
+
+		// P146 fix3 M-3: prove the first write actually landed on disk before
+		// the second -Set, so a second write that merely creates a missing file
+		// cannot satisfy the replacement assertions.
+		firstRaw, firstReadErr := os.ReadFile(tempState)
+		if firstReadErr != nil {
+			t.Fatal("the first temporary -Set must leave a readable state file")
+		}
+		var firstInstalled p133AdmissionProofRecord
+		if err := json.Unmarshal(firstRaw, &firstInstalled); err != nil {
+			t.Fatal("the first temporary -Set must leave a decodable state file")
+		}
+		if firstInstalled.TakenAtUtc != proof.TakenAtUtc {
+			t.Fatal("the first temporary -Set must persist the first proof takenAtUtc before the second write")
+		}
+		if firstInstalled.IdentityDomainDigest != proof.IdentityDomainDigest {
+			t.Fatal("the first temporary -Set must persist the first proof identityDomainDigest before the second write")
+		}
+		if firstInstalled.FourSlotDomainDigest != proof.FourSlotDomainDigest {
+			t.Fatal("the first temporary -Set must persist the first proof fourSlotDomainDigest before the second write")
+		}
+
+		secondProof := proof
+		secondProof.TakenAtUtc = "2026-12-20T11:22:33.1234567Z"
+		if secondProof.TakenAtUtc == proof.TakenAtUtc {
+			t.Fatal("the second proof timestamp must differ from the first proof timestamp")
+		}
+		secondProof.IdentityDomainDigest = "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+		secondProof.FourSlotDomainDigest = "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+		if secondProof.IdentityDomainDigest == secondProof.FourSlotDomainDigest {
+			t.Fatal("the second proof domain digests must differ")
+		}
+		secondProofPath := filepath.Join(tempDir, "second-proof.json")
+		secondProofDigest := p133WriteProofAndCaptureDigest(t, secondProofPath, secondProof)
+		secondWitnessPath := filepath.Join(tempDir, "second-witness.json")
+		p133WriteAdmissionWitnessDigest(t, secondProofDigest, secondWitnessPath)
+		secondCode, secondOutput, secondErr := p133RunPowerShell(scriptDir, "Set-P133AdmissionState.ps1", []string{"-Set", "-ProofPath", secondProofPath, "-WitnessPath", secondWitnessPath, "-StatePath", tempState})
+		if secondErr != nil {
+			t.Fatalf("run the second temporary -Set: %v", secondErr)
+		}
+		if secondCode != 0 {
+			t.Fatalf("the second temporary -Set must succeed, got exit code %d", secondCode)
+		}
+		secondResult, secondDecoded := p133TryDecodeScriptOutput(secondOutput)
+		if !secondDecoded {
+			t.Fatal("the second temporary -Set must print a JSON result object")
+		}
+		if writtenValue, isBool := secondResult["written"].(bool); !isBool || !writtenValue {
+			t.Fatalf("the second temporary -Set must report written=true (written=%t, isBool=%t)", writtenValue, isBool)
+		}
+		if residue, globErr := filepath.Glob(filepath.Join(filepath.Dir(tempState), ".agent-runner-admission.*.tmp")); globErr != nil || len(residue) != 0 {
+			t.Fatalf("the second temporary -Set must leave no temporary state file (count=%d, globError=%t)", len(residue), globErr != nil)
+		}
+		installedRaw, readErr := os.ReadFile(tempState)
+		if readErr != nil {
+			t.Fatalf("read the temporary installed admission state: %v", readErr)
+		}
+		var installedProof p133AdmissionProofRecord
+		if err := json.Unmarshal(installedRaw, &installedProof); err != nil {
+			t.Fatalf("decode the temporary installed admission state: %v", err)
+		}
+		if installedProof.TakenAtUtc != secondProof.TakenAtUtc {
+			t.Fatal("the temporary installed state takenAtUtc must equal the second proof value")
+		}
+		if installedProof.IdentityDomainDigest != secondProof.IdentityDomainDigest {
+			t.Fatal("the temporary installed state identityDomainDigest must equal the second proof value")
+		}
+		if installedProof.FourSlotDomainDigest != secondProof.FourSlotDomainDigest {
+			t.Fatal("the temporary installed state fourSlotDomainDigest must equal the second proof value")
+		}
+		statusCode, statusOutput, statusErr := p133RunAdmissionStateStatus(scriptDir, tempState)
+		if statusErr != nil {
+			t.Fatalf("run -Status on the temporary state: %v", statusErr)
+		}
+		if statusCode != 0 {
+			t.Fatalf("-Status on the temporary state must succeed, got exit code %d", statusCode)
+		}
+		statusResult, statusDecoded := p133TryDecodeScriptOutput(statusOutput)
+		if !statusDecoded {
+			t.Fatal("-Status on the temporary state must print a JSON result object")
+		}
+		if existsValue, isBool := statusResult["exists"].(bool); !isBool || !existsValue {
+			t.Fatalf("-Status on the temporary state must report exists=true (exists=%t, isBool=%t)", existsValue, isBool)
+		}
+		if validValue, isBool := statusResult["valid"].(bool); !isBool || !validValue {
+			t.Fatalf("-Status on the temporary state must report valid=true (valid=%t, isBool=%t)", validValue, isBool)
+		}
+	})
+
+	// P146 fix3 M-2: a failed temporary-state guard subtest must block the
+	// formal Step 7 install. t.Run returns true for a skipped subtest, so an
+	// unavailable alternate account (N-2b skip) does not block Step 7.
+	if !n2bPassed || !n4Passed {
+		t.Fatalf("the formal admission state install is blocked because a temporary-state guard subtest failed (n2bPassed=%t, n4Passed=%t)", n2bPassed, n4Passed)
 	}
 
 	// Step 7: only after every check and ledger reconciliation above passed,

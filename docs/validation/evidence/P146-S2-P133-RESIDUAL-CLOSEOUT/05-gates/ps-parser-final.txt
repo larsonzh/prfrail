@@ -1,0 +1,4 @@
+parseErrors=0
+checked=tools/agent-probe/s2-acl/Set-P133AdmissionState.ps1
+powerShellVersion=5.1
+EXIT_CODE=0

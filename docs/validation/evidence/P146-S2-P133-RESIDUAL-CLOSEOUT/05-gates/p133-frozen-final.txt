@@ -1,0 +1,3 @@
+OK   docs/validation/p133-s2-byok-acl-admission.md sha256=ab7c79d5bae142396eed7b0f7a95e69466370f0f384288fcaeda84e0f185363b
+OK   docs/validation/p133-s2-byok-acl-admission_EN.md sha256=d16e3b90637c47b8959960de0cf45adfd37c47257e0696914cae6e751ed96ddf
+P133_EVIDENCE_HEAD_FILES=125 ON_DISK=125 DIFFS=0

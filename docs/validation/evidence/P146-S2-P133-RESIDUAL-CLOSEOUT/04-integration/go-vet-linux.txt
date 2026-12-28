@@ -1,0 +1,4 @@
+
+EXIT_CODE=0
+COMMAND=GOOS=linux go vet ./internal/...
+
