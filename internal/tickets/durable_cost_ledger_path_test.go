@@ -271,7 +271,10 @@ func TestP145DurablePathMissingLedgerFailsClosed(t *testing.T) {
 
 	t.Run("contextAndPathValidation", func(t *testing.T) {
 		path := filepath.Join(t.TempDir(), p145PathLedgerName)
-		if _, err := OpenDurableCostLedgerAt(nil, path, seed.record); !errors.Is(err, ErrInvalidCostLedger) {
+		// Intentional: a nil context must be refused fail-closed. The explicit
+		// variable keeps staticcheck SA1012 from flagging the rejection test.
+		var nilCtx context.Context
+		if _, err := OpenDurableCostLedgerAt(nilCtx, path, seed.record); !errors.Is(err, ErrInvalidCostLedger) {
 			t.Fatalf("nil context: want %v, got %v", ErrInvalidCostLedger, err)
 		}
 		cancelled, cancel := context.WithCancel(context.Background())
