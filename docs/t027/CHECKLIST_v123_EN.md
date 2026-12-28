@@ -34,6 +34,7 @@ Generated: 2026-12-29. HEAD = `6311ba1`; directive = v1.100 (unchanged by this s
 > The HEAD of this snapshot = `6311ba1` is the generation-time anchor after the backfill commit; HEAD moves once v123 lands, use `git rev-parse --short HEAD` at that time. The v123 own line count is re-checked by v124.
 
 > Mechanical readings: ADR max = **72** (ADR-072 registered by P146); OB max = **167** (zero additions in P146, carried over); DR max = **24** (zero additions in P146, DR-24 carried over as observed); pilot deferral registration slot = 33rd (P146 not a pilot, no deferral); the line-count labels of v120 and earlier are out of the rolling window, historical readings carried over without rewriting.
+> P146 report pair no-tail = **335** (with trailing line 336; CN / EN symmetric);
 
 > Rolling window = the latest 3 versions (v121 / v122 / v123), v120 has been evicted; if ≥2 items mismatch ⇒ take the repository as ground truth, report the final readings first and then continue.
 
