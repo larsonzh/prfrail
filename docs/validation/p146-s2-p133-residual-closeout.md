@@ -205,12 +205,12 @@ INDEPENDENT SCAN: PASS
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（N commit + N push，仅 origin SSH、绝不 gitee）后按本槽回填（主提交 + §11.2 回填 + 台账补记） |
-| 提交号 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH、绝不 gitee）后按本槽回填（主提交与 §11.2 回填提交的 hash 由 ⑩ 回执登记，self-hash 不入表） |
-| CI run 号 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH、绝不 gitee）后按本槽回填（run 号在推送后登记） |
-| CI 结论 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH、绝不 gitee）后按本槽回填（CI ubuntu / windows 双腿含测试 skips 覆盖；当前未运行；N-2a 以实际 CI 日志定性，不预设 CI 非提升） |
-| §11.2 回填 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH、绝不 gitee）后按本槽回填（docs-only；回填范围含台账完成记录注记，P139/P140 教训） |
-| §11.2 回写核对 | 停于 ⑩ 报授权：未执行提交与推送；同轮授权（仅 origin SSH、绝不 gitee）后按本槽回填（报告对 / 台账 / 证据包 / DEV_PLAN / ADR 相关行由 §11.2 按实际结果回写） |
+| 提交 / 推送 | 用户同轮授权最多 3 commit + 3 push（本次实际 2 commit + 2 push：主提交 + §11.2 回填）；主提交 push：`b9ad665..006ec4a main -> main`，仅 origin（SSH），绝不 gitee |
+| 提交号 | `006ec4a`（`006ec4ab934ec60b12207ceb68706b4a2373b086`；提交信息 `feat: harden P133 admission proof write gate and close residuals (P146)`，暂存集 92 项）；§11.2 回填提交：`docs: backfill P146 report section 12 and ledger closeout`（docs-only；hash 与回填 CI run 见 ⑩ 终态回执） |
+| CI run 号 | `52373251490`（head `006ec4a`，https://github.com/larsonzh/prfrail/actions/runs/52373251490） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap and release evidence 三腿 skipped 属预期）；两腿 `GATE REPORT scope=ci changed=92`、`TOTAL_FAIL=0`；两腿 `SELFTEST: PASS 849/849`；两腿各 15 包 `ok`；包级 `ok` 证据：ubuntu Test `internal/adapters 15.650s`、windows Test `internal/adapters 131.693s`（P133 定向断言在 `internal/adapters` 包内执行；CI `go test -count=1 ./...` 未启用 `-v`，日志无逐例输出，N-2a 无法由实际 CI 日志定性、维持 UNCOVERED，不预设 CI 非提升）；ubuntu Race 腿 success（`internal/adapters 106.336s` / `internal/console 28.371s` / `internal/tickets 8.655s`）；ubuntu Contract fixtures 腿 success（4/4 pass）；windows 侧 Race 与 Contract fixtures 步骤按 `runner.os == 'Linux'` 条件不执行属预期 |
+| §11.2 回填 | docs-only 回填提交（提交信息 `docs: backfill P146 report section 12 and ledger closeout`），仅 origin；回填提交 CI 只作观察记录、不再新增提交 |
+| §11.2 回写核对 | 报告对：已回写（§12 表全量填实；no-tail 行数对称）；台账 P146 段：已补注（主提交 hash + CI run + 双腿读数 + N-2a 以实际 CI 日志定性为维持 UNCOVERED）；证据包：`MANIFEST.md` / `SHA256SUMS.txt` 同轮重算；DEV_PLAN：P146 完成行已补注；ADR：ADR-072 含 GLM ×3 与 ⑧b 定稿已登记 |
 
 ## 13 派单记录
 

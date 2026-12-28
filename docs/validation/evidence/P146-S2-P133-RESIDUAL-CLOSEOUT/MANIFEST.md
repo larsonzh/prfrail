@@ -1,4 +1,4 @@
-﻿# P146 S2-P133-RESIDUAL-CLOSEOUT 证据包 MANIFEST（⑧b 定稿；已按 ⑨ 门禁终稿日志最终字节重算）
+﻿# P146 S2-P133-RESIDUAL-CLOSEOUT 证据包 MANIFEST（⑧b 定稿 + §11.2 回填重算）
 
 - 切片：P146；日期：2026-12-28；性质：安全域实现 + 收口混合（P133 残余收口）。
 - 证据根：`docs/validation/evidence/P146-S2-P133-RESIDUAL-CLOSEOUT/`；报告对：`docs/validation/p146-s2-p133-residual-closeout{,_EN}.md`。
@@ -6,7 +6,7 @@
 
 ## 归档说明
 
-- 本清单为 ⑧b 定稿版本（步骤 0 初始件 + ① / ② / ③ / ④ / ⑤ / ⑥ / 盲审 / ⑦ / Neon / GLM batch1–3 / ⑨ 终态日志 / 回执归档件）；已按 ⑨ 门禁终稿日志最终字节重算。
+- 本清单为 ⑧b 定稿 + §11.2 回填重算版本（步骤 0 初始件 + ① / ② / ③ / ④ / ⑤ / ⑥ / 盲审 / ⑦ / Neon / GLM batch1–3 / ⑨ 终态日志 / 回执归档件）；按最终字节重算。
 - 回执：`06-dispatch-receipts/`（OB-161 六字段：role / model / stage / startedAt / reason / retryOf ）。
 - `04-integration/` 读数早于 fix2/fix3；`05-gates/` 为 ⑨ 以 r3 终态重跑并落盘的终态读数（主控已按最终字节刷新三作用域门禁终稿日志与编码 / 审计 / 镜像读数后再次重算）。
 
