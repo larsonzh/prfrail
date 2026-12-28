@@ -1,0 +1,22 @@
+# P145 final baseline hash comparison (pre-⑧a snapshot; refreshed at ⑧b)
+
+## protected document mirrors (vs 00-step0 baseline-summary)
+gate-table mirrors: CN MATCH (0786414927be3685b725f4c49ad1c7ad2ae6b88a3f21850954abd62f5e20a4fc) docs/validation/s1-exit.md
+gate-table mirrors: EN MATCH (6cf72dca8dc4eb633ef07e4136e4df0bbc245a2330287dbe13708851b4339c8a) docs/validation/s1-exit_EN.md
+CONTRACTS mirrors: CN MATCH (31d7b59f219288cb10be0b60f10f231c6a1935f415815ed6ce29d9340a0ec23d) docs/CONTRACTS.md
+CONTRACTS mirrors: EN MATCH (d5f3a69b103f447a83e51143a6b0bed464d44c3ce7694efe9bd993bc3024088d) docs/CONTRACTS_EN.md
+DIRECTIVE mirrors: CN MATCH (bb13a76266d238f665449613bba8f6751516b56c8cbc16402e7995722429caf8) docs/DELIVERY_DIRECTIVE.md
+DIRECTIVE mirrors: EN MATCH (61a73a6544db18e26ba2fb7c4823cf63d7a3b3eeea22951f7dc1dea64548e556) docs/DELIVERY_DIRECTIVE_EN.md
+
+## tools/gates baseline list (101 files)
+baseline_count=101 current_count=101 match=true
+
+## schema / contract fixture counts
+schemas json count=38 expected=38 match=true
+testdata/contracts recursive files=17 expected=17 match=true
+
+## protected paths git status (porcelain; must be empty)
+git status porcelain (protected): (empty)
+git diff --name-status HEAD (protected): (empty)
+
+OVERALL_BASELINE_MATCH=true

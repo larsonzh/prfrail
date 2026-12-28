@@ -1,13 +1,17 @@
 package adapters
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/larsonzh/prfrail/internal/evidence"
 	"github.com/larsonzh/prfrail/internal/tickets"
 )
 
@@ -1163,5 +1167,398 @@ func TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement(t 
 	}
 	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
 		t.Fatalf("recovery must publish no closure: found=%v err=%v", found, err)
+	}
+}
+
+// ---------------------------------------------------------------------------
+// P145 S2-COST-LEDGER-PERSISTENCE: durable settlement sink wiring tests.
+// ---------------------------------------------------------------------------
+
+// p145DurableSinkFixture writes the admission cost ledger snapshot to an
+// existing canonical file and opens it through the path-bound durable ledger.
+// A non-nil fault uses the config-based opener (the only surface carrying
+// CommitFault) over the same snapshot at the scope-derived file name.
+func p145DurableSinkFixture(t *testing.T, admission AgentRunnerCompositeAdmission, fault func(stage string) error) (*tickets.DurableCostLedger, string) {
+	t.Helper()
+	snapshot, err := admission.CostLedger.Snapshot()
+	if err != nil {
+		t.Fatalf("snapshot admission ledger: %v", err)
+	}
+	raw, err := evidence.EncodeCanonical(snapshot)
+	if err != nil {
+		t.Fatalf("encode admission ledger: %v", err)
+	}
+	root := t.TempDir()
+	if fault == nil {
+		path := filepath.Join(root, "cost-ledger.json")
+		if err := os.WriteFile(path, raw, 0o600); err != nil {
+			t.Fatalf("write existing ledger: %v", err)
+		}
+		sink, err := tickets.OpenDurableCostLedgerAt(context.Background(), path, snapshot)
+		if err != nil {
+			t.Fatalf("open durable sink: %v", err)
+		}
+		t.Cleanup(func() { _ = sink.Close() })
+		return sink, path
+	}
+	createdAt, err := time.Parse(TimestampLayout, snapshot.Ledger.CreatedAt)
+	if err != nil {
+		t.Fatalf("parse ledger createdAt: %v", err)
+	}
+	name := "cost-" + snapshot.Ledger.ScopeKind + "-" + strings.TrimPrefix(snapshot.Ledger.ScopeHash, "sha256:") + ".json"
+	path := filepath.Join(root, name)
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatalf("write existing derived ledger: %v", err)
+	}
+	sink, err := tickets.OpenDurableCostLedger(context.Background(), tickets.DurableCostLedgerConfig{
+		Root: root,
+		Ledger: tickets.CostLedgerConfig{
+			LedgerID:       snapshot.Ledger.LedgerID,
+			CreatedAt:      createdAt,
+			ScopeKind:      snapshot.Ledger.ScopeKind,
+			ScopeHash:      snapshot.Ledger.ScopeHash,
+			Currency:       snapshot.Ledger.Currency,
+			PricingMode:    snapshot.Ledger.PricingMode,
+			PricingVersion: snapshot.Ledger.PricingVersion,
+		},
+		CommitFault: fault,
+	})
+	if err != nil {
+		t.Fatalf("open faulted durable sink: %v", err)
+	}
+	t.Cleanup(func() { _ = sink.Close() })
+	return sink, path
+}
+
+func p145PublisherWithDurableSink(t *testing.T, fault func(stage string) error) (*AgentRunnerTerminalPublisher, AgentRunnerCompositeAdmission, string) {
+	t.Helper()
+	publisher, admission := terminalPublisherFixture(t)
+	sink, path := p145DurableSinkFixture(t, admission, fault)
+	publisher.CostLedgerSink = sink
+	return publisher, admission, path
+}
+
+func p145LoadDiskLedger(t *testing.T, path string) (tickets.CostLedgerRecord, *tickets.CostLedger) {
+	t.Helper()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read durable ledger: %v", err)
+	}
+	record, err := tickets.DecodeCostLedgerRecord(raw)
+	if err != nil {
+		t.Fatalf("decode durable ledger: %v", err)
+	}
+	loaded, err := tickets.LoadCostLedger(record)
+	if err != nil {
+		t.Fatalf("load durable ledger: %v", err)
+	}
+	return record, loaded
+}
+
+func p145SettlementCount(record tickets.CostLedgerRecord) int {
+	count := 0
+	for _, entry := range record.Ledger.Entries {
+		if _, ok := entry.(tickets.CostSettlementEntry); ok {
+			count++
+		}
+	}
+	return count
+}
+
+// P1: with a durable sink configured the publisher settles through it, the
+// settlement is on disk, C and closure are published and the evidence has the
+// three chain hashes. The in-memory ledger is not double-written.
+func TestP145TerminalPublisherDurableSinkHappyPath(t *testing.T) {
+	publisher, admission, path := p145PublisherWithDurableSink(t, nil)
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+
+	result, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("expected durable terminal publication to succeed, got %v", err)
+	}
+	if result.Replayed {
+		t.Fatalf("fresh publication must not report a replay")
+	}
+	if len(result.Evidence) != 3 {
+		t.Fatalf("expected a three-part evidence chain, got %v", result.Evidence)
+	}
+	closure, found, err := publisher.Store.TerminalClosure(request.Request.RequestID)
+	if err != nil || !found {
+		t.Fatalf("expected a terminal closure: found=%v err=%v", found, err)
+	}
+	if result.Evidence[2] != closure.RecordHash {
+		t.Fatalf("evidence closure hash = %s, want %s", result.Evidence[2], closure.RecordHash)
+	}
+	state, err := publisher.Store.State(request.Request.RequestID)
+	if err != nil || state != AgentRunnerReplayStateTerminalReceiptPresent {
+		t.Fatalf("expected terminal state, got state=%v err=%v", state, err)
+	}
+
+	record, loaded := p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 1 {
+		t.Fatalf("durable ledger settlement entries = %d, want 1", count)
+	}
+	if got := loaded.OutstandingReservations(); got != 0 {
+		t.Fatalf("outstanding reservations on disk = %d, want 0", got)
+	}
+	summary := loaded.Summary()
+	if summary.SettledAmountMicros == nil || *summary.SettledAmountMicros != 500 {
+		t.Fatalf("settled amount on disk = %v, want 500", summary.SettledAmountMicros)
+	}
+	var settlement tickets.CostSettlementEntry
+	for _, entry := range record.Ledger.Entries {
+		if value, ok := entry.(tickets.CostSettlementEntry); ok {
+			settlement = value
+		}
+	}
+	intent, found, err := publisher.Store.TerminalIntent(request.Request.RequestID)
+	if err != nil || !found {
+		t.Fatalf("expected the terminal intent: found=%v err=%v", found, err)
+	}
+	if settlement.IdempotencyKey != intent.Intent.SettlementIdempotencyKey {
+		t.Fatalf("settlement key = %q, want intent key %q", settlement.IdempotencyKey, intent.Intent.SettlementIdempotencyKey)
+	}
+	if settlement.EntryID != settlement.IdempotencyKey {
+		t.Fatalf("settlement entryId = %q, want the idempotency key %q", settlement.EntryID, settlement.IdempotencyKey)
+	}
+	if settlement.Status != tickets.CostSettlementObserved {
+		t.Fatalf("settlement status = %q, want %q", settlement.Status, tickets.CostSettlementObserved)
+	}
+	if settlement.ChargedAmountMicros == nil || *settlement.ChargedAmountMicros != 500 {
+		t.Fatalf("settlement charged amount = %v, want 500", settlement.ChargedAmountMicros)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("durable sink must be the only settlement path (in-memory ledger untouched): %v", err)
+	}
+}
+
+// P2: an uncommitted durable settlement fails the publication before C and
+// closure, preserves the blocked error chain and leaves the ledger bytes
+// untouched.
+func TestP145TerminalPublisherDurableSinkUncommittedFailureBlocksChain(t *testing.T) {
+	injected := errors.New("injected durable write fault")
+	publisher, admission, path := p145PublisherWithDurableSink(t, func(stage string) error {
+		if stage == tickets.StageWrite {
+			return injected
+		}
+		return nil
+	})
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+	before, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read ledger before publication: %v", err)
+	}
+
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); err == nil {
+		t.Fatalf("uncommitted durable settlement must fail the publication")
+	} else if !errors.Is(err, ErrAgentRunnerTerminalSettlementBlocked) ||
+		!errors.Is(err, tickets.ErrDurableNotCommitted) ||
+		!errors.Is(err, injected) {
+		t.Fatalf("want blocked wrapping durable uncommitted wrapping injected, got %v", err)
+	}
+	state, err := publisher.Store.State(request.Request.RequestID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state == AgentRunnerReplayStateTerminalReceiptPresent {
+		t.Fatalf("C must not be published after an uncommitted settlement")
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("closure must not be published after an uncommitted settlement: found=%v err=%v", found, err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read ledger after refusal: %v", err)
+	}
+	if !bytes.Equal(before, after) {
+		t.Fatalf("uncommitted settlement must not mutate the durable ledger bytes")
+	}
+	record, loaded := p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 0 {
+		t.Fatalf("uncommitted settlement reached disk: %d entries", count)
+	}
+	if got := loaded.OutstandingReservations(); got != 1 {
+		t.Fatalf("outstanding reservations on disk = %d, want 1", got)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("in-memory ledger must stay outstanding: %v", err)
+	}
+}
+
+// P3: a visible-but-unconfirmed durable settlement refuses C and closure while
+// keeping the visible snapshot; the converge replay re-confirms the same key
+// and completes the chain without appending a second settlement.
+func TestP145TerminalPublisherDurableSinkVisibleUnconfirmedRecoversOnConverge(t *testing.T) {
+	injected := errors.New("injected durable dir barrier fault")
+	active := true
+	publisher, admission, path := p145PublisherWithDurableSink(t, func(stage string) error {
+		if active && stage == tickets.StageDirBarrier {
+			return injected
+		}
+		return nil
+	})
+	request := publisher.RequestRecord
+	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
+
+	if _, err := publisher.PublishTerminal(context.Background(), outcome); err == nil {
+		t.Fatalf("visible-unconfirmed durable settlement must fail the publication")
+	} else if !errors.Is(err, ErrAgentRunnerTerminalSettlementBlocked) ||
+		!errors.Is(err, tickets.ErrDurableVisibleUnconfirmed) ||
+		!errors.Is(err, tickets.ErrDurableNotCommitted) ||
+		!errors.Is(err, injected) {
+		t.Fatalf("want blocked wrapping visible-unconfirmed wrapping injected, got %v", err)
+	}
+	state, err := publisher.Store.State(request.Request.RequestID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state == AgentRunnerReplayStateTerminalReceiptPresent {
+		t.Fatalf("C must not be published after a visible-unconfirmed settlement")
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
+		t.Fatalf("closure must not be published after a visible-unconfirmed settlement: found=%v err=%v", found, err)
+	}
+	record, loaded := p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 1 {
+		t.Fatalf("visible-unconfirmed snapshot must stay visible with its settlement: %d", count)
+	}
+	if got := loaded.OutstandingReservations(); got != 0 {
+		t.Fatalf("outstanding reservations in the visible snapshot = %d, want 0", got)
+	}
+
+	// While the barrier fault is still active, the replay must re-run the
+	// settlement confirmation and stay blocked instead of returning a stored
+	// closure or publishing C.
+	if _, replayErr := publisher.PublishTerminal(context.Background(), outcome); replayErr == nil {
+		t.Fatalf("replay while the dir barrier fault is active must stay blocked")
+	} else if !errors.Is(replayErr, ErrAgentRunnerTerminalSettlementBlocked) ||
+		!errors.Is(replayErr, tickets.ErrDurableVisibleUnconfirmed) ||
+		!errors.Is(replayErr, tickets.ErrDurableNotCommitted) ||
+		!errors.Is(replayErr, injected) {
+		t.Fatalf("blocked replay: want blocked wrapping visible-unconfirmed wrapping injected, got %v", replayErr)
+	}
+	replayState, replayStateErr := publisher.Store.State(request.Request.RequestID)
+	if replayStateErr != nil {
+		t.Fatal(replayStateErr)
+	}
+	if replayState == AgentRunnerReplayStateTerminalReceiptPresent {
+		t.Fatalf("C must not be published while the replay remains unconfirmed")
+	}
+	if _, replayClosureFound, replayClosureErr := publisher.Store.TerminalClosure(request.Request.RequestID); replayClosureErr != nil || replayClosureFound {
+		t.Fatalf("closure must not be published while the replay remains unconfirmed: found=%v err=%v", replayClosureFound, replayClosureErr)
+	}
+	replayRecord, _ := p145LoadDiskLedger(t, path)
+	if replayCount := p145SettlementCount(replayRecord); replayCount != 1 {
+		t.Fatalf("blocked replay must keep the single visible settlement: %d", replayCount)
+	}
+
+	active = false
+	result, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("converge after visible-unconfirmed must re-confirm the settlement: %v", err)
+	}
+	if !result.Replayed {
+		t.Fatalf("the converge publication must be reported as a replay")
+	}
+	if len(result.Evidence) != 3 {
+		t.Fatalf("converged publication must publish the three-part chain, got %v", result.Evidence)
+	}
+	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || !found {
+		t.Fatalf("converge must publish the closure: found=%v err=%v", found, err)
+	}
+	state, err = publisher.Store.State(request.Request.RequestID)
+	if err != nil || state != AgentRunnerReplayStateTerminalReceiptPresent {
+		t.Fatalf("state after converge = %s err=%v, want terminal receipt", state, err)
+	}
+	record, loaded = p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 1 {
+		t.Fatalf("converge must not append a second settlement: %d", count)
+	}
+	if got := loaded.OutstandingReservations(); got != 0 {
+		t.Fatalf("outstanding reservations after converge = %d, want 0", got)
+	}
+	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
+		t.Fatalf("durable sink must be the only settlement path (in-memory ledger untouched): %v", err)
+	}
+}
+
+// P4: replays through the durable sink re-execute settlement confirmation
+// (a faulted replay is blocked), keep exactly one settlement entry on disk and
+// return the stored closure hash once the fault clears.
+func TestP145TerminalPublisherDurableSinkReplayKeepsSingleSettlement(t *testing.T) {
+	injected := errors.New("injected durable replay barrier fault")
+	active := false
+	faultCalls := 0
+	publisher, _, path := p145PublisherWithDurableSink(t, func(stage string) error {
+		if active && stage == tickets.StageDirBarrier {
+			faultCalls++
+			return injected
+		}
+		return nil
+	})
+	outcome := terminalOutcomeFor(t, publisher.RequestRecord, "completion-one", terminalObservedSettlement())
+	first, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("initial publication: %v", err)
+	}
+	if faultCalls != 0 {
+		t.Fatalf("inactive fault must not be consulted, got %d calls", faultCalls)
+	}
+
+	// A replay over a stored closure must still call the durable settlement
+	// sink: with the barrier fault active the replay has to fail instead of
+	// returning the stored closure without re-confirming.
+	active = true
+	if _, replayErr := publisher.PublishTerminal(context.Background(), outcome); replayErr == nil {
+		t.Fatalf("replay must re-execute settlement confirmation through the durable sink")
+	} else if !errors.Is(replayErr, ErrAgentRunnerTerminalSettlementBlocked) ||
+		!errors.Is(replayErr, tickets.ErrDurableVisibleUnconfirmed) ||
+		!errors.Is(replayErr, tickets.ErrDurableNotCommitted) ||
+		!errors.Is(replayErr, injected) {
+		t.Fatalf("faulted replay: want blocked wrapping visible-unconfirmed wrapping injected, got %v", replayErr)
+	}
+	if faultCalls == 0 {
+		t.Fatalf("replay did not re-execute settlement confirmation: fault stage was never reached")
+	}
+	if _, found, err := publisher.Store.TerminalClosure(publisher.RequestRecord.Request.RequestID); err != nil || !found {
+		t.Fatalf("faulted replay must keep the stored closure: found=%v err=%v", found, err)
+	}
+	record, loaded := p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 1 {
+		t.Fatalf("faulted replay must not mutate the settlement count: %d entries, want 1", count)
+	}
+
+	active = false
+	second, err := publisher.PublishTerminal(context.Background(), outcome)
+	if err != nil {
+		t.Fatalf("replay publication: %v", err)
+	}
+	if !second.Replayed {
+		t.Fatalf("second publication must be reported as a replay")
+	}
+	if len(second.Evidence) != 3 || second.Evidence[2] != first.Evidence[2] {
+		t.Fatalf("replay evidence = %v, want the stored three-part chain ending in %s", second.Evidence, first.Evidence[2])
+	}
+	record, loaded = p145LoadDiskLedger(t, path)
+	if count := p145SettlementCount(record); count != 1 {
+		t.Fatalf("replay appended a settlement: %d entries, want 1", count)
+	}
+	if got := loaded.OutstandingReservations(); got != 0 {
+		t.Fatalf("outstanding reservations after replay = %d, want 0", got)
+	}
+}
+
+// P5: the zero-value durable ack is invalid and rejects even a valid entry
+// hash; it can never act as the linearization gate for C/closure.
+func TestP145DurableAckZeroValueRejectsEntryHash(t *testing.T) {
+	validHash := "sha256:" + strings.Repeat("ab", 32)
+	var ack tickets.DurableAck
+	if ack.Valid() {
+		t.Fatalf("zero-value durable ack must be invalid")
+	}
+	if err := ack.RequireEntry(validHash); !errors.Is(err, tickets.ErrInvalidCostLedger) {
+		t.Fatalf("zero-value durable ack must reject a valid entry hash, got %v", err)
 	}
 }

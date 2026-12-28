@@ -1,0 +1,13 @@
+# P145 final index state (pre-⑧a snapshot; refreshed at ⑧b)
+
+HEAD: 7ce641b
+HEAD full: 7ce641be9d105f76839d05fdcf01ded36250f653
+
+## git diff --cached --stat
+(empty - no staged changes at this point)
+
+## git diff --cached --name-only
+(empty - no staged changes at this point)
+
+## note
+At pre-⑧a snapshot materialization nothing is staged; staging (git add specific files) happens only in ⑨/⑧b before the index-scope gate, with explicit file list, and no commit/push occurs before ⑩ authorization.

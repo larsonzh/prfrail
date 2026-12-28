@@ -46,6 +46,10 @@ type CLI struct {
 	// It defaults to the fail-closed placeholder until the real SessionBridge
 	// visible wiring lands (T027-B).
 	visibleSender adapters.VisibleClient
+	// observeAgentRunnerOptions is an optional test-only observation seam; nil in
+	// production. Tests use it to inspect the AgentRunner assembly options the CLI
+	// constructs without driving the full assembly.
+	observeAgentRunnerOptions func(AgentRunnerAssemblyOptions)
 }
 
 type commandResponse struct {
@@ -755,11 +759,7 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 	if err != nil {
 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
 	}
-	costLedgerBytes, err := os.ReadFile(costLedgerPath)
-	if err != nil {
-		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
-	}
-	costLedgerRecord, err := tickets.DecodeCostLedgerRecord(costLedgerBytes)
+	costLedgerRecord, err := tickets.ReadDurableCostLedgerAt(costLedgerPath)
 	if err != nil {
 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
 	}
@@ -767,6 +767,14 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 	if err != nil {
 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
 	}
+	// Bind the existing canonical ledger to the durable settlement protocol so
+	// terminal settlement is persisted idempotently to <runDir>/cost-ledger.json.
+	// A missing ledger fails closed before the assembly entry (no run-root marker).
+	costLedgerSink, err := tickets.OpenDurableCostLedgerAt(ctx, costLedgerPath, costLedgerRecord)
+	if err != nil {
+		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+	}
+	defer func() { _ = costLedgerSink.Close() }()
 	agentCLIPath, err := resolvePathFromCWD(cwd, inputs.agentCLI)
 	if err != nil {
 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
@@ -786,6 +794,7 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 		AvailabilityPolicy:  AgentRunnerDefaultAvailabilityPolicy(availabilityRecord, cli.now()),
 		AuthorizationLedger: authorizationLedger,
 		CostLedger:          costLedger,
+		CostLedgerSink:      costLedgerSink,
 		// F2: the resolved ledger paths let the dispatch reread the authoritative
 		// files after publishing R, so revocations and settlements persisted after
 		// assembly are observed before any launch (CONTRACTS.md:212).
@@ -809,6 +818,9 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string, 
 		},
 		Clock:    cli.now,
 		Progress: progress,
+	}
+	if cli.observeAgentRunnerOptions != nil {
+		cli.observeAgentRunnerOptions(options)
 	}
 	summary, err := ExecuteAgentRunnerRun(ctx, options)
 	if err != nil {

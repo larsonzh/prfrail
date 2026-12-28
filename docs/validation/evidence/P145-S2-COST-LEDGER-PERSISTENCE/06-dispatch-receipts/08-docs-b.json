@@ -1,0 +1,8 @@
+{
+  "role": "⑧",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "08-docs-b",
+  "startedAt": "2026-12-28T13:05:00+08:00",
+  "reason": "P145 ⑧b 报告定稿与封包：主控回填 ⑨ 终稿读数（三作用域 TOTAL_FAIL=0、SELFTEST 849/849、全套与非门禁读数）、GLM ×3 结论、回执 26 件、MANIFEST/SHA256SUMS 重算、台账完成记录定稿、⑧c 收尾记录；停于 ⑩ 报授权",
+  "retryOf": null
+}

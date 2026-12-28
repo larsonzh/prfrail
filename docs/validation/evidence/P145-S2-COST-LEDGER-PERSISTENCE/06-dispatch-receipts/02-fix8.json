@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implementation-fix8",
+  "startedAt": "2026-12-28T11:08:00+08:00",
+  "reason": "P145 ② fix8（Neon XR-01 Medium + XR-02 Low 整改；fix7 完成后按 ADR-071 回退 Flash）：3 个 P145 测试文件将 Path() 预期值经 filepath.EvalSymlinks 规范化（含 console 2 处 + T1 + Windows 8.3 叶名守卫与短祖先场景新测试），Windows canonical helper 包级 LazyProc + Find + 65536 有界缓冲；不改生产语义/冻结件",
+  "retryOf": null
+}

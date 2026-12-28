@@ -108,6 +108,10 @@ type AgentRunnerAssemblyOptions struct {
 
 	AuthorizationLedger chain.AuthorizationLedger
 	CostLedger          *tickets.CostLedger
+	// CostLedgerSink is the durable settlement port bound to the run's existing
+	// canonical cost ledger, so terminal settlement is persisted idempotently to
+	// disk. A nil value keeps the in-memory compatibility path.
+	CostLedgerSink *tickets.DurableCostLedger
 
 	// AuthorizationLedgerPath and CostLedgerPath are the on-disk ledgers the
 	// operator CLI appends to. When set, the dispatch rereads them just before a
@@ -1869,10 +1873,11 @@ func agentRunnerBindTasks(options AgentRunnerAssemblyOptions, plan []agentRunner
 			intent:     intent,
 			postflight: postflight,
 			publisher: &adapters.AgentRunnerTerminalPublisher{
-				Store:         store,
-				CostLedger:    options.CostLedger,
-				RequestRecord: record,
-				Clock:         clock,
+				Store:          store,
+				CostLedger:     options.CostLedger,
+				CostLedgerSink: options.CostLedgerSink,
+				RequestRecord:  record,
+				Clock:          clock,
 			},
 		})
 	}

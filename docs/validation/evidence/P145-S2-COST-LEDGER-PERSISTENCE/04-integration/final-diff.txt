@@ -1,0 +1,765 @@
+# P145 final tracked diff vs HEAD (pre-⑧a snapshot; refreshed at ⑧b)
+# command: git diff HEAD -- .
+
+diff --git a/docs/ADR_REGISTER.md b/docs/ADR_REGISTER.md
+index 5c3607b..b4a404d 100644
+--- a/docs/ADR_REGISTER.md
++++ b/docs/ADR_REGISTER.md
+@@ -79,6 +79,7 @@
+ | ADR-068 | **P142 立项 + 停点 1 裁定（S2-SG8-REVALIDATION-3）**：a = 采纳复验方案书（判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false：P1 = 真、P2 = 假、P3 = 假；推翻条件④ 首命中 ⇒ 按 P114 §4 原文断言推翻、S-G8 维持 blocked、不宣称解锁；三锚（旗标解析 + anchor 字段 + 转录 argv）交 ③ 逐锚核对）；① 登记落点 = 案 B（`docs/INSTALLATION{,_EN}.md` §1.2，numstat 各 `+3/-0`；案 A 不落 ⇒ `docs/CONTRACTS{,_EN}.md` 零改动，⑨ 机械核对）；② P122 风险兑现闭环 = OB-167（实测兑现范围仅 `SeAssignPrimaryTokenPrivilege`、其余特权未实测不宣称）；③ ⑦ = 维持锁定案 B（`GPT-6.2 Sol (copilot)` Max M 档 1+2 + `Gemini 4 Neon (copilot)` Extra High 交叉 1 同环）；口径修正注记 = §7.5 分层 M 档行字面 = 1+2 ⇒ 本片取 M 档行不构成额度例外、不按 OB-37 降档登记；历次同类片（P124/P131/P141）按高风险行 1+3/1+4 执行、本片经用户 2026-12-26 裁定按 M 档行 1+2 执行（预算背景 = 本月 Copilot Max 已用 99%、额外预算 0%）、不得作先例；④ ⑥ 判读二义交 ③ 复核统一口径；⑤ 转录件瑕疵落槽位对账件 + 报告 §残余如实登记；b 双语等价与守恒采纳；c 波及面与文档同步采纳（ADR-068 必登记、CONTRACTS 零改动 ⑨ 机械核对）；d 环境确认；e 轮次确认（② Flash 必派 + 升级条款须 ADR-068、下不为例、不得作先例；③ Flash ≥1（G7-g）；⑤ V4 Pro 1+1；⑥ MAI ≤3 必做；盲审必抽 1（触「身份」、⑦ 前、不附清单、另计 +1）；⑦ 案 B；⑧ 实派；GLM ×3 实派；探针 0；全档不加轮） | 理由：停点 1 五项候选经用户真实裁定（2026-12-26）；方案书 §一–§十六；未采纳的替代 = 案 A（CONTRACTS 前置句）与 P122 台账注记形态 | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-26；理由 = P142 立项 + S-G8 第三次复验 + 环境前置登记（案 B）；依据 = 用户 2026-12-26 停点 1 裁定原文（`docs/validation/evidence/P142-S2-SG8-REVALIDATION-3/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁、门表 / CONTRACTS / schemas / fixtures（157）/ `tools/gates/**` / 生产代码 `internal/**` / 冻结报告对与证据包零改动；准则规则正文与版本（v1.99）零改动、不升版（仅按停点 1 裁定在 §12.4 记录态追加 OB-167，CN/EN 各 `+1/-0`）；② 临时升级条款如触发须并入本 ADR 且不得作先例；ADR max 67→68。 |
+ | ADR-069 | **P143 立项 + 停点 1 裁定（S2-SG1-REASSESSMENT）**：a = 采纳重估方案书（方案书 §1–§5；结论 = S-G1 维持「不通过」建议——建议、待用户裁定、不构成门表更新；不附加 PARTIAL 类中间状态词——ADR-046 口径；不自行判；三因子均不成立（真实启动 / 准入证据 / 计费记录）与 P122 §4 重评触发条件未完全发生（前置 P123/P127 已满足；permit 认领 ✓ / R 发布 ✓ / launch-intent→identity ✗ / completed ✗ / 计费记录 ✗）逐条核查照方案书落盘；「前半达成」不得改写为任何中间状态词）；⑦ 锁定 = 案 B（`independent-reviewer` + `GPT-6.2 Sol (copilot)` Max M 档 1+2（第 2 次复审收窄输入）+ `Gemini 4 Neon (copilot)` Extra High 交叉 1（§5.2 组合条款、双腿同环）；确认本片取 §7.5 M 档行字面 1+2——承继 ADR-068 同轮裁定口径、同一读法不得作先例；如实标注「历次同类片 P125/P131/P141 按高风险行 1+3/1+4、本片按 M 档行 1+2、预算背景 = 本月 Copilot Max 已用 99%」；不另裁高风险行）；b 双语等价与守恒计划采纳（方案书 §8）；c 波及面与文档同步清单采纳（方案书 §9；ADR-069 必登记；门表 / CONTRACTS / 准则零改动须 ⑨ 机械核对：基线 SHA256 + diff 为空）；d 环境确认（方案书 §10；Windows 本机、不开 VM/代理、探针 0、无新提升腿、P135 证据只读引用）；e 轮次确认（方案书 §11/§12；② 默认不派 + 升级条款（仅当 ⑦ 额度用尽且残余问题缺口较大且裁定需派 ② 时，② 可 Flash→V4 Pro、下不为例、须 ADR-069 登记、不得作先例）；③ Flash 必派 ≥1（G7-g）；⑤ V4 Pro 1+1；⑥ MAI ≤3 必做；盲审必抽 1（触「身份」、⑦ 前、不附清单、另计 +1、Codex 常规档）；⑦ 案 B；⑧ 实派；GLM ×3 实派；探针 0；全档不得加轮） | 理由 = 停点 1 五项候选经用户真实裁定（2026-12-27）；方案书 §1–§14；未采纳的替代 = 高风险行 1+4 另裁 / 附加中间状态词 / 进入可重评面 | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-27；理由 = P143 立项 + S-G1 重估（维持不通过建议）；依据 = 用户 2026-12-27 停点 1 裁定原文（`docs/validation/evidence/P143-S2-SG1-REASSESSMENT/02-stop1/02-stop1-ruling.md`）。硬边界：不宣称 S-G1/S-G8 解锁、门表 / CONTRACTS / 准则 v1.99 / schemas / fixtures（157）/ `tools/gates/**` / 生产代码 `internal/**` / 冻结报告对与证据包零改动；② 升级条款截至本轮未触发（如触发须并入本 ADR 且不得作先例）；ADR max 68→69。 |
+ | ADR-070 | **P144 立项 + 停点 1 裁定（DIRECTIVE-S7.5-QUOTA-REVISION-2）**：a = 采纳**候选 A**——§7.5「⑦ · M 档」行 1+2 → 1+4（第 3、4 次复审只核前轮 Medium+ 闭合路径；适用前提同 L 档行 v1.98 口径；理由 = P133 r4/r5 + P134 r4/r5 实证已用到第 5 读（r5），1+4 为唯一完全覆盖实证轮次的行值）；配套照方案书全量落地：v1.99 → v1.100（MINOR）+ §0.3 变更日志 + 修订触发段第二例触发链闭环 + §1.7.4 (ii) 窗口自 v1.100 整条归零重计 + §12.4 挂账销项（P133 r4/r5 + P134 r4/r5 保留不删、不计数）+ 抽查块 P144 判定行（不抽）+ 附录 C.0bl + V-1–V-10 可机械核验断言照落；「5 例 vs 4 例」口径差异按挂账块 4 例为准、附记录态注记；备选 A′/B/C/D 不采；b 双语等价与守恒计划采纳；c 波及面与文档同步清单采纳（COD-1 采纳主控判定 = 本片不写 DEV_PLAN：准则治理片按 §1.8.2/§11.2 OB-12 + P129 先例；起跑消息该项系起草冲突、以准则为准，不记 D）；d 环境确认；e 轮次确认（② 默认不派 + 升级条款：仅当 ⑦ 额度用尽且残余问题缺口较大且裁定需派 ② 时，② 可 Flash→V4 Pro 下不为例、须本 ADR 登记、不得作先例；③ Flash 必派 ≥1（G7-g）；⑤ V4 Pro 1+1；⑥ MAI ≤3 必做；盲审 = 不抽（§7.7 步骤 0 判定）；⑦ = 确认预设（Sol Max 1 终审 + 2 复审收窄 + Neon Extra High 交叉 1；低于治理片行 1+4 字面、系用户 2026-12-27 裁定、如实标注、不得作先例）；GLM ×3；⑧ 实派；探针 0；全档不得加轮） | 理由 = 停点 1 五项候选经用户真实裁定（2026-12-27）；方案书 `01-plan/01-proposal-r1.md` §1–§14；未采纳的替代 = 候选 A′（1+3）/ B（拆行）/ C（登记型不改值）/ D（维持现状） | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-27；理由 = P144 立项 + §7.5 额度分层第二次修订（M 档行 1+2→1+4）；依据 = 用户 2026-12-27 停点 1 裁定原文（`docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-stop1/02-stop1-ruling.md`）。硬边界：门表 / CONTRACTS / INSTALLATION / schemas / fixtures（157）/ `tools/gates/**` / 生产代码 `internal/**` / 冻结报告对与证据包零改动；SELFTEST 849/849 不变；② 升级条款已触发（用户 2026-12-28 ⑦ r3 停点裁定）：② 由 `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)` 承担 R3-01 / R3-02 / R3-03 整改与 R3-01 反例制作（自 Flash 升级、下不为例；整改完成即回退 Flash）；四要素：裁决人 = 用户；日期 = 2026-12-28；理由 = ⑦ r3 仍余三项 Medium（R3-01 / R3-02 / R3-03）；依据 = 用户 2026-12-28 ⑦ r3 停点裁定（`docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/07-r3-ruling.md`）；如实标注：系用户 2026-12-28 裁定、不得作先例。同轮裁定 ⑦ 追加第 4 读（收窄复审；仍处治理片行 1+4 字面内、不构成额度例外、不占 OB 号）；2026-12-28 ⑦ r4 停点裁定再追加第 5 读（Sol Max 收窄复审、治理片行 1+4 字面内最后一读、实际用满 1+4 字面、不构成额度例外、不占 OB 号）；预设曾低于字面、系用户 2026-12-27 裁定，第 4/5 读系用户 2026-12-28 裁定，均如实标注、不得作先例（锚定 04-reviews/07-r4-ruling.md）。ADR max 69→70。 |
++| ADR-071 | **P145 立项 + 停点 1 裁定（S2-COST-LEDGER-PERSISTENCE）**：a = 采纳**候选 A 全采**——`internal/tickets` 同包新增 `durable_cost_ledger_path.go`（`OpenDurableCostLedgerAt(ctx, path, record)`）把既有 `<runDir>/cost-ledger.json` 绑定到 P39/P40 冻结 `DurableCostLedger` 协议；**P39/P40 冻结 6 文件文件级零改动为硬边界**（同包新增文件不视为触碰冻结件边界，用户 2026-12-28 裁定）；publisher 增 `CostLedgerSink`（非 nil 走 `Settle` → `ack.RequireEntry` 门；nil 内存兼容路径）；结算回写点 = `settleTerminalIntent`、幂等键 = `intent.SettlementIdempotencyKey`、Root = runDir、canonical = `<runDir>/cost-ledger.json`、缺失 fail-closed；`cost report --ledger`/`--run-dir` 不回归；c6slot 证据条目不新增（现状 3 条）；② 执行中若发现 CONTRACTS / OPERATIONS / ARCHITECTURE 连带 ⇒ 停报转治理片、不得就地扩范围；b 双语镜像 + numstat 对称 + G3(a.1) + 六形状、G6-4/G4b 规避不扩白名单；c 波及面按方案书 §九 + 本 ADR 登记；d 环境确认（Windows 本机、不开 VM/代理、探针 0、`GOOS=linux` 对向覆盖编译、CI ubuntu 腿含 Race）；e 轮次确认（② 必派；③ 必派 ≥1；⑤ 1+1；⑥ ≤3 必做；盲审 = 不抽（第 2 个非必抽、2 < 4；§12.4 ⑬ 为 P135 起唯一权威，附录 C.0 与 §12.4 ⑬ 无冲突——① 余 1 读修正方案书 §2.4 第 2 点误读）；⑦ = 维持预设（Sol Max 1 终审 + 2 复审（第 2 次收窄）+ Neon Extra High 交叉 1 同环排期；**低于 M 档行 1+4 字面、系用户 2026-12-28 裁定（预算背景 = Copilot Max 已用 99% + 额外 0%）、不得作先例**，按 OB-37 元规则由本 ADR 独立登记）；② 升级条款维持起跑消息原文条件（仅当 ⑦ 复审额度用尽且残余缺陷敞口较大且需派 ② 时，Flash 临时升 V4 Pro、下不为例、本 ADR 登记、不得作先例）；P39 §4 待裁定项（Windows 目录屏障口径）本片仅照录不改判、② 执行中若发现必须激活 ⇒ 停报；全档不得加轮） | 理由 = 停点 1 五项候选经用户真实裁定（2026-12-28）；方案书 `01-plan/01-proposal-r1.md` 与候选汇总 `02-stop1/02-stop1-candidates.md`；未采纳的替代 = 候选 B（改冻结件）/ C（console 自写原子写回）/ D（改默认路径语义）/ E（复制迁移） | **已裁（用户直接裁定；本片有效）**。四要素：裁决人 = 用户；日期 = 2026-12-28；理由 = P145 立项 + 磁盘成本账本持久化接线；依据 = 用户 2026-12-28 停点 1 裁定原文（`docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/02-stop1/02-stop1-ruling.md`）。硬边界：门表 / 准则 v1.100 / CONTRACTS / INSTALLATION / schemas（38）/ fixtures（17）/ `tools/gates/**` 判据本体 / 超出方案书范围的 `internal/**` / 冻结报告对与证据包零改动；SELFTEST 849/849 不变；P39/P40 冻结 6 文件零改动；不 commit/push（停于 ⑩ 报授权）、不做 gitee；② 升级条款已触发（用户 2026-12-28 停点 1 裁定第 5 条预授权条件成立）：⑦ 复审额度 2/2 用尽（r1 终审 + r2/r3 两次复审）后 r3 仍余 High（Windows 预检身份未固定）+ Medium（8.3 短名锁分叉）+ Low（同句柄测试），② fix7 由 `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)` 承担（自 Flash 临时升级、下不为例；整改完成即回退 Flash）；四要素：裁决人 = 用户（停点 1 裁定预授权）；日期 = 2026-12-28；理由 = ⑦ r2/r3 残余缺陷敞口（High + Medium + Low）；依据 = 用户 2026-12-28 停点 1 裁定第 5 条与本 ADR；如实标注：系用户裁定预授权下触发、不得作先例；⑦ 实际读次 = Sol 3 读（1 终审 + 2 复审，额度用尽）+ Neon 交叉 1（预设内）。ADR max 70→71。 |
+ 
+ 模块最低 Go 1.22 不因本机 Go 1.27.0 自动提升；发布使用实施时仍获安全维护的固定补丁版本，CI 同时验证最低兼容版本。若 TUI/依赖要求更高版本，先提 ADR/RFC 变更，不偷偷改 go.mod。纯 Go 核心优先标准库；TOML、Schema、canonical、TUI 采用成熟纯 Go 库，精确版本、许可证、漏洞和最低 Go 要求由 T001/T002 核对后锁定。本轮不安装项目依赖。
+ 
+diff --git a/docs/ADR_REGISTER_EN.md b/docs/ADR_REGISTER_EN.md
+index 9dacf35..8dc2cc3 100644
+--- a/docs/ADR_REGISTER_EN.md
++++ b/docs/ADR_REGISTER_EN.md
+@@ -80,6 +80,7 @@ Date: 2026-09-06. Distinguish RFC-decided, proposed and experimental decisions.
+ | ADR-068 | **P142 inception + stop-point-1 ruling (S2-SG8-REVALIDATION-3)**: a = adopt the revalidation proposal (formula `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false: P1 = true, P2 = false, P3 = false; overturn condition ④ first hit ⇒ assertion overturned per the P114 §4 text, S-G8 stays blocked, no unlock claim; three anchors (flag parsing + anchor fields + transcript argv) handed to ③ for anchor-by-anchor checking); ① landing = option B (`docs/INSTALLATION{,_EN}.md` §1.2, numstat `+3/-0` each; option A not landed ⇒ `docs/CONTRACTS{,_EN}.md` zero change, machine-checked by ⑨); ② P122 risk fulfilment closure = OB-167 (measured fulfilled scope only `SeAssignPrimaryTokenPrivilege`, other privileges not measured and not asserted); ③ ⑦ = keep locked option B (`GPT-6.2 Sol (copilot)` Max M-tier 1+2 + `Gemini 4 Neon (copilot)` Extra High cross 1 in the same round); wording correction note = the §7.5 stratified M-tier row literally reads 1+2 ⇒ taking the M-tier row is not a quota exception and is not registered as an OB-37 downgrade; prior same-class slices (P124/P131/P141) executed at the high-risk row 1+3/1+4, this slice per the user ruling of 2026-12-26 executes at the M-tier row 1+2 (budget background = this month's Copilot Max 99% used, 0% extra budget), not a precedent; ④ ⑥ interpretation ambiguity handed to ③ for a unified position; ⑤ transcript defects landed in the slot reconciliation artifact + truthfully recorded in report §Residual; b bilingual equivalence and conservation adopted; c impact surface and doc sync adopted (ADR-068 mandatory, CONTRACTS zero change machine-checked by ⑨); d environment confirmed; e round confirmation (② Flash mandatory + upgrade clause must go into ADR-068, no further instance, not a precedent; ③ Flash ≥1 (G7-g); ⑤ V4 Pro 1+1; ⑥ MAI ≤3 mandatory; blind review drawn 1 (touches "identity", before ⑦, no checklist attached, separately counted +1); ⑦ option B; ⑧ actual dispatch; GLM ×3 actual dispatch; probes 0; no extra rounds across all tiers) | Rationale: stop point 1 five candidates ruled by the user (2026-12-26); proposal §1–§16; alternatives not adopted = option A (CONTRACTS prerequisite sentence) and the P122 ledger-note form | **Ruled (direct user ruling; valid for this slice)**. Four elements: arbiter = user; date = 2026-12-26; reason = P142 inception + third S-G8 revalidation + environment prerequisite registration (option B); basis = user stop-point-1 ruling text of 2026-12-26 (`docs/validation/evidence/P142-S2-SG8-REVALIDATION-3/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim, zero change to gate table / CONTRACTS / schemas / fixtures (157) / `tools/gates/**` / production code `internal/**` / frozen report pairs and evidence packs; the directive rule body and version (v1.99) stay unchanged with no version bump (only OB-167 is appended in record state under §12.4 per the stop-point-1 ruling, `+1/-0` each for CN/EN); the ② temporary-upgrade clause if triggered must be folded into this ADR and is no precedent; ADR max 67→68. |
+ | ADR-069 | **P143 inception + stop-point-1 ruling (S2-SG1-REASSESSMENT)**: a = adopt the reassessment proposal (proposal §1–§5; conclusion = recommendation that S-G1 keeps "not passed" — recommendation, pending user ruling, not a gate-table update; no PARTIAL-type intermediate status word — ADR-046 wording; no self-ruling; factor-by-factor check of all three factors not established (real launch / admission evidence / billing record) and P122 §4 reassessment trigger not fully met (prerequisite P123/P127 satisfied; permit claimed ✓ / R published ✓ / launch-intent→identity ✗ / completed ✗ / billing record ✗) landed per the proposal; "first half achieved" must not be rewritten as any intermediate status word); ⑦ locked = option B (`independent-reviewer` + `GPT-6.2 Sol (copilot)` Max M-tier 1+2 (the 2nd re-review takes narrowed input) + `Gemini 4 Neon (copilot)` Extra High cross 1 (§5.2 combination clause, both legs same ring); confirmed this slice takes the §7.5 M-tier row literally 1+2 — inheriting the ADR-068 same-turn ruling reading, the same reading must not be a precedent; truthfully note "prior same-class slices P125/P131/P141 at high-risk row 1+3/1+4, this slice at M-tier row 1+2, budget background = this month Copilot Max 99% used"; not ruling the high-risk row otherwise); b bilingual equivalence and conservation plan adopted (proposal §8); c impact and doc-sync list adopted (proposal §9; ADR-069 mandatory; gate table / CONTRACTS / directive zero change machine-checked by ⑨: baseline SHA256 + empty diff); d environment confirmed (proposal §10; Windows local, no VM/proxy, probes 0, no new elevated leg, P135 evidence referenced read-only); e rounds confirmed (proposal §11/§12; ② not dispatched by default + upgrade clause (only when ⑦ quota is exhausted and defect exposure is large and a ruling requires dispatching ②, ② may go Flash→V4 Pro, never again, must be registered in ADR-069, not a precedent); ③ Flash mandatory ≥1 (G7-g); ⑤ V4 Pro 1+1; ⑥ MAI ≤3 mandatory; blind review mandatory 1 (identity trigger, before ⑦, no checklist, counted separately +1, Codex regular tier); ⑦ option B; ⑧ dispatched; GLM ×3 dispatched; probes 0; no extra rounds) | Rationale: stop point 1 five candidates ruled directly by the user (2026-12-27); proposal §1–§14; alternatives not adopted = separate ruling at high-risk row 1+4 / attaching an intermediate status word / entering the reassessable surface | **Ruled (direct user ruling; valid for this slice)**. Four elements: ruler = user; date = 2026-12-27; reason = P143 inception + S-G1 reassessment (recommendation to keep not passed); basis = user stop-point-1 ruling text of 2026-12-27 (`docs/validation/evidence/P143-S2-SG1-REASSESSMENT/02-stop1/02-stop1-ruling.md`). Hard boundaries: no S-G1/S-G8 unlock claim, zero change to gate table / CONTRACTS / directive v1.99 / schemas / fixtures (157) / `tools/gates/**` / production code `internal/**` / frozen report pairs and evidence packs; ② upgrade clause not triggered as of this round (if triggered it must be folded into this ADR and is no precedent); ADR max 68→69. |
+ | ADR-070 | **P144 inception + stop-point-1 ruling (DIRECTIVE-S7.5-QUOTA-REVISION-2)**: a = adopt **candidate A** — the §7.5 "⑦ · M tier" row 1+2 → 1+4 (the third and fourth re-reviews check only the previous round's Medium+ closure path; applicability premise same as the L tier row v1.98 caliber; reason = P133 r4/r5 + P134 r4/r5 evidence already reaches the fifth read (r5), and 1+4 is the only row value fully covering the evidenced rounds); supporting changes landed in full per the proposal: v1.99 → v1.100 (MINOR) + §0.3 changelog + second trigger chain closed loop in the revision-trigger paragraph + the §1.7.4 (ii) window restarts in full from v1.100 + §12.4 charge-account write-off (P133 r4/r5 + P134 r4/r5 retained, not counted) + proportional-sample block P144 determination row (not sampled) + appendix C.0bl + mechanically verifiable assertions V-1–V-10 landed as written; the "5 cases vs 4 cases" discrepancy follows the charge-account block's 4 cases with a record-state note; candidates A′/B/C/D not adopted; b bilingual equivalence and conservation plan adopted; c impact and doc-sync list adopted (COD-1 adopts the controller's determination = this slice does not write DEV_PLAN: governance slices per §1.8.2/§11.2 OB-12 + P129 precedent; the kickoff-message item was a drafting conflict, directive prevails, not recorded as D); d environment confirmed; e rounds confirmed (② not dispatched by default + upgrade clause: only when ⑦ quota is exhausted and defect exposure is large and a ruling requires dispatching ②, ② may go Flash→V4 Pro, never again, must be registered in this ADR, not a precedent; ③ Flash mandatory ≥1 (G7-g); ⑤ V4 Pro 1+1; ⑥ MAI ≤3 mandatory; blind review = not sampled (step 0 §7.7 judgment); ⑦ = preset confirmed (Sol Max 1 final + 2 narrowed re-reviews + Neon Extra High cross 1; below the governance row 1+4 literal, per user ruling 2026-12-27, truthfully annotated, not a precedent); GLM ×3; ⑧ dispatched; probes 0; no extra rounds in any tier) | Reason = all five stop-1 candidates directly ruled by the user (2026-12-27); proposal `01-plan/01-proposal-r1.md` §1–§14; alternatives not adopted = candidate A′ (1+3) / B (split row) / C (registration-only no value change) / D (status quo) | **Ruled (direct user ruling; valid for this slice)**. Four elements: ruler = user; date = 2026-12-27; reason = P144 inception + the second §7.5 quota-tier revision (M tier row 1+2→1+4); basis = the user 2026-12-27 stop-point-1 ruling text (`docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/02-stop1/02-stop1-ruling.md`). Hard boundaries: gate table / CONTRACTS / INSTALLATION / schemas / fixtures (157) / `tools/gates/**` / production code `internal/**` / frozen report pairs and evidence packs zero change; SELFTEST 849/849 unchanged; the ② upgrade clause is triggered (user ruling 2026-12-28, ⑦ r3 stop point): ② acts as `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)` for the R3-01 / R3-02 / R3-03 remediation and the R3-01 counterexample (upgraded from Flash, never again; reverted to Flash once remediation completes); four elements: ruler = user; date = 2026-12-28; reason = ⑦ r3 still leaves three Medium findings (R3-01 / R3-02 / R3-03); basis = the user 2026-12-28 ⑦ r3 stop-point ruling (`docs/validation/evidence/P144-DIRECTIVE-S7.5-QUOTA-REVISION-2/04-reviews/07-r3-ruling.md`); truthfully annotated: per user ruling 2026-12-28, not a precedent. In the same turn the user ruled an additional ⑦ 4th read (narrowed re-review; still within the governance row 1+4 literal, not a quota exception, no OB number); the 2026-12-28 ⑦ r4 stop-point ruling added a 5th read (Sol Max narrowed re-review, the last read within the governance row 1+4 literal, actually using the full 1+4 literal, not a quota exception, no OB number); the original preset was below the literal per user ruling 2026-12-27, the 4th/5th reads are per user ruling 2026-12-28, all truthfully annotated and not a precedent (anchored at 04-reviews/07-r4-ruling.md). ADR max 69→70. |
++| ADR-071 | **P145 inception + stop-point-1 ruling (S2-COST-LEDGER-PERSISTENCE)**: a = adopt **candidate A in full** — a new same-package file `durable_cost_ledger_path.go` in `internal/tickets` (`OpenDurableCostLedgerAt(ctx, path, record)`) binds the existing `<runDir>/cost-ledger.json` to the P39/P40 frozen `DurableCostLedger` protocol; **file-level zero change to the 6 P39/P40 frozen files is a hard boundary** (a same-package new file is not deemed to touch the frozen boundary, user ruling 2026-12-28); the publisher gains `CostLedgerSink` (non-nil goes through the `Settle` → `ack.RequireEntry` gate; nil keeps the in-memory compatibility path); settlement write-back point = `settleTerminalIntent`, idempotency key = `intent.SettlementIdempotencyKey`, Root = runDir, canonical = `<runDir>/cost-ledger.json`, missing file fails closed; `cost report --ledger`/`--run-dir` stay compatible; no new c6slot evidence entries (currently 3); if ② finds CONTRACTS / OPERATIONS / ARCHITECTURE coupling ⇒ stop and report to a governance slice, no in-place scope expansion; b bilingual mirror + numstat symmetry + G3(a.1) + six shapes, G6-4/G4b avoidance without widening the whitelist; c blast radius per proposal §9 + this ADR registration; d environment confirmed (Windows local, no VM/proxy, probe 0, `GOOS=linux` cross compile, CI ubuntu leg incl. Race); e rounds confirmed (② mandatory; ③ mandatory ≥1; ⑤ 1+1; ⑥ ≤3 mandatory; blind review = not sampled (2nd non-mandatory, 2 < 4; §12.4 ⑬ is the sole authority since P135, appendix C.0 and §12.4 ⑬ do not conflict — the ① remaining 1 read fixes the proposal §2.4 point-2 misreading); ⑦ = preset maintained (Sol Max 1 final + 2 re-reviews (2nd narrowed) + Neon Extra High cross 1 in the same round; **below the M-tier row 1+4 literal, a user ruling on 2026-12-28 (budget background = Copilot Max 99% used + 0% extra), not a precedent**, independently registered by this ADR per the OB-37 meta-rule); the ② escalation clause keeps the kickoff-message literal condition (only when the ⑦ re-review quota is exhausted and residual defect exposure is large and a dispatch of ② is required, Flash temporarily escalates to V4 Pro, never again, registered in this ADR, not a precedent); the P39 §4 pending ruling (Windows directory-barrier caliber) is only transcribed, not re-ruled, and if ② finds it must be activated ⇒ stop and report; no extra rounds in any tier) | Reason = all five stop-point-1 candidates directly ruled by the user (2026-12-28); proposal `01-plan/01-proposal-r1.md` and candidate summary `02-stop1/02-stop1-candidates.md`; alternatives not adopted = candidate B (modify frozen files) / C (console self-written atomic write-back) / D (change default path semantics) / E (copy migration) | **Ruled (direct user ruling; valid for this slice)**. Four elements: ruler = user; date = 2026-12-28; reason = P145 inception + durable on-disk cost ledger persistence wiring; basis = the user 2026-12-28 stop-point-1 ruling text (`docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/02-stop1/02-stop1-ruling.md`). Hard boundaries: gate table / directive v1.100 / CONTRACTS / INSTALLATION / schemas (38) / fixtures (17) / `tools/gates/**` criterion bodies / `internal/**` beyond the proposal scope / frozen report pairs and evidence packs zero change; SELFTEST 849/849 unchanged; P39/P40 frozen 6 files zero change; no commit/push (stop at ⑩ to request authorization), no gitee; the ② escalation clause has triggered (condition pre-authorized by the user stop-point-1 ruling of 2026-12-28 item 5): after the ⑦ re-review quota was exhausted 2/2 (r1 final + r2/r3 re-reviews), r3 still left High (Windows precheck identity not pinned) + Medium (8.3 short-name lock split) + Low (same-handle sampling test), so ② fix7 is carried by `prfrail-implementer` + `DeepSeek V4 Pro (deepseek)` (temporary upgrade from Flash, never again; reverts to Flash once remediation completes); four elements: ruling party = user (pre-authorized in stop-point-1 ruling); date = 2026-12-28; reason = residual defect exposure in ⑦ r2/r3 (High + Medium + Low); basis = user stop-point-1 ruling of 2026-12-28 item 5 and this ADR; truthfully annotated: triggered under user pre-authorization, not a precedent; ⑦ actual reads = Sol 3 reads (1 final + 2 re-reviews, quota exhausted) + Neon cross 1 (within preset). ADR max 70→71. |
+ 
+ Do not raise the module's Go 1.22 minimum just because local Go is 1.27.0. Pin a security-supported patch toolchain at implementation time and verify minimum compatibility separately. A higher TUI/dependency requirement needs an ADR/RFC change before go.mod. Prefer standard library and mature pure-Go TOML/schema/canonical/TUI libraries; T001/T002 verify exact versions, licenses, vulnerabilities and minimum Go before locking. No project dependencies are installed here.
+ 
+diff --git a/docs/DEV_PLAN.md b/docs/DEV_PLAN.md
+index bfcbe50..747cd22 100644
+--- a/docs/DEV_PLAN.md
++++ b/docs/DEV_PLAN.md
+@@ -246,6 +246,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
+ - [x] S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING（P141）[Plan:P1.9]：L/T 记录类粒度解析器接线（实现类；枚举五值闭集 + 四发布点独立门控 + c6slot 证据三条目（P134 request-completion + P139 launch-intent/terminal-intent，P139 证据包仅引用零改动；identity/closure 无条目恒 unproven 恒拒）+ 契约 CN/EN 各 +2/-2 对称 + publisher 三门重映射（两条新 closure 拒绝串逐字钉住）+ 行为守恒 + B7 改钉；停点 1 已裁定 a–e（2026-12-26）；已完成（停于 ⑩ 报授权））；报告 `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md`。
+ - [x] S2-SG8-REVALIDATION-3（P142）[Plan:P1.9]：S-G8 复验 + 环境前置登记（验证复验 + 条件实现类；判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` 逐因子重算 + 四反例 + 四推翻条件 + 七项口径逐行复验；新事实输入 = P135 提升腿达成 + P140/P141 L/T intent proven；环境前置登记协议先行落点二选一（CONTRACTS / INSTALLATION）按停点 1 裁定；P122 风险兑现闭环登记形态（OB-167 或台账注记）；报告对 + 证据包（P135 关键证据复制入库 + SHA256 引用）；门表零改动、不宣称解锁；起跑 2026-12-26；停点 1 已裁定（2026-12-26，a–e，见台账 P142 段）；完成（2026-12-27）；③ VERIFY: PASS；三作用域门禁 `TOTAL_FAIL=0`）；报告 `docs/validation/p142-s2-sg8-revalidation-3{,_EN}.md`。
+ - [x] S2-SG1-REASSESSMENT（P143）[Plan:P1.9]：S-G1 重估（评估/重评类 docs-only；S-G1 判据「CLI 可真实启动经准入的 AI 候选并计费」逐因子重估（三因子照 P125 §3 口径）+ P122 §4 重评触发条件逐条核查（含前置：P123/P127 装配身份接线在库已满足）+ 结论形态 = 维持「不通过」建议（建议态、不构成门表更新、不附加 PARTIAL 类中间状态词，ADR-046 口径）+ 证据锚引用（P142 报告 + P135 事实包 + P125 §3）+ 门表 s1-exit{,_EN}.md 零改动机械证据；零生产实现、不宣称解锁；起跑 2026-12-27；停点 1 已裁定（2026-12-27，a–e，见台账 P143 段）；① 方案书完成；已完成）；报告 `docs/validation/p143-s2-sg1-reassessment{,_EN}.md`。
++- [ ] S2-COST-LEDGER-PERSISTENCE（P145）[Plan:P1.9]：磁盘成本账本持久化（实现类；run 结算流程接入既有 DurableCostLedger 基础设施 —— settlement 条目幂等回写 canonical ledger、零 schema 改动、`cost report --ledger` 兼容不回归；P39/P40 冻结件零改动（除非停点 1 显式裁定）；接线形态由 ① 方案书呈列、停点 1 用户裁定；起跑 2026-12-28；停点 1 待裁定；报告 `docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md`）。
+ 
+ ## 3. 需求映射
+ 
+diff --git a/docs/DEV_PLAN_EN.md b/docs/DEV_PLAN_EN.md
+index 119183e..c600ed9 100644
+--- a/docs/DEV_PLAN_EN.md
++++ b/docs/DEV_PLAN_EN.md
+@@ -247,6 +247,7 @@ Slice registration of the S2 main line (a product-task section; registration cal
+ - [x] S2-LT-DURABILITY-CLASS-GRANULARITY-WIRING (P141) [Plan:P1.9]: L/T record-class granularity resolver wiring (implementation; five-value closed set + four independent publication gates + three c6slot evidence entries (P134 request-completion + P139 launch-intent/terminal-intent, P139 evidence bundle referenced only with zero change; identity/closure have no entry, always unproven, always refuse) + contract CN/EN each +2/-2 symmetric + publisher three-gate remap (two new closure refusal strings pinned verbatim) + behaviour conservation + B7 re-pin; stop point 1 ruled a–e (2026-12-26); completed (stopped at ⑩ pending authorization)); report `docs/validation/p141-s2-lt-durability-class-granularity-wiring{,_EN}.md`.
+ - [x] S2-SG8-REVALIDATION-3 (P142) [Plan:P1.9]: S-G8 revalidation + environment prerequisite registration (validation revalidation + conditional implementation; formula `S-G8-unlockable := P1 ∧ P2 ∧ P3` factor-by-factor recomputation + four counterexamples + four overturn conditions + seven-item criteria row-by-row revalidation; new fact input = P135 elevated leg achieved + P140/P141 L/T intent proven; environment prerequisite registration protocol-first landing in one of two choices (CONTRACTS / INSTALLATION) per stop point 1 ruling; P122 risk closure registration form (OB-167 or ledger note); report pair + evidence pack (key P135 evidence copied into the pack + SHA256 references); gate table zero change, no unlock claim; started 2026-12-26; stop point 1 ruled (2026-12-26, a–e, see the P142 ledger section); complete (2026-12-27); ③ VERIFY: PASS; three-scope gates `TOTAL_FAIL=0`); report `docs/validation/p142-s2-sg8-revalidation-3{,_EN}.md`.
+ - [x] S2-SG1-REASSESSMENT (P143) [Plan:P1.9]: S-G1 reassessment (evaluation/reassessment docs-only; S-G1 criterion "CLI can really launch an admitted AI candidate and bill it" factor-by-factor reassessment (three factors per P125 §3) + P122 §4 reassessment trigger conditions checked one by one (incl. prerequisite: P123/P127 assembly identity wiring in the repo satisfied) + conclusion form = recommendation to keep "not passed" (recommendation state, not a gate-table update, no PARTIAL-type intermediate status word, ADR-046 wording) + evidence anchors (P142 report + P135 fact pack + P125 §3) + gate table s1-exit{,_EN}.md zero-change machine evidence; zero production implementation, no unlock claim; started 2026-12-27; stop point 1 ruled (2026-12-27, a–e, see the P143 ledger section); ① proposal complete; completed); report `docs/validation/p143-s2-sg1-reassessment{,_EN}.md`.
++- [ ] S2-COST-LEDGER-PERSISTENCE (P145) [Plan:P1.9]: durable on-disk cost ledger persistence (implementation type; connect the run settlement flow to the existing DurableCostLedger infrastructure — idempotent write-back of the settlement entry to the canonical ledger, zero schema change, `cost report --ledger` compatible without regression; P39/P40 frozen files unchanged (unless explicitly ruled at stop point 1); wiring form presented by the ① proposal and ruled at stop point 1; started 2026-12-28; stop point 1 awaiting ruling; report `docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md`).
+ 
+ ## 3. Requirement Mapping
+ 
+diff --git a/docs/t027/REMAINING_SLICES.md b/docs/t027/REMAINING_SLICES.md
+index 9fc04b0..43213f6 100644
+--- a/docs/t027/REMAINING_SLICES.md
++++ b/docs/t027/REMAINING_SLICES.md
+@@ -3765,6 +3765,33 @@ R/D 记账（2026-12-22）：R = 3（R-1 ③ 阻断后补证复验（主控兜
+ 
+ 完成记录（2026-12-28）：§7.5 额度分层第二次修订落地（v1.99 → v1.100 MINOR；§7.5「⑦ · M 档」行 1+2 → 1+4；配套 = §0.3 v1.100 日志行、校准段、触发链闭环、§1.7.4 (ii) 窗口自 v1.100 整条归零、§12.4 ⑬ 不抽判定与四条销项、附录 C.0bl、ADR-070、V-1–V-10）；零生产代码 / 门表 / CONTRACTS / INSTALLATION / schemas / fixtures（157）/ `tools/gates/**` 判据本体改动（101 路径逐路径 SHA256 恒等）；SELFTEST 849/849 不变；⑤ r2 / ⑥ r3 / ⑦ r5（Sol Max 第 5 读、1+4 字面用满）/ Neon 交叉 1（0 High / 0 Medium / 5 Low 已修）/ GLM ×3 全 PASS；② 一次性升级（V4 Pro，用户 2026-12-28 裁定、不得作先例）；R = 0、D = 0；报告对与证据包定稿（MANIFEST + SHA256SUMS；回执 19 件；05-gates 18 件日志）；⑧c 已清理本片 tmp；三作用域 `TOTAL_FAIL=0`；停于 ⑩ 报授权、未提交未推送；用户 2026-12-28 裁定单列 DR-24（DR max 23 → 24）；CI/回填注记（2026-12-28，§11.2）：主提交 `66d17ca`（`d2683e6..66d17ca main -> main`，仅 origin SSH）已推送；CI run `52156132872` conclusion success（Go ubuntu-latest / windows-latest 双腿；两腿 Gates / Selftest 全绿、各 15 包 ok，包级 ok 证据见 P144 报告对 CI 回填表）；§11.2 回填提交为 docs-only（仅 origin；其 hash 由 ⑩ 终态回执登记，self-hash 不入库），回填提交 CI 只作观察记录、不再新增提交。
+ 
++### P145 — `S2-COST-LEDGER-PERSISTENCE`（磁盘成本账本持久化 · 实现类）· 🔄 进行中
++
++| 字段 | 内容 |
++|---|---|
++| 标识 | `S2-COST-LEDGER-PERSISTENCE`（台账编号 = P145；来源 = v121 快照 §四/§六「磁盘成本账本持久化候选（P135 停点 1 裁定『另立议题』、实现类独立候选）」+ 用户 2026-12-28 点名（本消息即点名与起跑授权）） |
++| 状态 | 🔄 **进行中**（2026-12-28；步骤 0 完成；① 方案书完成；停点 1 已裁定 a–e 全采；进入 ② 实现；未提交未推送） |
++| 类型 / 规模 / 风险 | 实现类（生产代码接线，② 必派）；M；**中高风险**（触计费/结算语义） |
++| 目标 | ① 结算回写持久化接线：把 run 结算流程接入既有磁盘持久账本基础设施 `internal/tickets/durable_cost_ledger.go`（P39-T027B-DURABLE-BUDGET 落地 C6：跨进程共享锁 + `Reserve`/`Settle`/`RequireOutstandingReservation` 锁内重读后决策 + 提交失败不签发确认 + unknown 占用重启后仍计入；P40-T027B-LOCK-REAPER 补锁序守卫与 `OpenDurableCostLedger(ctx, config)` 双参；失败矩阵以 P39 设计评审 §5 磁盘原文为准）；使 settlement 条目（复用 `schemas/cost-ledger.schema.json` 既有 allocation/reservation/settlement 类型，零 schema 改动）在结算时**幂等回写**到盘上 canonical ledger（缺口原由 = P135 报告 §7 R-7-3）；接线形态与范围由 ① 方案书呈列、停点 1 用户裁定；② **可机械核验的验收断言**（硬要求）——结算后盘上 canonical ledger 含 settlement 条目、sequence 连续且重开 reload 验证通过、`cost report --ledger` 兼容不回归、SELFTEST 849/849 不变、schemas（38）/fixtures（17）/门表/CONTRACTS/准则零改动（SHA256 基线核对）；③ 零准则 / 门表 / CONTRACTS / INSTALLATION / schemas / fixtures（157 为 npm 契约测试 fixtureCount 口径）/ `tools/gates/**` 判据本体改动（预判；若方案揭示连带 ⇒ 停点 1 呈列、越界即停报）；④ 括注残余（P133 R-1 / R-8）不在本片、维持挂账（不代立片、不并入、仅指向） |
++| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-28；理由 = P144 闭环 + v121 快照 §四/§六「磁盘成本账本持久化候选」+ P135 停点 1 裁定「另立议题」+ 用户 2026-12-28 点名；依据 = 本起跑消息 + v121 快照 §四/§六 + P135 报告 §7 R-7-3 / §9 + P135 证据包 03-precheck + P39/P40 报告与 DEV_PLAN 状态行 |
++| 停点 1 | 五项候选已报（回执给推荐 + 风险标注，不得自行决定）：a 方案书（接线选型与实证依据：复用 P39/P40 DurableCostLedger vs 其它；结算条目回写点与幂等键；scope/Root 绑定选型；崩溃一致语义；`cost report --ledger` 读取面兼容；c6slot 证据条目是否新增；波及面判定（CONTRACTS/schema/INSTALLATION 是否连带）；验收断言清单；⑦ 锁定复核（本消息预设 = M 档行 1+4、实际取 1 终审 + 2 复审 + Neon Extra High 交叉 1，如实标注系用户裁定、不得作先例；用户可同轮另裁））；b 双语等价与守恒计划；c 波及面与文档同步清单（§七 全清单 + ADR-071 预登记位）；d 环境确认；e 轮次确认 |
++| 步骤与产出 | 0 → ① 方案书 → 停点 1（方案裁定）→ ②（必派，实现片有生产代码）→ ③ 事实核对（必派 ≥1，G7-g）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审（按 §7.7 窗口口径判定）→ ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存不提交） |
++| 文档同步 | 必改：报告对 `docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/`（MANIFEST + SHA256SUMS 同轮）；本台账 P145 段（候选转正 + 状态行 + 完成记录）；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P145 条目（§1.8.2）；`docs/ADR_REGISTER{,_EN}.md` ADR-071（本片立项 + 停点 1 裁定 + ② 升级条款如触发，比照 ADR-064/066/067/068/069/070 先例）；`tools/gates/cjk-newwords.txt` 按需（unknown 即停报）。可能改（停点 1 呈列裁定，预判零改动）：`docs/CONTRACTS{,_EN}.md`、`schemas/` 与契约 fixtures、`docs/INSTALLATION{,_EN}.md`、`docs/OPERATIONS{,_EN}.md`。不动：门表 s1-exit、准则 v1.100、`tools/gates/**` 判据本体、超出方案书范围的 `internal/**`、v121 及更早快照（冻结）、P125–P144 报告对与证据包（冻结不追改）、README、ARCHITECTURE / BUSINESS_WORKFLOWS（§4.1 预判零改动，连带波及即停报）、SECURITY（连带信任边界即停报）、DOCUMENTATION_PLAN、S1_SUPPORT_MATRIX / RELEASE_NOTES、sessbridge、`tmp/P135-S2-REAL-DISPATCH-PILOT`（工作集只读复用）、.github |
++| 编码纪律 | `.md` / `.ps1` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.txt` / `.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
++| 执行要点 | 接线方案先过 ①/⑤ 独立评审再落盘；「目标」字段可机械核验验收断言为硬要求；复用 P39/P40 DurableCostLedger（生产调用面 0 → 本片首次接线），P39/P40 实现与测试为冻结件（除非方案书显式呈列并经停点 1 裁定否则零改动）；结算条目幂等（idempotencyKey）与崩溃一致语义以既有 commit 序列为唯一真值；失败矩阵以 P39 设计件磁盘原文为准（CONTRACTS 无失败矩阵专章，勿凭空引用）；零门表 / CONTRACTS / 准则 / INSTALLATION / schemas（38）/ fixtures（17）/ `tools/gates/**` 判据本体改动；SELFTEST 849/849 不变；判据本体 SHA256 基线核对；c6slot 构建证据条目现状 = 3 条，若需新增 ⇒ 停点 1 呈列、用户裁定；P125–P144 报告对与证据包冻结不追改；tmp 工作集零改动；DR-24 观察中；探针 0；提交信息英文、`git add <具体文件>` 禁 `-A` |
++| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` Max（全程一档；漂移安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（单案不双打；Sol 不出场 ① 位）；② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` 必派；③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；盲审 = 不抽（§7.7 步骤 0 判定）；⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max **额度行 = M 档 1+4，实际预设取 1 终审 + 2 复审（第 2 次复审收窄输入）+ `Gemini 4 Neon (copilot)` Extra High 交叉 1（§5.2 组合条款、双腿同环排期；触计费语义 ⇒ 深度档，Codex/Carbon 不得单独承担；如实标注「低于 M 档行 1+4 字面、系用户 2026-12-28 裁定（预算背景 = Copilot Max 已用 99% + 额外 0%）、不得作先例」；用户可同轮另裁为 1+4）**；⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3 实派（batch1 计费/结算语义与 schema 一致性、batch2 报告对双语镜像比对、batch3 台账/DEV_PLAN/ADR 一致性；未派如实登记）；探针 0；K3.1 Pro 不派；② 整改角色临时升级授权（仅当 ⑦ 复审额度用尽且残余缺陷敞口较大且停点裁定需派 ② 时，② 整改角色可由 Flash 临时升级为 DeepSeek V4 Pro——下不为例、须 ADR-071 登记（比照 ADR-061/063/064/065/066/067/068/069/070 先例）、回执如实标注、不得作为先例；其余角色与档位不变） |
++| 起跑条件 | 用户点名（2026-12-28，本起跑消息）；四要素留痕；P144 闭环；v121 快照闭环；〇.5 承接项登记（P135 R-7-3 口径；P39/P40 基础设施现状与冻结件；`schemas/cost-ledger.schema.json` 与 `internal/console/cost.go` 既有读取面零改动预判；P133 R-1 / R-8 维持挂账不并入；v121 冻结、v122 快照触发 = 本片后满 2 片时按 §13.3.2 另议；`tmp/P135-S2-REAL-DISPATCH-PILOT/` 工作集只读复用；DR-24 观察中） |
++| 分级 | `[SLICE]` |
++| 探针额度 | 0 |
++| 执行自由度清单落盘路径 | `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/freedom-list.md` |
++| R/D 基线 | R = 0、D = 0（起跑时登记） |
++| 临时件落点声明 | `tmp/P145-S2-COST-LEDGER-PERSISTENCE/`（⑧c 前只增不删） |
++
++起跑登记（2026-12-28）：步骤 0 锚点核对通过（HEAD = origin/main = `7ce641b`；porcelain 0；准则 v1.100；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`（index changed=0 / tree changed=0 / ci changed=2 = 步骤 0 实测值）；滚动窗口 v119=327 / v120=341 / v121=362（no-tail）；机械读数 ADR 70 / OB 167 / DR 24 / 顺延 33；P144 报告对 no-tail = 432 / P143 = 378 / P142 = 509；c6slot 构建证据条目现状 = 3 条（request-completion + launch-intent + terminal-intent）；sessbridge 零改动；tmp 顶层 = `.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/`（工作集只读复用、⑧c 不清除））；〇.5 承接项照录；三件落盘（00-briefing / freedom-list / input-list）；§7.7 盲审判定 = 不抽（三触发词不成立；P135–P143 属必抽类不计分子，P144 第 1 个非必抽、P145 第 2 个非必抽，2 < 4）；ADR 顺延预告 = ADR-071（本片立项 + 停点 1 裁定 + ② 升级条款如触发，比照 ADR-064/066/067/068/069/070 先例，停点 1 裁定后登记）；① 方案书完成（`01-plan/01-proposal-r1.md`）；停点 1 五项候选已报（`02-stop1/02-stop1-candidates.md`，待用户裁定）。
++
++
++停点 1 裁定（2026-12-28，用户真实裁定；转录 `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/02-stop1/02-stop1-ruling.md`）：a = 采纳**候选 A 全采**（`internal/tickets` 同包新增 `durable_cost_ledger_path.go` 提供 `OpenDurableCostLedgerAt(ctx, path, record)` 绑定既有 `<runDir>/cost-ledger.json` 到 P39/P40 冻结 `DurableCostLedger` 协议；**P39/P40 冻结 6 文件文件级零改动为硬边界**；同包新增文件不视为触碰冻结件边界；publisher 增 `CostLedgerSink`（非 nil 走 `Settle` → `ack.RequireEntry` 门；nil 内存兼容路径）；结算回写点 = `settleTerminalIntent`、幂等键 = `intent.SettlementIdempotencyKey`、Root = runDir、canonical = `<runDir>/cost-ledger.json`、缺失 fail-closed；`cost report --ledger`/`--run-dir` 不回归；c6slot 证据条目不新增（现状 3 条）；② 执行中若发现 CONTRACTS / OPERATIONS / ARCHITECTURE 连带 ⇒ 停报转治理片、不得就地扩范围）；b = 照采（报告对双语镜像 + numstat 对称 + G3(a.1) + 六形状；G6-4/G4b 规避、不扩白名单）；c = 照采（波及面按方案书 §九 执行；ADR-071 于本裁定后登记）；d = 照采（Windows 本机、不开 VM/代理、探针 0；`GOOS=linux` 对向覆盖编译、CI ubuntu 腿（含 Race）补真实测试）；e = 照采（含两项锁定：⑦ 维持预设 Sol Max 1 终审 + 2 复审（第 2 次收窄）+ Neon Extra High 交叉 1 同环排期，本裁定不另裁 1+4，如实标注低于 M 档行 1+4 字面、系用户 2026-12-28 裁定（预算背景 = Copilot Max 已用 99% + 额外 0%）、不得作先例，按 OB-37 元规则由 ADR-071 独立登记；② 升级条款维持起跑消息原文条件（仅当 ⑦ 复审额度用尽且残余缺陷敞口较大且需派 ② 时，Flash 临时升 V4 Pro、下不为例、ADR-071 登记、不得作先例））；盲审 = 不抽确认（第 2 个非必抽、2 < 4；张力呈报撤回：附录 C.0「盲审不抽」记录属 ≤P128 切片，P144 的 C.0bl 审查行系「以该片回执与报告为准」，§12.4 ⑬ 为 P135 起唯一权威，两者无冲突；① 余 1 读修正方案书 §2.4 第 2 点该误读并在回执如实登记）；P39 §4 待裁定项（Windows 目录屏障口径）本片仅照录、不改判，② 执行中若发现必须激活 ⇒ 停报；全档不得加轮。① 余 1 读完成：`01-plan/01-proposal-r2.md`（§2.4 第 2 点盲审口径误读修正、张力呈报撤回；`RE-REVIEW: PASS`）；ADR-071 已登记（ADR max 70→71）。
++
+ ## 已知缺陷（后续切片前处理）
+ 
+ > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
+diff --git a/docs/t027/REMAINING_SLICES_EN.md b/docs/t027/REMAINING_SLICES_EN.md
+index 116bb3f..295e868 100644
+--- a/docs/t027/REMAINING_SLICES_EN.md
++++ b/docs/t027/REMAINING_SLICES_EN.md
+@@ -3752,6 +3752,33 @@ Stop point 1 ruling (2026-12-27, direct user ruling; transcript `docs/validation
+ 
+ Completion record (2026-12-28): the §7.5 quota-tier second revision landed (v1.99 → v1.100 MINOR; §7.5 "⑦ · M tier" row 1+2 → 1+4; companion = §0.3 v1.100 row, calibration paragraph, trigger-chain closure, §1.7.4 (ii) window fully reset from v1.100, §12.4 ⑬ no-draw determination and four write-off entries, appendix C.0bl, ADR-070, V-1–V-10); zero production code / gate table / CONTRACTS / INSTALLATION / schemas / fixtures (157) / `tools/gates/**` criteria-body change (101 paths per-path SHA256 identical); SELFTEST 849/849 unchanged; ⑤ r2 / ⑥ r3 / ⑦ r5 (Sol Max 5th read, 1+4 literal fully used) / Neon cross 1 (0 High / 0 Medium / 5 Low fixed) / GLM ×3 all PASS; ② one-off upgrade (V4 Pro, user ruling 2026-12-28, not a precedent); R = 0, D = 0; report pair and evidence pack finalized (MANIFEST + SHA256SUMS; 19 receipts; 05-gates 18 log files); ⑧c cleaned this slice's tmp; three scopes `TOTAL_FAIL=0`; stopped at ⑩ for authorization, no commit and no push; user ruling 2026-12-28 registered DR-24 on its own (DR max 23 → 24); CI/backfill note (2026-12-28, §11.2): the main commit `66d17ca` (`d2683e6..66d17ca main -> main`, origin SSH only) has been pushed; CI run `52156132872` concluded success (Go ubuntu-latest / windows-latest legs; both legs Gates / Selftest green, 15 packages ok each, package-level ok evidence in the report pair CI backfill table); the §11.2 backfill commit is docs-only (origin only; its hash recorded in the ⑩ final receipt, self-hash not committed), and its CI is recorded observationally with no further commits.
+ 
++### P145 — `S2-COST-LEDGER-PERSISTENCE` (durable on-disk cost ledger persistence · implementation) · 🔄 In progress
++
++| Field | Content |
++|---|---|
++| Identifier | `S2-COST-LEDGER-PERSISTENCE` (ledger number = P145; source = v121 snapshot §4/§6 "durable on-disk cost ledger persistence candidate (P135 stop point 1 ruling 'separate topic', independent implementation candidate)" + user naming on 2026-12-28 (this message is both the naming and the kickoff authorization)) |
++| Status | 🔄 **In progress** (2026-12-28; step 0 complete; ① proposal complete; stop point 1 ruled a–e adopted in full; entering ② implementation; not committed or pushed) |
++| Type / size / risk | implementation (production-code wiring, ② mandatory); M; **medium-high risk** (touches billing/settlement semantics) |
++| Goal | ① settlement write-back persistence wiring: connect the run settlement flow to the existing durable on-disk ledger infrastructure `internal/tickets/durable_cost_ledger.go` (P39-T027B-DURABLE-BUDGET delivered C6: cross-process shared lock + `Reserve`/`Settle`/`RequireOutstandingReservation` in-lock re-read before deciding + no ack issued on commit failure + unknown hold still counted after restart; P40-T027B-LOCK-REAPER added the lock-order guard and the two-argument `OpenDurableCostLedger(ctx, config)`; failure matrix per the P39 design review §5 on-disk text); make settlement entries (reusing the existing allocation/reservation/settlement types of `schemas/cost-ledger.schema.json`, zero schema change) **idempotently written back** to the canonical on-disk ledger at settlement time (gap origin = P135 report §7 R-7-3); wiring form and scope are presented by the ① proposal and ruled at stop point 1; ② **mechanically verifiable acceptance assertions** (hard requirement) — after settlement the canonical on-disk ledger contains the settlement entry, the sequence is contiguous and a reopen reload verification passes, `cost report --ledger` stays compatible without regression, SELFTEST 849/849 is unchanged, and schemas (38) / fixtures (17) / gate table / CONTRACTS / directive are unchanged (SHA256 baseline check); ③ zero change to the directive / gate table / CONTRACTS / INSTALLATION / schemas / fixtures (157 is the npm contract-test fixtureCount measure) / `tools/gates/**` criterion bodies (predicted; if the proposal reveals coupling ⇒ present at stop point 1, out-of-bounds stops and reports); ④ bracketed residuals (P133 R-1 / R-8) are out of this slice and remain on the ledger (no new slice, no merge, pointer only) |
++| Authorization source (four elements) | arbiter = user; date = 2026-12-28; reason = P144 closure + v121 snapshot §4/§6 "durable on-disk cost ledger persistence candidate" + P135 stop point 1 ruling "separate topic" + user naming on 2026-12-28; basis = this kickoff message + v121 snapshot §4/§6 + P135 report §7 R-7-3 / §9 + P135 evidence bundle 03-precheck + P39/P40 reports and DEV_PLAN status rows |
++| Stop point 1 | five candidates reported (recommendation + risk annotation, no self-ruling): a proposal (wiring selection and empirical basis: reuse P39/P40 DurableCostLedger vs others; settlement entry write-back point and idempotency key; scope/Root binding selection; crash-consistency semantics; `cost report --ledger` read-side compatibility; whether c6slot evidence entries are added; blast-radius judgment (whether CONTRACTS/schema/INSTALLATION is coupled); acceptance assertion list; ⑦ locked review (this message preset = M-tier row 1+4, actual 1 final + 2 re-reviews + Neon Extra High cross 1, truthfully marked as a user ruling and not a precedent; the user may rule 1+4 in the same turn)); b bilingual equivalence and conservation plan; c blast-radius and doc-sync list (§7 full list + ADR-071 pre-registration slot); d environment confirmation; e round confirmation |
++| Steps and outputs | 0 → ① proposal → stop point 1 (proposal ruling) → ② (mandatory, implementation slice with production code) → ③ fact check (mandatory ≥1, G7-g) → ④ → ⑤ 1+1 → ⑥ ≤3 mandatory → blind review (determined per §7.7 window rule) → ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ (staged, not committed) |
++| Doc sync | mandatory: report pair `docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md` (bilingual mirror, with §12 backfill slot); evidence bundle `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/` (MANIFEST + SHA256SUMS in the same round); this ledger P145 section (candidate promoted + status row + completion record); `docs/DEV_PLAN{,_EN}.md` P1.9 append P145 entry (§1.8.2); `docs/ADR_REGISTER{,_EN}.md` ADR-071 (this slice startup + stop point 1 ruling + ② escalation clause if triggered, following the ADR-064/066/067/068/069/070 precedent); `tools/gates/cjk-newwords.txt` as needed (unknown ⇒ stop and report). possible changes (presented at stop point 1 for ruling, predicted zero change): `docs/CONTRACTS{,_EN}.md`, `schemas/` and contract fixtures, `docs/INSTALLATION{,_EN}.md`, `docs/OPERATIONS{,_EN}.md`. unchanged: gate table s1-exit, directive v1.100, `tools/gates/**` criterion bodies, `internal/**` beyond the proposal scope, v121 and earlier snapshots (frozen), P125–P144 report pairs and evidence bundles (frozen, not retro-edited), README, ARCHITECTURE / BUSINESS_WORKFLOWS (§4.1 predicted zero change, coupling ⇒ stop and report), SECURITY (trust-boundary coupling ⇒ stop and report), DOCUMENTATION_PLAN, S1_SUPPORT_MATRIX / RELEASE_NOTES, sessbridge, `tmp/P135-S2-REAL-DISPATCH-PILOT` (read-only workspace reuse), .github |
++| Encoding discipline | `.md` / `.ps1` = UTF-8 with BOM + LF; `.json` = without BOM + LF; `.txt` / `.go` = without BOM + LF; G4b new-character pre-check with rewrite avoidance, never widen the whitelist; G6-4 avoid "number + line" wording |
++| Execution points | wiring proposal passes independent ①/⑤ review before landing; the mechanically verifiable acceptance assertions in the "Goal" field are a hard requirement; reuse P39/P40 DurableCostLedger (production call surface 0 → first wiring in this slice), P39/P40 implementation and tests are frozen (zero change unless explicitly presented in the proposal and ruled at stop point 1); settlement entry idempotency (idempotencyKey) and crash-consistency semantics take the existing commit sequence as the sole source of truth; failure matrix per the P39 design on-disk text (CONTRACTS has no failure-matrix chapter, do not cite from memory); zero change to gate table / CONTRACTS / directive / INSTALLATION / schemas (38) / fixtures (17) / `tools/gates/**` criterion bodies; SELFTEST 849/849 unchanged; criterion baseline SHA256 check; c6slot production evidence entries currently = 3, any addition ⇒ present at stop point 1 and user ruling; P125–P144 report pairs and evidence bundles frozen, not retro-edited; tmp workspace zero change; DR-24 under observation; probe 0; English commit messages, `git add <specific file>`, never `-A` |
++| Quota disclosure | controller = `DeepSeek V4.1 Flash (deepseek)` Max (single tier throughout; drift safety valve = ≥2 consecutive behavior drifts ⇒ stop and report, switch to V4 Pro); ① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1 (single case, no double dispatch; Sol never sits at ①); ② = `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` mandatory; ③ = `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` mandatory ≥1 (G7-g); ⑤ = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1; ⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 mandatory; blind review = not sampled (§7.7 step-0 determination); ⑦ = `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max **quota row = M-tier 1+4, actual preset 1 final + 2 re-reviews (the second re-review narrows its input) + `Gemini 4 Neon (copilot)` Extra High cross 1 (§5.2 combination clause, both legs scheduled in the same round; touches billing semantics ⇒ deep tier, Codex/Carbon may not carry it alone; truthfully marked "below the literal M-tier 1+4, a user ruling on 2026-12-28 (budget background = Copilot Max 99% used + 0% extra), not a precedent"; the user may rule 1+4 in the same turn)**; ⑧ = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` actually dispatched; batch assistance = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3 actually dispatched (batch1 billing/settlement semantics and schema consistency, batch2 report-pair bilingual mirror comparison, batch3 ledger/DEV_PLAN/ADR consistency; if not dispatched, truthfully registered); probe 0; K3.1 Pro not dispatched; ② remediation-role temporary escalation authorization (only when the ⑦ re-review quota is exhausted and the residual defect exposure is large and the ruling requires ② remediation, the ② remediation role may temporarily escalate from Flash to DeepSeek V4 Pro — never again, must be registered in ADR-071 (following ADR-061/063/064/065/066/067/068/069/070 precedent), truthfully marked in the receipt, never a precedent; all other roles and tiers unchanged) |
++| Start condition | user naming (2026-12-28, this kickoff message); four elements recorded; P144 closure; v121 snapshot closure; §0.5 carry-over registered (P135 R-7-3 wording; P39/P40 infrastructure status and frozen files; `schemas/cost-ledger.schema.json` and `internal/console/cost.go` existing read surface predicted zero change; P133 R-1 / R-8 remain on the ledger, not merged; v121 frozen, v122 snapshot trigger = 2 more slices after this one per §13.3.2; `tmp/P135-S2-REAL-DISPATCH-PILOT/` read-only workspace reuse; DR-24 under observation) |
++| Tier | `[SLICE]` |
++| Probe quota | 0 |
++| Freedom-list landing path | `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/freedom-list.md` |
++| R/D baseline | R = 0, D = 0 (registered at start) |
++| Temp-file landing declaration | `tmp/P145-S2-COST-LEDGER-PERSISTENCE/` (append-only until ⑧c) |
++
++Startup registration (2026-12-28): step-0 anchor check passed (HEAD = origin/main = `7ce641b`; porcelain 0; directive v1.100; SELFTEST 849/849; three scopes `TOTAL_FAIL=0` (index changed=0 / tree changed=0 / ci changed=2 = step-0 measured value); rolling windows v119=327 / v120=341 / v121=362 (no-tail); mechanical readings ADR 70 / OB 167 / DR 24 / deferrals 33; P144 report pair no-tail = 432 / P143 = 378 / P142 = 509; c6slot production evidence entries currently = 3 (request-completion + launch-intent + terminal-intent); sessbridge zero change; tmp top level = `.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/` (read-only workspace reuse, not cleared by ⑧c)); §0.5 carry-over recorded; three documents landed (00-briefing / freedom-list / input-list); §7.7 blind-review determination = not sampled (three trigger words do not hold; P135–P143 are mandatory and not counted in the numerator, P144 is the 1st non-mandatory and P145 the 2nd non-mandatory, 2 < 4); ADR forward notice = ADR-071 (this slice startup + stop point 1 ruling + ② escalation clause if triggered, following the ADR-064/066/067/068/069/070 precedent, registered after stop point 1 ruling); ① proposal complete (`01-plan/01-proposal-r1.md`); stop point 1 five candidates reported (`02-stop1/02-stop1-candidates.md`, awaiting user ruling).
++
++
++Stop-point-1 ruling (2026-12-28, direct user ruling; transcript `docs/validation/evidence/P145-S2-COST-LEDGER-PERSISTENCE/02-stop1/02-stop1-ruling.md`): a = adopt **candidate A in full** (a new same-package file `durable_cost_ledger_path.go` in `internal/tickets` provides `OpenDurableCostLedgerAt(ctx, path, record)` binding the existing `<runDir>/cost-ledger.json` to the P39/P40 frozen `DurableCostLedger` protocol; **file-level zero change to the 6 P39/P40 frozen files is a hard boundary**; a same-package new file is not deemed to touch the frozen boundary; the publisher gains `CostLedgerSink` (non-nil goes through the `Settle` → `ack.RequireEntry` gate; nil keeps the in-memory compatibility path); settlement write-back point = `settleTerminalIntent`, idempotency key = `intent.SettlementIdempotencyKey`, Root = runDir, canonical = `<runDir>/cost-ledger.json`, missing file fails closed; `cost report --ledger`/`--run-dir` stay compatible; no new c6slot evidence entries (currently 3); if ② finds CONTRACTS / OPERATIONS / ARCHITECTURE coupling ⇒ stop and report to a governance slice, no in-place scope expansion); b = adopted (bilingual report pair mirror + numstat symmetry + G3(a.1) + six shapes; G6-4/G4b avoidance without widening the whitelist); c = adopted (blast radius per proposal §9; ADR-071 registered after this ruling); d = adopted (Windows local, no VM/proxy, probe 0; `GOOS=linux` cross compile, CI ubuntu leg (incl. Race) covers real tests); e = adopted (with two locks: ⑦ keeps the preset Sol Max 1 final + 2 re-reviews (2nd narrowed) + Neon Extra High cross 1 in the same round, this ruling does not re-rule 1+4, truthfully annotated below the M-tier row 1+4 literal, a user ruling on 2026-12-28 (budget background = Copilot Max 99% used + 0% extra), not a precedent, independently registered by ADR-071 per the OB-37 meta-rule; the ② escalation clause keeps the kickoff-message literal condition (only when the ⑦ re-review quota is exhausted and residual defect exposure is large and a dispatch of ② is required, Flash temporarily escalates to V4 Pro, never again, registered in ADR-071, not a precedent)); blind review = not sampled confirmed (2nd non-mandatory, 2 < 4; the tension report is withdrawn: the appendix C.0 "blind review not sampled" records belong to slices ≤P128, P144's C.0bl review row reads "per that slice's receipt and report" rather than "blind review not sampled", §12.4 ⑬ is the sole authority since P135, the two do not conflict; the ① remaining 1 read fixes this misreading in proposal §2.4 point 2 and it is truthfully registered in the receipt); the P39 §4 pending ruling (Windows directory-barrier caliber) is only transcribed by this slice, not re-ruled, and if ② finds it must be activated ⇒ stop and report; no extra rounds in any tier. The ① remaining 1 read is complete: `01-plan/01-proposal-r2.md` (§2.4 point-2 blind-review misreading corrected, tension report withdrawn; `RE-REVIEW: PASS`); ADR-071 registered (ADR max 70→71).
++
+ ## Known defects (to be handled before later slices)
+ 
+ > **Blocking rule unchanged**: only high-frequency / reproduced defects block; observation-grade flakes are recorded and listed in the validation report.
+diff --git a/internal/adapters/agent_runner_terminal_publisher.go b/internal/adapters/agent_runner_terminal_publisher.go
+index 48d5a27..6226e2c 100644
+--- a/internal/adapters/agent_runner_terminal_publisher.go
++++ b/internal/adapters/agent_runner_terminal_publisher.go
+@@ -43,10 +43,14 @@ type AgentRunnerTerminalResult struct {
+ // record. Store-local records are the only recovery source; type-safe value
+ // semantics keep repeated calls idempotent.
+ type AgentRunnerTerminalPublisher struct {
+-	Store         *AgentRunnerReplayStore
+-	CostLedger    *tickets.CostLedger
+-	RequestRecord AgentRunnerRequestRecord
+-	Clock         func() time.Time
++	Store      *AgentRunnerReplayStore
++	CostLedger *tickets.CostLedger
++	// CostLedgerSink is the durable settlement port. When non-nil it is the ONLY
++	// settlement path (the in-memory CostLedger is not double-written); nil keeps
++	// the in-memory compatibility path for tests and legacy callers.
++	CostLedgerSink *tickets.DurableCostLedger
++	RequestRecord  AgentRunnerRequestRecord
++	Clock          func() time.Time
+ 
+ 	// Test-only single-shot probes. beforeSettle fires at the single settlement
+ 	// choke point, so any branch that skips settlement can be proven write-free.
+@@ -114,7 +118,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 		return AgentRunnerTerminalResult{}, err
+ 	}
+ 	if foundIntent {
+-		return publisher.convergeTerminal(intent, closure, foundClosure, completionRecord, plan)
++		return publisher.convergeTerminal(ctx, intent, closure, foundClosure, completionRecord, plan)
+ 	}
+ 	if foundClosure {
+ 		return AgentRunnerTerminalResult{}, publisher.terminalCorruptionError(request.RequestID, "terminal closure present without a terminal intent")
+@@ -161,7 +165,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 			if closureErr != nil {
+ 				return AgentRunnerTerminalResult{}, closureErr
+ 			}
+-			return publisher.convergeTerminal(stored, storedClosure, storedClosureFound, completionRecord, plan)
++			return publisher.convergeTerminal(ctx, stored, storedClosure, storedClosureFound, completionRecord, plan)
+ 		}
+ 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
+ 	}
+@@ -204,14 +208,14 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 		if err != nil {
+ 			return AgentRunnerTerminalResult{}, err
+ 		}
+-		return publisher.convergeTerminal(stored, storedClosure, storedClosureFound, completionRecord, plan)
++		return publisher.convergeTerminal(ctx, stored, storedClosure, storedClosureFound, completionRecord, plan)
+ 	}
+ 	if publisher.afterIntentWrite != nil {
+ 		if err := publisher.afterIntentWrite(); err != nil {
+ 			return AgentRunnerTerminalResult{}, err
+ 		}
+ 	}
+-	if err := publisher.settleTerminalIntent(intentRecord.Intent); err != nil {
++	if err := publisher.settleTerminalIntent(ctx, intentRecord.Intent); err != nil {
+ 		return AgentRunnerTerminalResult{}, err
+ 	}
+ 	if publisher.afterSettle != nil {
+@@ -238,7 +242,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
+ 
+ // convergeTerminal re-verifies the stored terminal decision against the caller's
+ // claim and idempotently completes any missing chain steps.
+-func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunnerTerminalIntentRecord, closure AgentRunnerTerminalClosureRecord, foundClosure bool, completionRecord AgentRunnerCompletionRecord, plan AgentRunnerTerminalIntent) (AgentRunnerTerminalResult, error) {
++func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(ctx context.Context, intent AgentRunnerTerminalIntentRecord, closure AgentRunnerTerminalClosureRecord, foundClosure bool, completionRecord AgentRunnerCompletionRecord, plan AgentRunnerTerminalIntent) (AgentRunnerTerminalResult, error) {
+ 	body := intent.Intent
+ 	state, err := publisher.Store.State(body.RequestID)
+ 	if err != nil {
+@@ -288,7 +292,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 				Replayed: true,
+ 			}, nil
+ 		}
+-		if err := publisher.settleTerminalIntent(body); err != nil {
++		if err := publisher.settleTerminalIntent(ctx, body); err != nil {
+ 			return AgentRunnerTerminalResult{}, err
+ 		}
+ 		return AgentRunnerTerminalResult{
+@@ -323,7 +327,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 			return AgentRunnerTerminalResult{}, err
+ 		}
+ 	}
+-	if err := publisher.settleTerminalIntent(body); err != nil {
++	if err := publisher.settleTerminalIntent(ctx, body); err != nil {
+ 		return AgentRunnerTerminalResult{}, err
+ 	}
+ 	if publisher.afterSettle != nil {
+@@ -347,7 +351,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
+ 	}, nil
+ }
+ 
+-func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent AgentRunnerTerminalIntent) error {
++func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(ctx context.Context, intent AgentRunnerTerminalIntent) error {
+ 	if publisher.beforeSettle != nil {
+ 		if err := publisher.beforeSettle(); err != nil {
+ 			return err
+@@ -357,7 +361,7 @@ func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent Agent
+ 	if err != nil {
+ 		return fmt.Errorf("%w: invalid decidedAt", ErrInvalidAgentRunnerTerminalIntent)
+ 	}
+-	if _, err := publisher.CostLedger.Settle(tickets.SettlementInput{
++	input := tickets.SettlementInput{
+ 		EntryID:             intent.SettlementEntryID,
+ 		OccurredAt:          occurredAt,
+ 		RunID:               intent.RunID,
+@@ -369,7 +373,24 @@ func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent Agent
+ 		ObservedCalls:       intent.ObservedCalls,
+ 		ObservedTokens:      intent.ObservedTokens,
+ 		ProviderEvidence:    intent.ProviderEvidence,
+-	}); err != nil {
++	}
++	if publisher.CostLedgerSink != nil {
++		// The durable sink is the only settlement path when configured. Every
++		// failure (uncommitted, visible-but-unconfirmed, or unknown outcome)
++		// refuses before C and closure: nothing is rolled back and no visible
++		// snapshot is removed. The locally computed outcome returned alongside a
++		// visible-unconfirmed error must never be treated as success; only an ack
++		// that names the exact entry hash is the linearization gate.
++		outcome, ack, err := publisher.CostLedgerSink.Settle(ctx, input)
++		if err != nil {
++			return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
++		}
++		if err := ack.RequireEntry(outcome.EntryHash); err != nil {
++			return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
++		}
++		return nil
++	}
++	if _, err := publisher.CostLedger.Settle(input); err != nil {
+ 		return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
+ 	}
+ 	return nil
+diff --git a/internal/adapters/agent_runner_terminal_publisher_test.go b/internal/adapters/agent_runner_terminal_publisher_test.go
+index 88fdcd6..d81ea69 100644
+--- a/internal/adapters/agent_runner_terminal_publisher_test.go
++++ b/internal/adapters/agent_runner_terminal_publisher_test.go
+@@ -1,13 +1,17 @@
+ package adapters
+ 
+ import (
++	"bytes"
+ 	"context"
+ 	"errors"
+ 	"os"
++	"path/filepath"
++	"strings"
+ 	"sync"
+ 	"testing"
+ 	"time"
+ 
++	"github.com/larsonzh/prfrail/internal/evidence"
+ 	"github.com/larsonzh/prfrail/internal/tickets"
+ )
+ 
+@@ -1165,3 +1169,396 @@ func TestP141TerminalPublisherRecoveryClosureUnprovenRefusesWithoutSettlement(t
+ 		t.Fatalf("recovery must publish no closure: found=%v err=%v", found, err)
+ 	}
+ }
++
++// ---------------------------------------------------------------------------
++// P145 S2-COST-LEDGER-PERSISTENCE: durable settlement sink wiring tests.
++// ---------------------------------------------------------------------------
++
++// p145DurableSinkFixture writes the admission cost ledger snapshot to an
++// existing canonical file and opens it through the path-bound durable ledger.
++// A non-nil fault uses the config-based opener (the only surface carrying
++// CommitFault) over the same snapshot at the scope-derived file name.
++func p145DurableSinkFixture(t *testing.T, admission AgentRunnerCompositeAdmission, fault func(stage string) error) (*tickets.DurableCostLedger, string) {
++	t.Helper()
++	snapshot, err := admission.CostLedger.Snapshot()
++	if err != nil {
++		t.Fatalf("snapshot admission ledger: %v", err)
++	}
++	raw, err := evidence.EncodeCanonical(snapshot)
++	if err != nil {
++		t.Fatalf("encode admission ledger: %v", err)
++	}
++	root := t.TempDir()
++	if fault == nil {
++		path := filepath.Join(root, "cost-ledger.json")
++		if err := os.WriteFile(path, raw, 0o600); err != nil {
++			t.Fatalf("write existing ledger: %v", err)
++		}
++		sink, err := tickets.OpenDurableCostLedgerAt(context.Background(), path, snapshot)
++		if err != nil {
++			t.Fatalf("open durable sink: %v", err)
++		}
++		t.Cleanup(func() { _ = sink.Close() })
++		return sink, path
++	}
++	createdAt, err := time.Parse(TimestampLayout, snapshot.Ledger.CreatedAt)
++	if err != nil {
++		t.Fatalf("parse ledger createdAt: %v", err)
++	}
++	name := "cost-" + snapshot.Ledger.ScopeKind + "-" + strings.TrimPrefix(snapshot.Ledger.ScopeHash, "sha256:") + ".json"
++	path := filepath.Join(root, name)
++	if err := os.WriteFile(path, raw, 0o600); err != nil {
++		t.Fatalf("write existing derived ledger: %v", err)
++	}
++	sink, err := tickets.OpenDurableCostLedger(context.Background(), tickets.DurableCostLedgerConfig{
++		Root: root,
++		Ledger: tickets.CostLedgerConfig{
++			LedgerID:       snapshot.Ledger.LedgerID,
++			CreatedAt:      createdAt,
++			ScopeKind:      snapshot.Ledger.ScopeKind,
++			ScopeHash:      snapshot.Ledger.ScopeHash,
++			Currency:       snapshot.Ledger.Currency,
++			PricingMode:    snapshot.Ledger.PricingMode,
++			PricingVersion: snapshot.Ledger.PricingVersion,
++		},
++		CommitFault: fault,
++	})
++	if err != nil {
++		t.Fatalf("open faulted durable sink: %v", err)
++	}
++	t.Cleanup(func() { _ = sink.Close() })
++	return sink, path
++}
++
++func p145PublisherWithDurableSink(t *testing.T, fault func(stage string) error) (*AgentRunnerTerminalPublisher, AgentRunnerCompositeAdmission, string) {
++	t.Helper()
++	publisher, admission := terminalPublisherFixture(t)
++	sink, path := p145DurableSinkFixture(t, admission, fault)
++	publisher.CostLedgerSink = sink
++	return publisher, admission, path
++}
++
++func p145LoadDiskLedger(t *testing.T, path string) (tickets.CostLedgerRecord, *tickets.CostLedger) {
++	t.Helper()
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read durable ledger: %v", err)
++	}
++	record, err := tickets.DecodeCostLedgerRecord(raw)
++	if err != nil {
++		t.Fatalf("decode durable ledger: %v", err)
++	}
++	loaded, err := tickets.LoadCostLedger(record)
++	if err != nil {
++		t.Fatalf("load durable ledger: %v", err)
++	}
++	return record, loaded
++}
++
++func p145SettlementCount(record tickets.CostLedgerRecord) int {
++	count := 0
++	for _, entry := range record.Ledger.Entries {
++		if _, ok := entry.(tickets.CostSettlementEntry); ok {
++			count++
++		}
++	}
++	return count
++}
++
++// P1: with a durable sink configured the publisher settles through it, the
++// settlement is on disk, C and closure are published and the evidence has the
++// three chain hashes. The in-memory ledger is not double-written.
++func TestP145TerminalPublisherDurableSinkHappyPath(t *testing.T) {
++	publisher, admission, path := p145PublisherWithDurableSink(t, nil)
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++
++	result, err := publisher.PublishTerminal(context.Background(), outcome)
++	if err != nil {
++		t.Fatalf("expected durable terminal publication to succeed, got %v", err)
++	}
++	if result.Replayed {
++		t.Fatalf("fresh publication must not report a replay")
++	}
++	if len(result.Evidence) != 3 {
++		t.Fatalf("expected a three-part evidence chain, got %v", result.Evidence)
++	}
++	closure, found, err := publisher.Store.TerminalClosure(request.Request.RequestID)
++	if err != nil || !found {
++		t.Fatalf("expected a terminal closure: found=%v err=%v", found, err)
++	}
++	if result.Evidence[2] != closure.RecordHash {
++		t.Fatalf("evidence closure hash = %s, want %s", result.Evidence[2], closure.RecordHash)
++	}
++	state, err := publisher.Store.State(request.Request.RequestID)
++	if err != nil || state != AgentRunnerReplayStateTerminalReceiptPresent {
++		t.Fatalf("expected terminal state, got state=%v err=%v", state, err)
++	}
++
++	record, loaded := p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 1 {
++		t.Fatalf("durable ledger settlement entries = %d, want 1", count)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding reservations on disk = %d, want 0", got)
++	}
++	summary := loaded.Summary()
++	if summary.SettledAmountMicros == nil || *summary.SettledAmountMicros != 500 {
++		t.Fatalf("settled amount on disk = %v, want 500", summary.SettledAmountMicros)
++	}
++	var settlement tickets.CostSettlementEntry
++	for _, entry := range record.Ledger.Entries {
++		if value, ok := entry.(tickets.CostSettlementEntry); ok {
++			settlement = value
++		}
++	}
++	intent, found, err := publisher.Store.TerminalIntent(request.Request.RequestID)
++	if err != nil || !found {
++		t.Fatalf("expected the terminal intent: found=%v err=%v", found, err)
++	}
++	if settlement.IdempotencyKey != intent.Intent.SettlementIdempotencyKey {
++		t.Fatalf("settlement key = %q, want intent key %q", settlement.IdempotencyKey, intent.Intent.SettlementIdempotencyKey)
++	}
++	if settlement.EntryID != settlement.IdempotencyKey {
++		t.Fatalf("settlement entryId = %q, want the idempotency key %q", settlement.EntryID, settlement.IdempotencyKey)
++	}
++	if settlement.Status != tickets.CostSettlementObserved {
++		t.Fatalf("settlement status = %q, want %q", settlement.Status, tickets.CostSettlementObserved)
++	}
++	if settlement.ChargedAmountMicros == nil || *settlement.ChargedAmountMicros != 500 {
++		t.Fatalf("settlement charged amount = %v, want 500", settlement.ChargedAmountMicros)
++	}
++	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
++		t.Fatalf("durable sink must be the only settlement path (in-memory ledger untouched): %v", err)
++	}
++}
++
++// P2: an uncommitted durable settlement fails the publication before C and
++// closure, preserves the blocked error chain and leaves the ledger bytes
++// untouched.
++func TestP145TerminalPublisherDurableSinkUncommittedFailureBlocksChain(t *testing.T) {
++	injected := errors.New("injected durable write fault")
++	publisher, admission, path := p145PublisherWithDurableSink(t, func(stage string) error {
++		if stage == tickets.StageWrite {
++			return injected
++		}
++		return nil
++	})
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++	before, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read ledger before publication: %v", err)
++	}
++
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); err == nil {
++		t.Fatalf("uncommitted durable settlement must fail the publication")
++	} else if !errors.Is(err, ErrAgentRunnerTerminalSettlementBlocked) ||
++		!errors.Is(err, tickets.ErrDurableNotCommitted) ||
++		!errors.Is(err, injected) {
++		t.Fatalf("want blocked wrapping durable uncommitted wrapping injected, got %v", err)
++	}
++	state, err := publisher.Store.State(request.Request.RequestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if state == AgentRunnerReplayStateTerminalReceiptPresent {
++		t.Fatalf("C must not be published after an uncommitted settlement")
++	}
++	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
++		t.Fatalf("closure must not be published after an uncommitted settlement: found=%v err=%v", found, err)
++	}
++	after, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatalf("read ledger after refusal: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("uncommitted settlement must not mutate the durable ledger bytes")
++	}
++	record, loaded := p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 0 {
++		t.Fatalf("uncommitted settlement reached disk: %d entries", count)
++	}
++	if got := loaded.OutstandingReservations(); got != 1 {
++		t.Fatalf("outstanding reservations on disk = %d, want 1", got)
++	}
++	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
++		t.Fatalf("in-memory ledger must stay outstanding: %v", err)
++	}
++}
++
++// P3: a visible-but-unconfirmed durable settlement refuses C and closure while
++// keeping the visible snapshot; the converge replay re-confirms the same key
++// and completes the chain without appending a second settlement.
++func TestP145TerminalPublisherDurableSinkVisibleUnconfirmedRecoversOnConverge(t *testing.T) {
++	injected := errors.New("injected durable dir barrier fault")
++	active := true
++	publisher, admission, path := p145PublisherWithDurableSink(t, func(stage string) error {
++		if active && stage == tickets.StageDirBarrier {
++			return injected
++		}
++		return nil
++	})
++	request := publisher.RequestRecord
++	outcome := terminalOutcomeFor(t, request, "completion-one", terminalObservedSettlement())
++
++	if _, err := publisher.PublishTerminal(context.Background(), outcome); err == nil {
++		t.Fatalf("visible-unconfirmed durable settlement must fail the publication")
++	} else if !errors.Is(err, ErrAgentRunnerTerminalSettlementBlocked) ||
++		!errors.Is(err, tickets.ErrDurableVisibleUnconfirmed) ||
++		!errors.Is(err, tickets.ErrDurableNotCommitted) ||
++		!errors.Is(err, injected) {
++		t.Fatalf("want blocked wrapping visible-unconfirmed wrapping injected, got %v", err)
++	}
++	state, err := publisher.Store.State(request.Request.RequestID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if state == AgentRunnerReplayStateTerminalReceiptPresent {
++		t.Fatalf("C must not be published after a visible-unconfirmed settlement")
++	}
++	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || found {
++		t.Fatalf("closure must not be published after a visible-unconfirmed settlement: found=%v err=%v", found, err)
++	}
++	record, loaded := p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 1 {
++		t.Fatalf("visible-unconfirmed snapshot must stay visible with its settlement: %d", count)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding reservations in the visible snapshot = %d, want 0", got)
++	}
++
++	// While the barrier fault is still active, the replay must re-run the
++	// settlement confirmation and stay blocked instead of returning a stored
++	// closure or publishing C.
++	if _, replayErr := publisher.PublishTerminal(context.Background(), outcome); replayErr == nil {
++		t.Fatalf("replay while the dir barrier fault is active must stay blocked")
++	} else if !errors.Is(replayErr, ErrAgentRunnerTerminalSettlementBlocked) ||
++		!errors.Is(replayErr, tickets.ErrDurableVisibleUnconfirmed) ||
++		!errors.Is(replayErr, tickets.ErrDurableNotCommitted) ||
++		!errors.Is(replayErr, injected) {
++		t.Fatalf("blocked replay: want blocked wrapping visible-unconfirmed wrapping injected, got %v", replayErr)
++	}
++	replayState, replayStateErr := publisher.Store.State(request.Request.RequestID)
++	if replayStateErr != nil {
++		t.Fatal(replayStateErr)
++	}
++	if replayState == AgentRunnerReplayStateTerminalReceiptPresent {
++		t.Fatalf("C must not be published while the replay remains unconfirmed")
++	}
++	if _, replayClosureFound, replayClosureErr := publisher.Store.TerminalClosure(request.Request.RequestID); replayClosureErr != nil || replayClosureFound {
++		t.Fatalf("closure must not be published while the replay remains unconfirmed: found=%v err=%v", replayClosureFound, replayClosureErr)
++	}
++	replayRecord, _ := p145LoadDiskLedger(t, path)
++	if replayCount := p145SettlementCount(replayRecord); replayCount != 1 {
++		t.Fatalf("blocked replay must keep the single visible settlement: %d", replayCount)
++	}
++
++	active = false
++	result, err := publisher.PublishTerminal(context.Background(), outcome)
++	if err != nil {
++		t.Fatalf("converge after visible-unconfirmed must re-confirm the settlement: %v", err)
++	}
++	if !result.Replayed {
++		t.Fatalf("the converge publication must be reported as a replay")
++	}
++	if len(result.Evidence) != 3 {
++		t.Fatalf("converged publication must publish the three-part chain, got %v", result.Evidence)
++	}
++	if _, found, err := publisher.Store.TerminalClosure(request.Request.RequestID); err != nil || !found {
++		t.Fatalf("converge must publish the closure: found=%v err=%v", found, err)
++	}
++	state, err = publisher.Store.State(request.Request.RequestID)
++	if err != nil || state != AgentRunnerReplayStateTerminalReceiptPresent {
++		t.Fatalf("state after converge = %s err=%v, want terminal receipt", state, err)
++	}
++	record, loaded = p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 1 {
++		t.Fatalf("converge must not append a second settlement: %d", count)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding reservations after converge = %d, want 0", got)
++	}
++	if _, err := admission.CostLedger.RequireOutstandingReservation(request.Request.BudgetHash); err != nil {
++		t.Fatalf("durable sink must be the only settlement path (in-memory ledger untouched): %v", err)
++	}
++}
++
++// P4: replays through the durable sink re-execute settlement confirmation
++// (a faulted replay is blocked), keep exactly one settlement entry on disk and
++// return the stored closure hash once the fault clears.
++func TestP145TerminalPublisherDurableSinkReplayKeepsSingleSettlement(t *testing.T) {
++	injected := errors.New("injected durable replay barrier fault")
++	active := false
++	faultCalls := 0
++	publisher, _, path := p145PublisherWithDurableSink(t, func(stage string) error {
++		if active && stage == tickets.StageDirBarrier {
++			faultCalls++
++			return injected
++		}
++		return nil
++	})
++	outcome := terminalOutcomeFor(t, publisher.RequestRecord, "completion-one", terminalObservedSettlement())
++	first, err := publisher.PublishTerminal(context.Background(), outcome)
++	if err != nil {
++		t.Fatalf("initial publication: %v", err)
++	}
++	if faultCalls != 0 {
++		t.Fatalf("inactive fault must not be consulted, got %d calls", faultCalls)
++	}
++
++	// A replay over a stored closure must still call the durable settlement
++	// sink: with the barrier fault active the replay has to fail instead of
++	// returning the stored closure without re-confirming.
++	active = true
++	if _, replayErr := publisher.PublishTerminal(context.Background(), outcome); replayErr == nil {
++		t.Fatalf("replay must re-execute settlement confirmation through the durable sink")
++	} else if !errors.Is(replayErr, ErrAgentRunnerTerminalSettlementBlocked) ||
++		!errors.Is(replayErr, tickets.ErrDurableVisibleUnconfirmed) ||
++		!errors.Is(replayErr, tickets.ErrDurableNotCommitted) ||
++		!errors.Is(replayErr, injected) {
++		t.Fatalf("faulted replay: want blocked wrapping visible-unconfirmed wrapping injected, got %v", replayErr)
++	}
++	if faultCalls == 0 {
++		t.Fatalf("replay did not re-execute settlement confirmation: fault stage was never reached")
++	}
++	if _, found, err := publisher.Store.TerminalClosure(publisher.RequestRecord.Request.RequestID); err != nil || !found {
++		t.Fatalf("faulted replay must keep the stored closure: found=%v err=%v", found, err)
++	}
++	record, loaded := p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 1 {
++		t.Fatalf("faulted replay must not mutate the settlement count: %d entries, want 1", count)
++	}
++
++	active = false
++	second, err := publisher.PublishTerminal(context.Background(), outcome)
++	if err != nil {
++		t.Fatalf("replay publication: %v", err)
++	}
++	if !second.Replayed {
++		t.Fatalf("second publication must be reported as a replay")
++	}
++	if len(second.Evidence) != 3 || second.Evidence[2] != first.Evidence[2] {
++		t.Fatalf("replay evidence = %v, want the stored three-part chain ending in %s", second.Evidence, first.Evidence[2])
++	}
++	record, loaded = p145LoadDiskLedger(t, path)
++	if count := p145SettlementCount(record); count != 1 {
++		t.Fatalf("replay appended a settlement: %d entries, want 1", count)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding reservations after replay = %d, want 0", got)
++	}
++}
++
++// P5: the zero-value durable ack is invalid and rejects even a valid entry
++// hash; it can never act as the linearization gate for C/closure.
++func TestP145DurableAckZeroValueRejectsEntryHash(t *testing.T) {
++	validHash := "sha256:" + strings.Repeat("ab", 32)
++	var ack tickets.DurableAck
++	if ack.Valid() {
++		t.Fatalf("zero-value durable ack must be invalid")
++	}
++	if err := ack.RequireEntry(validHash); !errors.Is(err, tickets.ErrInvalidCostLedger) {
++		t.Fatalf("zero-value durable ack must reject a valid entry hash, got %v", err)
++	}
++}
+diff --git a/internal/console/cli.go b/internal/console/cli.go
+index 23eb6ec..d5934eb 100644
+--- a/internal/console/cli.go
++++ b/internal/console/cli.go
+@@ -46,6 +46,10 @@ type CLI struct {
+ 	// It defaults to the fail-closed placeholder until the real SessionBridge
+ 	// visible wiring lands (T027-B).
+ 	visibleSender adapters.VisibleClient
++	// observeAgentRunnerOptions is an optional test-only observation seam; nil in
++	// production. Tests use it to inspect the AgentRunner assembly options the CLI
++	// constructs without driving the full assembly.
++	observeAgentRunnerOptions func(AgentRunnerAssemblyOptions)
+ }
+ 
+ type commandResponse struct {
+@@ -755,18 +759,22 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string,
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+ 	}
+-	costLedgerBytes, err := os.ReadFile(costLedgerPath)
++	costLedgerRecord, err := tickets.ReadDurableCostLedgerAt(costLedgerPath)
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+ 	}
+-	costLedgerRecord, err := tickets.DecodeCostLedgerRecord(costLedgerBytes)
++	costLedger, err := tickets.LoadCostLedger(costLedgerRecord)
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+ 	}
+-	costLedger, err := tickets.LoadCostLedger(costLedgerRecord)
++	// Bind the existing canonical ledger to the durable settlement protocol so
++	// terminal settlement is persisted idempotently to <runDir>/cost-ledger.json.
++	// A missing ledger fails closed before the assembly entry (no run-root marker).
++	costLedgerSink, err := tickets.OpenDurableCostLedgerAt(ctx, costLedgerPath, costLedgerRecord)
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+ 	}
++	defer func() { _ = costLedgerSink.Close() }()
+ 	agentCLIPath, err := resolvePathFromCWD(cwd, inputs.agentCLI)
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+@@ -786,6 +794,7 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string,
+ 		AvailabilityPolicy:  AgentRunnerDefaultAvailabilityPolicy(availabilityRecord, cli.now()),
+ 		AuthorizationLedger: authorizationLedger,
+ 		CostLedger:          costLedger,
++		CostLedgerSink:      costLedgerSink,
+ 		// F2: the resolved ledger paths let the dispatch reread the authoritative
+ 		// files after publishing R, so revocations and settlements persisted after
+ 		// assembly are observed before any launch (CONTRACTS.md:212).
+@@ -810,6 +819,9 @@ func (cli CLI) executeAgentRunnerRun(ctx context.Context, runID, runDir string,
+ 		Clock:    cli.now,
+ 		Progress: progress,
+ 	}
++	if cli.observeAgentRunnerOptions != nil {
++		cli.observeAgentRunnerOptions(options)
++	}
+ 	summary, err := ExecuteAgentRunnerRun(ctx, options)
+ 	if err != nil {
+ 		return writeCommandError(stdout, stderr, "run", jsonOutput, err)
+diff --git a/internal/console/runtime_agent.go b/internal/console/runtime_agent.go
+index 00f6a1b..9f86d77 100644
+--- a/internal/console/runtime_agent.go
++++ b/internal/console/runtime_agent.go
+@@ -108,6 +108,10 @@ type AgentRunnerAssemblyOptions struct {
+ 
+ 	AuthorizationLedger chain.AuthorizationLedger
+ 	CostLedger          *tickets.CostLedger
++	// CostLedgerSink is the durable settlement port bound to the run's existing
++	// canonical cost ledger, so terminal settlement is persisted idempotently to
++	// disk. A nil value keeps the in-memory compatibility path.
++	CostLedgerSink *tickets.DurableCostLedger
+ 
+ 	// AuthorizationLedgerPath and CostLedgerPath are the on-disk ledgers the
+ 	// operator CLI appends to. When set, the dispatch rereads them just before a
+@@ -1869,10 +1873,11 @@ func agentRunnerBindTasks(options AgentRunnerAssemblyOptions, plan []agentRunner
+ 			intent:     intent,
+ 			postflight: postflight,
+ 			publisher: &adapters.AgentRunnerTerminalPublisher{
+-				Store:         store,
+-				CostLedger:    options.CostLedger,
+-				RequestRecord: record,
+-				Clock:         clock,
++				Store:          store,
++				CostLedger:     options.CostLedger,
++				CostLedgerSink: options.CostLedgerSink,
++				RequestRecord:  record,
++				Clock:          clock,
+ 			},
+ 		})
+ 	}

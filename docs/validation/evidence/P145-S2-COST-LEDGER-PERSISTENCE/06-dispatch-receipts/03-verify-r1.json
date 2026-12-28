@@ -1,0 +1,8 @@
+{
+  "role": "③",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "03-fact-check-r1",
+  "startedAt": "2026-12-28T06:31:11+08:00",
+  "reason": "P145 ③ 事实核对（必派 ≥1，G7-g）：冻结件与保护面零改动、候选 A 接线事实、测试实跑、步骤 0 对称性与 ci changed=2、验收断言覆盖、越界检查；结论 VERIFY: FINDINGS（F-1 Medium 覆盖缺口 + F-2 Low 收窄）",
+  "retryOf": null
+}

@@ -43,10 +43,14 @@ type AgentRunnerTerminalResult struct {
 // record. Store-local records are the only recovery source; type-safe value
 // semantics keep repeated calls idempotent.
 type AgentRunnerTerminalPublisher struct {
-	Store         *AgentRunnerReplayStore
-	CostLedger    *tickets.CostLedger
-	RequestRecord AgentRunnerRequestRecord
-	Clock         func() time.Time
+	Store      *AgentRunnerReplayStore
+	CostLedger *tickets.CostLedger
+	// CostLedgerSink is the durable settlement port. When non-nil it is the ONLY
+	// settlement path (the in-memory CostLedger is not double-written); nil keeps
+	// the in-memory compatibility path for tests and legacy callers.
+	CostLedgerSink *tickets.DurableCostLedger
+	RequestRecord  AgentRunnerRequestRecord
+	Clock          func() time.Time
 
 	// Test-only single-shot probes. beforeSettle fires at the single settlement
 	// choke point, so any branch that skips settlement can be proven write-free.
@@ -114,7 +118,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 		return AgentRunnerTerminalResult{}, err
 	}
 	if foundIntent {
-		return publisher.convergeTerminal(intent, closure, foundClosure, completionRecord, plan)
+		return publisher.convergeTerminal(ctx, intent, closure, foundClosure, completionRecord, plan)
 	}
 	if foundClosure {
 		return AgentRunnerTerminalResult{}, publisher.terminalCorruptionError(request.RequestID, "terminal closure present without a terminal intent")
@@ -161,7 +165,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 			if closureErr != nil {
 				return AgentRunnerTerminalResult{}, closureErr
 			}
-			return publisher.convergeTerminal(stored, storedClosure, storedClosureFound, completionRecord, plan)
+			return publisher.convergeTerminal(ctx, stored, storedClosure, storedClosureFound, completionRecord, plan)
 		}
 		return AgentRunnerTerminalResult{}, fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
 	}
@@ -204,14 +208,14 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 		if err != nil {
 			return AgentRunnerTerminalResult{}, err
 		}
-		return publisher.convergeTerminal(stored, storedClosure, storedClosureFound, completionRecord, plan)
+		return publisher.convergeTerminal(ctx, stored, storedClosure, storedClosureFound, completionRecord, plan)
 	}
 	if publisher.afterIntentWrite != nil {
 		if err := publisher.afterIntentWrite(); err != nil {
 			return AgentRunnerTerminalResult{}, err
 		}
 	}
-	if err := publisher.settleTerminalIntent(intentRecord.Intent); err != nil {
+	if err := publisher.settleTerminalIntent(ctx, intentRecord.Intent); err != nil {
 		return AgentRunnerTerminalResult{}, err
 	}
 	if publisher.afterSettle != nil {
@@ -238,7 +242,7 @@ func (publisher *AgentRunnerTerminalPublisher) PublishTerminal(ctx context.Conte
 
 // convergeTerminal re-verifies the stored terminal decision against the caller's
 // claim and idempotently completes any missing chain steps.
-func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunnerTerminalIntentRecord, closure AgentRunnerTerminalClosureRecord, foundClosure bool, completionRecord AgentRunnerCompletionRecord, plan AgentRunnerTerminalIntent) (AgentRunnerTerminalResult, error) {
+func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(ctx context.Context, intent AgentRunnerTerminalIntentRecord, closure AgentRunnerTerminalClosureRecord, foundClosure bool, completionRecord AgentRunnerCompletionRecord, plan AgentRunnerTerminalIntent) (AgentRunnerTerminalResult, error) {
 	body := intent.Intent
 	state, err := publisher.Store.State(body.RequestID)
 	if err != nil {
@@ -288,7 +292,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 				Replayed: true,
 			}, nil
 		}
-		if err := publisher.settleTerminalIntent(body); err != nil {
+		if err := publisher.settleTerminalIntent(ctx, body); err != nil {
 			return AgentRunnerTerminalResult{}, err
 		}
 		return AgentRunnerTerminalResult{
@@ -323,7 +327,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 			return AgentRunnerTerminalResult{}, err
 		}
 	}
-	if err := publisher.settleTerminalIntent(body); err != nil {
+	if err := publisher.settleTerminalIntent(ctx, body); err != nil {
 		return AgentRunnerTerminalResult{}, err
 	}
 	if publisher.afterSettle != nil {
@@ -347,7 +351,7 @@ func (publisher *AgentRunnerTerminalPublisher) convergeTerminal(intent AgentRunn
 	}, nil
 }
 
-func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent AgentRunnerTerminalIntent) error {
+func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(ctx context.Context, intent AgentRunnerTerminalIntent) error {
 	if publisher.beforeSettle != nil {
 		if err := publisher.beforeSettle(); err != nil {
 			return err
@@ -357,7 +361,7 @@ func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent Agent
 	if err != nil {
 		return fmt.Errorf("%w: invalid decidedAt", ErrInvalidAgentRunnerTerminalIntent)
 	}
-	if _, err := publisher.CostLedger.Settle(tickets.SettlementInput{
+	input := tickets.SettlementInput{
 		EntryID:             intent.SettlementEntryID,
 		OccurredAt:          occurredAt,
 		RunID:               intent.RunID,
@@ -369,7 +373,24 @@ func (publisher *AgentRunnerTerminalPublisher) settleTerminalIntent(intent Agent
 		ObservedCalls:       intent.ObservedCalls,
 		ObservedTokens:      intent.ObservedTokens,
 		ProviderEvidence:    intent.ProviderEvidence,
-	}); err != nil {
+	}
+	if publisher.CostLedgerSink != nil {
+		// The durable sink is the only settlement path when configured. Every
+		// failure (uncommitted, visible-but-unconfirmed, or unknown outcome)
+		// refuses before C and closure: nothing is rolled back and no visible
+		// snapshot is removed. The locally computed outcome returned alongside a
+		// visible-unconfirmed error must never be treated as success; only an ack
+		// that names the exact entry hash is the linearization gate.
+		outcome, ack, err := publisher.CostLedgerSink.Settle(ctx, input)
+		if err != nil {
+			return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
+		}
+		if err := ack.RequireEntry(outcome.EntryHash); err != nil {
+			return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
+		}
+		return nil
+	}
+	if _, err := publisher.CostLedger.Settle(input); err != nil {
 		return fmt.Errorf("%w: %w", ErrAgentRunnerTerminalSettlementBlocked, err)
 	}
 	return nil

@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch1",
+  "startedAt": "2026-12-28T12:05:00+08:00",
+  "reason": "P145 GLM 批量辅助 batch1（计费/结算语义与 schema 一致性）：独立只读核对报告 §3/§5/§9 与 publisher durable sink、冻结 P39/P40 Settle 语义、幂等键/冲突/错误矩阵、schema 零改动与类型复用、sequence/reload/unknown、c6slot 3 条；结论 GLM-BATCH1: PASS（0 findings，4 Info）",
+  "retryOf": null
+}

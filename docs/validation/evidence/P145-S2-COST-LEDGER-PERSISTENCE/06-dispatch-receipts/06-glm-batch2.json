@@ -1,0 +1,8 @@
+{
+  "role": "GLM",
+  "model": "GLM-5.3-Flash (glm)",
+  "stage": "06-glm-batch2",
+  "startedAt": "2026-12-28T12:05:00+08:00",
+  "reason": "P145 GLM 批量辅助 batch2（报告对双语镜像比对）：独立只读核对 CN/EN 行数=396/396、逐行结构 0 mismatch、sixstage/artifacts 逐字节一致、G2/G4b/G6-4；结论 GLM-BATCH2: FINDINGS（M-1 Medium：EN 报告 L5 自述倒置；L-1 Low：台账 EN §7 译法符号核查；主控修复 M-1、L-1 判非缺陷记录）",
+  "retryOf": null
+}

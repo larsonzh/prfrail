@@ -1,0 +1,8 @@
+{
+  "role": "⑥",
+  "model": "MAI Code 2 Flash (copilot)",
+  "stage": "06-independent-scan-r1",
+  "startedAt": "2026-12-28T07:24:28+08:00",
+  "reason": "P145 ⑥ 独立扫描第 1 次（盲扫，§7.2.2 Section A–E）：结论 INDEPENDENT SCAN: FINDINGS（1 Medium：预检后账本消失窗口可能进入 bootstrap 创建分支并遗留 .init 标记）",
+  "retryOf": null
+}

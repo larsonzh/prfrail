@@ -1,0 +1,8 @@
+{
+  "role": "②",
+  "model": "DeepSeek V4.1 Flash (deepseek)",
+  "stage": "02-implementation-fix2",
+  "startedAt": "2026-12-28T07:45:06+08:00",
+  "reason": "P145 ② fix2：闭合 ⑥ 独立扫描 r1 F-1（Medium）——OpenDurableCostLedgerAt 锁内改走 exists-only openExistingLocked，不再调用 bootstrap 创建分支（永不写 .init/不重发 Initial）；新增 T10 确定性反例与 T1 无 .init 正例断言",
+  "retryOf": null
+}

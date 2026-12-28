@@ -1,0 +1,2618 @@
+# P145 final untracked code/test diff (new files, no-index against /dev/null)
+# files: internal/console/p145_cost_ledger_sink_wiring_test.go, internal/tickets/durable_cost_ledger_links_unix.go, internal/tickets/durable_cost_ledger_links_windows.go, internal/tickets/durable_cost_ledger_open_unix.go, internal/tickets/durable_cost_ledger_open_windows.go, internal/tickets/durable_cost_ledger_path.go, internal/tickets/durable_cost_ledger_path_test.go, internal/tickets/durable_cost_ledger_path_unix_test.go, internal/tickets/durable_cost_ledger_path_windows_test.go
+
+diff --git a/internal/console/p145_cost_ledger_sink_wiring_test.go b/internal/console/p145_cost_ledger_sink_wiring_test.go
+new file mode 100644
+index 0000000..9791bbb
+--- /dev/null
++++ b/internal/console/p145_cost_ledger_sink_wiring_test.go
+@@ -0,0 +1,172 @@
++package console
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/larsonzh/prfrail/internal/adapters"
++	"github.com/larsonzh/prfrail/internal/evidence"
++	"github.com/larsonzh/prfrail/internal/snapshot"
++	"github.com/larsonzh/prfrail/internal/tickets"
++)
++
++// TestP145AgentRunnerOptionsCostLedgerSinkReachesPublisher pins the assembly
++// wiring: AgentRunnerAssemblyOptions.CostLedgerSink must be forwarded to the
++// terminal publisher bound for each task.
++//
++// Mutation check: removing CostLedgerSink: options.CostLedgerSink from the
++// publisher literal in agentRunnerBindTasks leaves the sink nil and turns this
++// red.
++func TestP145AgentRunnerOptionsCostLedgerSinkReachesPublisher(t *testing.T) {
++	fixture := newAssemblyFixture(t, assemblyKnobs{})
++	options := fixture.options
++
++	snapshotRecord, err := options.CostLedger.Snapshot()
++	if err != nil {
++		t.Fatalf("snapshot fixture cost ledger: %v", err)
++	}
++	canonical, err := evidence.EncodeCanonical(snapshotRecord)
++	if err != nil {
++		t.Fatalf("encode fixture cost ledger: %v", err)
++	}
++	ledgerPath := filepath.Join(fixture.runRoot, defaultCostLedgerName)
++	if err := os.WriteFile(ledgerPath, canonical, 0o600); err != nil {
++		t.Fatalf("write existing cost ledger: %v", err)
++	}
++	sink, err := tickets.OpenDurableCostLedgerAt(context.Background(), ledgerPath, snapshotRecord)
++	if err != nil {
++		t.Fatalf("open durable cost ledger sink: %v", err)
++	}
++	t.Cleanup(func() { _ = sink.Close() })
++	options.CostLedgerSink = sink
++
++	if err := ensureAgentRunnerEventLogMarker(runEventLogPath(options.RunRoot)); err != nil {
++		t.Fatalf("write run-root marker: %v", err)
++	}
++	store, err := adapters.NewAgentRunnerReplayStoreForRun(options.RunRoot, options.RunID)
++	if err != nil {
++		t.Fatalf("new replay store: %v", err)
++	}
++	snapshotStore, err := snapshot.NewStore(filepath.Join(options.RunRoot, "p145-snapshot-store"), 0)
++	if err != nil {
++		t.Fatalf("new snapshot store: %v", err)
++	}
++	snapshotRoot := filepath.Join(options.RunRoot, "p145-snapshots")
++	if err := os.MkdirAll(snapshotRoot, 0o755); err != nil {
++		t.Fatalf("mkdir snapshot root: %v", err)
++	}
++	workspaceRoot := agentRunnerWorkspacePath(options.RunRoot, assemblyTaskID, 1)
++	if err := os.MkdirAll(workspaceRoot, 0o755); err != nil {
++		t.Fatalf("mkdir workspace: %v", err)
++	}
++
++	tasks, err := agentRunnerBindTasks(
++		options,
++		[]agentRunnerTaskBinding{{TaskID: assemblyTaskID, StepID: assemblyStepID}},
++		[]adapters.AgentRunnerRequestRecord{options.RequestRecord},
++		store, nil, snapshotStore, snapshotRoot,
++		func() time.Time { return time.Now().UTC() },
++	)
++	if err != nil {
++		t.Fatalf("bind task ports: %v", err)
++	}
++	if len(tasks) != 1 {
++		t.Fatalf("single-task plan must bind one task, got %d", len(tasks))
++	}
++	if tasks[0].publisher == nil {
++		t.Fatalf("task publisher must be bound")
++	}
++	if tasks[0].publisher.CostLedgerSink != sink {
++		t.Fatalf("agentRunnerBindTasks must forward options.CostLedgerSink to the terminal publisher, got %v", tasks[0].publisher.CostLedgerSink)
++	}
++	wantLedgerPath, err := filepath.EvalSymlinks(ledgerPath)
++	if err != nil {
++		t.Fatalf("resolve cost ledger path: %v", err)
++	}
++	if got := tasks[0].publisher.CostLedgerSink.Path(); got != wantLedgerPath {
++		t.Fatalf("publisher durable sink path = %q, want %q", got, wantLedgerPath)
++	}
++}
++
++// TestP145ExecuteAgentRunnerRunOpensDurableCostLedgerSink pins the CLI wiring:
++// executeAgentRunnerRun opens the durable sink over the derived existing cost
++// ledger before the assembly entry runs, so the side-car lock exists even when
++// the assembly refuses the run (here at the identity gate, before any run
++// state). A missing OpenDurableCostLedgerAt call turns this red.
++//
++// Mutation check: removing the OpenDurableCostLedgerAt call from
++// executeAgentRunnerRun leaves cost-ledger.json.lock absent and turns this red.
++func TestP145ExecuteAgentRunnerRunOpensDurableCostLedgerSink(t *testing.T) {
++	runRoot := t.TempDir()
++	recordsDir := t.TempDir()
++	cli := newTestCLI(t.TempDir())
++	var observedOptions AgentRunnerAssemblyOptions
++	observed := false
++	cli.observeAgentRunnerOptions = func(options AgentRunnerAssemblyOptions) {
++		observed = true
++		observedOptions = options
++	}
++	defer func() { cli.observeAgentRunnerOptions = nil }()
++	chainPath := p51WriteChainConfig(t, p51SingleTaskChain()...)
++	records := p83Fix6WriteAgentRunnerRecords(t, recordsDir, p51RunID)
++	amount := int64(1000)
++	ledgerPath := writeCostLedgerFixture(t, runRoot, tickets.CostPricingDocumented, &amount)
++	before, err := os.ReadFile(ledgerPath)
++	if err != nil {
++		t.Fatalf("read cost ledger before run: %v", err)
++	}
++	lockPath := ledgerPath + ".lock"
++	if _, statErr := os.Stat(lockPath); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("test precondition: lock file must not exist yet, stat err=%v", statErr)
++	}
++
++	args := append([]string{
++		"run",
++		"--chain", chainPath,
++		"--run-id", p51RunID,
++		"--run-dir", runRoot,
++		"--agent-identity", "restricted",
++	}, records...)
++	code, stdout, stderr := runCLI(t, cli, args...)
++	if code == exitSuccess {
++		t.Fatalf("a non-current selection must be refused by the assembly gate, stdout=%s", stdout)
++	}
++	if !strings.Contains(stderr, ErrAgentRunnerIdentitySelectionRefused.Error()) {
++		t.Fatalf("the flag must reach the assembly identity gate, stderr=%q", stderr)
++	}
++	if _, statErr := os.Stat(lockPath); statErr != nil {
++		t.Fatalf("executeAgentRunnerRun must open the durable cost ledger sink at %q: %v", ledgerPath, statErr)
++	}
++	if _, statErr := os.Stat(ledgerPath + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("opening an existing ledger must never write an init marker, stat err=%v", statErr)
++	}
++	after, err := os.ReadFile(ledgerPath)
++	if err != nil {
++		t.Fatalf("read cost ledger after run: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("opening the durable sink must not mutate the existing ledger bytes")
++	}
++	if _, statErr := os.Stat(runEventLogPath(runRoot)); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("a refused selection must create no event log, stat error = %v", statErr)
++	}
++	if !observed {
++		t.Fatalf("executeAgentRunnerRun must construct the AgentRunner assembly options")
++	}
++	if observedOptions.CostLedgerSink == nil {
++		t.Fatalf("executeAgentRunnerRun must wire the durable cost ledger sink into AgentRunnerAssemblyOptions.CostLedgerSink")
++	}
++	wantLedgerPath, err := filepath.EvalSymlinks(ledgerPath)
++	if err != nil {
++		t.Fatalf("resolve cost ledger path: %v", err)
++	}
++	if got := observedOptions.CostLedgerSink.Path(); got != wantLedgerPath {
++		t.Fatalf("CLI-wired durable cost ledger sink path = %q, want %q", got, wantLedgerPath)
++	}
++}
+diff --git a/internal/tickets/durable_cost_ledger_links_unix.go b/internal/tickets/durable_cost_ledger_links_unix.go
+new file mode 100644
+index 0000000..0c9af5f
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_links_unix.go
+@@ -0,0 +1,42 @@
++//go:build !windows
++
++package tickets
++
++import (
++	"fmt"
++	"os"
++	"syscall"
++)
++
++// durableCostLedgerHandleLinkCount reports the number of hard links to the
++// object behind an already-opened descriptor. file.Stat() issues fstat on that
++// descriptor (never a path lookup), so the link count cannot be redirected by a
++// final-component alias. Retrieval failures are returned so the caller fails
++// closed.
++func durableCostLedgerHandleLinkCount(file *os.File) (uint64, error) {
++	info, err := file.Stat()
++	if err != nil {
++		return 0, err
++	}
++	stat, ok := info.Sys().(*syscall.Stat_t)
++	if !ok || stat == nil {
++		return 0, fmt.Errorf("unexpected file stat type %T", info.Sys())
++	}
++	return uint64(stat.Nlink), nil
++}
++
++// durableCostLedgerHandleIdentity captures the stable identity of the object
++// behind an already-opened descriptor from fstat: the device and inode number
++// identify the object uniquely regardless of the name used to open it.
++// Retrieval failures are returned so the caller fails closed.
++func durableCostLedgerHandleIdentity(file *os.File) (durableCostLedgerHandleID, error) {
++	info, err := file.Stat()
++	if err != nil {
++		return durableCostLedgerHandleID{}, err
++	}
++	stat, ok := info.Sys().(*syscall.Stat_t)
++	if !ok || stat == nil {
++		return durableCostLedgerHandleID{}, fmt.Errorf("unexpected file stat type %T", info.Sys())
++	}
++	return durableCostLedgerHandleID{field1: uint64(stat.Dev), field2: uint64(stat.Ino)}, nil
++}
+diff --git a/internal/tickets/durable_cost_ledger_links_windows.go b/internal/tickets/durable_cost_ledger_links_windows.go
+new file mode 100644
+index 0000000..06ce169
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_links_windows.go
+@@ -0,0 +1,39 @@
++//go:build windows
++
++package tickets
++
++import (
++	"os"
++	"syscall"
++)
++
++// durableCostLedgerHandleLinkCount reports the number of hard links to the
++// object behind an already-opened handle. Windows exposes the link count only
++// through a handle, so the query uses GetFileInformationByHandle on the
++// caller's file and never re-opens the path (a path re-open could follow a
++// final-component reparse point). Retrieval failures are returned so the caller
++// fails closed.
++func durableCostLedgerHandleLinkCount(file *os.File) (uint64, error) {
++	var native syscall.ByHandleFileInformation
++	if err := syscall.GetFileInformationByHandle(syscall.Handle(file.Fd()), &native); err != nil {
++		return 0, err
++	}
++	return uint64(native.NumberOfLinks), nil
++}
++
++// durableCostLedgerHandleIdentity captures the stable identity of the object
++// behind an already-opened handle from GetFileInformationByHandle: the volume
++// serial number plus the file index identify the object uniquely on its
++// volume regardless of the name used to open it. Retrieval failures are
++// returned so the caller fails closed.
++func durableCostLedgerHandleIdentity(file *os.File) (durableCostLedgerHandleID, error) {
++	var native syscall.ByHandleFileInformation
++	if err := syscall.GetFileInformationByHandle(syscall.Handle(file.Fd()), &native); err != nil {
++		return durableCostLedgerHandleID{}, err
++	}
++	return durableCostLedgerHandleID{
++		field1: uint64(native.VolumeSerialNumber),
++		field2: uint64(native.FileIndexHigh),
++		field3: uint64(native.FileIndexLow),
++	}, nil
++}
+diff --git a/internal/tickets/durable_cost_ledger_open_unix.go b/internal/tickets/durable_cost_ledger_open_unix.go
+new file mode 100644
+index 0000000..c54369c
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_open_unix.go
+@@ -0,0 +1,27 @@
++//go:build !windows
++
++package tickets
++
++import (
++	"os"
++	"syscall"
++)
++
++// openDurableCostLedgerFile opens the resolved ledger path without following a
++// final-component symbolic link and without blocking on a FIFO or other
++// special file. O_CLOEXEC keeps the descriptor out of child processes.
++func openDurableCostLedgerFile(resolved string) (*os.File, error) {
++	fd, err := syscall.Open(resolved, syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
++	if err != nil {
++		return nil, err
++	}
++	return os.NewFile(uintptr(fd), resolved), nil
++}
++
++// durableCostLedgerCanonicalPath returns the resolved path unchanged: the
++// EvalSymlinks-resolved parent plus the original leaf name is already the
++// canonical name for a regular, non-symlink, singly-linked final component on
++// Unix.
++func durableCostLedgerCanonicalPath(_ *os.File, resolved string) (string, error) {
++	return resolved, nil
++}
+diff --git a/internal/tickets/durable_cost_ledger_open_windows.go b/internal/tickets/durable_cost_ledger_open_windows.go
+new file mode 100644
+index 0000000..f12d495
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_open_windows.go
+@@ -0,0 +1,108 @@
++//go:build windows
++
++package tickets
++
++import (
++	"fmt"
++	"os"
++	"strings"
++	"syscall"
++	"unsafe"
++)
++
++// openDurableCostLedgerFile opens the resolved ledger path read-only without
++// following a final-component reparse point. The object class is classified on
++// the opened handle itself: reparse points and directories are refused before
++// any bytes are read, so a name swapped for a link or a directory between the
++// Lstat pre-check and the open cannot redirect the read.
++func openDurableCostLedgerFile(resolved string) (*os.File, error) {
++	name, err := syscall.UTF16PtrFromString(resolved)
++	if err != nil {
++		return nil, fmt.Errorf("%w: durable ledger path %q: %w", ErrInvalidCostLedger, resolved, err)
++	}
++	handle, err := syscall.CreateFile(
++		name,
++		syscall.GENERIC_READ,
++		syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE|syscall.FILE_SHARE_DELETE,
++		nil,
++		syscall.OPEN_EXISTING,
++		syscall.FILE_FLAG_OPEN_REPARSE_POINT,
++		0,
++	)
++	if err != nil {
++		return nil, fmt.Errorf("%w: open durable ledger %q: %w", ErrInvalidCostLedger, resolved, err)
++	}
++	var info syscall.ByHandleFileInformation
++	if err := syscall.GetFileInformationByHandle(handle, &info); err != nil {
++		_ = syscall.CloseHandle(handle)
++		return nil, fmt.Errorf("%w: stat durable ledger %q: %w", ErrInvalidCostLedger, resolved, err)
++	}
++	if info.FileAttributes&syscall.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
++		_ = syscall.CloseHandle(handle)
++		return nil, fmt.Errorf("%w: durable ledger path %q must not be a reparse point", ErrInvalidCostLedger, resolved)
++	}
++	if info.FileAttributes&syscall.FILE_ATTRIBUTE_DIRECTORY != 0 {
++		_ = syscall.CloseHandle(handle)
++		return nil, fmt.Errorf("%w: durable ledger path %q must be a regular file", ErrInvalidCostLedger, resolved)
++	}
++	return os.NewFile(uintptr(handle), resolved), nil
++}
++
++// durableCostLedgerCanonicalPathMaxUnits bounds the buffer-growth loop below
++// (65536 UTF-16 units, far above the 32767-unit NT path limit); a required
++// size at or above the cap fails closed instead of growing without bound.
++const durableCostLedgerCanonicalPathMaxUnits = 65536
++
++var (
++	durableCostLedgerKernel32          = syscall.NewLazyDLL("kernel32.dll")
++	procDurableCostLedgerFinalPathName = durableCostLedgerKernel32.NewProc("GetFinalPathNameByHandleW")
++)
++
++// durableCostLedgerCanonicalPath resolves the canonical final name of the
++// object behind an already-open no-follow verified handle via
++// GetFinalPathNameByHandleW, so the 8.3 short spelling and the long spelling
++// of the same regular file bind the same canonical path and therefore the
++// same lock side-car. Go's syscall package does not export
++// GetFinalPathNameByHandleW, so the package-level proc is loaded from
++// kernel32.dll directly and resolved with Find() before use. Any failure
++// fails closed with ErrInvalidCostLedger.
++func durableCostLedgerCanonicalPath(file *os.File, resolved string) (string, error) {
++	if err := procDurableCostLedgerFinalPathName.Find(); err != nil {
++		return "", fmt.Errorf("%w: resolve canonical name of durable ledger %q: final-path API unavailable: %v", ErrInvalidCostLedger, resolved, err)
++	}
++	bufSize := 256
++	for {
++		buf := make([]uint16, bufSize)
++		result, _, callErr := procDurableCostLedgerFinalPathName.Call(
++			uintptr(file.Fd()),
++			uintptr(unsafe.Pointer(&buf[0])),
++			uintptr(len(buf)),
++			0,
++		)
++		if result == 0 {
++			return "", fmt.Errorf("%w: resolve canonical name of durable ledger %q: %v", ErrInvalidCostLedger, resolved, callErr)
++		}
++		if uint64(result) < uint64(len(buf)) {
++			return normalizeDurableCostLedgerWindowsPath(syscall.UTF16ToString(buf[:result])), nil
++		}
++		if uint64(result) >= durableCostLedgerCanonicalPathMaxUnits {
++			return "", fmt.Errorf("%w: canonical name of durable ledger %q requires %d UTF-16 units, exceeding the %d unit cap", ErrInvalidCostLedger, resolved, result, durableCostLedgerCanonicalPathMaxUnits)
++		}
++		bufSize = int(result) + 1
++	}
++}
++
++// normalizeDurableCostLedgerWindowsPath converts the extended-length form
++// returned by GetFinalPathNameByHandleW into a normal path: the \\?\ prefix
++// is stripped and \\?\UNC\server\share becomes \\server\share.
++func normalizeDurableCostLedgerWindowsPath(final string) string {
++	const extendedPrefix = `\\?\`
++	if !strings.HasPrefix(final, extendedPrefix) {
++		return final
++	}
++	rest := final[len(extendedPrefix):]
++	if strings.HasPrefix(rest, `UNC\`) {
++		return `\` + rest[len(`UNC`):]
++	}
++	return rest
++}
+diff --git a/internal/tickets/durable_cost_ledger_path.go b/internal/tickets/durable_cost_ledger_path.go
+new file mode 100644
+index 0000000..61f987f
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_path.go
+@@ -0,0 +1,348 @@
++package tickets
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++)
++
++// OpenDurableCostLedgerAt binds an EXISTING canonical ledger file to the frozen
++// durable cost ledger protocol (P39/P40). Unlike OpenDurableCostLedger it does
++// not derive the file name from the ledger scope: the caller names the file,
++// which is how a production run binds <runDir>/cost-ledger.json (the ledger the
++// CLI decodes and the cost report reads) to the same lock, reload, prefix and
++// commit sequence.
++//
++// The ledger must already exist. A missing file fails closed with
++// ErrInvalidCostLedger without writing an initialization marker or allocation,
++// so this entry point can never issue an initial allocation or recreate a
++// deleted ledger. The pre-check refuses a missing path before acquiring the
++// scope lock; the locked open is exists-only and repeats the refusal if the
++// ledger vanished in between. The identity is taken from the decoded record:
++// the file on disk must carry exactly that ledger identity or the open is
++// refused (identity drift).
++//
++// Path and alias discipline:
++//   - the input path is normalized to an absolute clean path and its final
++//     component is checked with Lstat: a symbolic link is refused (rather than
++//     silently followed), and only a regular file is accepted, so directories,
++//     FIFOs and other special files are refused before any potentially
++//     blocking open;
++//   - only the parent directory is resolved with EvalSymlinks; the original
++//     final name is kept for the no-follow open, so the refusal checks see the
++//     caller's spelling. After the no-follow handle verification the
++//     canonical final name is bound from that verified handle itself
++//     (GetFinalPathNameByHandle on Windows; the resolved parent plus leaf on
++//     Unix), and path, root and the side-car lock path all derive from that
++//     canonical name. Symlinked parent-directory aliases therefore read,
++//     replace and lock the same file, Path() matches EvalSymlinks for a normal
++//     regular leaf, and on Windows the 8.3 short spelling and the long
++//     spelling bind the same canonical path and share one lock;
++//   - the regular-file type, the hard-link count and a stable handle identity
++//     are captured from each opened no-follow handle before any bytes are
++//     read. The in-lock first read pins the identity from its own precheck
++//     handle and compares it against the actual reading handle, so a name
++//     swapped for a different object (even a byte-identical one) between the
++//     two opens is refused. The pre-check that runs before the scope lock
++//     also verifies regular file and single link count, so a hard-linked,
++//     symbolic-link or non-regular ledger is refused before any .lock or
++//     .init file is created;
++//   - residual boundary: the frozen readDiskLocked/commitLocked protocol still
++//     reads and atomically replaces ledger.path by name and cannot rebind file
++//     identity on every disk access without modifying the P39/P40 frozen
++//     files. A non-cooperative external actor that retargets a component of the
++//     resolved path (renames it and substitutes a symbolic link) while the
++//     ledger is open therefore remains an out-of-protocol threat.
++func OpenDurableCostLedgerAt(ctx context.Context, path string, record CostLedgerRecord) (*DurableCostLedger, error) {
++	if ctx == nil {
++		return nil, fmt.Errorf("%w: durable ledger requires a context", ErrInvalidCostLedger)
++	}
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
++	resolvedPath, err := resolveDurableCostLedgerPath(path)
++	if err != nil {
++		return nil, err
++	}
++	identity, err := durableLedgerIdentityFromRecord(record)
++	if err != nil {
++		return nil, err
++	}
++	// Verify the object on a no-follow handle before the scope lock is taken
++	// and bind the canonical final name from that verified handle: a
++	// hard-linked, symbolic-link or non-regular ledger is refused without
++	// creating .lock or .init, and every later path (ledger.path, root,
++	// lockPath) derives from the canonical name, so 8.3 short spellings and
++	// parent aliases share one lock.
++	canonicalPath, err := precheckDurableCostLedgerPath(resolvedPath)
++	if err != nil {
++		return nil, err
++	}
++	ledger := &DurableCostLedger{
++		root:        filepath.Dir(canonicalPath),
++		path:        canonicalPath,
++		lockPath:    canonicalPath + ".lock",
++		identity:    identity,
++		initial:     AllocationInput{},
++		commitFault: nil,
++	}
++	if durableCostLedgerAfterPrecheckHook != nil {
++		durableCostLedgerAfterPrecheckHook()
++	}
++	if err := ledger.run(ctx, ledger.openExistingLocked); err != nil {
++		return nil, err
++	}
++	return ledger, nil
++}
++
++// durableCostLedgerAfterPrecheckHook is test-only, invoked between the
++// pre-check and the locked open. Production leaves it nil.
++var durableCostLedgerAfterPrecheckHook func()
++
++// durableCostLedgerBetweenReadHandlesHook is test-only, invoked inside
++// ReadDurableCostLedgerAt between the precheck-handle identity capture/close
++// and the reading-handle open. Production leaves it nil.
++var durableCostLedgerBetweenReadHandlesHook func()
++
++// durableCostLedgerHandleID is the stable identity of the object behind an
++// opened no-follow handle. Windows fills the volume serial number plus the
++// file index; Unix fills the device and inode. The third field stays zero on
++// Unix. The struct is comparable, so equality is plain ==.
++type durableCostLedgerHandleID struct {
++	field1 uint64
++	field2 uint64
++	field3 uint64
++}
++
++// equal reports whether the handle identity matches another.
++func (id durableCostLedgerHandleID) equal(other durableCostLedgerHandleID) bool {
++	return id == other
++}
++
++// ReadDurableCostLedgerAt reads and decodes an existing canonical ledger with
++// the same hardening as OpenDurableCostLedgerAt: the final component must be a
++// regular, non-symlink, singly-linked file. The function opens a no-follow
++// precheck handle, verifies it (regular file, exactly one hard link) and
++// captures its stable handle identity, binds the canonical final name from
++// that handle, closes it, then opens the actual reading handle at the
++// canonical path, re-verifies it and compares its handle identity with the
++// precheck identity before any bytes are read. A name that was swapped for a
++// different object between the two opens is refused even when the substitute
++// carries identical bytes. A missing path fails closed with the same
++// pre-existing-ledger refusal used by the durable open, so a caller that reads
++// before opening can never block on a FIFO or follow a symbolic-link alias.
++func ReadDurableCostLedgerAt(path string) (CostLedgerRecord, error) {
++	resolvedPath, err := resolveDurableCostLedgerPath(path)
++	if err != nil {
++		return CostLedgerRecord{}, err
++	}
++	precheck, err := openDurableCostLedgerFile(resolvedPath)
++	if err != nil {
++		return CostLedgerRecord{}, fmt.Errorf("%w: open durable ledger %q: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	if err := verifyDurableCostLedgerHandle(precheck, resolvedPath); err != nil {
++		_ = precheck.Close()
++		return CostLedgerRecord{}, err
++	}
++	precheckID, err := durableCostLedgerHandleIdentity(precheck)
++	if err != nil {
++		_ = precheck.Close()
++		return CostLedgerRecord{}, fmt.Errorf("%w: durable ledger %q handle identity is unavailable: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	canonicalPath, err := durableCostLedgerCanonicalPath(precheck, resolvedPath)
++	if err != nil {
++		_ = precheck.Close()
++		return CostLedgerRecord{}, err
++	}
++	if err := precheck.Close(); err != nil {
++		return CostLedgerRecord{}, fmt.Errorf("%w: close durable ledger %q: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	if durableCostLedgerBetweenReadHandlesHook != nil {
++		durableCostLedgerBetweenReadHandlesHook()
++	}
++	file, err := openDurableCostLedgerFile(canonicalPath)
++	if err != nil {
++		return CostLedgerRecord{}, fmt.Errorf("%w: open durable ledger %q: %w", ErrInvalidCostLedger, canonicalPath, err)
++	}
++	defer func() { _ = file.Close() }()
++	if err := verifyDurableCostLedgerHandle(file, canonicalPath); err != nil {
++		return CostLedgerRecord{}, err
++	}
++	readID, err := durableCostLedgerHandleIdentity(file)
++	if err != nil {
++		return CostLedgerRecord{}, fmt.Errorf("%w: durable ledger %q handle identity is unavailable: %w", ErrInvalidCostLedger, canonicalPath, err)
++	}
++	if !precheckID.equal(readID) {
++		return CostLedgerRecord{}, fmt.Errorf("%w: durable ledger path %q changed identity while opening", ErrInvalidCostLedger, canonicalPath)
++	}
++	raw, err := io.ReadAll(file)
++	if err != nil {
++		return CostLedgerRecord{}, err
++	}
++	return DecodeCostLedgerRecord(raw)
++}
++
++// resolveDurableCostLedgerPath normalizes path, refuses missing paths and
++// final-component symbolic links or non-regular files, and returns the path
++// built from the EvalSymlinks-resolved parent directory plus the original leaf
++// name. Only the parent is resolved: the leaf stays as written so the no-follow
++// open still targets the caller's final component and a leaf symbolic link can
++// never be resolved away. Hard-link and handle-identity checks run on the
++// opened handle via verifyDurableCostLedgerHandle, and the canonical final
++// name is bound from the verified handle, not here.
++func resolveDurableCostLedgerPath(path string) (string, error) {
++	rawPath := strings.TrimSpace(path)
++	if rawPath == "" {
++		return "", fmt.Errorf("%w: durable ledger path is required", ErrInvalidCostLedger)
++	}
++	absPath, err := filepath.Abs(rawPath)
++	if err != nil {
++		return "", err
++	}
++	cleanPath := filepath.Clean(absPath)
++	// Fail closed before taking the writable scope lock: opening a missing
++	// ledger must leave no side-car lock file or initialization marker behind.
++	info, err := os.Lstat(cleanPath)
++	if err != nil {
++		if errors.Is(err, os.ErrNotExist) {
++			return "", fmt.Errorf("%w: durable ledger %s does not exist; a production run requires a pre-existing ledger", ErrInvalidCostLedger, cleanPath)
++		}
++		return "", err
++	}
++	if info.Mode()&os.ModeSymlink != 0 {
++		return "", fmt.Errorf("%w: durable ledger path %q must not be a symbolic link", ErrInvalidCostLedger, cleanPath)
++	}
++	if !info.Mode().IsRegular() {
++		return "", fmt.Errorf("%w: durable ledger path %q must be a regular file", ErrInvalidCostLedger, cleanPath)
++	}
++	parent := filepath.Dir(cleanPath)
++	base := filepath.Base(cleanPath)
++	realParent, err := filepath.EvalSymlinks(parent)
++	if err != nil {
++		if errors.Is(err, os.ErrNotExist) {
++			return "", fmt.Errorf("%w: durable ledger %s does not exist; a production run requires a pre-existing ledger", ErrInvalidCostLedger, cleanPath)
++		}
++		return "", fmt.Errorf("%w: durable ledger path %q parent is unresolvable: %w", ErrInvalidCostLedger, cleanPath, err)
++	}
++	return filepath.Join(realParent, base), nil
++}
++
++// precheckDurableCostLedgerPath opens the resolved ledger through the
++// no-follow helper, verifies the opened handle (regular file, single hard
++// link) and binds the canonical final name from that handle before closing
++// it. It runs before the scope lock is acquired, so a refused ledger never
++// leaves a .lock or .init file behind, and the canonical name (Windows
++// GetFinalPathNameByHandle; the resolved path unchanged on Unix) is the one
++// every later path and lock side-car derives from.
++func precheckDurableCostLedgerPath(resolvedPath string) (string, error) {
++	file, err := openDurableCostLedgerFile(resolvedPath)
++	if err != nil {
++		return "", fmt.Errorf("%w: open durable ledger %q: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	if err := verifyDurableCostLedgerHandle(file, resolvedPath); err != nil {
++		_ = file.Close()
++		return "", err
++	}
++	canonicalPath, err := durableCostLedgerCanonicalPath(file, resolvedPath)
++	if err != nil {
++		_ = file.Close()
++		return "", err
++	}
++	if err := file.Close(); err != nil {
++		return "", fmt.Errorf("%w: close durable ledger %q: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	return canonicalPath, nil
++}
++
++// verifyDurableCostLedgerHandle validates the object behind an already-opened
++// no-follow handle before any byte is read: it must be a regular file that
++// reports exactly one hard link. Both facts are read from the handle itself,
++// so a path-based re-open can never follow a final-component alias or see a
++// different object's type or link state. The stable handle identity is
++// captured separately via durableCostLedgerHandleIdentity and compared between
++// the precheck handle and the reading handle by the callers.
++func verifyDurableCostLedgerHandle(file *os.File, resolvedPath string) error {
++	fileInfo, err := file.Stat()
++	if err != nil {
++		return fmt.Errorf("%w: stat durable ledger %q: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	if !fileInfo.Mode().IsRegular() {
++		return fmt.Errorf("%w: durable ledger path %q must be a regular file", ErrInvalidCostLedger, resolvedPath)
++	}
++	links, err := durableCostLedgerHandleLinkCount(file)
++	if err != nil {
++		return fmt.Errorf("%w: durable ledger path %q link count is unavailable: %w", ErrInvalidCostLedger, resolvedPath, err)
++	}
++	if links == 0 {
++		return fmt.Errorf("%w: durable ledger path %q reports zero hard links; refusing an aliased ledger", ErrInvalidCostLedger, resolvedPath)
++	}
++	if links > 1 {
++		return fmt.Errorf("%w: durable ledger path %q has %d hard links; refusing an aliased ledger", ErrInvalidCostLedger, resolvedPath, links)
++	}
++	return nil
++}
++
++// openExistingLocked loads an already-existing canonical ledger under the
++// scope lock. This path is exists-only on purpose: it never re-enters
++// bootstrap's create branch, so a ledger that vanishes between the pre-check
++// and the lock acquisition can never receive an init marker, a recreated file
++// or a re-issued initial allocation.
++//
++// The in-lock first read goes through ReadDurableCostLedgerAt, which re-checks
++// the path's final component, verifies the opened precheck handle (regular
++// file, no-follow, single hard link), captures its stable handle identity and
++// then verifies the actual reading handle (same type and link gate) and
++// compares its identity with the precheck identity before decoding, so an
++// object whose type, link count or identity changed between the pre-check and
++// the lock acquisition cannot bypass the gate.
++func (ledger *DurableCostLedger) openExistingLocked() error {
++	record, err := ReadDurableCostLedgerAt(ledger.path)
++	if err != nil {
++		if errors.Is(err, ErrInvalidCostLedger) {
++			return err
++		}
++		return fmt.Errorf("%w: durable ledger %q is unreadable: %w", ErrInvalidCostLedger, ledger.path, err)
++	}
++	if err := ledger.verifyIdentityLocked(record); err != nil {
++		return err
++	}
++	loaded, err := LoadCostLedger(record)
++	if err != nil {
++		if errors.Is(err, ErrInvalidCostLedger) {
++			return err
++		}
++		return fmt.Errorf("%w: durable ledger %q is invalid: %w", ErrInvalidCostLedger, ledger.path, err)
++	}
++	ledger.confirmed = copyCostEntries(record.Ledger.Entries)
++	ledger.confirmedModel = loaded
++	return nil
++}
++
++// durableLedgerIdentityFromRecord builds the immutable ledger identity from
++// the decoded record body, exactly like replayCostLedger does for an on-disk
++// snapshot.
++func durableLedgerIdentityFromRecord(record CostLedgerRecord) (CostLedgerConfig, error) {
++	body := record.Ledger
++	createdAt, err := time.Parse(timestampLayout, body.CreatedAt)
++	if err != nil {
++		return CostLedgerConfig{}, fmt.Errorf("%w: invalid createdAt", ErrInvalidCostLedger)
++	}
++	identity := CostLedgerConfig{
++		LedgerID:       body.LedgerID,
++		CreatedAt:      createdAt,
++		ScopeKind:      body.ScopeKind,
++		ScopeHash:      body.ScopeHash,
++		Currency:       body.Currency,
++		PricingMode:    body.PricingMode,
++		PricingVersion: body.PricingVersion,
++	}
++	if err := validateCostLedgerConfig(identity); err != nil {
++		return CostLedgerConfig{}, err
++	}
++	return identity, nil
++}
+diff --git a/internal/tickets/durable_cost_ledger_path_test.go b/internal/tickets/durable_cost_ledger_path_test.go
+new file mode 100644
+index 0000000..8337ece
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_path_test.go
+@@ -0,0 +1,1571 @@
++package tickets
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/larsonzh/prfrail/internal/evidence"
++)
++
++const (
++	p145PathLedgerName     = "cost-ledger.json"
++	p145PathHelperEnv      = "PRFRAIL_P145_PATH_HELPER"
++	p145PathLedgerEnv      = "PRFRAIL_P145_PATH_LEDGER"
++	p145PathReservationEnv = "PRFRAIL_P145_PATH_RESERVATION"
++	p145PathBarrierEnv     = "PRFRAIL_P145_PATH_BARRIER"
++	p145PathIndexEnv       = "PRFRAIL_P145_PATH_INDEX"
++	p145PathHelperRun      = "^TestP145DurablePathHelperSettle$"
++	p145PathExitOK         = 0
++	p145PathExitSettled    = 3
++)
++
++type p145LedgerFixture struct {
++	path            string
++	record          CostLedgerRecord
++	reservationHash string
++}
++
++// p145WriteExistingLedger writes one valid pre-existing canonical ledger at an
++// arbitrary path (<root>/cost-ledger.json), mirroring the operator-created run
++// ledger the production CLI binds to the durable protocol.
++func p145WriteExistingLedger(t *testing.T, root string, amountMicros int64, callCap, tokenCap int) p145LedgerFixture {
++	t.Helper()
++	config := durableConfig(root, &amountMicros, callCap, tokenCap)
++	ledger, err := NewCostLedger(config.Ledger)
++	if err != nil {
++		t.Fatalf("new cost ledger: %v", err)
++	}
++	if _, err := ledger.AppendAllocation(config.Initial); err != nil {
++		t.Fatalf("append allocation: %v", err)
++	}
++	reservation, err := ledger.Reserve(durableReservationInput("reservation-one", "request-one", "reserve-key-one", 400, 1, 10))
++	if err != nil {
++		t.Fatalf("reserve: %v", err)
++	}
++	record, err := ledger.Snapshot()
++	if err != nil {
++		t.Fatalf("snapshot: %v", err)
++	}
++	canonical, err := evidence.EncodeCanonical(record)
++	if err != nil {
++		t.Fatalf("encode canonical: %v", err)
++	}
++	path := filepath.Join(root, p145PathLedgerName)
++	if err := os.WriteFile(path, canonical, 0o600); err != nil {
++		t.Fatalf("write existing ledger: %v", err)
++	}
++	return p145LedgerFixture{path: path, record: record, reservationHash: reservation.ReservationHash}
++}
++
++func p145ObservedInput(fixture p145LedgerFixture, key string, charged int64) SettlementInput {
++	return SettlementInput{
++		EntryID:             "settlement-" + key,
++		OccurredAt:          costNow(),
++		RunID:               "run-one",
++		RequestID:           "request-one",
++		IdempotencyKey:      key,
++		ReservationHash:     fixture.reservationHash,
++		Status:              CostSettlementObserved,
++		ChargedAmountMicros: int64Pointer(charged),
++		ProviderEvidence:    []string{costHashThree},
++	}
++}
++
++func p145RequireSequencesContiguous(t *testing.T, record CostLedgerRecord) {
++	t.Helper()
++	for index, entry := range record.Ledger.Entries {
++		var sequence int
++		switch value := entry.(type) {
++		case CostAllocationEntry:
++			sequence = value.Sequence
++		case CostReservationEntry:
++			sequence = value.Sequence
++		case CostSettlementEntry:
++			sequence = value.Sequence
++		default:
++			t.Fatalf("entry %d has unexpected type %T", index, entry)
++		}
++		if sequence != index+1 {
++			t.Fatalf("entry %d sequence = %d, want %d", index, sequence, index+1)
++		}
++	}
++}
++
++// T1: open an existing canonical ledger, settle once, and verify the on-disk
++// bytes are canonical (UTF-8 without BOM), decodable, sequence-contiguous and
++// reload to a ledger with the settlement applied.
++func TestP145DurablePathOpenExistingAndSettle(t *testing.T) {
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	ctx := context.Background()
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("open existing ledger at path: %v", err)
++	}
++	defer func() { _ = ledger.Close() }()
++	// Path() is canonicalized from the verified handle (Windows long name,
++	// resolved parent); normalize the expectation the same way so 8.3
++	// ancestor spellings such as CI's RUNNER~1 compare equal.
++	wantPath, err := filepath.EvalSymlinks(fixture.path)
++	if err != nil {
++		t.Fatalf("resolve fixture ledger path: %v", err)
++	}
++	if got := ledger.Path(); got != wantPath {
++		t.Fatalf("ledger path = %q, want canonical %q", got, wantPath)
++	}
++	if got := filepath.Base(ledger.Path()); got != p145PathLedgerName {
++		t.Fatalf("ledger path base = %q, want %q", got, p145PathLedgerName)
++	}
++	if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("opening an existing ledger must not create an init marker: stat err=%v", statErr)
++	}
++
++	input := p145ObservedInput(fixture, "settle-key-one", 260)
++	outcome, ack, err := ledger.Settle(ctx, input)
++	if err != nil {
++		t.Fatalf("settle through path-bound ledger: %v", err)
++	}
++	if !outcome.Appended {
++		t.Fatalf("first settlement must be appended")
++	}
++	if outcome.EntryHash == "" {
++		t.Fatalf("settlement outcome carries no entry hash")
++	}
++	if !ack.Valid() {
++		t.Fatalf("successful settlement must carry a valid ack")
++	}
++	if err := ack.RequireEntry(outcome.EntryHash); err != nil {
++		t.Fatalf("ack does not cover the settlement entry: %v", err)
++	}
++	if err := ack.RequireEntry("sha256:" + strings.Repeat("00", 32)); !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("ack must reject a foreign entry hash, got %v", err)
++	}
++
++	raw, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read settled ledger: %v", err)
++	}
++	if bytes.HasPrefix(raw, []byte{0xEF, 0xBB, 0xBF}) {
++		t.Fatalf("durable ledger bytes must not carry a UTF-8 BOM")
++	}
++	decoded, err := DecodeCostLedgerRecord(raw)
++	if err != nil {
++		t.Fatalf("decode settled ledger: %v", err)
++	}
++	reencoded, err := evidence.EncodeCanonical(decoded)
++	if err != nil {
++		t.Fatalf("re-encode settled ledger: %v", err)
++	}
++	if !bytes.Equal(raw, reencoded) {
++		t.Fatalf("settled ledger bytes are not canonical JSON")
++	}
++	p145RequireSequencesContiguous(t, decoded)
++
++	loaded, err := LoadCostLedger(decoded)
++	if err != nil {
++		t.Fatalf("reload settled ledger: %v", err)
++	}
++	counts := durableEntryCounts(t, loaded)
++	if counts["allocation"] != 1 || counts["reservation"] != 1 || counts["settlement"] != 1 {
++		t.Fatalf("unexpected entry counts after settle: %+v", counts)
++	}
++	settlement := durableSettlementEntry(t, loaded)
++	if settlement.Status != CostSettlementObserved || settlement.IdempotencyKey != "settle-key-one" {
++		t.Fatalf("unexpected settlement entry: %+v", settlement)
++	}
++	if settlement.ChargedAmountMicros == nil || *settlement.ChargedAmountMicros != 260 {
++		t.Fatalf("settled amount = %v, want 260", settlement.ChargedAmountMicros)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding after settle = %d, want 0", got)
++	}
++	summary := loaded.Summary()
++	if summary.SettledAmountMicros == nil || *summary.SettledAmountMicros != 260 {
++		t.Fatalf("settled summary amount = %v, want 260", summary.SettledAmountMicros)
++	}
++}
++
++// T2: a missing ledger fails closed without creating the ledger, the init
++// marker or the side-car lock, and never re-issues an initial allocation.
++func TestP145DurablePathMissingLedgerFailsClosed(t *testing.T) {
++	ctx := context.Background()
++	seedRoot := t.TempDir()
++	seed := p145WriteExistingLedger(t, seedRoot, 1000, 10, 1000)
++
++	t.Run("noLedgerNoMarker", func(t *testing.T) {
++		root := t.TempDir()
++		path := filepath.Join(root, p145PathLedgerName)
++		_, err := OpenDurableCostLedgerAt(ctx, path, seed.record)
++		if err == nil {
++			t.Fatalf("missing ledger must fail closed")
++		}
++		if !errors.Is(err, ErrInvalidCostLedger) {
++			t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++		}
++		entries, readErr := os.ReadDir(root)
++		if readErr != nil {
++			t.Fatalf("read dir: %v", readErr)
++		}
++		if len(entries) != 0 {
++			t.Fatalf("missing-ledger refusal created files: %v", entries)
++		}
++	})
++
++	t.Run("markerWithoutLedger", func(t *testing.T) {
++		root := t.TempDir()
++		path := filepath.Join(root, p145PathLedgerName)
++		markerPath := path + ".init"
++		markerPayload := []byte("pre-existing initialization marker\n")
++		if err := os.WriteFile(markerPath, markerPayload, 0o600); err != nil {
++			t.Fatalf("write marker: %v", err)
++		}
++		_, err := OpenDurableCostLedgerAt(ctx, path, seed.record)
++		if err == nil {
++			t.Fatalf("marker without ledger must fail closed")
++		}
++		if !errors.Is(err, ErrInvalidCostLedger) {
++			t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++		}
++		if _, statErr := os.Stat(path); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("missing-ledger refusal recreated the ledger: stat err=%v", statErr)
++		}
++		if _, statErr := os.Stat(path + ".lock"); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("missing-ledger refusal created the side-car lock: stat err=%v", statErr)
++		}
++		afterMarker, readErr := os.ReadFile(markerPath)
++		if readErr != nil {
++			t.Fatalf("marker disappeared: %v", readErr)
++		}
++		if !bytes.Equal(afterMarker, markerPayload) {
++			t.Fatalf("missing-ledger refusal mutated the init marker")
++		}
++	})
++
++	t.Run("directoryPath", func(t *testing.T) {
++		root := t.TempDir()
++		dirPath := filepath.Join(root, "ledger-dir")
++		if err := os.MkdirAll(dirPath, 0o700); err != nil {
++			t.Fatalf("mkdir: %v", err)
++		}
++		_, err := OpenDurableCostLedgerAt(ctx, dirPath, seed.record)
++		if !errors.Is(err, ErrInvalidCostLedger) {
++			t.Fatalf("directory path: want %v, got %v", ErrInvalidCostLedger, err)
++		}
++		entries, readErr := os.ReadDir(dirPath)
++		if readErr != nil {
++			t.Fatalf("read dir: %v", readErr)
++		}
++		if len(entries) != 0 {
++			t.Fatalf("directory refusal created files: %v", entries)
++		}
++	})
++
++	t.Run("contextAndPathValidation", func(t *testing.T) {
++		path := filepath.Join(t.TempDir(), p145PathLedgerName)
++		if _, err := OpenDurableCostLedgerAt(nil, path, seed.record); !errors.Is(err, ErrInvalidCostLedger) {
++			t.Fatalf("nil context: want %v, got %v", ErrInvalidCostLedger, err)
++		}
++		cancelled, cancel := context.WithCancel(context.Background())
++		cancel()
++		if _, err := OpenDurableCostLedgerAt(cancelled, path, seed.record); !errors.Is(err, context.Canceled) {
++			t.Fatalf("cancelled context: want %v, got %v", context.Canceled, err)
++		}
++		if _, err := OpenDurableCostLedgerAt(ctx, "   ", seed.record); !errors.Is(err, ErrInvalidCostLedger) {
++			t.Fatalf("blank path: want %v, got %v", ErrInvalidCostLedger, err)
++		}
++	})
++}
++
++// T3: the decoded record supplies the identity; a mismatch with the on-disk
++// ledger is refused as identity drift and leaves the file untouched.
++func TestP145DurablePathRejectsIdentityDrift(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	before, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger: %v", err)
++	}
++
++	t.Run("ledgerID", func(t *testing.T) {
++		drifted := fixture.record
++		drifted.Ledger.LedgerID = "durable-cost-ledger-other"
++		_, err := OpenDurableCostLedgerAt(ctx, fixture.path, drifted)
++		if err == nil {
++			t.Fatalf("identity drift must be refused")
++		}
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "identity drift") {
++			t.Fatalf("want identity drift classification, got %v", err)
++		}
++	})
++
++	t.Run("createdAt", func(t *testing.T) {
++		drifted := fixture.record
++		drifted.Ledger.CreatedAt = time.Date(2027, 1, 2, 3, 4, 5, 0, time.UTC).Format(timestampLayout)
++		_, err := OpenDurableCostLedgerAt(ctx, fixture.path, drifted)
++		if err == nil {
++			t.Fatalf("createdAt drift must be refused")
++		}
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "drift") {
++			t.Fatalf("want drift classification, got %v", err)
++		}
++	})
++
++	after, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger after drift refusal: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("identity drift refusal modified the ledger bytes")
++	}
++}
++
++// T4: settling the same key with the same payload is idempotent across calls
++// and across a reopen; the disk keeps exactly one settlement entry.
++func TestP145DurablePathSameKeyReplayIsIdempotent(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("open: %v", err)
++	}
++	input := p145ObservedInput(fixture, "settle-key-one", 260)
++	first, firstAck, err := ledger.Settle(ctx, input)
++	if err != nil {
++		t.Fatalf("first settle: %v", err)
++	}
++	if !first.Appended || !firstAck.Valid() {
++		t.Fatalf("first settle must append and confirm: appended=%v ack=%v", first.Appended, firstAck.Valid())
++	}
++
++	second, secondAck, err := ledger.Settle(ctx, input)
++	if err != nil {
++		t.Fatalf("idempotent settle must not fail: %v", err)
++	}
++	if second.Appended {
++		t.Fatalf("idempotent settle must not append")
++	}
++	if second.EntryHash != first.EntryHash {
++		t.Fatalf("idempotent settle hash = %q, want %q", second.EntryHash, first.EntryHash)
++	}
++	if !secondAck.Valid() {
++		t.Fatalf("idempotent hit must be re-confirmed")
++	}
++	if err := secondAck.RequireEntry(first.EntryHash); err != nil {
++		t.Fatalf("idempotent ack does not cover the entry: %v", err)
++	}
++	if err := ledger.Close(); err != nil {
++		t.Fatalf("close: %v", err)
++	}
++
++	reopened, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("reopen: %v", err)
++	}
++	defer func() { _ = reopened.Close() }()
++	third, thirdAck, err := reopened.Settle(ctx, input)
++	if err != nil {
++		t.Fatalf("reopen replay: %v", err)
++	}
++	if third.Appended || third.EntryHash != first.EntryHash {
++		t.Fatalf("reopen replay must hit the same entry: appended=%v hash=%q want %q", third.Appended, third.EntryHash, first.EntryHash)
++	}
++	if !thirdAck.Valid() {
++		t.Fatalf("reopen replay must be re-confirmed")
++	}
++	if err := thirdAck.RequireEntry(first.EntryHash); err != nil {
++		t.Fatalf("reopen ack does not cover the entry: %v", err)
++	}
++
++	loaded := reloadDurableLedger(t, fixture.path)
++	if counts := durableEntryCounts(t, loaded); counts["settlement"] != 1 {
++		t.Fatalf("settlement entries = %d, want 1: %+v", counts["settlement"], counts)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding after idempotent settle = %d, want 0", got)
++	}
++}
++
++// T5: same key with a different payload is a settlement conflict; a different
++// key for the same reservation is a reservation-already-settled refusal. Both
++// reject without an ack and without mutating the ledger.
++func TestP145DurablePathRejectsConflictingSettlements(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("open: %v", err)
++	}
++	defer func() { _ = ledger.Close() }()
++
++	input := p145ObservedInput(fixture, "settle-key-one", 260)
++	if _, ack, err := ledger.Settle(ctx, input); err != nil || !ack.Valid() {
++		t.Fatalf("seed settle: err=%v ack=%v", err, ack.Valid())
++	}
++
++	conflicting := input
++	conflicting.ChargedAmountMicros = int64Pointer(300)
++	if _, ack, err := ledger.Settle(ctx, conflicting); !errors.Is(err, ErrCostSettlementConflict) {
++		t.Fatalf("same key different payload: want %v, got %v", ErrCostSettlementConflict, err)
++	} else if ack.Valid() {
++		t.Fatalf("conflicting settlement must not carry a valid ack")
++	}
++
++	other := p145ObservedInput(fixture, "settle-key-other", 200)
++	if _, ack, err := ledger.Settle(ctx, other); !errors.Is(err, ErrCostReservationSettled) {
++		t.Fatalf("same reservation different key: want %v, got %v", ErrCostReservationSettled, err)
++	} else if ack.Valid() {
++		t.Fatalf("already-settled refusal must not carry a valid ack")
++	}
++
++	loaded := reloadDurableLedger(t, fixture.path)
++	if counts := durableEntryCounts(t, loaded); counts["settlement"] != 1 {
++		t.Fatalf("rejected settlements mutated the ledger: %+v", counts)
++	}
++}
++
++// T6: an unknown settlement ends outstanding eligibility but keeps the
++// reservation charged against the shared cap across a reopen and replay.
++func TestP145DurablePathUnknownSettlementSurvivesReopen(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 3, 1000)
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("open: %v", err)
++	}
++	unknown := SettlementInput{
++		EntryID:          "settlement-unknown",
++		OccurredAt:       costNow(),
++		RunID:            "run-one",
++		RequestID:        "request-one",
++		IdempotencyKey:   "settle-unknown-key",
++		ReservationHash:  fixture.reservationHash,
++		Status:           CostSettlementUnknown,
++		ProviderEvidence: []string{costHashThree},
++	}
++	outcome, ack, err := ledger.Settle(ctx, unknown)
++	if err != nil {
++		t.Fatalf("unknown settle: %v", err)
++	}
++	if !ack.Valid() {
++		t.Fatalf("unknown settle ack invalid")
++	}
++	if err := ledger.Close(); err != nil {
++		t.Fatalf("close: %v", err)
++	}
++
++	raw, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger: %v", err)
++	}
++	if !strings.Contains(string(raw), `"chargedAmountMicros":null`) {
++		t.Fatalf("unknown settlement must serialize chargedAmountMicros as null")
++	}
++
++	reopened, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("reopen: %v", err)
++	}
++	defer func() { _ = reopened.Close() }()
++
++	replay, replayAck, err := reopened.Settle(ctx, unknown)
++	if err != nil {
++		t.Fatalf("unknown replay after reopen: %v", err)
++	}
++	if replay.Appended || replay.EntryHash != outcome.EntryHash {
++		t.Fatalf("unknown replay must hit the stored entry: appended=%v hash=%q want %q", replay.Appended, replay.EntryHash, outcome.EntryHash)
++	}
++	if !replayAck.Valid() {
++		t.Fatalf("unknown replay must be re-confirmed")
++	}
++
++	loaded := reloadDurableLedger(t, fixture.path)
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding after unknown = %d, want 0", got)
++	}
++	if got := loaded.UnknownHoldReservations(); got != 1 {
++		t.Fatalf("unknown hold after reopen = %d, want 1", got)
++	}
++	if got := durableUnknownAmount(t, loaded); got != 400 {
++		t.Fatalf("unknown reserved amount = %d, want 400", got)
++	}
++	if _, err := reopened.RequireOutstandingReservation(ctx, fixture.reservationHash); !errors.Is(err, ErrCostReservationSettled) {
++		t.Fatalf("unknown settlement must end outstanding eligibility, got %v", err)
++	}
++
++	if _, ack, err := reopened.Reserve(ctx, durableReservationInput("reservation-two", "request-two", "reserve-key-two", 700, 1, 10)); !errors.Is(err, ErrCostSharedCapExceeded) {
++		t.Fatalf("unknown hold must still consume the shared cap, got %v (ack valid=%v)", err, ack.Valid())
++	}
++	if _, ack, err := reopened.Reserve(ctx, durableReservationInput("reservation-three", "request-three", "reserve-key-three", 600, 1, 10)); err != nil || !ack.Valid() {
++		t.Fatalf("reservation within the remaining cap must succeed: err=%v ack=%v", err, ack.Valid())
++	}
++}
++
++// T7: commit fault injection covers all three outcome states, every failure
++// rejects the ack and never removes an already visible snapshot.
++func TestP145DurablePathCommitFaultsRejectAckAndKeepSnapshot(t *testing.T) {
++	ctx := context.Background()
++
++	t.Run("writeUncommitted", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		before, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read before: %v", err)
++		}
++		injected := errors.New("injected write fault")
++		ledger.commitFault = func(stage string) error {
++			if stage == StageWrite {
++				return injected
++			}
++			return nil
++		}
++		input := p145ObservedInput(fixture, "settle-fault-write", 100)
++		_, ack, err := ledger.Settle(ctx, input)
++		if err == nil {
++			t.Fatalf("write fault must be reported")
++		}
++		if !errors.Is(err, ErrDurableNotCommitted) || !errors.Is(err, injected) {
++			t.Fatalf("want %v wrapping %v, got %v", ErrDurableNotCommitted, injected, err)
++		}
++		if errors.Is(err, ErrDurableVisibleUnconfirmed) || errors.Is(err, ErrDurableOutcomeUnknown) {
++			t.Fatalf("provably uncommitted failure misclassified: %v", err)
++		}
++		if ack.Valid() {
++			t.Fatalf("faulted commit must not carry a valid ack")
++		}
++		if got := len(ledger.confirmed); got != 2 {
++			t.Fatalf("confirmed prefix advanced on uncommitted failure: %d, want 2", got)
++		}
++		after, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read after: %v", err)
++		}
++		if !bytes.Equal(before, after) {
++			t.Fatalf("uncommitted failure mutated the canonical bytes")
++		}
++
++		ledger.commitFault = nil
++		retry, retryAck, err := ledger.Settle(ctx, input)
++		if err != nil {
++			t.Fatalf("retry after uncommitted failure: %v", err)
++		}
++		if !retry.Appended || !retryAck.Valid() {
++			t.Fatalf("retry must append and confirm: appended=%v ack=%v", retry.Appended, retryAck.Valid())
++		}
++	})
++
++	t.Run("renameUncertain", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		injected := errors.New("injected rename fault")
++		tampered := []byte("{not-a-ledger}")
++		ledger.commitFault = func(stage string) error {
++			if stage != StageRename {
++				return nil
++			}
++			if err := os.WriteFile(fixture.path, tampered, 0o600); err != nil {
++				return err
++			}
++			return injected
++		}
++		_, ack, err := ledger.Settle(ctx, p145ObservedInput(fixture, "settle-fault-rename-unknown", 100))
++		if err == nil {
++			t.Fatalf("rename fault must be reported")
++		}
++		if !errors.Is(err, ErrDurableOutcomeUnknown) || !errors.Is(err, ErrDurableNotCommitted) || !errors.Is(err, injected) {
++			t.Fatalf("want %v wrapping %v, got %v", ErrDurableOutcomeUnknown, injected, err)
++		}
++		if ack.Valid() {
++			t.Fatalf("unknown-outcome commit must not carry a valid ack")
++		}
++		after, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("visible snapshot was removed after unknown outcome: %v", err)
++		}
++		if !bytes.Equal(tampered, after) {
++			t.Fatalf("unknown-outcome path removed or rewrote the visible snapshot")
++		}
++	})
++
++	t.Run("renameTargetVisible", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		input := p145ObservedInput(fixture, "settle-fault-rename-visible", 100)
++		model, err := LoadCostLedger(fixture.record)
++		if err != nil {
++			t.Fatalf("load model: %v", err)
++		}
++		if _, err := model.Settle(input); err != nil {
++			t.Fatalf("model settle: %v", err)
++		}
++		expectedSnapshot, err := model.Snapshot()
++		if err != nil {
++			t.Fatalf("model snapshot: %v", err)
++		}
++		expectedPayload, err := evidence.EncodeCanonical(expectedSnapshot)
++		if err != nil {
++			t.Fatalf("encode expected snapshot: %v", err)
++		}
++
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		injected := errors.New("injected rename fault with visible target")
++		ledger.commitFault = func(stage string) error {
++			if stage != StageRename {
++				return nil
++			}
++			if err := os.WriteFile(fixture.path, expectedPayload, 0o600); err != nil {
++				return err
++			}
++			return injected
++		}
++		_, ack, err := ledger.Settle(ctx, input)
++		if err == nil {
++			t.Fatalf("rename fault must be reported")
++		}
++		if !errors.Is(err, ErrDurableVisibleUnconfirmed) || !errors.Is(err, ErrDurableNotCommitted) || !errors.Is(err, injected) {
++			t.Fatalf("want %v wrapping %v, got %v", ErrDurableVisibleUnconfirmed, injected, err)
++		}
++		if ack.Valid() {
++			t.Fatalf("visible-unconfirmed commit must not carry a valid ack")
++		}
++		if got := len(ledger.confirmed); got != 2 {
++			t.Fatalf("confirmed prefix advanced on visible-unconfirmed commit: %d, want 2", got)
++		}
++		loaded := reloadDurableLedger(t, fixture.path)
++		if counts := durableEntryCounts(t, loaded); counts["settlement"] != 1 {
++			t.Fatalf("visible-unconfirmed snapshot must stay visible: %+v", counts)
++		}
++	})
++
++	t.Run("dirBarrierVisibleUnconfirmed", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		before, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read before: %v", err)
++		}
++		injected := errors.New("injected dir barrier fault")
++		ledger.commitFault = func(stage string) error {
++			if stage == StageDirBarrier {
++				return injected
++			}
++			return nil
++		}
++		input := p145ObservedInput(fixture, "settle-fault-barrier", 100)
++		outcome, ack, err := ledger.Settle(ctx, input)
++		if err == nil {
++			t.Fatalf("dir barrier fault must be reported")
++		}
++		if !errors.Is(err, ErrDurableVisibleUnconfirmed) || !errors.Is(err, ErrDurableNotCommitted) || !errors.Is(err, injected) {
++			t.Fatalf("want %v wrapping %v, got %v", ErrDurableVisibleUnconfirmed, injected, err)
++		}
++		if ack.Valid() {
++			t.Fatalf("visible-unconfirmed commit must not carry a valid ack")
++		}
++		if got := len(ledger.confirmed); got != 2 {
++			t.Fatalf("confirmed prefix advanced on visible-unconfirmed commit: %d, want 2", got)
++		}
++		after, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read after visible-unconfirmed commit: %v", err)
++		}
++		if bytes.Equal(before, after) {
++			t.Fatalf("visible-unconfirmed commit must leave the new snapshot on disk")
++		}
++		decoded, err := DecodeCostLedgerRecord(after)
++		if err != nil {
++			t.Fatalf("visible snapshot must stay decodable: %v", err)
++		}
++		p145RequireSequencesContiguous(t, decoded)
++		loaded, err := LoadCostLedger(decoded)
++		if err != nil {
++			t.Fatalf("visible snapshot must stay loadable: %v", err)
++		}
++		if counts := durableEntryCounts(t, loaded); counts["settlement"] != 1 {
++			t.Fatalf("visible snapshot must contain the settlement: %+v", counts)
++		}
++
++		ledger.commitFault = nil
++		retry, retryAck, err := ledger.Settle(ctx, input)
++		if err != nil {
++			t.Fatalf("replay after visible-unconfirmed: %v", err)
++		}
++		if retry.Appended {
++			t.Fatalf("replay after visible-unconfirmed must not append a second entry")
++		}
++		if outcome.EntryHash != "" && retry.EntryHash != outcome.EntryHash {
++			t.Fatalf("replay hash = %q, want %q", retry.EntryHash, outcome.EntryHash)
++		}
++		if !retryAck.Valid() {
++			t.Fatalf("replay after visible-unconfirmed must re-confirm")
++		}
++		if err := retryAck.RequireEntry(retry.EntryHash); err != nil {
++			t.Fatalf("re-confirmed ack does not cover the entry: %v", err)
++		}
++		if got := len(ledger.confirmed); got != 3 {
++			t.Fatalf("confirmed prefix after re-confirmation = %d, want 3", got)
++		}
++		if counts := durableEntryCounts(t, reloadDurableLedger(t, fixture.path)); counts["settlement"] != 1 {
++			t.Fatalf("re-confirmation must keep exactly one settlement: %+v", counts)
++		}
++	})
++}
++
++// TestP145DurablePathHelperSettle is the child process used by the concurrent
++// settlement test. It must stay behind the environment switch so a normal run
++// skips it.
++func TestP145DurablePathHelperSettle(t *testing.T) {
++	if os.Getenv(p145PathHelperEnv) != "settle" {
++		t.Skip("helper process only")
++	}
++	path := os.Getenv(p145PathLedgerEnv)
++	barrier := os.Getenv(p145PathBarrierEnv)
++	index := os.Getenv(p145PathIndexEnv)
++	reservationHash := os.Getenv(p145PathReservationEnv)
++
++	rawBarrier, err := os.ReadFile(barrier)
++	if err != nil {
++		os.Exit(11)
++	}
++	deadlineNanos, err := strconv.ParseInt(strings.TrimSpace(string(rawBarrier)), 10, 64)
++	if err != nil {
++		os.Exit(11)
++	}
++	rawLedger, err := os.ReadFile(path)
++	if err != nil {
++		os.Exit(12)
++	}
++	record, err := DecodeCostLedgerRecord(rawLedger)
++	if err != nil {
++		os.Exit(12)
++	}
++	ledger, err := OpenDurableCostLedgerAt(context.Background(), path, record)
++	if err != nil {
++		os.Exit(13)
++	}
++
++	target := time.Unix(0, deadlineNanos)
++	for time.Now().Before(target) {
++		time.Sleep(2 * time.Millisecond)
++	}
++	input := SettlementInput{
++		EntryID:             "settlement-race-" + index,
++		OccurredAt:          costNow(),
++		RunID:               "run-one",
++		RequestID:           "request-one",
++		IdempotencyKey:      "settle-race-" + index,
++		ReservationHash:     reservationHash,
++		Status:              CostSettlementObserved,
++		ChargedAmountMicros: int64Pointer(200),
++		ProviderEvidence:    []string{costHashThree},
++	}
++	outcome, ack, err := ledger.Settle(context.Background(), input)
++	if err != nil {
++		if errors.Is(err, ErrCostReservationSettled) {
++			os.Exit(p145PathExitSettled)
++		}
++		os.Exit(14)
++	}
++	if !ack.Valid() {
++		os.Exit(15)
++	}
++	if err := ack.RequireEntry(outcome.EntryHash); err != nil {
++		os.Exit(16)
++	}
++	if err := ledger.Close(); err != nil {
++		os.Exit(17)
++	}
++	os.Exit(p145PathExitOK)
++}
++
++// T8: two real processes settle the same reservation on one path-bound ledger;
++// exactly one may win and the durable ledger holds a single settlement.
++func TestP145DurablePathConcurrentProcessSettleSingleWinner(t *testing.T) {
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	barrier := filepath.Join(root, "p145-settle.barrier")
++	deadline := time.Now().Add(1500 * time.Millisecond).UnixNano()
++	if err := os.WriteFile(barrier, []byte(strconv.FormatInt(deadline, 10)), 0o600); err != nil {
++		t.Fatalf("write barrier: %v", err)
++	}
++
++	cmds := make([]*exec.Cmd, 0, 2)
++	for index := 0; index < 2; index++ {
++		cmd := exec.Command(os.Args[0], "-test.run="+p145PathHelperRun)
++		cmd.Env = append(os.Environ(),
++			p145PathHelperEnv+"=settle",
++			p145PathLedgerEnv+"="+fixture.path,
++			p145PathReservationEnv+"="+fixture.reservationHash,
++			p145PathBarrierEnv+"="+barrier,
++			p145PathIndexEnv+"="+strconv.Itoa(index),
++		)
++		if err := cmd.Start(); err != nil {
++			t.Fatalf("start helper %d: %v", index, err)
++		}
++		cmds = append(cmds, cmd)
++	}
++
++	codes := make([]int, len(cmds))
++	for index, cmd := range cmds {
++		err := cmd.Wait()
++		if err == nil {
++			codes[index] = p145PathExitOK
++			continue
++		}
++		var exitErr *exec.ExitError
++		if !errors.As(err, &exitErr) {
++			t.Fatalf("helper %d did not exit normally: %v", index, err)
++		}
++		codes[index] = exitErr.ExitCode()
++	}
++
++	winners, settled := 0, 0
++	for _, code := range codes {
++		switch code {
++		case p145PathExitOK:
++			winners++
++		case p145PathExitSettled:
++			settled++
++		}
++	}
++	if winners != 1 || settled != 1 {
++		t.Fatalf("want exactly one winner and one already-settled refusal, got exit codes %v", codes)
++	}
++
++	loaded := reloadDurableLedger(t, fixture.path)
++	counts := durableEntryCounts(t, loaded)
++	if counts["allocation"] != 1 || counts["reservation"] != 1 || counts["settlement"] != 1 {
++		t.Fatalf("duplicate or missing entries after race: %+v", counts)
++	}
++	if got := loaded.OutstandingReservations(); got != 0 {
++		t.Fatalf("outstanding after race = %d, want 0", got)
++	}
++	summary := loaded.Summary()
++	if summary.SettledAmountMicros == nil || *summary.SettledAmountMicros != 200 {
++		t.Fatalf("settled amount after race = %v, want 200", summary.SettledAmountMicros)
++	}
++}
++
++// T9: the side-car lock file and a pre-existing init marker stay the same
++// files across commits, and opening an existing ledger never mints an init
++// marker or leaves temporary files behind.
++func TestP145DurablePathLockAndInitMarkerStayStable(t *testing.T) {
++	ctx := context.Background()
++
++	t.Run("markerAndLockStableAcrossCommit", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		markerPath := fixture.path + ".init"
++		markerPayload := []byte("pre-existing initialization marker\n")
++		if err := os.WriteFile(markerPath, markerPayload, 0o600); err != nil {
++			t.Fatalf("plant marker: %v", err)
++		}
++		markerBefore, err := os.Stat(markerPath)
++		if err != nil {
++			t.Fatalf("stat marker before: %v", err)
++		}
++
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		lockInfoBefore, err := os.Stat(fixture.path + ".lock")
++		if err != nil {
++			t.Fatalf("stat lock file after open: %v", err)
++		}
++		if _, ack, err := ledger.Settle(ctx, p145ObservedInput(fixture, "settle-lock-stable", 150)); err != nil || !ack.Valid() {
++			t.Fatalf("settle: err=%v ack=%v", err, ack.Valid())
++		}
++		lockInfoAfter, err := os.Stat(fixture.path + ".lock")
++		if err != nil {
++			t.Fatalf("lock file disappeared after commit: %v", err)
++		}
++		if !os.SameFile(lockInfoBefore, lockInfoAfter) {
++			t.Fatalf("lock file identity changed across commit")
++		}
++		markerAfter, err := os.Stat(markerPath)
++		if err != nil {
++			t.Fatalf("marker disappeared after commit: %v", err)
++		}
++		if !os.SameFile(markerBefore, markerAfter) {
++			t.Fatalf("init marker identity changed across commit")
++		}
++		markerBytes, err := os.ReadFile(markerPath)
++		if err != nil {
++			t.Fatalf("read marker: %v", err)
++		}
++		if !bytes.Equal(markerBytes, markerPayload) {
++			t.Fatalf("init marker content changed across commit")
++		}
++		entries, err := os.ReadDir(root)
++		if err != nil {
++			t.Fatalf("read dir: %v", err)
++		}
++		for _, entry := range entries {
++			if strings.HasPrefix(entry.Name(), ".cost-ledger-") && strings.HasSuffix(entry.Name(), ".tmp") {
++				t.Fatalf("temporary snapshot file left behind: %s", entry.Name())
++			}
++		}
++	})
++
++	t.Run("noInitMarkerCreated", func(t *testing.T) {
++		root := t.TempDir()
++		fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++		ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++		if err != nil {
++			t.Fatalf("open: %v", err)
++		}
++		defer func() { _ = ledger.Close() }()
++		if _, ack, err := ledger.Settle(ctx, p145ObservedInput(fixture, "settle-no-marker", 150)); err != nil || !ack.Valid() {
++			t.Fatalf("settle: err=%v ack=%v", err, ack.Valid())
++		}
++		if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("opening an existing ledger must never create an init marker: stat err=%v", statErr)
++		}
++	})
++}
++
++// T10: a ledger that vanishes between the pre-check and the locked open must
++// never fall into bootstrap's create branch. The exists-only locked path fails
++// closed with ErrInvalidCostLedger, writes no init marker, recreates no ledger
++// and leaves no confirmed state behind.
++func TestP145DurablePathMissingAfterPrecheckNeverBootstraps(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++
++	identity, err := durableLedgerIdentityFromRecord(fixture.record)
++	if err != nil {
++		t.Fatalf("identity from record: %v", err)
++	}
++	if err := os.Remove(fixture.path); err != nil {
++		t.Fatalf("remove ledger before locked open: %v", err)
++	}
++	ledger := &DurableCostLedger{
++		root:        root,
++		path:        fixture.path,
++		lockPath:    fixture.path + ".lock",
++		identity:    identity,
++		initial:     AllocationInput{},
++		commitFault: nil,
++	}
++
++	err = ledger.run(ctx, ledger.openExistingLocked)
++	if err == nil {
++		t.Fatalf("missing ledger must fail closed")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("exists-only open must never create an init marker: stat err=%v", statErr)
++	}
++	if _, statErr := os.Stat(fixture.path); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("exists-only open must never recreate the ledger: stat err=%v", statErr)
++	}
++	if ledger.confirmedModel != nil || len(ledger.confirmed) != 0 {
++		t.Fatalf("failed exists-only open must leave no confirmed state: model=%v entries=%d", ledger.confirmedModel, len(ledger.confirmed))
++	}
++}
++
++// T11: a relative ledger path is resolved to an absolute canonical path before
++// any use. Path() reports the absolute path and the bound ledger can settle.
++// The process working directory is restored before the test returns.
++func TestP145DurablePathRelativePathResolvesAbsolute(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++
++	previousDir, err := os.Getwd()
++	if err != nil {
++		t.Fatalf("get working directory: %v", err)
++	}
++	defer func() {
++		if restoreErr := os.Chdir(previousDir); restoreErr != nil {
++			t.Fatalf("restore working directory: %v", restoreErr)
++		}
++	}()
++	if err := os.Chdir(root); err != nil {
++		t.Fatalf("chdir to ledger root: %v", err)
++	}
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, p145PathLedgerName, fixture.record)
++	if err != nil {
++		t.Fatalf("open relative ledger path: %v", err)
++	}
++	defer func() { _ = ledger.Close() }()
++
++	gotPath := ledger.Path()
++	if !filepath.IsAbs(gotPath) {
++		t.Fatalf("relative ledger input must resolve to an absolute path, got %q", gotPath)
++	}
++	if filepath.Base(gotPath) != p145PathLedgerName {
++		t.Fatalf("resolved ledger path = %q, want base %q", gotPath, p145PathLedgerName)
++	}
++	gotInfo, err := os.Stat(gotPath)
++	if err != nil {
++		t.Fatalf("stat resolved ledger path: %v", err)
++	}
++	wantInfo, err := os.Stat(fixture.path)
++	if err != nil {
++		t.Fatalf("stat fixture ledger path: %v", err)
++	}
++	if !os.SameFile(gotInfo, wantInfo) {
++		t.Fatalf("resolved ledger path %q does not name the fixture ledger %q", gotPath, fixture.path)
++	}
++
++	outcome, ack, err := ledger.Settle(ctx, p145ObservedInput(fixture, "settle-relative-path", 180))
++	if err != nil {
++		t.Fatalf("settle through relative-path ledger: %v", err)
++	}
++	if !outcome.Appended || !ack.Valid() {
++		t.Fatalf("relative-path settlement must append and confirm: appended=%v ack=%v", outcome.Appended, ack.Valid())
++	}
++}
++
++// T12: a symbolic link in the final path component is refused with
++// ErrInvalidCostLedger instead of being silently followed, so a symlink alias
++// cannot split the scope lock; no side-car lock is created. Platforms where
++// creating a symlink is unsupported or denied skip.
++func TestP145DurablePathSymlinkRejected(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	linkPath := filepath.Join(root, "ledger-alias.json")
++	if err := os.Symlink(fixture.path, linkPath); err != nil {
++		t.Skipf("creating a symbolic link is not supported here: %v", err)
++	}
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, linkPath, fixture.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("symbolic link ledger path must be refused")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("symbolic link path: want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if !strings.Contains(err.Error(), "symbolic link") {
++		t.Fatalf("symbolic link refusal should name the reason, got %v", err)
++	}
++	for _, lockPath := range []string{linkPath + ".lock", fixture.path + ".lock"} {
++		if _, statErr := os.Stat(lockPath); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("symlink refusal must not create a side-car lock at %q: stat err=%v", lockPath, statErr)
++		}
++	}
++}
++
++// T13: reaching the same ledger through a symlinked parent directory shares
++// the lock derived from the EvalSymlinks realpath (no second lock file), and
++// Path() reports that resolved realpath so reads, replaces and locks are all
++// bound to one path. Platforms where creating a directory symlink is
++// unsupported or denied skip.
++func TestP145DurablePathParentSymlinkAliasSharesLock(t *testing.T) {
++	ctx := context.Background()
++	outer := t.TempDir()
++	realDir := filepath.Join(outer, "real")
++	if err := os.MkdirAll(realDir, 0o700); err != nil {
++		t.Fatalf("mkdir real dir: %v", err)
++	}
++	fixture := p145WriteExistingLedger(t, realDir, 1000, 10, 1000)
++	aliasDir := filepath.Join(outer, "alias")
++	if err := os.Symlink(realDir, aliasDir); err != nil {
++		t.Skipf("creating a directory symbolic link is not supported here: %v", err)
++	}
++	aliasPath := filepath.Join(aliasDir, p145PathLedgerName)
++	resolvedPath, err := filepath.EvalSymlinks(aliasPath)
++	if err != nil {
++		t.Fatalf("resolve alias path: %v", err)
++	}
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, aliasPath, fixture.record)
++	if err != nil {
++		t.Fatalf("open ledger through parent symlink alias: %v", err)
++	}
++	defer func() { _ = ledger.Close() }()
++
++	if got := ledger.Path(); got != resolvedPath {
++		t.Fatalf("alias ledger Path() = %q, want resolved realpath %q", got, resolvedPath)
++	}
++	resolvedDir, err := filepath.EvalSymlinks(realDir)
++	if err != nil {
++		t.Fatalf("resolve real dir: %v", err)
++	}
++	realLockPath := resolvedPath + ".lock"
++	if _, statErr := os.Stat(realLockPath); statErr != nil {
++		t.Fatalf("lock file must exist at the real path %q: %v", realLockPath, statErr)
++	}
++	entries, err := os.ReadDir(resolvedDir)
++	if err != nil {
++		t.Fatalf("read real dir: %v", err)
++	}
++	lockCount := 0
++	for _, entry := range entries {
++		if strings.HasSuffix(entry.Name(), ".lock") {
++			lockCount++
++		}
++	}
++	if lockCount != 1 {
++		t.Fatalf("parent alias must share one lock file, found %d in %q", lockCount, resolvedDir)
++	}
++
++	outcome, ack, err := ledger.Settle(ctx, p145ObservedInput(fixture, "settle-parent-alias", 170))
++	if err != nil {
++		t.Fatalf("settle through parent symlink alias: %v", err)
++	}
++	if !outcome.Appended || !ack.Valid() {
++		t.Fatalf("alias settlement must append and confirm: appended=%v ack=%v", outcome.Appended, ack.Valid())
++	}
++	if err := ledger.Close(); err != nil {
++		t.Fatalf("close alias ledger: %v", err)
++	}
++
++	reopened, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err != nil {
++		t.Fatalf("reopen ledger through real path after alias settle: %v", err)
++	}
++	defer func() { _ = reopened.Close() }()
++	replay, replayAck, err := reopened.Settle(ctx, p145ObservedInput(fixture, "settle-parent-alias", 170))
++	if err != nil {
++		t.Fatalf("replay through real path after alias settle: %v", err)
++	}
++	if replay.Appended || !replayAck.Valid() {
++		t.Fatalf("real-path replay must hit the alias settlement: appended=%v ack=%v", replay.Appended, replayAck.Valid())
++	}
++}
++
++// T15: a hard-link alias of the ledger is refused before any lock or marker is
++// created. Both the durable open and the safe read entry point fail closed
++// with ErrInvalidCostLedger. Platforms where creating a hard link is
++// unsupported or denied skip.
++func TestP145DurablePathHardlinkRejected(t *testing.T) {
++	ctx := context.Background()
++	fixture := p145WriteExistingLedger(t, t.TempDir(), 1000, 10, 1000)
++	aliasRoot := t.TempDir()
++	aliasPath := filepath.Join(aliasRoot, p145PathLedgerName)
++	if err := os.Link(fixture.path, aliasPath); err != nil {
++		t.Skipf("creating a hard link is not supported here: %v", err)
++	}
++
++	if _, err := ReadDurableCostLedgerAt(aliasPath); err == nil {
++		t.Fatalf("hard-linked ledger path must be refused by ReadDurableCostLedgerAt")
++	} else if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "hard links") {
++		t.Fatalf("hard-linked read: want %v naming hard links, got %v", ErrInvalidCostLedger, err)
++	}
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, aliasPath, fixture.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("hard-linked ledger path must be refused by OpenDurableCostLedgerAt")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "hard links") {
++		t.Fatalf("hard-linked open: want %v naming hard links, got %v", ErrInvalidCostLedger, err)
++	}
++	for _, rejectedPath := range []string{aliasPath, fixture.path} {
++		for _, suffix := range []string{".lock", ".init"} {
++			if _, statErr := os.Stat(rejectedPath + suffix); !errors.Is(statErr, os.ErrNotExist) {
++				t.Fatalf("hard-link refusal must not create %q: stat err=%v", rejectedPath+suffix, statErr)
++			}
++		}
++	}
++	entries, err := os.ReadDir(aliasRoot)
++	if err != nil {
++		t.Fatalf("read alias directory: %v", err)
++	}
++	if len(entries) != 1 || entries[0].Name() != p145PathLedgerName {
++		t.Fatalf("hard-link refusal created side-car files in %q: %v", aliasRoot, entries)
++	}
++}
++
++// T16: ReadDurableCostLedgerAt decodes a valid canonical ledger exactly like
++// DecodeCostLedgerRecord and refuses missing paths, symbolic links and
++// directories before any open that could block or follow an alias.
++func TestP145ReadDurableCostLedgerAt(t *testing.T) {
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++
++	record, err := ReadDurableCostLedgerAt(fixture.path)
++	if err != nil {
++		t.Fatalf("read valid ledger: %v", err)
++	}
++	raw, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read raw ledger: %v", err)
++	}
++	decoded, err := DecodeCostLedgerRecord(raw)
++	if err != nil {
++		t.Fatalf("decode raw ledger: %v", err)
++	}
++	gotCanonical, err := evidence.EncodeCanonical(record)
++	if err != nil {
++		t.Fatalf("encode read record: %v", err)
++	}
++	wantCanonical, err := evidence.EncodeCanonical(decoded)
++	if err != nil {
++		t.Fatalf("encode decoded record: %v", err)
++	}
++	if !bytes.Equal(gotCanonical, wantCanonical) {
++		t.Fatalf("ReadDurableCostLedgerAt record differs from DecodeCostLedgerRecord")
++	}
++	if _, err := LoadCostLedger(record); err != nil {
++		t.Fatalf("read record must load as a cost ledger: %v", err)
++	}
++
++	t.Run("missing", func(t *testing.T) {
++		missingPath := filepath.Join(t.TempDir(), p145PathLedgerName)
++		_, err := ReadDurableCostLedgerAt(missingPath)
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "pre-existing ledger") {
++			t.Fatalf("missing ledger: want %v with pre-existing ledger, got %v", ErrInvalidCostLedger, err)
++		}
++	})
++
++	t.Run("symlink", func(t *testing.T) {
++		linkPath := filepath.Join(t.TempDir(), "ledger-alias.json")
++		if err := os.Symlink(fixture.path, linkPath); err != nil {
++			t.Skipf("creating a symbolic link is not supported here: %v", err)
++		}
++		_, err := ReadDurableCostLedgerAt(linkPath)
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "symbolic link") {
++			t.Fatalf("symlink ledger: want %v naming symbolic link, got %v", ErrInvalidCostLedger, err)
++		}
++	})
++
++	t.Run("directory", func(t *testing.T) {
++		dirPath := filepath.Join(t.TempDir(), "ledger-dir")
++		if err := os.MkdirAll(dirPath, 0o700); err != nil {
++			t.Fatalf("mkdir ledger dir: %v", err)
++		}
++		_, err := ReadDurableCostLedgerAt(dirPath)
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "regular file") {
++			t.Fatalf("directory ledger: want %v naming regular file, got %v", ErrInvalidCostLedger, err)
++		}
++	})
++
++	t.Run("hardlink", func(t *testing.T) {
++		aliasPath := filepath.Join(t.TempDir(), p145PathLedgerName)
++		if err := os.Link(fixture.path, aliasPath); err != nil {
++			t.Skipf("creating a hard link is not supported here: %v", err)
++		}
++		t.Cleanup(func() { _ = os.Remove(aliasPath) })
++		before, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read ledger before hard-link refusal: %v", err)
++		}
++		_, err = ReadDurableCostLedgerAt(aliasPath)
++		if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "hard links") {
++			t.Fatalf("hard-link ledger: want %v naming hard links, got %v", ErrInvalidCostLedger, err)
++		}
++		after, err := os.ReadFile(fixture.path)
++		if err != nil {
++			t.Fatalf("read ledger after hard-link refusal: %v", err)
++		}
++		if !bytes.Equal(before, after) {
++			t.Fatalf("hard-link read refusal mutated the ledger bytes")
++		}
++		for _, sidecar := range []string{aliasPath + ".lock", aliasPath + ".init", fixture.path + ".lock", fixture.path + ".init"} {
++			if _, statErr := os.Stat(sidecar); !errors.Is(statErr, os.ErrNotExist) {
++				t.Fatalf("hard-link read refusal must not create %q: stat err=%v", sidecar, statErr)
++			}
++		}
++	})
++}
++
++// TestP145DurableCostLedgerHandleLinkCountReadsOpenedHandle proves the
++// hard-link gate reads the link count from the same opened no-follow handle
++// (fstat / GetFileInformationByHandle) rather than re-opening the path: one
++// open reports 1, the very same open handle reports 2 once a hard link is
++// created while it stays open, and the safe read entry refuses the aliased
++// path without mutating bytes or creating side-car files. It needs no symlink
++// privilege and runs wherever os.Link is supported.
++func TestP145DurableCostLedgerHandleLinkCountReadsOpenedHandle(t *testing.T) {
++	fixture := p145WriteExistingLedger(t, t.TempDir(), 1000, 10, 1000)
++
++	file, err := openDurableCostLedgerFile(fixture.path)
++	if err != nil {
++		t.Fatalf("open singly-linked ledger handle: %v", err)
++	}
++	links, linkErr := durableCostLedgerHandleLinkCount(file)
++	if linkErr != nil {
++		_ = file.Close()
++		t.Fatalf("singly-linked handle link count: %v", linkErr)
++	}
++	if links != 1 {
++		_ = file.Close()
++		t.Fatalf("singly-linked ledger handle link count = %d, want 1", links)
++	}
++
++	aliasPath := filepath.Join(t.TempDir(), p145PathLedgerName)
++	if err := os.Link(fixture.path, aliasPath); err != nil {
++		_ = file.Close()
++		t.Skipf("creating a hard link is not supported here: %v", err)
++	}
++	t.Cleanup(func() { _ = os.Remove(aliasPath) })
++	before, err := os.ReadFile(fixture.path)
++	if err != nil {
++		_ = file.Close()
++		t.Fatalf("read ledger before same-handle link recheck: %v", err)
++	}
++
++	links, linkErr = durableCostLedgerHandleLinkCount(file)
++	if linkErr != nil {
++		_ = file.Close()
++		t.Fatalf("same-handle link count after hard link: %v", linkErr)
++	}
++	if links != 2 {
++		_ = file.Close()
++		t.Fatalf("same open handle link count = %d, want 2 after the hard link", links)
++	}
++	if closeErr := file.Close(); closeErr != nil {
++		t.Fatalf("close ledger handle: %v", closeErr)
++	}
++
++	if _, err := ReadDurableCostLedgerAt(aliasPath); err == nil {
++		t.Fatalf("hard-linked ledger path must be refused by ReadDurableCostLedgerAt")
++	} else if !errors.Is(err, ErrInvalidCostLedger) || !strings.Contains(err.Error(), "hard links") {
++		t.Fatalf("hard-linked read: want %v naming hard links, got %v", ErrInvalidCostLedger, err)
++	}
++	after, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger after hard-link read refusal: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("hard-link read refusal mutated the ledger bytes")
++	}
++	for _, sidecar := range []string{aliasPath + ".lock", aliasPath + ".init", fixture.path + ".lock", fixture.path + ".init"} {
++		if _, statErr := os.Stat(sidecar); !errors.Is(statErr, os.ErrNotExist) {
++			t.Fatalf("hard-link read refusal must not create %q: stat err=%v", sidecar, statErr)
++		}
++	}
++}
++
++// TestP145DurablePathPublicOpenRefusesMissingLedgerAfterPrecheck pins the
++// public entry to the exists-only locked open: the test-only after-precheck
++// hook deletes the ledger between the pre-check and the locked open. Rewiring
++// the public entry back to bootstrap would enter the create branch, write an
++// init marker and fail on the empty initial allocation instead of failing
++// closed here.
++func TestP145DurablePathPublicOpenRefusesMissingLedgerAfterPrecheck(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++
++	hookInvoked := false
++	previousHook := durableCostLedgerAfterPrecheckHook
++	durableCostLedgerAfterPrecheckHook = func() {
++		hookInvoked = true
++		if err := os.Remove(fixture.path); err != nil {
++			t.Fatalf("remove ledger after pre-check: %v", err)
++		}
++	}
++	t.Cleanup(func() { durableCostLedgerAfterPrecheckHook = previousHook })
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("ledger that vanished after the pre-check must fail closed")
++	}
++	if !hookInvoked {
++		t.Fatalf("after-precheck hook was not invoked")
++	}
++	if ledger != nil {
++		t.Fatalf("failed open must not return a ledger handle")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if _, statErr := os.Stat(fixture.path); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("exists-only open must not recreate the ledger: stat err=%v", statErr)
++	}
++	if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("exists-only open must not create an init marker: stat err=%v", statErr)
++	}
++}
++
++// TestP145DurablePathInLockHardlinkSubstitutionRejected proves the in-lock
++// first read is identity/type/link gated: after the pre-check accepted a real
++// singly-linked ledger, the hook renames it to a sibling backup and links it
++// back at the original path, so the path now names a two-link alias with the
++// same bytes and identity. The public open must refuse it with
++// ErrInvalidCostLedger, leaving the ledger bytes untouched, no init marker and
++// no confirmed state. A plain in-lock os.ReadFile would accept the alias.
++func TestP145DurablePathInLockHardlinkSubstitutionRejected(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++
++	probeSource := filepath.Join(root, "link-probe-source")
++	probeLink := filepath.Join(root, "link-probe-link")
++	if err := os.WriteFile(probeSource, []byte("probe"), 0o600); err != nil {
++		t.Fatalf("write link probe source: %v", err)
++	}
++	if err := os.Link(probeSource, probeLink); err != nil {
++		t.Skipf("creating a hard link is not supported here: %v", err)
++	}
++	if err := os.Remove(probeSource); err != nil {
++		t.Fatalf("remove link probe source: %v", err)
++	}
++	if err := os.Remove(probeLink); err != nil {
++		t.Fatalf("remove link probe link: %v", err)
++	}
++
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	before, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger before substitution: %v", err)
++	}
++	backupPath := fixture.path + ".backup"
++	hookInvoked := false
++	previousHook := durableCostLedgerAfterPrecheckHook
++	durableCostLedgerAfterPrecheckHook = func() {
++		hookInvoked = true
++		if err := os.Rename(fixture.path, backupPath); err != nil {
++			t.Fatalf("rename ledger to sibling backup: %v", err)
++		}
++		if err := os.Link(backupPath, fixture.path); err != nil {
++			t.Fatalf("link backup back at the original path: %v", err)
++		}
++	}
++	t.Cleanup(func() { durableCostLedgerAfterPrecheckHook = previousHook })
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("in-lock hardlink alias must be refused")
++	}
++	if !hookInvoked {
++		t.Fatalf("after-precheck hook was not invoked")
++	}
++	if ledger != nil {
++		t.Fatalf("failed open must not return a ledger handle")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if !strings.Contains(err.Error(), "hard links") {
++		t.Fatalf("in-lock substitution refusal should name hard links, got %v", err)
++	}
++	if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("in-lock hardlink refusal must not create an init marker: stat err=%v", statErr)
++	}
++	after, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger after refusal: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("in-lock hardlink refusal mutated the ledger bytes")
++	}
++	pathInfo, err := os.Stat(fixture.path)
++	if err != nil {
++		t.Fatalf("stat substituted path: %v", err)
++	}
++	backupInfo, err := os.Stat(backupPath)
++	if err != nil {
++		t.Fatalf("stat sibling backup: %v", err)
++	}
++	if !os.SameFile(pathInfo, backupInfo) {
++		t.Fatalf("substituted path must alias the sibling backup")
++	}
++	decoded, err := DecodeCostLedgerRecord(after)
++	if err != nil {
++		t.Fatalf("decode ledger after refusal: %v", err)
++	}
++	loaded, err := LoadCostLedger(decoded)
++	if err != nil {
++		t.Fatalf("load ledger after refusal: %v", err)
++	}
++	if counts := durableEntryCounts(t, loaded); counts["settlement"] != 0 {
++		t.Fatalf("in-lock hardlink refusal must not settle the ledger: %+v", counts)
++	}
++}
++
++// TestP145DurablePathInLockIdentitySwapRejected proves the in-lock first read
++// pins the file identity from its own precheck handle: after the in-lock
++// precheck handle was verified and closed, the hook renames the ledger aside
++// and writes a byte-identical copy at the original path (new file identity,
++// nlink=1, same record bytes and record identity). Only the handle-identity
++// comparison rejects the swap: the public open must fail closed with
++// ErrInvalidCostLedger naming the identity change, without an init marker and
++// with unchanged ledger bytes.
++func TestP145DurablePathInLockIdentitySwapRejected(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	before, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger before identity swap: %v", err)
++	}
++	backupPath := fixture.path + ".backup"
++	hookInvoked := false
++	previousHook := durableCostLedgerBetweenReadHandlesHook
++	durableCostLedgerBetweenReadHandlesHook = func() {
++		hookInvoked = true
++		if err := os.Rename(fixture.path, backupPath); err != nil {
++			t.Fatalf("rename ledger to sibling backup: %v", err)
++		}
++		if err := os.WriteFile(fixture.path, before, 0o600); err != nil {
++			t.Fatalf("write byte-identical copy at the original path: %v", err)
++		}
++	}
++	t.Cleanup(func() { durableCostLedgerBetweenReadHandlesHook = previousHook })
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fixture.path, fixture.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("in-lock identity swap must be refused")
++	}
++	if !hookInvoked {
++		t.Fatalf("between-read-handles hook was not invoked")
++	}
++	if ledger != nil {
++		t.Fatalf("failed open must not return a ledger handle")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if !strings.Contains(err.Error(), "changed identity") {
++		t.Fatalf("in-lock identity-swap refusal should name the identity change, got %v", err)
++	}
++	if _, statErr := os.Stat(fixture.path + ".init"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("identity-swap refusal must not create an init marker: stat err=%v", statErr)
++	}
++	after, err := os.ReadFile(fixture.path)
++	if err != nil {
++		t.Fatalf("read ledger after identity-swap refusal: %v", err)
++	}
++	if !bytes.Equal(before, after) {
++		t.Fatalf("identity-swap refusal mutated the ledger bytes")
++	}
++}
+diff --git a/internal/tickets/durable_cost_ledger_path_unix_test.go b/internal/tickets/durable_cost_ledger_path_unix_test.go
+new file mode 100644
+index 0000000..db627b8
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_path_unix_test.go
+@@ -0,0 +1,55 @@
++//go:build !windows
++
++package tickets
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++// T14: a FIFO (named pipe) in the ledger path is refused as a non-regular file
++// before any open (which could block with no writer) or side-car lock
++// creation. Platforms where mkfifo is unavailable skip.
++func TestP145DurablePathNonRegularFileRejected(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	seed := p145WriteExistingLedger(t, t.TempDir(), 1000, 10, 1000)
++	fifoPath := filepath.Join(root, "ledger-fifo")
++	if err := syscall.Mkfifo(fifoPath, 0o600); err != nil {
++		t.Skipf("mkfifo is not available here: %v", err)
++	}
++
++	ledger, err := OpenDurableCostLedgerAt(ctx, fifoPath, seed.record)
++	if err == nil {
++		_ = ledger.Close()
++		t.Fatalf("FIFO ledger path must be refused")
++	}
++	if !errors.Is(err, ErrInvalidCostLedger) {
++		t.Fatalf("FIFO path: want %v, got %v", ErrInvalidCostLedger, err)
++	}
++	if _, statErr := os.Stat(fifoPath + ".lock"); !errors.Is(statErr, os.ErrNotExist) {
++		t.Fatalf("FIFO refusal must not create a side-car lock: stat err=%v", statErr)
++	}
++
++	readDone := make(chan error, 1)
++	go func() {
++		_, readErr := ReadDurableCostLedgerAt(fifoPath)
++		readDone <- readErr
++	}()
++	select {
++	case readErr := <-readDone:
++		if readErr == nil {
++			t.Fatalf("ReadDurableCostLedgerAt must refuse a FIFO ledger path")
++		}
++		if !errors.Is(readErr, ErrInvalidCostLedger) {
++			t.Fatalf("FIFO read: want %v, got %v", ErrInvalidCostLedger, readErr)
++		}
++	case <-time.After(2 * time.Second):
++		t.Fatalf("ReadDurableCostLedgerAt blocked on a FIFO ledger path")
++	}
++}
+diff --git a/internal/tickets/durable_cost_ledger_path_windows_test.go b/internal/tickets/durable_cost_ledger_path_windows_test.go
+new file mode 100644
+index 0000000..dc71632
+--- /dev/null
++++ b/internal/tickets/durable_cost_ledger_path_windows_test.go
+@@ -0,0 +1,199 @@
++//go:build windows
++
++package tickets
++
++import (
++	"context"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"syscall"
++	"testing"
++)
++
++// TestP145DurablePathWindowsShortNameSharesCanonicalLock proves that the 8.3
++// short spelling of a long ledger name and its long spelling bind the same
++// canonical path (and therefore one .lock side-car): both spellings must
++// report the same canonical Path() and the directory must contain exactly one
++// lock file. Volumes with 8.3 name generation disabled report the long path
++// from GetShortPathName and are skipped honestly.
++func TestP145DurablePathWindowsShortNameSharesCanonicalLock(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	fixture := p145WriteExistingLedger(t, root, 1000, 10, 1000)
++	longPath := filepath.Join(root, "LongLedgerFileName.json")
++	if err := os.Rename(fixture.path, longPath); err != nil {
++		t.Fatalf("rename ledger to long file name: %v", err)
++	}
++	shortPath, err := p145WindowsShortPath(longPath)
++	if err != nil {
++		t.Skipf("GetShortPathName is unavailable here: %v", err)
++	}
++	// Skip only when the leaf name itself has no 8.3 spelling; an 8.3
++	// ancestor (CI's RUNNER~1) must not skip the leaf-name proof.
++	if filepath.Base(shortPath) == filepath.Base(longPath) {
++		t.Skipf("8.3 short-name generation for the leaf is disabled on this volume (short path %q)", shortPath)
++	}
++	wantLong, err := filepath.EvalSymlinks(longPath)
++	if err != nil {
++		t.Fatalf("resolve long ledger path %q: %v", longPath, err)
++	}
++
++	longLedger, err := OpenDurableCostLedgerAt(ctx, longPath, fixture.record)
++	if err != nil {
++		t.Fatalf("open ledger via long spelling %q: %v", longPath, err)
++	}
++	longCanonical := longLedger.Path()
++	if longCanonical != wantLong {
++		_ = longLedger.Close()
++		t.Fatalf("long spelling Path() = %q, want canonical long name %q", longCanonical, wantLong)
++	}
++	if got := filepath.Base(longCanonical); got != "LongLedgerFileName.json" {
++		_ = longLedger.Close()
++		t.Fatalf("canonical ledger base = %q, want %q", got, "LongLedgerFileName.json")
++	}
++
++	shortLedger, err := OpenDurableCostLedgerAt(ctx, shortPath, fixture.record)
++	if err != nil {
++		_ = longLedger.Close()
++		t.Fatalf("open ledger via 8.3 short spelling %q: %v", shortPath, err)
++	}
++	shortCanonical := shortLedger.Path()
++	if shortCanonical != longCanonical {
++		_ = shortLedger.Close()
++		_ = longLedger.Close()
++		t.Fatalf("short spelling Path() = %q, want canonical %q", shortCanonical, longCanonical)
++	}
++	if _, statErr := os.Stat(longCanonical + ".lock"); statErr != nil {
++		_ = shortLedger.Close()
++		_ = longLedger.Close()
++		t.Fatalf("lock file must exist at the canonical path %q: %v", longCanonical+".lock", statErr)
++	}
++	entries, err := os.ReadDir(root)
++	if err != nil {
++		_ = shortLedger.Close()
++		_ = longLedger.Close()
++		t.Fatalf("read ledger directory: %v", err)
++	}
++	lockCount := 0
++	for _, entry := range entries {
++		if strings.HasSuffix(entry.Name(), ".lock") {
++			lockCount++
++		}
++	}
++	if err := shortLedger.Close(); err != nil {
++		t.Fatalf("close short-spelling ledger: %v", err)
++	}
++	if err := longLedger.Close(); err != nil {
++		t.Fatalf("close long-spelling ledger: %v", err)
++	}
++	if lockCount != 1 {
++		t.Fatalf("long and short spellings must share one lock file, found %d in %q", lockCount, root)
++	}
++}
++
++// TestP145DurablePathWindowsShortAncestorSharesCanonicalLock covers the CI
++// RUNNER~1 failure mode: only an ancestor directory carries an 8.3 short
++// spelling while the ledger leaf keeps its regular name. The canonical Path()
++// bound from the verified handle must be the long spelling for either input
++// spelling, and both opens must share one .lock side-car. Volumes with 8.3
++// name generation disabled for the directory are skipped honestly.
++func TestP145DurablePathWindowsShortAncestorSharesCanonicalLock(t *testing.T) {
++	ctx := context.Background()
++	root := t.TempDir()
++	longDir := filepath.Join(root, "LongLedgerDirectoryName")
++	if err := os.MkdirAll(longDir, 0o700); err != nil {
++		t.Fatalf("mkdir long ledger directory: %v", err)
++	}
++	fixture := p145WriteExistingLedger(t, longDir, 1000, 10, 1000)
++	longPath := fixture.path
++
++	shortDir, err := p145WindowsShortPath(longDir)
++	if err != nil {
++		t.Skipf("GetShortPathName is unavailable here: %v", err)
++	}
++	if shortDir == longDir {
++		t.Skipf("8.3 short-name generation is disabled on this volume (directory short path equals long path %q)", longDir)
++	}
++	shortPath := filepath.Join(shortDir, p145PathLedgerName)
++	wantCanonical, err := filepath.EvalSymlinks(longPath)
++	if err != nil {
++		t.Fatalf("resolve long ledger path %q: %v", longPath, err)
++	}
++	// Guard that the fixture actually exercises the shortened-ancestor case:
++	// the raw short spelling must differ from the canonical long path, so a
++	// literal Path() == shortPath comparison would deterministically fail.
++	if shortPath == wantCanonical {
++		t.Fatalf("shortened-ancestor fixture did not shorten the path: short=%q canonical=%q", shortPath, wantCanonical)
++	}
++	if got := filepath.Base(wantCanonical); got != p145PathLedgerName {
++		t.Fatalf("canonical ledger base = %q, want %q", got, p145PathLedgerName)
++	}
++
++	shortLedger, err := OpenDurableCostLedgerAt(ctx, shortPath, fixture.record)
++	if err != nil {
++		t.Fatalf("open ledger via shortened ancestor %q: %v", shortPath, err)
++	}
++	if got := shortLedger.Path(); got != wantCanonical {
++		_ = shortLedger.Close()
++		t.Fatalf("shortened-ancestor Path() = %q, want canonical %q", got, wantCanonical)
++	}
++
++	longLedger, err := OpenDurableCostLedgerAt(ctx, longPath, fixture.record)
++	if err != nil {
++		_ = shortLedger.Close()
++		t.Fatalf("open ledger via long path %q: %v", longPath, err)
++	}
++	if got := longLedger.Path(); got != wantCanonical {
++		_ = longLedger.Close()
++		_ = shortLedger.Close()
++		t.Fatalf("long-ancestor Path() = %q, want canonical %q", got, wantCanonical)
++	}
++	if _, statErr := os.Stat(wantCanonical + ".lock"); statErr != nil {
++		_ = longLedger.Close()
++		_ = shortLedger.Close()
++		t.Fatalf("lock file must exist at the canonical path %q: %v", wantCanonical+".lock", statErr)
++	}
++	entries, err := os.ReadDir(longDir)
++	if err != nil {
++		_ = longLedger.Close()
++		_ = shortLedger.Close()
++		t.Fatalf("read ledger directory: %v", err)
++	}
++	lockCount := 0
++	for _, entry := range entries {
++		if strings.HasSuffix(entry.Name(), ".lock") {
++			lockCount++
++		}
++	}
++	if err := longLedger.Close(); err != nil {
++		t.Fatalf("close long-path ledger: %v", err)
++	}
++	if err := shortLedger.Close(); err != nil {
++		t.Fatalf("close shortened-ancestor ledger: %v", err)
++	}
++	if lockCount != 1 {
++		t.Fatalf("shortened ancestor and long path must share one lock file, found %d in %q", lockCount, longDir)
++	}
++}
++
++// p145WindowsShortPath returns the 8.3 short spelling of the path.
++func p145WindowsShortPath(longPath string) (string, error) {
++	longPtr, err := syscall.UTF16PtrFromString(longPath)
++	if err != nil {
++		return "", err
++	}
++	var buf [512]uint16
++	n, err := syscall.GetShortPathName(longPtr, &buf[0], uint32(len(buf)))
++	if err != nil {
++		return "", err
++	}
++	if n == 0 {
++		return "", fmt.Errorf("GetShortPathName(%q) returned zero", longPath)
++	}
++	if uint32(n) >= uint32(len(buf)) {
++		return "", fmt.Errorf("GetShortPathName(%q) buffer too small: need %d", longPath, n)
++	}
++	return syscall.UTF16ToString(buf[:n]), nil
++}
