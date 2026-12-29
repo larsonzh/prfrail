@@ -202,8 +202,8 @@ Generated: 2026-12-29. HEAD = `50cbec8`; directive = v1.100 (unchanged by this s
 
 ### Appendix A: "obligation hand-off" (this version: **0 discharged + 0 added**)
 
-- **Discharged in this version**: 0 (rerun is not a start-naming obligation and not counted as an obligation — following the P135 elevated-leg precedent; its discharge registration lives in Sections 4 / 5 / 6).
-- **Added in this version**: 0 (rerun is not a start-naming obligation and not counted as an obligation; P146 residual candidates go to report §7 / layer 3 note).
+- **Discharged in this version**: 0 (the P147 start-naming obligation was discharged by its close-out and not counted as an obligation — following the P135 elevated-leg precedent; its discharge registration lives in Sections 4 / 5 / 6).
+- **Added in this version**: 0 (P147 close-out adds no obligation; the unlock-chain candidate registration is a ledger record, not a slice obligation).
 - **Successor**: pending user naming (Section 6).
 
 ### Appendix B: "AT-23 stage 2 status" (unchanged)
