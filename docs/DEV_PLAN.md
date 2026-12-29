@@ -249,6 +249,7 @@ S2 主线的切片登记（产品任务段；登记口径见 `docs/DELIVERY_DIRE
 - [x] S2-COST-LEDGER-PERSISTENCE（P145）[Plan:P1.9]：磁盘成本账本持久化（实现类；run 结算流程接入既有 DurableCostLedger 基础设施 —— settlement 条目幂等回写 canonical ledger、零 schema 改动、`cost report --ledger` 兼容不回归；P39/P40 冻结件零改动（除非停点 1 显式裁定）；接线形态由 ① 方案书呈列、停点 1 用户裁定；起跑 2026-12-28；停点 1 已裁定（候选 A 全采）；完成（报告 `docs/validation/p145-s2-cost-ledger-persistence{,_EN}.md`））。
 - [x] S2-P133-RESIDUAL-CLOSEOUT（P146）[Plan:P1.9]：P133 残余收口（安全域实现 + 收口混合；R-1 信任边界硬化 = setter 提升 / 受管令牌绑定校验 + witness 加固钉 + 新增伪造防护断言；R-8 `COPILOT_MODEL` 键名对齐判定与登记销项；`runRoot` 维持不校验并登记；起跑 2026-12-28；停点 1 已裁定（2026-12-28，候选 A 全采）；完成（报告 `docs/validation/p146-s2-p133-residual-closeout{,_EN}.md`；CI run `52373251490` 双腿 success、`TOTAL_FAIL=0`、`SELFTEST: PASS 849/849`；§11.2 回填见报告 §12）。
 - [x] S1-STRATEGIC-DIRECTION（P147）[Plan:P1.9]：S1 走向战略裁定准备（评估/规划类 docs-only；八门现状盘点（照 v125 §四 门表，只读引用）+ 解锁路径盘点（identity/closure 耐久、真实 host-auth 候选、S-G8 复验、S-G1 重评）+ 选项草案 A/B/C/D（各附落地改动面 + 门表/准则/CONTRACTS/P36 影响标注 + 风险成本）+ 可机械核验验收断言；起跑 2026-12-29；停点 1 已裁定（2026-12-29，选项 D：A + 另立解锁候选登记）；完成（报告 `docs/validation/p147-s1-strategic-direction{,_EN}.md`；停于 ⑩ 报授权）；零门表 / CONTRACTS / 准则 v1.100 / P36 / schemas（38）/ fixtures（17）/ 判据本体改动预判）。
+- [x] S2-IDENTITY-CLOSURE-PROTOCOL（P148）[Plan:P1.9]：identity/closure 记录类槽容器 / 发布点协议修订（协议修订类 docs-only；identity/closure 记录类纳入槽容器 / 发布点协议的修订方案书（A/B/C + 推荐 + 风险标注）+ 停点 1 裁定后 CONTRACTS 契约落地（CN/EN 对称 + 守恒句）+ 可机械核验验收断言 + 后续链节登记（不启动）；起跑 2026-12-29；停点 1 已裁定（2026-12-29，选项 A 槽容器扩展）；零生产代码 / 解析器 / 门表 / 准则 v1.100 / schemas（38）/ fixtures（17）/ 判据本体改动预判）。
 
 ## 3. 需求映射
 
