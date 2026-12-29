@@ -119,16 +119,17 @@
 
 - 探针 0；R = 0、D = 0；环境：Windows 本机、无 VM、无代理。
 - 审查额度：① 2/2 · ② 0（预判不派）· ③ 1 · ⑤ 2/2 · ⑥ 1/3 · 盲审 1（另计 +1）· ⑦ 2/2 · GLM ×3（合并一次调用）· ⑧ 1。
-- 提交授权：停于 ⑩ 报「N commit + N push」同轮授权（仅 origin SSH、绝不 gitee）。
+- 提交授权：用户 2026-12-29 同轮授权 2 commit + 2 push（仅 origin SSH、绝不 gitee）；主提交与推送已执行。
 
 ## 13 提交与 CI（§12 回填槽）
 
 | 槽位 | 内容 |
 |---|---|
-| 提交 / 推送 | 停于 ⑩ 报授权（本片未执行提交与推送） |
-| 提交号 | 授权后由 ⑩ 终态回执登记（self-hash 不入库） |
-| CI run 号 | 授权与推送后由 ⑩ 终态回执登记 |
-| §11.2 回填 | 如发生，随主提交一并授权；回填提交 CI 只作观察记录 |
+| 提交 / 推送 | 用户 2026-12-29 同轮授权 2 commit + 2 push；主提交 push `c2d0897..06a7ac9 main -> main`（仅 origin SSH，绝不 gitee） |
+| 提交号 | `06a7ac9`（提交信息 `docs: record P147 S1 strategic-direction ruling (option D) and unlock candidate registration`；暂存集 40 项、+2113）；§11.2 回填提交为 docs-only（其 hash 与回填 CI run 见 ⑩ 终态回执，self-hash 不入库） |
+| CI run 号 | `52450912305`（head `06a7ac9`） |
+| CI 结论 | **success**：Go ubuntu-latest / Go windows-latest 双腿 success（Candidate build / Candidate probe / Bootstrap 三腿 skipped 属预期）；两腿 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=40`、`TOTAL_FAIL=0`；两腿包级 `ok` 含 `internal/adapters`（ubuntu 15.861s / windows 116.268s）、`internal/console`（7.192s / 47.606s）、`internal/tickets`（3.587s）、`internal/guard`（2.118s）等 15 包；ubuntu Race 腿 success（`internal/adapters` 107.150s / `internal/console` 28.559s /`internal/tickets` 8.611s）；ubuntu Contract fixtures 腿 success |
+| §11.2 回填 | docs-only 回填提交（仅 origin；hash 见 ⑩ 终态回执）；回填提交 CI 只作观察记录、不再新增提交 |
 
 ## 14 派单记录（五列）
 

@@ -119,16 +119,17 @@
 
 - Probes 0; R = 0, D = 0; environment: Windows local, no VM, no proxy.
 - Review quota: ① 2/2 · ② 0 (predicted not dispatched) · ③ 1 · ⑤ 2/2 · ⑥ 1/3 · blind review 1 (counted separately +1) · ⑦ 2/2 · GLM ×3 (merged into one call) · ⑧ 1.
-- Commit authorization: stopped at ⑩ for a same-turn "N commit + N push" authorization (origin SSH only, never gitee).
+- Commit authorization: user-authorized 2026-12-29 same turn, 2 commit + 2 push (origin SSH only, never gitee); the main commit and push are executed.
 
 ## 13 Commit and CI (§12 backfill slot)
 
 | Slot | Content |
 |---|---|
-| Commit / push | stopped at ⑩ for authorization (no commit or push executed by this slice) |
-| Commit hash | recorded by the ⑩ final receipt after authorization (self-hash not stored) |
-| CI run id | recorded by the ⑩ final receipt after authorization and push |
-| §11.2 backfill | if it happens, authorized together with the main commit; the backfill commit CI is an observation record only |
+| Commit / push | user-authorized 2026-12-29 same turn: 2 commit + 2 push; main push `c2d0897..06a7ac9 main -> main` (origin SSH only, never gitee) |
+| Commit hash | `06a7ac9` (message `docs: record P147 S1 strategic-direction ruling (option D) and unlock candidate registration`; 40 staged items, +2113); the §11.2 backfill commit is docs-only (its hash and backfill CI run are recorded in the ⑩ final receipt; self-hash not stored) |
+| CI run id | `52450912305` (head `06a7ac9`) |
+| CI conclusion | **success**: Go ubuntu-latest / Go windows-latest both legs success (Candidate build / Candidate probe / Bootstrap skipped as expected); both legs `SELFTEST: PASS 849/849`, `GATE REPORT scope=ci changed=40`, `TOTAL_FAIL=0`; package-level `ok` on both legs includes `internal/adapters` (ubuntu 15.861s / windows 116.268s), `internal/console` (7.192s / 47.606s), `internal/tickets` (3.587s), `internal/guard` (2.118s) and the rest of 15 packages; ubuntu Race leg success (`internal/adapters` 107.150s / `internal/console` 28.559s / `internal/tickets` 8.611s); ubuntu Contract fixtures leg success |
+| §11.2 backfill | docs-only backfill commit (origin only; hash in the ⑩ final receipt); the backfill commit CI is an observation record only, no further commit |
 
 ## 14 Dispatch record (five columns)
 
