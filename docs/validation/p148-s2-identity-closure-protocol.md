@@ -222,10 +222,10 @@ INDEPENDENT SCAN: PASS
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 本片停于 ⑩ 报授权：未执行 commit、未执行 push；`§12 回填槽` 于用户授权后按 §11.2 回填（主提交 + 台账 §11.2 回填，仅 origin SSH）。
-- 提交信息（拟）：`docs: amend CONTRACTS for identity/closure slot-container coverage (P148)`。
-- 授权后回填项：提交号、推送结果、P148 CI 运行结论与包级 `ok <pkg>` 行、§11.2 回填提交号与回填 CI 运行结论。
-- 当前 CI 口径：本地 `--scope=ci` 仅评 `HEAD^1..HEAD`（v126 快照对），不冒充 P148 证据；P148 自身 CI 于授权推送后回填。
+- 用户 2026-12-30 同轮授权：2 commit + 2 push（仅 origin SSH、绝不 gitee）；主提交已执行并推送。
+- 主提交：`185e6fabace2a85ac46d2d12cb0acf961a28bf44`（提交信息 `docs: amend CONTRACTS for identity/closure slot-container coverage (P148)`；72 项变更，`git add <具体文件>` 精确暂存、未用 `-A`）；推送 `origin main` 成功（`93e8630..185e6fa`）。
+- P148 CI：run `52601693260`；双腿结论 = `Go ubuntu-latest`（job `162768958134`，3m2s）success、`Go windows-latest`（job `162768958724`，3m36s）success；两腿 SELFTEST 均 `SELFTEST: PASS 849/849`、门禁均 `GATE REPORT scope=ci changed=72` + `TOTAL_FAIL=0`；包级行：`ok github.com/larsonzh/prfrail/internal/adapters`（ubuntu Test 15.510s；ubuntu Race 106.946s；windows Test 118.310s）。
+- §11.2 回填：本提交（台账 P148 完成记录 + 本节回填；无 self-hash 需求，无需另报授权）；回填 CI 运行结论见 ⑩ 终态回执。
 
 ## 13 派单记录（五列）
 

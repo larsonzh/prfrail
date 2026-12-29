@@ -222,10 +222,10 @@ Final readings (⑨ on-disk state; logs in `05-gates/`, ⑧b recomputes MANIFEST
 
 ## 12 Commit and CI (§12 backfill slot)
 
-- This slice stops at ⑩ for authorisation: no commit, no push performed; the `§12 backfill slot` is filled per §11.2 after user authorisation (main commit + ledger §11.2 backfill, origin SSH only).
-- Planned commit message: `docs: amend CONTRACTS for identity/closure slot-container coverage (P148)`.
-- To backfill after authorisation: commit id, push result, P148 CI run conclusion and package-level `ok <pkg>` lines, §11.2 backfill commit id and backfill CI run conclusion.
-- Current CI caliber: local `--scope=ci` evaluates only `HEAD^1..HEAD` (the v126 snapshot pair) and does not stand in for P148 evidence; P148's own CI is backfilled after the authorised push.
+- Direct user authorisation 2026-12-30: 2 commits + 2 pushes (origin SSH only, never gitee); the main commit was executed and pushed.
+- Main commit: `185e6fabace2a85ac46d2d12cb0acf961a28bf44` (message `docs: amend CONTRACTS for identity/closure slot-container coverage (P148)`; 72 changed items, staged precisely with `git add <specific files>`, no `-A`); push to `origin main` succeeded (`93e8630..185e6fa`).
+- P148 CI: run `52601693260`; both legs = `Go ubuntu-latest` (job `162768958134`, 3m2s) success and `Go windows-latest` (job `162768958724`, 3m36s) success; both legs `SELFTEST: PASS 849/849`, both gates `GATE REPORT scope=ci changed=72` + `TOTAL_FAIL=0`; package-level lines: `ok github.com/larsonzh/prfrail/internal/adapters` (ubuntu Test 15.510s; ubuntu Race 106.946s; windows Test 118.310s).
+- §11.2 backfill: this commit (ledger P148 completion record + this section backfill; no self-hash needed, no separate authorisation required); the backfill CI run conclusion is in the ⑩ final receipt.
 
 ## 13 Dispatch record (five columns)
 
