@@ -3822,6 +3822,35 @@ R/D 记账（2026-12-22）：R = 3（R-1 ③ 阻断后补证复验（主控兜�
 
 完成记录（2026-12-28）：R-1 案 A 落地（Gate 1 提升校验复用 `p116-acl-lib.ps1:94` `Test-P116Elevated` + Gate 2 `CredEnumerateW` 凭据绑定（`CRED_TYPE_GENERIC=1`；`LegacyGeneric:target=` 前缀归一 + `OrdinalIgnoreCase` 匹配 `proofrail/agent-runner`）+ witness 交叉核对钉；4 处非提升成功子例条件化 + 新增 N-1..N-4；fix1..fix3 闭合；生产面 / p116 / schemas 零改动；残余与 UNCOVERED 登记（F-6 / 提升 operator 受信 / XR-1 / XR-2 / `-Clear` 无提升门；N-2a 以 CI 实际日志定性、不预设 CI 非提升；N-2b / N-3 / N-4 本机非提升未实跑））；R = 0、D = 0；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`；报告对 `docs/validation/p146-s2-p133-residual-closeout{,_EN}.md` 与证据包终稿；停于 ⑩ 报授权、未提交未推送。 CI/回填注记（2026-12-28，§11.2）：主提交 `006ec4a`（`006ec4ab934ec60b12207ceb68706b4a2373b086`；提交信息 `feat: harden P133 admission proof write gate and close residuals (P146)`；`b9ad665..006ec4a main -> main`，仅 origin SSH）已推送；CI run `52373251490` conclusion success（Go ubuntu-latest / windows-latest 双腿 success；两腿 `GATE REPORT scope=ci changed=92`、`TOTAL_FAIL=0`、`SELFTEST: PASS 849/849`；两腿各 15 包 `ok`；包级 `ok` 证据：ubuntu Test `internal/adapters 15.650s`、windows Test `internal/adapters 131.693s`；ubuntu Race 腿 success，`internal/adapters 106.336s` / `internal/console 28.371s` / `internal/tickets 8.655s`；ubuntu Contract fixtures 腿 success 4/4；windows 侧 Race 与 Contract fixtures 步骤按 `runner.os == 'Linux'` 不执行属预期；CI `go test -count=1 ./...` 无 `-v`，日志无 P133 逐例输出，N-2a 无法由实际 CI 日志定性、维持 UNCOVERED，不预设 CI 非提升）；§11.2 回填提交为 docs-only（提交信息 `docs: backfill P146 report section 12 and ledger closeout`；hash 与回填 CI run 见 ⑩ 终态回执；回填提交 CI 只作观察记录、不再新增提交）。
 
+### P147 — `S1-STRATEGIC-DIRECTION`（S1 走向战略裁定准备 · 评估/规划类 · docs-only）· ✅ 完成
+
+| 字段 | 内容 |
+|---|---|
+| 标识 | `S1-STRATEGIC-DIRECTION`（台账编号 = P147；来源 = v125 快照 §六「下一项 = 待用户点名新方向」首个点名 + 用户 2026-12-29 点名（新造登记位裁定）） |
+| 状态 | ✅ **已完成**（2026-12-29；停点 1 裁定选项 D（A + 另立解锁候选登记）已落盘；报告对与证据包定稿；R = 0、D = 0；SELFTEST 849/849；三作用域 `TOTAL_FAIL=0`；停于 ⑩ 报授权、未提交未推送） |
+| 类型 / 规模 / 风险 | 评估/规划（docs-only，② 预判不派）；S-M；低风险（不触代码 / 契约 / 并发 / 机器状态；仅呈列裁定选项，不代裁） |
+| 目标 | ① 八门现状盘点（逐门状态与依据照 v125 快照 §四 门表，只读引用、不重裁、不新取证）；② 解锁路径盘点（identity/closure 记录类耐久路径、真实 host-auth 候选验证、S-G8 复验、S-G1 重评；逐项附前提 / 周期 / 不确定性 / 证据现状）；③ 选项草案 A「按现状收口」/ B「继续解锁」/ C「目标重定义」/ D「组合/其它」（每项附落地改动面清单 + 门表 / 准则 / CONTRACTS / P36 影响标注 + 风险与成本）；④ 可机械核验的验收断言（报告对双语镜像 numstat 对称、零门表 / CONTRACTS / 准则 / P36 改动、冻结件 SHA256 恒等、SELFTEST 849/849 不变、三作用域 `TOTAL_FAIL=0`、G3(a.1)/G4b/G6-4 规避）；⑤ 零门表 / CONTRACTS / 准则 v1.100 / P36 / schemas（38）/ fixtures（17）/ `tools/gates/**` 判据本体改动（预判；越界即停报） |
+| 授权来源（四要素） | 裁决人 = 用户；日期 = 2026-12-29；理由 = v125 快照 §六「待用户点名新方向」首个点名 =「S1 走向战略裁定」（新造登记位裁定）+ 用户 2026-12-29 点名；依据 = 本起跑消息 + v125 快照 §四/§六 + P142/P143/P131 报告对 + P36 战略方向 + 门表现状 |
+| 停点 1 | 五项候选已报（`tmp/P147-S1-STRATEGIC-DIRECTION/02-stop1/02-stop1-candidates.md`；a 方案书 / b 双语等价与守恒计划 / c 波及面与文档同步清单 / d 环境确认 / e 轮次确认）；主控推荐 A（风险成本最低）、备选 D（A + 另立解锁候选登记）；风险标注：A 不得表述为任何门解锁；C 门槛最高、须同轮明确授权；不代裁 |
+| 步骤与产出 | 0 → ① 方案书 → 停点 1（选项裁定）→ ② 落地（docs-only 由主控承担；仅当裁定要求实现面时按「二」② 条款派）→ ③ 事实核对（必派 ≥1，G7-g：门状态引用逐条对齐 v125 §四）→ ④ → ⑤ 1+1 → ⑥ ≤3 必做 → 盲审（§7.7 判定：停点 1 改裁 = 抽 1）→ ⑦ → ⑧a → ⑨ → ⑧b → ⑧c → ⑩（暂存不提交） |
+| 文档同步 | 必改：报告对 `docs/validation/p147-s1-strategic-direction{,_EN}.md`（双语镜像，含 §12 回填槽）；证据包 `docs/validation/evidence/P147-S1-STRATEGIC-DIRECTION/`（MANIFEST + SHA256SUMS 同轮）；本台账 P147 段；`docs/DEV_PLAN{,_EN}.md` P1.9 追加 P147 条目（§1.8.2）；`docs/ADR_REGISTER{,_EN}.md` ADR-073（本片立项 + 停点 1 裁定 + ② 升级条款如触发）；`tools/gates/cjk-newwords.txt` 按需（unknown 即停报）。可能改（停点 1 呈列裁定，预判零改动）：`docs/validation/s1-exit{,_EN}.md`、`docs/DELIVERY_DIRECTIVE{,_EN}.md`、`docs/CONTRACTS{,_EN}.md`、`docs/PRODUCT_REQUIREMENTS{,_EN}.md`。不动：准则 v1.100、门表（未获授权）、`tools/gates/**` 判据本体、`internal/**`、P36 战略方向（冻结不追改）、v125 及更早快照（冻结）、P125–P146 报告对与证据包（冻结不追改）、README、DOCUMENTATION_PLAN、S1_SUPPORT_MATRIX / RELEASE_NOTES、sessbridge、tmp 工作集、.github |
+| 编码纪律 | `.md` / `.ps1` = UTF-8 with BOM + LF；`.json` = without BOM + LF；`.txt` / `.go` = without BOM + LF；G4b 新字预检改写规避、绝不扩白名单；G6-4 规避「数字 + 行」措辞 |
+| 执行要点 | 方案书先过 ①/⑤ 独立评审再落盘；「目标」字段可机械核验验收断言为硬要求；选项草案不代裁；零门表 / CONTRACTS / 准则 v1.100 / P36 / schemas（38）/ fixtures（17）/ `tools/gates/**` 判据本体改动；SELFTEST 849/849 不变；冻结件 SHA256 恒等；DR-24 观察中；探针 0；提交信息英文、`git add <具体文件>` 禁 `-A` |
+| 额度口径披露 | 主控 = `DeepSeek V4.1 Flash (deepseek)` High（全程一档；漂移安全阀 = 连续 ≥2 次行为漂移 ⇒ 停报用户升 V4 Pro）；① = `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1；② = `prfrail-implementer` + Flash 预判不派（+ 升级条款）；③ = `prfrail-tester` + Flash 必派 ≥1（G7-g）；⑤ = `deep-reasoner` + V4 Pro 1+1；⑥ = `independent-reviewer` + `MAI Code 2 Flash (copilot)` ≤3 必做；盲审 = 不抽（§7.7 步骤 0 判定；停点 1 改裁 = 抽 1（Codex 常规档））；⑦ = `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1+1（S 档行字面；如实标注低配、系用户 2026-12-29 裁定、不得作先例；用户可同轮另裁升 M 档 = Sol Max 1+4 + Neon 交叉 1）；⑧ = `prfrail-documenter` + Flash 实派；批量辅助 = `deep-reasoner` + `GLM-5.3-Flash (glm)` ×3 实派；探针 0；K3.1 Pro 不派；Sol 不出场 ① 位 |
+| 分级 | `[SLICE]` |
+| 探针额度 | 0 |
+| 执行自由度清单落盘路径 | `docs/validation/evidence/P147-S1-STRATEGIC-DIRECTION/freedom-list.md` |
+| R/D 基线 | R = 0、D = 0（起跑时登记） |
+| 临时件落点声明 | `tmp/P147-S1-STRATEGIC-DIRECTION/`（⑧c 前只增不删） |
+
+起跑登记（2026-12-29）：步骤 0 锚点核对通过（HEAD = origin/main = `c2d0897`；porcelain 0；准则 v1.100；SELFTEST 849/849；三作用域 tree / index `TOTAL_FAIL=0`；机械读数 ADR 72 / OB 167 / DR 24 / 顺延 33；滚动窗口 v123=392 / v124=401 / v125=410（no-tail）；P146 报告对 no-tail = 335 / P145 = 422；schemas 38 / fixtures 17；tmp 顶层四件（`.gitkeep` + `gates-cache/` + `P135-S2-REAL-DISPATCH-PILOT/` + `P133-S2-BYOK-ACL-ADMISSION/`）；sessbridge 零改动）；〇.5 承接项照录（v125 §四 门表八行口径、P142 判定式口径 false、P137 候选记录、P135/P142 残余口径、资产定位、v125 快照闭环 + DR-24 观察中）；三件落盘（00-briefing / freedom-list / input-list）；§7.7 盲审判定 = 不抽（三触发词 所有权 / 停机 / 身份 不成立；「身份」字样仅引用既有结论、不新判身份语义）；ADR 顺延预告 = ADR-073（本片立项 + 停点 1 裁定 + ② 升级条款如触发，停点 1 裁定后登记）；① 方案书 r1 完成（`tmp/P147-S1-STRATEGIC-DIRECTION/01-plan/01-proposal-r1.md`）；停点 1 五项候选已报（`tmp/P147-S1-STRATEGIC-DIRECTION/02-stop1/02-stop1-candidates.md`，待用户裁定）。
+
+停点 1 裁定（2026-12-29，用户真实裁定；转录 `docs/validation/evidence/P147-S1-STRATEGIC-DIRECTION/02-stop1/02-stop1-ruling.md`）：a = 采纳**选项 D（A + 另立解锁候选登记）**——S1 发行以已达成门为界（S-G1 不通过 / S-G8 blocked 照录、门表零改动）、产品重心转后续方向；另立解锁候选登记（解锁链 = P137 协议修订 → identity/closure 证据 → S-G8 复验 → S-G1 重评，收束为台账单一候选登记位、照 P137 候选段体例、不新造语义、不改冻结件）；本片不启动解锁链、不宣称任何门解锁；⑦ = S 档行 1+1、`GPT-5.3-Codex (copilot)` 常规档（低配、系用户 2026-12-29 裁定、不得作先例；不升 M 档）；盲审 = 抽 1（Codex 常规档、⑦ 前、不附清单、§12.4 ⑬ 口径）；① Astra 对照不另加；b / d / e 照采（e 唯一调整 = 盲审抽 1）；c 照采并补强（「可能改」全列 8 项或并入不动清单）；ADR-073 已登记（ADR max 72→73）。
+
+**解锁链候选登记（未启动，2026-12-29 送达）**：S1 解锁链单一登记位（解锁链 = P137 协议修订 → identity/closure 证据 → S-G8 复验 → S-G1 重评；依赖 = 用户点名；输入 = P142 判定式 `S-G8-unlockable := P1 ∧ P2 ∧ P3` = false + P143 S-G1 维持「不通过」建议 + P131 后重评 + v125 快照 §四 门表；体例照 P137 候选段；不新造语义、不改冻结件；本片不启动、不宣称任何门解锁）。
+
+完成记录（2026-12-29）：选项 D 落地——八门现状盘点（照 v125 §四 门表，只读引用）+ 解锁路径盘点（四条：identity/closure 耐久、真实 host-auth 候选、S-G8 复验、S-G1 重评）+ 选项 A/B/C/D 草案 + 解锁候选登记位 + 可机械核验验收断言；零门表 / CONTRACTS / 准则 v1.100 / P36 / schemas（38）/ fixtures（17）/ `tools/gates/**` 判据本体改动；SELFTEST 849/849 不变；报告对 `docs/validation/p147-s1-strategic-direction{,_EN}.md` 与证据包 `docs/validation/evidence/P147-S1-STRATEGIC-DIRECTION/` 定稿；ADR-073 登记（ADR max 72→73）；R = 0、D = 0；停于 ⑩ 报授权、未提交未推送。
+
 ## 已知缺陷（后续切片前处理）
 
 > **阻断口径不变**：仅高频/已复现缺陷阻断，观测级 flake 只记录并在验证报告中列示。
