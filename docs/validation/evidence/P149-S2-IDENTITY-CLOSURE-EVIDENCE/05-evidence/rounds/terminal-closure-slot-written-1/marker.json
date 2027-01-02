@@ -1,0 +1,1 @@
+{"schema":"proofrail.p149.marker.v1","roundId":"terminal-closure-slot-written-1","class":"terminal-closure","stage":"slot-written","cut":"slot-written","pid":1320,"trace":["slot-created","slot-written"],"mechanisms":["slot-create-executed"],"cutAt":"2027-01-02T00:20:28Z"}

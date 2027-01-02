@@ -1,0 +1,78 @@
+﻿# P149 ⑦ 交叉独立复核报告（Gemini 4 Neon · Extra High · 只读）
+
+- 切片：P149 `S2-IDENTITY-CLOSURE-EVIDENCE`（解锁链第二环 · identity/closure 槽耐久证据生产 · 只取证不接线）
+- 角色：⑦ 交叉独立复核（`independent-reviewer` + `Gemini 4 Neon (copilot)` Extra High）
+- 日期：2027-01-02；工作区：`D:\LZProjects\prfrail`
+- 只读声明：本轮严格只读，未修改、创建或删除任何文件（含 `tmp/`），未执行任何终端命令、测试、构建、`git commit` 或 `git push`；全部判断基于磁盘原文、diff 与原始机械读数独立核验。
+
+## 1. 总体结论
+
+**交叉复核通过（无新增 Critical / High / Medium / 未闭合 Low 发现）。**
+
+在前提 P（Windows 本机 + 本地固定 NTFS 卷 + `windows && c6slot` 生产四槽激活 + rig 以生产 `createReplaySlotWindows` 预建两合同槽合成六槽前提 + 真实子进程 `TerminateProcess` 注入、页缓存保留、**非断电** + 每格 N=5）下，经 fix2–fix5 整改后的证据装置、50 轮实跑矩阵、159 件规范归档与 Go/PowerShell 双复算器在契约一致性、只取证不接线边界、证据数字自洽与审查链闭合上均成立。本次 `VERDICT proven` 严格限于该前提、该装置与单格 N=5（95% 单侧上界约 **45.1%**）统计分辨率内的**证据级**结论；生产解析器与判定面未接线，`launch-identity` / `terminal-closure` 仍恒 `unproven`，不宣称任何平台等级升级或 S-G1 / S-G8 门解锁。
+
+## 2. 输入清单断言
+
+已逐件核验 [tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-input-list.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-input-list.md) 所列全部材料均存在于磁盘且与仓库现场一致：
+- 顶层定义、diff 与清单 10 件 + 清单本体（含 [08-briefing.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-briefing.md)、[08-proposal.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-proposal.md)、[08-stop1-ruling.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-stop1-ruling.md)、[08-freedom-list.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-freedom-list.md)、[08-contract-excerpts.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-contract-excerpts.md)、[08-impl.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-impl.diff)、[08-docs.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-docs.diff)、[08-docs-new.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-docs-new.diff)、[08-numstat.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-numstat.txt)）；
+- 前序审查链 18 件（① r1/r2、③、⑤ r1/闭合/r2、⑥ r1/闭合/r2、盲审/闭合、⑦ Sol r1–r4 与 r1–r3 闭合登记）；
+- 原始机械读数 20 件（fix2 矩阵五件 JSON、双 shell 矩阵与归档复算、fix3 压力循环与自测、fix4 gofmt/build/vet 与聚焦测试、fix5 双 shell 121/121 自测与矩阵复算、`tree` 门禁日志）；
+- 仓库只读现场：5 个实现文件、[docs/CONTRACTS.md](docs/CONTRACTS.md)、生产槽/证据源码、50 轮矩阵现场、159 件归档试跑现场及步骤 0 证据包。
+
+## 3. 分项独立核验
+
+### 3.1 「只取证不接线」边界与零越界（PASS）
+
+- **变更集合闭合**：[08-impl.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-impl.diff) 仅包含 5 个新增文件——[internal/adapters/agent_runner_native_p149_windows_test.go](internal/adapters/agent_runner_native_p149_windows_test.go)（5324 行，构建标签 `//go:build p149native && windows && c6slot`）与四脚本 [tools/p149-rig/Invoke-P149Matrix.ps1](tools/p149-rig/Invoke-P149Matrix.ps1)（269 行）、[tools/p149-rig/Get-P149Verdict.ps1](tools/p149-rig/Get-P149Verdict.ps1)（2447 行）、[tools/p149-rig/New-P149Evidence.ps1](tools/p149-rig/New-P149Evidence.ps1)（351 行）、[tools/p149-rig/Test-P149Rig.ps1](tools/p149-rig/Test-P149Rig.ps1)（1946 行）。[08-docs.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-docs.diff) 与 [08-docs-new.diff](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-docs-new.diff) 仅含 [docs/DEV_PLAN.md](docs/DEV_PLAN.md)、[docs/DEV_PLAN_EN.md](docs/DEV_PLAN_EN.md)、[docs/t027/REMAINING_SLICES.md](docs/t027/REMAINING_SLICES.md)、[docs/t027/REMAINING_SLICES_EN.md](docs/t027/REMAINING_SLICES_EN.md) 及步骤 0 证据包 10 件（合计 19 件，与 [08-numstat.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-numstat.txt) 及 [04-gate-tree-r2.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-gate-tree-r2.txt#L1) `changed=19`、`TOTAL_FAIL=0` 一致）。
+- **生产证据集与判定面零改动**：直接读取 [c6slot 证据注册](internal/adapters/agent_runner_replay_store_c6_evidence.go#L74-L113) 确认 `publicationDurabilityProductionEvidence` 仍恰为 3 条（`RecordClassRequestCompletion`、`RecordClassLaunchIntent`、`RecordClassTerminalIntent`；`launch-identity` / `terminal-closure` 为 **0 条**）；读取 [共享声明](internal/adapters/agent_runner_replay_store.go#L98) 确认默认构建为空集；读取 [激活与四槽预建](internal/adapters/agent_runner_replay_store_c6_enable.go#L118-L134) 与 [预建路径](internal/adapters/agent_runner_replay_store_c6_enable.go#L236-L260) 确认 `PrebuildReplaySlots` 仍仅覆盖 R/C/L/T 四槽且只提升三类；读取 [RecordLaunchIdentity](internal/adapters/agent_runner_replay_store_launches.go#L195-L215) 与 [RecordTerminalClosure](internal/adapters/agent_runner_replay_store_terminals.go#L195-L215) 确认仍走 plain `writeReplayRecordNoReplace` 并保留逐字拒绝串 `...: process identity publication` / `...: terminal closure publication`。
+- **运行期门禁守恒**：helper 在每轮预建后显式断言 `LaunchIdentityPublicationDurability()`、`TerminalClosurePublicationDurability()` 及旧聚合门均恒为 `unproven`（[helper 门禁断言](internal/adapters/agent_runner_native_p149_windows_test.go#L1471-L1486)）；[前提文件](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/premise.json#L25-L26) 显式标记 `prebuildShape=six-slot-contract-prebuild-rig` 与 `productionWiring=not-wired-evidence-only`。
+- **禁止路径零触碰**：未改动 [docs/CONTRACTS.md](docs/CONTRACTS.md)、准则 v1.100、门表、`schemas/`（磁盘实点 38 件）、`testdata/` fixtures、`tools/gates/**` 判据本体及 P134/P136/P139/P125–P148 冻结件；未宣称 S-G1/S-G8 解锁或平台等级升级。
+
+### 3.2 证据数字与自洽（PASS）
+
+- **矩阵规模与分布**：[matrix-plan.json](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/matrix-plan.json) 恰 50 条（2 类 × 5 切点 × N=5）；现场 `fix2-matrix/rounds/` 恰 50 目录；全量检索 50 份 `round.json` 确认每类 15 `absent` + 10 `dispatched-unknown`、`corruption=0`、无 `killed:false` / `prebuildSetConsistent:false` / `sixSlotPrebuildComplete:false` / `prerequisiteIntentPresent:false` 或非空错误键，与 [matrix-reconcile.json](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/matrix-reconcile.json) 及 [matrix-verdict.json](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/matrix-verdict.json) 完全吻合（两类各 neg 10/10、pos 5/5、mech 5/5，`orphans=0`、`journalBindings=50`、`discriminationGate=true`、`VERDICT proven`）。
+- **journal 与 PID 实证**：[fix2-matrix/journal.jsonl](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/journal.jsonl#L1-L50) 恰 50 行、`seq` 1..50 连续、首条 `prev` 为 64 个 `0`、50 个真实独立子进程 PID（与 [matrix-cut.json](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/matrix-cut.json#L1-L80) 首尾抽样及 `marker.json` 对应）；各切点 `slotSha256` 呈现精确的五段指纹收敛（两类 `slot-created` 共用 16 B 空槽指纹 `a9b0b63e…`；`launch-identity` 未提交 406 B `e38b739f…` 与已提交 406 B `76c96703…`；`terminal-closure` 未提交 535 B `56618d64…` 与已提交 535 B `9d9f74d0…`），[fix2-matrix/matrix/run.log](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/matrix/run.log) 记录真实运行 `11.182s`。
+- **前提与载荷基线**：[fix2-matrix/premise.json](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/premise.json) 恰 19 个顶层字段；两类载荷 [launch-identity.bin](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/payload/launch-identity.bin)（390 B，`80e573c7ebc3ec1dceea9c624289481ee8bd83401b39c69d04203a44cc272a10`）与 [terminal-closure.bin](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/payload/terminal-closure.bin)（519 B，`a2a83c10e9d63dc69a4ed84faf3b6d2b372bbc60051e908dc686da17d49501ca`）互异、>16 B、未沿用 P139 632/2312 B；三条固定记录哈希（`sha256:94675461…`、`sha256:f3f736a3…`、`sha256:f3e0ab26…`）在 premise、payload 夹具、抽样 `round.json`、[PS 基线常量](tools/p149-rig/Get-P149Verdict.ps1#L66-L72) 与 [PS 自测 Base64 夹具](tools/p149-rig/Test-P149Rig.ps1#L46-L55) 间完全一致。
+- **机制令牌真运行核验**：全量检索 `fix2-matrix` 与 `fix2-archive-test` 各 50 份 `marker.json`，50/50 均以 `slot-create-executed` 居首并严格对应五切点令牌序列；对照历史快照 [旧 impl-matrix marker](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/impl-matrix/rounds/launch-identity-slot-created-1/marker.json#L1)（PID `9708`、`mechanisms:[]`、`2027-01-01T20:47:26Z`）与新矩阵 [fix2-matrix marker](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/fix2-matrix/rounds/launch-identity-slot-created-1/marker.json#L1)（PID `24008`、`mechanisms:["slot-create-executed"]`、`2027-01-02T00:20:23Z`），可确认系全新目录真实重跑而非就地补造。
+- **规范 159 件归档与双 shell 一致**：`fix2-archive-test` 现场含 50 个轮目录（无 `store/`）、5 件 `matrix/`（含 `run.log`）、2 件 `payload/`、`premise.json` 与 `journal.jsonl`（合计 159 件）；[r4-fix5-matrix-recompute.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/r4-fix5-matrix-recompute.txt) 与 [04-fix2-archive-verdict-ps51.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-fix2-archive-verdict-ps51.txt) / [04-fix2-archive-verdict-pwsh.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-fix2-archive-verdict-pwsh.txt) 显示 PS 5.1 与 pwsh 7.7.1 复算退出码均为 0 且输出一致；[r4-fix5-rig-exitcodes.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/r4-fix5-rig-exitcodes.txt) 证实 fix5 双 shell 自测均为 `CHECKS: 121/121`、`exit=0` 且日志 SHA-256 逐字节相同（`79979b37…`）。
+- **统计分辨率与边界**：独立同分布假设下单格 0/5 丢失的 95% 单侧上界 $1 - 0.05^{1/5} \approx 45.07\%$（记为 45.1%）；两类独立计数与独立成门，不存在跨格或跨类合并外推。
+
+### 3.3 实现与契约一致性（PASS）
+
+- **五切点允许集与三要件**：Go（[p149AllowedState](internal/adapters/agent_runner_native_p149_windows_test.go#L121-L130)、[p149ClassifySlotBytes](internal/adapters/agent_runner_native_p149_windows_test.go#L1097-L1159)）与 PS（[Get-P149AllowedState](tools/p149-rig/Get-P149Verdict.ps1#L343-L348)、[Get-P149SlotClassification](tools/p149-rig/Get-P149Verdict.ps1#L518-L711)）均严格实现 [docs/CONTRACTS.md](docs/CONTRACTS.md#L310-L322) 附件 C 进程 kill 列（`payloadLen==0` 即使带未提交尾也冻结为 `absent`、不判 corruption；已提交槽才做严格 JSON 与载荷/字段绑定）。`slot-created` 与 `slot-header-written` 不入区分力门；机制证据仅取自 marker trace 与真实操作成功后追加的令牌（[helper 接缝与生产原语一致](internal/adapters/agent_runner_native_p149_windows_test.go#L1504-L1591)，已对照 [writeSlotHeader/flushSlotFile](internal/adapters/agent_runner_replay_store_c6_windows.go#L664-L678) 与 [createReplaySlotWindows](internal/adapters/agent_runner_replay_store_c6_windows_create.go#L35-L60)）；降级臂运行于独立子进程 [TestP149MechanismDegradeHelper](internal/adapters/agent_runner_native_p149_windows_test.go#L4510-L4766) 并证明缺 `flush-2-executed` 使复算保持 `unresolved`。
+- **orphan 与 corruption 分类次序及跨类优先级**：两端按冻结次序先判 corruption（坏 magic/长度/JSON/类字段/载荷基线），再判 orphan（已提交且解码干净、且前置字段类型解码有效时的前置绑定缺口）。Go（[有效性保留与 orphan 判定](internal/adapters/agent_runner_native_p149_windows_test.go#L249-L256) / [p149RecomputeVerdict orphan](internal/adapters/agent_runner_native_p149_windows_test.go#L2688-L2702)）与 PS（[PS orphan 判定](tools/p149-rig/Get-P149Verdict.ps1#L1854-L1868)）均做到：`null`/错类型前置字段不计 orphan；一类真 orphan 仅使本类失效并阻断全局 `proven`，不压制另一类结构有效反例（仍判 `disproven`）；`corruption > 0` 全局优先压制全部为 `unresolved`（fail-closed）。
+- **Go 严格 JSON（fix4）**：[p149TrimJSON / p149JSONSpaceCopy / p149RawJSONObject](internal/adapters/agent_runner_native_p149_windows_test.go#L505-L557) 仅剥离 UTF-8 BOM，根形状预检仅裁剪 RFC 8259 四空白（`0x20/0x09/0x0A/0x0D`），未裁剪原始字节直交 `evidence.Canonicalize`（拦截重复键、非法 UTF-8、尾随数据及 `0x0B` 等非 JSON 空白）；严格路径未见残留 `bytes.TrimSpace`，[p149ValidateDiskPlan](internal/adapters/agent_runner_native_p149_windows_test.go#L2356-L2395) 与 [p149ParseJournal](internal/adapters/agent_runner_native_p149_windows_test.go#L2204-L2264) 均走同一严格入口。
+- **直接入口安全与零匹配防护**：[p149PrepareOutputDir](internal/adapters/agent_runner_native_p149_windows_test.go#L2131-L2174) 拒绝组件级 reparse（含 junction 及嵌套子路径）与非空目录；所有证据件经 `p149WriteExclusive`（`O_CREATE|O_EXCL`）独占写、marker 经 `moveReplaySlotWriteThrough` 原子无替换发布；[Invoke-P149Matrix.ps1](tools/p149-rig/Invoke-P149Matrix.ps1#L203-L262) 在 `go test` 结束后以 `CreateNew` 写 `matrix\run.log`，且即使 `go test` 退出 0 仍核验全部 8 件矩阵/载荷产物与 50 个轮目录三件套，防止合法零匹配 `-TestName` 误返 0。
+- **PS 缺/坏夹具输入不足与基线守卫（fix4 + fix5）**：[缺失/不可解析夹具分支](tools/p149-rig/Get-P149Verdict.ps1#L1076-L1096) 置 `$script:P149InputIncomplete = $true` 并调用 `Set-P149FixtureUnavailable`；[FixtureUnavailable 分类分支](tools/p149-rig/Get-P149Verdict.ps1#L669-L697) 仅跳过依赖夹具原件的逐字节比较，仍以包外固定基线（390/519 B 与对应 SHA-256）校验已提交槽——合法槽不误计 `corruption`，而被改写 `recordHash`（即使同长度、格式合法）的槽仍可靠检出 `corruption`；出口 [退出分支](tools/p149-rig/Get-P149Verdict.ps1#L2424-L2443) 保持 `VERDICT: FAIL (n failures)` + `exit 1`，不打印 `VERDICT unresolved`，且三项双 shell 组合断言在 [r4-fix5-rig-ps51.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/r4-fix5-rig-ps51.txt#L89-L92) 与 [r4-fix5-rig-pwsh.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/r4-fix5-rig-pwsh.txt#L89-L92) 均 PASS。
+- **归档有界重试非覆盖（fix3）**：[New-P149Evidence.ps1](tools/p149-rig/New-P149Evidence.ps1#L318-L339) 最多 10 次 × 150 ms 重试，每次尝试前复检 `Test-Path -LiteralPath $targetFull`（并发出现目标即拒），底层 `[System.IO.Directory]::Move` 保持非覆盖语义，全败抛出末次异常且 `catch` 仅清理自建 staging；[04-fix3-archive-loop10-churn-ps51.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-fix3-archive-loop10-churn-ps51.txt) 及 [fix3-stress-loop-ps51.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/02-implement/fix3-stress-loop-ps51.txt) / [fix3-stress-loop-pwsh.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/02-implement/fix3-stress-loop-pwsh.txt) 在双 shell 下均 10/10 PASS、staging 残留 0。
+
+### 3.4 审查链闭合与已知限制核验（PASS）
+
+- **前序审查闭环**：
+  - ① r1（1 Medium + 6 Low）→ ① r2 `DESIGN: OK`；
+  - ③ `CONTRACT VERIFY: PASS`（独立 Python 复算 + 50 轮 store 逐轮核对 `bad=0` + `matrix-recheck` 可重复性复跑）；
+  - ⑤ r1（0 Medium+、3 Low + 5 Info）→ 登记落位至 ⑧a 报告 → ⑤ r2 `PRE-REVIEW: PASS`；
+  - ⑥ r1（1 Medium 必含 `run.log`/159 计数 + 1 Low round 叶子 reparse）→ fix1 → ⑥ r2 `INDEPENDENT SCAN: PASS`；
+  - 盲审（1 Medium 退出码方案措辞与 P139/实现不一致）→ 按盲审二选一修法澄清 [08-proposal.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-proposal.md#L48) §C.2 并保留原句留档，维持 fail-closed 实现；
+  - ⑦ Sol r1（1 High + 5 Medium + 2 Low）→ fix2/fix3 → r2（r1 8/8 原始场景闭合，新报 1 Medium + 1 Low）→ fix4 → r3（r2 Medium 闭合，r2 Low 暴露 1 Medium 缺口）→ fix5 → [07-re-review-sol-r4.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-previous-reviews/07-re-review-sol-r4.md) `RE-REVIEW: PASS`（0 新增 Medium+）。
+- **已知限制与治理登记核对**（均已披露或纳入 ⑧a 报告前向义务，无未披露隐蔽限制）：
+  - PS `ConvertFrom-Json` 不拒重复键（Go `evidence.Canonicalize` 为严格权威，已登 [脚本头注](tools/p149-rig/Get-P149Verdict.ps1#L32-L36)）；
+  - PS `-DateKind String` 宿主兼容范围（PS 5.1 / 7.5+；7.0–7.4 fail-closed，已登 [脚本头注](tools/p149-rig/Get-P149Verdict.ps1#L38-L42)）；
+  - 文件 symlink 动态负例因本机无 `SeCreateSymbolicLinkPrivilege` 如实 `SKIP`（不伪造 PASS），配静态守卫 `static-new-evidence-round-leaf-reparse-guard` PASS 及 `Assert-P149SourceRegularLeaf` 复用；
+  - 159 件归档排除 `rounds/*/store/`（前置 L/T 槽原始字节仅在现场由 Go rig 回读并经 ③ 逐轮核对 `bad=0`）；
+  - 登记型 Low/口径项（`round.json` `error`/`killError`/`reapError` 的 `omitempty`、P139 风格多行输出 vs §D.7 单行示例、`plan.json`/`cut.json` 数组根 vs §D.1 笼统措辞、盲审 §C.2 措辞修订说明、45.1% 与不跨格/跨类外推边界、K-1-A rig 侧六槽预建范围边界）已明确落位 ⑧a 最终报告；
+  - 临时件偏离 `D-1`（② fix1 于 `$env:TEMP` 遗留 3 文件）已在 [04-deviation-log.md](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/04-integration/04-deviation-log.md) 如实记 `D = 1`（低于 D=3 停片线、不得作先例）并经 [d1-temp-cleanup.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/04-integration/d1-temp-cleanup.txt) 证实清零；
+  - PS 5.1 归档 `Directory.Move` 瞬态已由 fix3 有界重试处置并双 shell 10/10 复验。
+
+## 4. 发现清单
+
+无
+
+## 5. 无法验证部分与后续阶段（⑧ / ⑨ / ⑩）前向义务
+
+以下事项不属于本轮 ⑦ 缺陷，但超出只读审查能力或属后置环节，必须在 ⑧ / ⑨ / ⑩ 按既定门禁补齐：
+1. 本轮严格只读，未执行命令、未现场重跑双 shell 完整矩阵或以脚本重算 159 件逐件 SHA-256 与 50 条 journal `prev` 链；归档复算的原始日志（[04-fix2-archive-verdict-ps51.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-fix2-archive-verdict-ps51.txt) / [04-fix2-archive-verdict-pwsh.txt](tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/08-cross-review-neon/08-raw-gates/04-fix2-archive-verdict-pwsh.txt)）产于 fix2 阶段，fix5 复算器已对 `fix2-matrix` 实测双 shell `VERDICT proven`，⑧a 正式归档后须用 fix5 版复算器在双 shell 对最终证据包归档子目录再复算并重算全包 `MANIFEST.md` / `SHA256SUMS.txt`；
+2. ⑧a/⑧b 须落盘双语验证报告对（逐项回填 45.1% 统计分辨率、非断电边界、K-1-A 范围边界、L-1/L-2/L-3 口径、盲审 §C.2 澄清、D-1 偏离计数及 P150–P152 交接）、更新台账/计划完成状态并登记 `ADR-075`（步骤 0 遗留的「停点 1 待裁定」及台账目标行历史「1 条」摘录须在 ⑧b 完成态同步闭合）；
+3. ⑨ 须完成三作用域 `TOTAL_FAIL=0`、`SELFTEST 849/849`、全仓 `go test -count=1 ./...`、`c6slot` 回归、`GOOS=linux go vet`、`contracts 4/4`、双语六形状/numstat、G4b/G6-4 及冻结件 SHA-256 恒等校验；⑧c 须清理临时工作目录并二次回读防编辑器脏缓冲回写；⑩ 停于报授权，未获同轮显式授权不得 `git commit` / `git push`（仅 `origin` SSH，禁止 `gitee`）。
+
+CROSS-REVIEW: PASS

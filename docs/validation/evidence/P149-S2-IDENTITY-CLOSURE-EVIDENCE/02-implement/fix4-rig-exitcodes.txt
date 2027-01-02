@@ -1,0 +1,11 @@
+rig_ps51_version=5.1.26100.9711
+rig_ps51_exit=0
+rig_ps51_checks=CHECKS: 117/117
+rig_ps51_fail_lines=0
+rig_pwsh_version=7.7.1
+rig_pwsh_exit=0
+rig_pwsh_checks=CHECKS: 117/117
+rig_pwsh_fail_lines=0
+rig_logs_identical=True
+rig_ps51_log_sha256=f7be400db02ecf0eb655e2621c7a514fca04f43a626bfd43e255a79994eca83f
+rig_pwsh_log_sha256=f7be400db02ecf0eb655e2621c7a514fca04f43a626bfd43e255a79994eca83f

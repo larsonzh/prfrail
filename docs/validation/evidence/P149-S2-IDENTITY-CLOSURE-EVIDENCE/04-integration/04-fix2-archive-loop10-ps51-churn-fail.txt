@@ -1,0 +1,11 @@
+run 1 exit=0 PASS
+run 2 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-2.staging-21552-639344497501904364' is denied."
+run 3 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-3.staging-20116-639344497576888774' is denied."
+run 4 exit=0 PASS
+run 5 exit=0 PASS
+run 6 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-6.staging-3664-639344497806663576' is denied."
+run 7 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-7.staging-13528-639344497883553913' is denied."
+run 8 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-8.staging-23900-639344497965532124' is denied."
+run 9 exit=1 FAIL NEW-P149-EVIDENCE FAIL: Exception calling "Move" with "2" argument(s): "Access to the path 'D:\LZProjects\prfrail\tmp\P149-S2-IDENTITY-CLOSURE-EVIDENCE\04-integration\archive-loop\.out-9.staging-20448-639344498047248585' is denied."
+run 10 exit=0 PASS
+FAILS=6/10

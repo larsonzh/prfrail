@@ -1,0 +1,8 @@
+# P149 ⑧c tmp cleanup record
+- target: tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/
+- beforeTopLevel: .gitkeep, P133-S2-BYOK-ACL-ADMISSION, P135-S2-REAL-DISPATCH-PILOT, P149-S2-IDENTITY-CLOSURE-EVIDENCE, gates-cache
+- beforeSliceFiles: 2731
+- removed: true
+- afterTopLevel: .gitkeep, P133-S2-BYOK-ACL-ADMISSION, P135-S2-REAL-DISPATCH-PILOT, gates-cache
+- sliceExistsAfter: false
+- cleanTopLevelCount: 4

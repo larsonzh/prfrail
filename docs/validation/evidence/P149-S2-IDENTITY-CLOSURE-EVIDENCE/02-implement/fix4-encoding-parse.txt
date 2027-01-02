@@ -1,0 +1,5 @@
+internal\adapters\agent_runner_native_p149_windows_test.go bytes=236260 lines=5324 bom=False cr=0 sha256=db23e7b890af41c581db4b0d31f98281e503e9adb51f1dcec09208ac053d1b79 gofmtListed=0
+tools\p149-rig\Get-P149Verdict.ps1 bytes=131961 lines=2426 bom=True cr=0 sha256=c0bbabadaae10ff6a64611048ea2290ec268848e5f641df334a3367306ca2d78 pwshParseErrors=0 inlineIfSubexpr=False
+tools\p149-rig\Test-P149Rig.ps1 bytes=111394 lines=1825 bom=True cr=0 sha256=820349b3d343efa0c783adb6ed3225e6de39835e5bb0e92284e646c2d675a6b6 pwshParseErrors=0 inlineIfSubexpr=False
+d:\LZProjects\prfrail\tools\p149-rig\Get-P149Verdict.ps1 ps51ParseErrors=0
+d:\LZProjects\prfrail\tools\p149-rig\Test-P149Rig.ps1 ps51ParseErrors=0

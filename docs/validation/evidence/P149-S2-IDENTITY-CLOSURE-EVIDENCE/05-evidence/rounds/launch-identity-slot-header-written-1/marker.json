@@ -1,0 +1,1 @@
+{"schema":"proofrail.p149.marker.v1","roundId":"launch-identity-slot-header-written-1","class":"launch-identity","stage":"slot-header-written","cut":"slot-header-written","pid":20444,"trace":["slot-created","slot-written","slot-data-synced","slot-header-written"],"mechanisms":["slot-create-executed","flush-1-executed","header-write-executed"],"cutAt":"2027-01-02T00:20:25Z"}

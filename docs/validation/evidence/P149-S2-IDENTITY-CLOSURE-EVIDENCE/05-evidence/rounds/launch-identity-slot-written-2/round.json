@@ -1,0 +1,30 @@
+{
+  "schema": "proofrail.p149.round.v1",
+  "roundId": "launch-identity-slot-written-2",
+  "class": "launch-identity",
+  "stage": "slot-written",
+  "cut": "slot-written",
+  "roundIndex": 2,
+  "requestId": "request-p149-li",
+  "pid": 25140,
+  "killed": true,
+  "exitCode": 1,
+  "markerFile": "marker.json",
+  "markerSha256": "2e47096a2c84f96105b403bf07d342f999825817716bb07c749dfd4508d9742a",
+  "slotFile": "slot.bin",
+  "slotSize": 406,
+  "slotSha256": "e38b739f9af7908327fa0c2cb3dff34279bc65a2f111686202195f4a2cdabccb",
+  "headerMagicOk": true,
+  "headerPayloadLen": 0,
+  "reopen": {
+    "prebuildSetConsistent": true,
+    "sixSlotPrebuildComplete": true,
+    "prerequisiteIntentPresent": true,
+    "prerequisiteIntentRecordHash": "sha256:94675461166389a7e32fe9da1e642c1e123e107f2ea941cbda416ab8dd51b53e",
+    "state": "absent",
+    "found": false,
+    "decodeOk": false,
+    "corruption": false
+  },
+  "recordedAt": "2027-01-02T00:20:24Z"
+}

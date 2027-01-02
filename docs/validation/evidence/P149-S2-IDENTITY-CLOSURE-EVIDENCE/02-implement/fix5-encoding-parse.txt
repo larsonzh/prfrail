@@ -1,0 +1,4 @@
+tools\p149-rig\Get-P149Verdict.ps1 bytes=133257 lines=2447 bom=True cr=0 sha256=9ee3ba4488760ad64f30a1966cc581c2aa62652a3a333630ef04c3144996e5a5 pwshParseErrors=0 inlineIfSubexpr=False
+tools\p149-rig\Test-P149Rig.ps1 bytes=121458 lines=1946 bom=True cr=0 sha256=574239440be83cd0e3f6487715a428a413aaa8f44b5a0fd39bb6bf73a3b9eefc pwshParseErrors=0 inlineIfSubexpr=False
+D:\LZProjects\prfrail\tools\p149-rig\Get-P149Verdict.ps1 ps51ParseErrors=0
+D:\LZProjects\prfrail\tools\p149-rig\Test-P149Rig.ps1 ps51ParseErrors=0

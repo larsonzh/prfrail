@@ -1,0 +1,20 @@
+rig_ps51_version=5.1.26100.9711
+rig_ps51_exit=0
+rig_ps51_checks=CHECKS: 121/121
+rig_ps51_fail_lines=0
+rig_pwsh_version=7.7.1
+rig_pwsh_exit=0
+rig_pwsh_checks=CHECKS: 121/121
+rig_pwsh_fail_lines=0
+rig_logs_identical=True
+rig_ps51_log_sha256=79979b37c7c48f0771d6ec5d9386b3cd011e823c9add789ca0f015fa2cb9d285
+rig_pwsh_log_sha256=79979b37c7c48f0771d6ec5d9386b3cd011e823c9add789ca0f015fa2cb9d285
+rig_ps51_log_lines=123
+rig_ps51_log_bytes=5236
+rig_pwsh_log_lines=123
+rig_pwsh_log_bytes=5236
+PASS: negative-missing-payload-fixture-corrupt-slot-recordhash
+PASS: negative-unparseable-payload-fixture-input-incomplete
+PASS: missing-payload-fixture-verdict-fail-dual-shell
+PASS: missing-payload-fixture-corrupt-slot-dual-shell
+PASS: unparseable-payload-fixture-input-incomplete-dual-shell

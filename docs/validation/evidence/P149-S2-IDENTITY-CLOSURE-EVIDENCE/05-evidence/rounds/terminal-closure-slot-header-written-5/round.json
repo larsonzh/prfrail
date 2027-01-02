@@ -1,0 +1,30 @@
+{
+  "schema": "proofrail.p149.round.v1",
+  "roundId": "terminal-closure-slot-header-written-5",
+  "class": "terminal-closure",
+  "stage": "slot-header-written",
+  "cut": "slot-header-written",
+  "roundIndex": 5,
+  "requestId": "request-p149-tc",
+  "pid": 5580,
+  "killed": true,
+  "exitCode": 1,
+  "markerFile": "marker.json",
+  "markerSha256": "f0f8fa7020b4b4fedfa51d67818351bc47004d25238fdc51c516f962892d598b",
+  "slotFile": "slot.bin",
+  "slotSize": 535,
+  "slotSha256": "9d9f74d036864aabe17fe64cb11aae6b64133c80ccecd798ce956d9050c06b67",
+  "headerMagicOk": true,
+  "headerPayloadLen": 519,
+  "reopen": {
+    "prebuildSetConsistent": true,
+    "sixSlotPrebuildComplete": true,
+    "prerequisiteIntentPresent": true,
+    "prerequisiteIntentRecordHash": "sha256:f3f736a38e833b80b59d5b53e90dc4f16cf24607e05fffec10159445464be824",
+    "state": "dispatched-unknown",
+    "found": true,
+    "decodeOk": true,
+    "corruption": false
+  },
+  "recordedAt": "2027-01-02T00:20:31Z"
+}

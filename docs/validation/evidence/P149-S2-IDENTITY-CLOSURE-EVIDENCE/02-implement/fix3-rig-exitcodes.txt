@@ -1,0 +1,3 @@
+# Wrapper result summary captured from terminal transcripts (fix3)
+ps51: RIG_PS51_EXIT=0 CHECKS=115/115 failLines=0 log=fix3-rig-ps51.txt
+pwsh: RIG_PWSH_EXIT=0 pwshVersion=7.7.1 CHECKS=115/115 failLines=0 log=fix3-rig-pwsh.txt

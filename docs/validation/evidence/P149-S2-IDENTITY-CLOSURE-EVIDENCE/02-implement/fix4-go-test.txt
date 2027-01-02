@@ -1,0 +1,27 @@
+go_test_exit=0
+=== RUN   TestP149VerdictStateRules
+--- PASS: TestP149VerdictStateRules (33.81s)
+=== RUN   TestP149MechanismDegradeFlushNotExecuted
+--- PASS: TestP149MechanismDegradeFlushNotExecuted (0.87s)
+=== RUN   TestP149ReopenPrecheckRejectsMissingPrebuild
+=== RUN   TestP149ReopenPrecheckRejectsMissingPrebuild/prebuild-set
+=== RUN   TestP149ReopenPrecheckRejectsMissingPrebuild/production-slot
+=== RUN   TestP149ReopenPrecheckRejectsMissingPrebuild/identity-slot
+=== RUN   TestP149ReopenPrecheckRejectsMissingPrebuild/closure-slot
+--- PASS: TestP149ReopenPrecheckRejectsMissingPrebuild (0.30s)
+    --- PASS: TestP149ReopenPrecheckRejectsMissingPrebuild/prebuild-set (0.08s)
+    --- PASS: TestP149ReopenPrecheckRejectsMissingPrebuild/production-slot (0.07s)
+    --- PASS: TestP149ReopenPrecheckRejectsMissingPrebuild/identity-slot (0.07s)
+    --- PASS: TestP149ReopenPrecheckRejectsMissingPrebuild/closure-slot (0.07s)
+=== RUN   TestP149DirectEntryRejectsUnsafeOutput
+=== RUN   TestP149DirectEntryRejectsUnsafeOutput/non-empty-output-untouched
+=== RUN   TestP149DirectEntryRejectsUnsafeOutput/existing-run-log-rejected
+=== RUN   TestP149DirectEntryRejectsUnsafeOutput/junction-reparse-rejected
+=== RUN   TestP149DirectEntryRejectsUnsafeOutput/new-and-empty-accepted
+--- PASS: TestP149DirectEntryRejectsUnsafeOutput (0.25s)
+    --- PASS: TestP149DirectEntryRejectsUnsafeOutput/non-empty-output-untouched (0.01s)
+    --- PASS: TestP149DirectEntryRejectsUnsafeOutput/existing-run-log-rejected (0.01s)
+    --- PASS: TestP149DirectEntryRejectsUnsafeOutput/junction-reparse-rejected (0.22s)
+    --- PASS: TestP149DirectEntryRejectsUnsafeOutput/new-and-empty-accepted (0.01s)
+PASS
+ok  	github.com/larsonzh/prfrail/internal/adapters	37.231s

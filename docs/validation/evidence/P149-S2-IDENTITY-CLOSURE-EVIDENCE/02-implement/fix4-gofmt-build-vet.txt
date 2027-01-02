@@ -1,0 +1,8 @@
+gofmt_l_exit=0
+gofmt_l_lines=0
+go_build_exit=0
+build_output=<empty>
+go_vet_exit=0
+vet_output=<empty>
+go_vet_tags_exit=0
+vet_tags_output=<empty>

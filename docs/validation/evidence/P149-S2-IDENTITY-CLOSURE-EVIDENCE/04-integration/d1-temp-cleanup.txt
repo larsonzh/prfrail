@@ -1,0 +1,12 @@
+D-1 pre-snapshot and cleanup (2027-01-02)
+TEMP_HITS_BEFORE=3
+HIT: p149-fix1-impl-matrix-baseline-agg.txt bytes=64
+HIT: p149-fix1-impl-matrix-baseline.txt bytes=19185
+HIT: p149-fix1-selftest-pwsh.txt bytes=4694
+TMP_FILES_BEFORE=1657
+PATH_AFTER False C:\Users\妙妙呜\AppData\Local\Temp\p149-fix1-impl-matrix-baseline-agg.txt
+PATH_AFTER False C:\Users\妙妙呜\AppData\Local\Temp\p149-fix1-impl-matrix-baseline.txt
+PATH_AFTER False C:\Users\妙妙呜\AppData\Local\Temp\p149-fix1-selftest-pwsh.txt
+TEMP_HITS_AFTER=0
+TMP_FILES_AFTER=1657
+EXIT=0

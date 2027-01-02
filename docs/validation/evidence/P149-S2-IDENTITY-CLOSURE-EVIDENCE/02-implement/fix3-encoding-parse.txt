@@ -1,0 +1,9 @@
+file=tools/p149-rig/New-P149Evidence.ps1
+bytes=16480
+bom=True
+cr=0
+lines=351
+sha256=a968b3255197558fe33b2a6f1a88459d34bd7702c090ae0393c34f4e444ec2cf
+pwshParseErrors=0
+ps51ParseErrors=0
+inlineIfSubexpr=False
