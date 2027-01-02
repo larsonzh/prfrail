@@ -3,7 +3,7 @@
 - 切片：`S2-IDENTITY-CLOSURE-EVIDENCE`（P149；来源 = 台账解锁链候选登记位「第一环已启动（P148）」第二环 + 用户 2027-01-02 点名转正）· 分级 `[SLICE]` · 实现/验证类（identity/closure 槽耐久证据生产；只取证不接线）· 规模 M-L · **高风险**（真实子进程 kill = 机器状态与停机语义 / 身份语义 / 深水轮）
 - 日期：2027-01-02 · 主控 = `DeepSeek V4.1 Flash (deepseek)` Max 全程一档 · ⑧ 载体 = `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)`
 - 基线：HEAD = origin/main = `23b158e` · 准则 v1.100（未改）· SELFTEST 849/849 · 步骤 0 三作用域 `TOTAL_FAIL=0`（index changed=0 / tree changed=0 / ci changed=2）
-- 角色链：① `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（方案书 r1 + 停点裁定后复核 r2）· ② `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` 必派（初始 + fix1–fix5；**未触发** ② 升级条款）· ③ `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 1 次（G7-g）· ⑤ `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（r1 + r2）· ⑥ `independent-reviewer` + `MAI Code 2 Flash (copilot)` 2 次（额度 ≤3）· 盲审 `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1 次（必抽 1）· ⑦ 主读 `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 4 读（1 终审 + 3 复审，1+4 字面满额内）· ⑦ 交叉 `independent-reviewer` + `Gemini 4 Neon (copilot)` Extra High 1 次 · ⑧ `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` · 批量辅助 `deep-reasoner` + `GLM-5.3-Flash (glm)`（batch1 / batch2 / batch3 三批实派；结论见 §6）· 探针 0
+- 角色链：① `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（方案书 r1 + 停点裁定后复核 r2）· ② `prfrail-implementer` + `DeepSeek V4.1 Flash (deepseek)` 必派（初始 + fix1–fix5；**未触发** ② 升级条款）· ③ `prfrail-tester` + `DeepSeek V4.1 Flash (deepseek)` 1 次（G7-g）· ⑤ `deep-reasoner` + `DeepSeek V4 Pro (deepseek)` 1+1（r1 + r2）· ⑥ `independent-reviewer` + `MAI Code 2 Flash (copilot)` 2 次（额度 ≤3）· 盲审 `independent-reviewer` + `GPT-5.3-Codex (copilot)` 常规档 1 次（必抽 1）· ⑦ 主读 `independent-reviewer` + `GPT-6.2 Sol (copilot)` Max 4 读（1 终审 + 3 复审；复审少于 1+4 字面 1 次，低于字面、系用户 2027-01-02 ⑩ 授权裁定确认，按 OB-37 元规则登记、不得作先例）· ⑦ 交叉 `independent-reviewer` + `Gemini 4 Neon (copilot)` Extra High 1 次 · ⑧ `prfrail-documenter` + `DeepSeek V4.1 Flash (deepseek)` · 批量辅助 `deep-reasoner` + `GLM-5.3-Flash (glm)`（batch1 / batch2 / batch3 三批实派；结论见 §6）· 探针 0
 - 边界：零生产代码（仅新增 native 测试与 `tools/p149-rig/` 四脚本）/ 零解析器接线 / 零门表改动 / 零准则正文改动（v1.100）/ 零 CONTRACTS 改动 / 零 schemas（38）/ 零 fixtures（17）/ 零 `tools/gates/**` 判据本体改动；identity/closure 恒 `unproven`；不宣称 S-G1 / S-G8 解锁、不宣称平台等级升级；未执行 commit / push（停于 ⑩ 报授权，仅 origin SSH、绝不 gitee）
 
 > 全文口径总注：本报告全部结论为事实记录或用户裁定转录；行号锚仅作定位提示，以磁盘原文为准；本片按停点 1 裁定 K-1-A 只取证、不接线——证据在前提 P 下满足 (a)(b)(c)，但生产解析器 / 判定面未接线，identity/closure 保持 `unproven`，不宣称任何等级升级或门解锁。
@@ -16,7 +16,7 @@
 | 停点 1 | 用户 2027-01-02 真实裁定：a = 采纳 `01-proposal-r1.md`（含 ① r1 整改 M-1 / L-1…L-6）；确认 K-1-A（rig 侧六槽预建边界、只取证不接线，P150 承接端点接线与六槽预建集合持久化）；⑦ 锁定 = Sol Max 1+4 字面满额 + Neon Extra High 交叉 1（同环不重开、不低配）；盲审必抽 1；b 采纳；c 采纳；d 确认；e 锁定；ADR-075 于裁定后登记 |
 | 证据结果 | 证据满足 (a)(b)(c)（前提 P 下，每类独立复算）：两类各 25/25；每类 15 `absent` + 10 `dispatched-unknown`；每类 neg 10/10、pos 5/5、mech 5/5；corruption=0、orphans=0、journalBindings=50、discriminationGate=true、premiseSatisfied=true、`VERDICT proven`（证据级，非生产判定） |
 | 接线状态 | **未接线**：生产解析器 / 判定面零改动；c6slot 生产证据仍 3 条（R-C / launch-intent / terminal-intent；identity/closure 0 条）；默认构建证据集空；identity/closure 恒 `unproven`；拒绝串逐字不变；不宣称任何门解锁或等级升级 |
-| 审查链 | ① 1+1（r1 `DESIGN: NEEDS_FIXES` 1 Medium + 6 Low → r2 `DESIGN: OK`）· ③ 1 次 `TEST: DONE`（`CONTRACT VERIFY: PASS`，0 Critical / High / Medium，1 Low + 5 Info）· ⑤ 1+1（r1 `PRE-REVIEW: PASS WITH FIXES` → r2 `PRE-REVIEW: PASS`）· ⑥ 2 次（r1 `INDEPENDENT SCAN: FINDINGS` 1 Medium + 1 Low → r2 `INDEPENDENT SCAN: PASS`）· 盲审 1 次 `BLIND REVIEW: PASS WITH FIXES`（1 Medium，按盲审方案二反向修订方案书 §C.2 闭合）· ⑦ Sol 4 读（r1 `FINAL REVIEW: FINDINGS` 1 High + 5 Medium + 2 Low → r2 `RE-REVIEW: FINDINGS` 1 Medium + 1 Low → r3 `RE-REVIEW: FINDINGS` 1 Medium → r4 `RE-REVIEW: PASS`）· Neon `CROSS-REVIEW: PASS` · GLM batch1 `GLM-BATCH1: PASS` · batch2 `GLM-BATCH2: FINDINGS`（1 Low，⑧b 已修 EN:97）· batch3 `GLM-BATCH3: PASS` |
+| 审查链 | ① 1+1（r1 `DESIGN: NEEDS_FIXES` 1 Medium + 6 Low → r2 `DESIGN: OK`）· ③ 1 次 `TEST: DONE`（`CONTRACT VERIFY: PASS`，0 Critical / High / Medium，1 Low + 5 Info）· ⑤ 1+1（r1 `PRE-REVIEW: PASS WITH FIXES` → r2 `PRE-REVIEW: PASS`）· ⑥ 2 次（r1 `INDEPENDENT SCAN: FINDINGS` 1 Medium + 1 Low → r2 `INDEPENDENT SCAN: PASS`）· 盲审 1 次 `BLIND REVIEW: PASS WITH FIXES`（1 Medium，按盲审方案二反向修订方案书 §C.2 闭合）· ⑦ Sol 4 读（r1 `FINAL REVIEW: FINDINGS` 1 High + 5 Medium + 2 Low → r2 `RE-REVIEW: FINDINGS` 1 Medium + 1 Low → r3 `RE-REVIEW: FINDINGS` 1 Medium → r4 `RE-REVIEW: PASS`；复审 3 次少于 1+4 字面 1 次，用户 ⑩ 授权裁定确认，OB-37 登记、不得作先例）· Neon `CROSS-REVIEW: PASS` · GLM batch1 `GLM-BATCH1: PASS` · batch2 `GLM-BATCH2: FINDINGS`（1 Low，⑧b 已修 EN:97）· batch3 `GLM-BATCH3: PASS` |
 | 门禁 | ⑨ 终验 PASS：三作用域 `TOTAL_FAIL=0`（tree / index / ci changed=294 / 294 / 2）；SELFTEST 849/849；`go test ./...` exit 0；contracts 4/4；冻结件 2,890（mismatch=0 / missingWorktree=0 / indexMismatch=0）；G1-a / G2 / G3(a) / G4b / G6-4 / G7 / G8 / G9 PASS；详见 §9.2 |
 | 计量 | 探针 0；R = 0、D = 1（② fix1 于 `$env:TEMP` 遗留 3 件，已逐件清除并复验；低于 D=3、不得作先例）；② 升级条款未触发（② 全程 Flash）；ADR max 74→75（ADR-075） |
 | 证据包 | 最终 payload 278 件 + 元数据两件 = 280 件；`MANIFEST ≡ SHA256SUMS ≡ payload = 278` 条目（`05-evidence/` 159 件不变）；回执 01–23 齐备；详见 §5 |
@@ -77,7 +77,7 @@
 - 步骤链：0 → ① 证据方案书（① r1 独立评审 + 整改 → ① r2 `DESIGN: OK`）→ 停点 1（用户 2027-01-02 裁定）→ ② 证据装置与实现（必派；初始 + fix1–fix5）→ ③ 契约事实核对（必派 1 次）→ ④ 主控集成 → ⑤ 预审 1+1 → ⑥ 独立扫描 2 次 → 盲审 1 次 → ⑦ Sol 1 终审 + 3 复审 + Neon 交叉 1 → GLM batch1 → ⑧a → ⑨ → ⑧b → ⑧c → ⑩ 报授权。
 - ② 轮次：初始 + fix1（⑥ r1）→ fix2（⑦ Sol r1）→ fix3（主控复核期 PS 5.1 归档瞬态加固）→ fix4（⑦ Sol r2）→ fix5（⑦ Sol r3）；② 全程 `DeepSeek V4.1 Flash (deepseek)`，② 整改角色临时升级条款**未触发**。
 - ⑥ 额度：2/3（r1 FINDINGS → fix1 → r2 PASS）。
-- ⑦ 额度：Sol 4 读（1 终审 + 3 复审，1+4 字面满额内，以 r4 `RE-REVIEW: PASS` 收口）+ Neon 交叉 1（同环）。
+- ⑦ 额度：Sol 4 读（1 终审 + 3 复审；复审少于 1+4 字面 1 次，低于字面、系用户 2027-01-02 ⑩ 授权裁定确认，按 OB-37 元规则登记、不得作先例；以 r4 `RE-REVIEW: PASS` 收口）+ Neon 交叉 1（同环）。
 - 环境：Windows 本机；不开 Ubuntu VM、不开网络代理；探针 0；`GOOS=linux go vet` 对向覆盖编译面。
 - 临时件纪律：基线 R = 0、D = 0；累计 **D = 1**（D-1，见 §7 / §8）；临时件闭集 = `tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/`（含 `.gotmp/` 进程内 TEMP 重定向）；⑧c 统一清理并二次回读。
 - D-1 摘要：② fix1 在系统 `$env:TEMP` 遗留 3 件（`p149-fix1-impl-matrix-baseline-agg.txt` 64 B、`p149-fix1-impl-matrix-baseline.txt` 19185 B、`p149-fix1-selftest-pwsh.txt` 4694 B）；主控发现并逐件清除（`TEMP_HITS_BEFORE=3` → `TEMP_HITS_AFTER=0`；`TMP_FILES_BEFORE=1657` → `TMP_FILES_AFTER=1657`，只减不增）；D = 1，低于 D=3 停片线、**不得作先例**（登记 `tmp/P149-S2-IDENTITY-CLOSURE-EVIDENCE/04-integration/04-deviation-log.md` 与 `d1-temp-cleanup.txt`，⑧c 清理）。
@@ -109,7 +109,7 @@
 | ⑤ 预审 | `deep-reasoner` · `DeepSeek V4 Pro (deepseek)` | 1+1 | r1 `PRE-REVIEW: PASS WITH FIXES`（3 Low + 5 Info）→ 登记落位 → r2 `PRE-REVIEW: PASS`（0 新增） |
 | ⑥ 独立扫描 | `independent-reviewer` · `MAI Code 2 Flash (copilot)` | 2（额度 ≤3） | r1 `INDEPENDENT SCAN: FINDINGS`（1 Medium + 1 Low）→ fix1 → r2 `INDEPENDENT SCAN: PASS` |
 | 盲审 | `independent-reviewer` · `GPT-5.3-Codex (copilot)` 常规档 | 1 | `BLIND REVIEW: PASS WITH FIXES`（1 Medium：退出码措辞 vs 方案 §C.2；按盲审方案二反向修订方案书，不改代码） |
-| ⑦ 主读 | `independent-reviewer` · `GPT-6.2 Sol (copilot)` Max | 4（1 终审 + 3 复审） | r1 `FINAL REVIEW: FINDINGS`（1 High + 5 Medium + 2 Low）→ r2 `RE-REVIEW: FINDINGS`（1 Medium + 1 Low）→ r3 `RE-REVIEW: FINDINGS`（1 Medium）→ r4 `RE-REVIEW: PASS` |
+| ⑦ 主读 | `independent-reviewer` · `GPT-6.2 Sol (copilot)` Max | 4（1 终审 + 3 复审；少于 1+4 字面 1 次，OB-37 登记） | r1 `FINAL REVIEW: FINDINGS`（1 High + 5 Medium + 2 Low）→ r2 `RE-REVIEW: FINDINGS`（1 Medium + 1 Low）→ r3 `RE-REVIEW: FINDINGS`（1 Medium）→ r4 `RE-REVIEW: PASS` |
 | ⑦ 交叉 | `independent-reviewer` · `Gemini 4 Neon (copilot)` Extra High | 1 | `CROSS-REVIEW: PASS`（0 新增 Critical / High / Medium / 未闭合 Low；列出 ⑧ / ⑨ / ⑩ 前向义务） |
 | GLM 批量辅助 | `deep-reasoner` · `GLM-5.3-Flash (glm)` | 3（batch1–batch3 实派） | batch1 `GLM-BATCH1: PASS`（0 发现；观察项 `impl-matrix` 为旧中间矩阵）；batch2 `GLM-BATCH2: FINDINGS`（1 Low：EN:97 漏译 `impl-matrix` 限定语，⑧b 已修）；batch3 `GLM-BATCH3: PASS`（0 发现）；三批均落盘 `06-glm/` |
 | ⑧ 文档 | `prfrail-documenter` · `DeepSeek V4.1 Flash (deepseek)` | 2（⑧a 初稿 + ⑧b 定稿） | ⑧a 报告对起草、证据包组装、台账 / DEV_PLAN / ADR-075 与 ⑧a 时点门禁自查；⑧b 定稿：⑨ 终验读数回填、GLM batch2 Low 修复（EN:97）、最终 `MANIFEST` / `SHA256SUMS` 重建与围栏更新（回执 20 / 23） |
@@ -259,14 +259,14 @@ INDEPENDENT SCAN: PASS
 ## 11 计量
 
 - 探针 0；R = 0、D = 1（D-1 见 §4 / §7 / §8；低于 D=3、不得作先例）；② 升级条款未触发（② 全程 `DeepSeek V4.1 Flash (deepseek)`）；ADR max 74→75（ADR-075）。
-- 读次：① 2（1+1）· ② 6（初始 + fix1–fix5）· ③ 1 · ⑤ 2（1+1）· ⑥ 2（额度 2/3）· 盲审 1 · ⑦ Sol 4（1 终审 + 3 复审）+ Neon 1 · ⑧ 2（⑧a + ⑧b）· GLM 3（batch1–batch3 实派）。
+- 读次：① 2（1+1）· ② 6（初始 + fix1–fix5）· ③ 1 · ⑤ 2（1+1）· ⑥ 2（额度 2/3）· 盲审 1 · ⑦ Sol 4（1 终审 + 3 复审；少于 1+4 字面 1 次，OB-37 登记）+ Neon 1 · ⑧ 2（⑧a + ⑧b）· GLM 3（batch1–batch3 实派）。
 - 回执：`06-dispatch-receipts/` 01–23 已归档（OB-161 六字段：role / model / stage / startedAt / reason / retryOf）；⑧a = `20-docs-a.md`、GLM batch2/3 = `21-glm-batch2.md` / `22-glm-batch3.md`、⑧b = `23-docs-b.md`。
-- 提交授权：停于 ⑩ 报授权；本片未执行 commit / push。
+- 提交授权：2027-01-02 用户 ⑩ 授权 2 commit + 2 push（主提交 + 回填提交；仅 origin SSH、绝不 gitee）；主提交已推、其 CI 见 §12；回填提交 hash 与推送结果见 ⑩ 终态回执（self-hash 不入本提交）。
 
 ## 12 提交与 CI（§12 回填槽）
 
-- 当前状态：停于 ⑩ 报授权，未 commit/push；回填内容待授权后补记。
-- 口径：授权后为主提交 + §11.2 回填（如发生），仅 origin SSH、绝不 gitee；CI 双腿结论与包级 `ok` 证据于授权推送后回填。
+- 用户 2027-01-02 同轮授权 2 commit + 2 push（仅 origin SSH、绝不 gitee）：主提交 `98390c826b7d9a06263f6fc103530b807b60df0f`（message `feat: add P149 identity/closure slot durability evidence`；294 files changed, 24,749 insertions(+), 2 deletions(-)，`git add <specific files>` 精确暂存、无 `-A`）已推 `origin main`（`23b158e..98390c8`）；主提交 CI run `53283236527`：`Go ubuntu-latest`（job `165010560906`，2m53s）success + `Go windows-latest`（job `165010561073`，5m24s）success；双腿均 `SELFTEST: PASS 849/849`、`GATE REPORT scope=ci changed=294`、`TOTAL_FAIL=0`（ubuntu repo=/home/runner/work/prfrail/prfrail；windows repo=D:\a\prfrail\prfrail）；包级 `ok` 行：`ok github.com/larsonzh/prfrail/internal/adapters`（ubuntu Test 15.981s；ubuntu Race 105.729s；windows Test 146.426s）。
+- §11.2 回填：本提交（报告对 §12 + 台账 P149 完成记录 + ADR-075 的 OB-37 登记与授权状态 + DEV_PLAN 状态；无 self-hash 需求——回填提交自身 hash 与推送结果无法嵌入本提交，见 ⑩ 终态回执；回填提交 CI 结论亦见 ⑩ 回执）；⑦ Sol 复审实际 3 次、少于 1+4 字面 1 次，低于字面、系用户 2027-01-02 ⑩ 授权裁定确认，按 OB-37 元规则登记、不得作先例；收口从「停于 ⑩ 报授权」转为「主提交已推 + 回填已提交」。
 
 ## 13 派单记录（五列）
 
@@ -280,7 +280,7 @@ INDEPENDENT SCAN: PASS
 | ⑤ 预审 | `deep-reasoner` | `DeepSeek V4 Pro (deepseek)` | 1+1 | r1 `PRE-REVIEW: PASS WITH FIXES` → r2 `PRE-REVIEW: PASS` |
 | ⑥ 独立扫描 | `independent-reviewer` | `MAI Code 2 Flash (copilot)` | 2 | r1 `INDEPENDENT SCAN: FINDINGS` → r2 `INDEPENDENT SCAN: PASS` |
 | 盲审 | `independent-reviewer` | `GPT-5.3-Codex (copilot)` | 1 | `BLIND REVIEW: PASS WITH FIXES`（已闭合） |
-| ⑦ 终审 / 复审 | `independent-reviewer` | `GPT-6.2 Sol (copilot)` | 4（1 终审 + 3 复审） | r1 `FINAL REVIEW: FINDINGS` → r2 `RE-REVIEW: FINDINGS` → r3 `RE-REVIEW: FINDINGS` → r4 `RE-REVIEW: PASS` |
+| ⑦ 终审 / 复审 | `independent-reviewer` | `GPT-6.2 Sol (copilot)` | 4（1 终审 + 3 复审；少于 1+4 字面 1 次，OB-37 登记） | r1 `FINAL REVIEW: FINDINGS` → r2 `RE-REVIEW: FINDINGS` → r3 `RE-REVIEW: FINDINGS` → r4 `RE-REVIEW: PASS` |
 | ⑦ 交叉 | `independent-reviewer` | `Gemini 4 Neon (copilot)` | 1 | `CROSS-REVIEW: PASS` |
 | GLM batch1 | `deep-reasoner` | `GLM-5.3-Flash (glm)` | 1 | `GLM-BATCH1: PASS` |
 | GLM batch2 | `deep-reasoner` | `GLM-5.3-Flash (glm)` | 1 | `GLM-BATCH2: FINDINGS`（1 Low：EN:97 限定语漏译，已修） |
